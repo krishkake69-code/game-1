@@ -1,0 +1,10 @@
+# Asset inventory
+
+| Material | Source |
+|---|---|
+| Aircraft, architecture, terrain, vegetation, vehicles, equipment, waterfront, people | Procedural geometry authored in src/rendering for this project |
+| Seabrook signage, runway markings, fictional aircraft paint | Original procedural painting and shapes |
+| Interface icons, HUD, typography | Original vector paths and CSS, system fonts supplied by the player's device |
+| Three.js and OrbitControls | MIT, copyright 2010–2024 three.js authors. Distribution notice in public/THREE-LICENSE.txt |
+
+The production bundle loads all resources locally. The existing desktop screenshots are outside the game and its distribution.

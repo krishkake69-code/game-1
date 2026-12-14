@@ -1,0 +1,7 @@
+# Airport Billionaire
+
+Build. Fly. Expand. The player inherits a regional airport with $10,000, a terminal, one gate and a Regional Sparrow. The airport itself is the playing surface. The camera overlooks a landscaped island with a short paved runway, taxiway, apron, terminal, hangar and tower.
+
+In the first slice, observe the arrival, follow the gate turnaround, receive flight revenue and reinvest in a permanent terminal extension. The flight card shows the active leg and phase. The passenger counter records processed arrivals. Aircraft scheduling and payouts are automatic. The management decision is when to spend starting capital on throughput.
+
+The full game grows from a regional field into a global hub through construction, fleet expansion, route economics, staff, reputation and missions. Future milestones are ordered in TASKS.md. Use fictional destinations and liveries, avoid forced login and preserve an enjoyable standalone economy.

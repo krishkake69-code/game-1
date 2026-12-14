@@ -1,0 +1,28 @@
+{
+  "name": "airport-billionaire",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "test": "vitest run tests/simulation.test.ts",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "three": "0.167.1"
+  },
+  "devDependencies": {
+    "@types/three": "0.167.2",
+    "typescript": "5.9.3",
+    "vite": "6.4.4",
+    "vitest": "3.2.7",
+    "@playwright/test": "1.64.1"
+  },
+  "overrides": {
+    "@types/estree": "1.0.10",
+    "rollup": "4.68.8"
+  }
+}
