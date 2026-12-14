@@ -1,14 +1,14 @@
-# Milestone 1 verification
+# Version 0.2.0 verification
 
-2026-12-14 · Node 22.14.0 · macOS arm64
+2026-12-14 · macOS arm64 · Node 22.14.0
 
 | Check | Result |
 |---|---|
-| Vitest | 6/6 passed. Ordered flight cycle, one payout, 24 processed arrivals, upgrade timing and spending, deterministic resume, save validation and storage failures |
-| Strict TypeScript | Passed via npm run build |
-| Vite production build | Passed. HTML, CSS and JS total approximately 142 KB gzipped. Vite reports a size advisory on the 529 KB minified JS bundle |
-| Playwright desktop and phone | Written. The managed sandbox denied binding 127.0.0.1:4173 before the tests could execute |
-| Browser launch fallback | Direct Chromium startup failed with a macOS Mach-port permission error. Headless Firefox aborted on launch |
-| Manual visual, motion, console and frame rate checks | Pending on a browser-capable desktop and mobile device |
+| Vitest | 14 passed. Core rotation, upgrade timing, cash accounting, deterministic resume, storage failure, build/move/remove validation, pier eligibility, room effects, redemption, runway exclusion, shared processing, taxi graph and save migration |
+| Two-aircraft load test | 30,000 fixed ticks. Both gates completed more than ten rotations each with no overlapping movement-area reservations |
+| Progression test | Starting at $10,000, an automated build strategy unlocked and redeemed all five grants within 30 departures |
+| Type checking and Vite build | Passed. HTML, CSS and JS total about 150 KB gzipped. Vite reports a minified-JS chunk size advisory |
+| Production Playwright | Three cases defined. The sandbox denied binding 127.0.0.1:4173 before startup |
+| Visual and hardware testing | All 20 supplied reference images inspected. Rendered appearance, console health, physical touch ergonomics, pacing and FPS await browser testing |
 
-Run npm run build and npm run test:browser outside the managed sandbox. Inspect the full first rotation on desktop, including runway turns, gate passenger movement and the new terminal wing. On a phone, check HUD readability, touch selection and pinch zoom. Record hardware, resolution and frame times before claiming a performance target.
+Run npm run build and npm run test:browser on a browser-capable machine. Check both shuttles at the stands, compare actual flight receipts after opening a café, move a facility on a phone and reopen a saved airport mid-flight.

@@ -1,0 +1,134 @@
+import {availableBays,catalog,claim,expand,GATE_COST,goals,moveRoom,openGate,PIER_COST,place,remove,roomCount,type Facility} from '../simulation/concourse'
+import {progress,settlement,type Airport} from '../simulation/airport'
+import {icon} from './icons'
+const money=(v:number)=>'$'+v.toLocaleString('en-US')
+const get=(id:string)=>document.getElementById(id)!
+const btn=(id:string)=>get(id) as HTMLButtonElement
+const palette:Record<Facility,string>={kiosk:'#489d9e',baggage:'#6e899a',cafe:'#d88456',lounge:'#8ea365'}
+const kinds=Object.keys(catalog) as Facility[]
+function furnishings(ctx:CanvasRenderingContext2D,kind:Facility){
+  function rect(color:string,x:number,y:number,w:number,h:number){
+    ctx.fillStyle=color;ctx.fillRect(x,y,w,h)
+  }
+  function disc(color:string,x:number,y:number,r:number){
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()
+  }
+  if(kind==='kiosk'){
+    for(const x of [-24,0,24]){
+      rect('#407e7e',x-8,-13,16,23);rect('#f6f1d7',x-8,-15,16,18);rect('#254851',x-5,-12,10,6);rect('#88d2c3',x-4,-11,7,3)
+      rect('#e4bd68',x-6,16,12,2)
+    }
+  }else if(kind==='baggage'){
+    ctx.fillStyle='#4d6470';ctx.beginPath();ctx.roundRect(-33,-14,66,29,13);ctx.fill()
+    rect('#a1afae',-20,-7,40,14)
+    for(let i=-24;i<=24;i+=6){rect('#81959b',i,-13,2,5);rect('#81959b',i,9,2,5)}
+    rect('#cb794e',-15,5,10,9);rect('#ddbd76',9,-14,9,7)
+  }else if(kind==='cafe'){
+    rect('#a76345',-32,-14,64,19)
+    for(let i=0;i<8;i++)rect(i%2?'#fff3d4':'#d97850',-32+i*8,-17,8,14)
+    for(const x of [-21,7,26]){disc('#96634b',x,17,7);disc('#e7b780',x,15,7);disc('#fff1d2',x-1,14,2)}
+  }else{
+    for(const x of [-19,17])for(const y of [-13,8]){rect('#425f56',x-10,y,19,11);rect('#99b280',x-10,y-2,19,8)}
+    disc('#f0e4c0',0,2,6);disc('#719674',0,1,4)
+  }
+}
+function roomArt(kind:Facility,turn:number){
+  const canvas=document.createElement('canvas');canvas.width=148;canvas.height=88
+  const ctx=canvas.getContext('2d')!;ctx.translate(74,44);ctx.scale(turn%2?1.18:1.65,turn%2?1.18:1.65)
+  ctx.rotate(turn*Math.PI/2);furnishings(ctx,kind);return canvas
+}
+export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:()=>void){
+  const panel=get('planner') as HTMLDialogElement,board=get('bays'),options=get('catalog')
+  let slot=0,kind:Facility='kiosk',turn=0,demolish=false,moving=false,previous=''
+  const cells:HTMLButtonElement[]=[]
+  for(let i=0;i<8;i++){
+    const cell=document.createElement('button');cell.className='bay';cell.style.gridRow=i%2?'3':'1';cell.style.gridColumn=String(1+Math.floor(i/2))
+    cell.onclick=()=>{
+      if(moving){
+        if(!moveRoom(s,slot,i)){get('buildResult').textContent='Choose an empty unlocked bay.';return}
+        moving=false;slot=i;finish(true,'Facility moved');return
+      }
+      slot=i;turn=0;demolish=false;refresh(true)
+    }
+    board.append(cell);cells.push(cell)
+  }
+  const cards=kinds.map(k=>{
+    const b=document.createElement('button');b.className='planCard';b.style.setProperty('--swatch',palette[k]);b.append(roomArt(k,0))
+    const label=document.createElement('span');label.innerHTML='<b>'+catalog[k].name+'</b><small>'+catalog[k].effect+'</small><strong>'+money(catalog[k].cost)+'</strong>';b.append(label)
+    b.onclick=()=>{kind=k;demolish=false;refresh(true)};options.append(b);return b
+  })
+  function refresh(force=false){
+    const goal=goals[s.grants],goalCount=goal?Math.min(goal.target,goal.value(s)):0
+    get('objective').textContent=goal?goal.title+' · '+goalCount+'/'+goal.target:'Seabrook expansion complete'
+    btn('bonus').hidden=!goal||goalCount<goal.target
+    if(goal)btn('bonus').textContent='Claim '+money(goal.reward)
+    if(!panel.open)return
+    get('planCash').textContent=money(s.cash)
+    const key=JSON.stringify([s.rooms,s.cash,s.flights,s.pier,s.secondGate,slot,kind,turn,demolish])
+    if(force||previous!==key){
+      previous=key
+      const room=s.rooms[slot],free=availableBays(s)
+      cells.forEach((b,i)=>{
+        const current=s.rooms[i],locked=i>=free,bayName='Bay '+String(i+1).padStart(2,'0')
+        b.disabled=locked;b.classList.toggle('selected',i===slot);b.classList.toggle('leased',!!current)
+        b.replaceChildren()
+        const cap=document.createElement('small');cap.textContent=bayName.toUpperCase();b.append(cap)
+        const art=current?roomArt(current.kind,current.turn):(!locked&&i===slot?roomArt(kind,turn):undefined)
+        if(art){if(!current)art.className='ghost';b.append(art)}
+        const title=document.createElement('span');title.textContent=locked?'Future pier':current?catalog[current.kind].name:i===slot?'Preview':'＋';b.append(title)
+        b.setAttribute('aria-label',bayName+' '+(current?catalog[current.kind].name:locked?'locked':'available'))
+        b.setAttribute('aria-pressed',String(i===slot))
+      })
+      cards.forEach((b,i)=>{b.disabled=!!room;b.setAttribute('aria-pressed',String(kinds[i]===kind&&!room))})
+      get('bayTitle').textContent='Bay '+String(slot+1).padStart(2,'0')+' · '+(room?catalog[room.kind].name:catalog[kind].name)
+      get('bayEffect').textContent=room?catalog[room.kind].effect:catalog[kind].effect+' from the next eligible operation'
+      btn('moveBay').hidden=!room
+      btn('moveBay').textContent=moving?'Cancel move':'Move'
+      btn('turn').disabled=moving
+      const build=btn('construct');build.disabled=!room&&s.cash<catalog[kind].cost
+      build.textContent=room?(demolish?'Confirm removal':'Remove · +'+money(catalog[room.kind].cost/2)):'Build · '+money(catalog[kind].cost)
+      const gate=btn('gate');gate.disabled=s.secondGate||s.flights<1||s.cash<GATE_COST
+      gate.textContent=s.secondGate?'B2 operational':s.flights<1?'After first flight':'Open B2 · '+money(GATE_COST)
+      const pier=btn('pier');pier.disabled=s.pier||roomCount(s)<2||s.cash<PIER_COST
+      pier.textContent=s.pier?'Pier open':roomCount(s)<2?'Fit out two bays':'Extend · '+money(PIER_COST)
+    }
+    get('flightValue').textContent=money(settlement(s))+' / flight'
+    const f=s.phase==='BOARDING'||s.phase==='DISEMBARKING'?s:s.secondGate?s.secondary:s
+    const boarding=f.phase==='BOARDING',arriving=f.phase==='DISEMBARKING'
+    const waiting=boarding||arriving?Math.ceil(24*(1-progress(s,0,f))):0
+    get('queueLabel').textContent=boarding||arriving?(boarding?'Boarding':'Baggage claim')+' · '+waiting+' waiting':'Walkway open'
+    const people=get('walkers').children
+    for(let i=0;i<people.length;i++){
+      const person=people[i] as HTMLElement;person.hidden=i>=Math.ceil(waiting/2)
+      const p=progress(s,0,f)
+      person.style.left=(boarding?78-i*3-p*6:20+i*3+p*6)+'%'
+    }
+  }
+  function finish(ok:boolean,message:string){
+    if(ok){get('buildResult').textContent=message;changed(message)}
+    refresh(true)
+  }
+  btn('moveBay').onclick=()=>{moving=!moving;demolish=false;get('buildResult').textContent=moving?'Select an empty bay to move here.':'';refresh(true)}
+  btn('turn').onclick=()=>{
+    const room=s.rooms[slot]
+    if(room){room.turn=(room.turn+1)%4;finish(true,'Facility rotated')}
+    else{turn=(turn+1)%4;refresh(true)}
+  }
+  btn('construct').onclick=()=>{
+    moving=false
+    if(s.rooms[slot]){
+      if(!demolish){demolish=true;refresh(true);return}
+      demolish=false;finish(remove(s,slot),'Bay cleared · 50% refunded')
+    }else finish(place(s,slot,kind,turn),catalog[kind].name+' open in bay '+(slot+1))
+  }
+  btn('gate').onclick=()=>finish(openGate(s),'Gate B2 open · Lakeside shuttle scheduled')
+  btn('pier').onclick=()=>finish(expand(s),'East pier open · Four new bays')
+  btn('bonus').onclick=()=>{const reward=goals[s.grants]?.reward;if(claim(s)){changed('Development grant · +'+money(reward));refresh(true)}}
+  btn('buildMenu').onclick=()=>{moving=false;demolish=false;panel.showModal();get('buildResult').textContent='';refresh(true)}
+  btn('inspect').onclick=()=>{panel.close();focus()}
+  btn('closePlanner').onclick=()=>panel.close()
+  get('walkers').innerHTML=Array.from({length:12},(_,i)=>'<i hidden style="--coat:'+['#bd7458','#638984','#bd964d'][i%3]+'"></i>').join('')
+  btn('closePlanner').innerHTML=icon('close')
+  function selectBay(i:number){slot=i;turn=0;moving=false;demolish=false;panel.showModal();get('buildResult').textContent='';refresh(true)}
+  return {refresh,selectBay}
+}

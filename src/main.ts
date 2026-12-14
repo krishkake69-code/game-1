@@ -1,7 +1,9 @@
 import './style.css'
+import {roomCount} from './simulation/concourse'
+import {setupPlanner} from './ui/planner'
 import {createWorld} from './rendering/world'
 import {load,save} from './platform/save'
-import {TICK,PAYOUT,UPGRADE,phases,progress,tick,upgrade,passengers,type Phase} from './simulation/airport'
+import {TICK,UPGRADE,phases,progress,tick,upgrade,passengers,type Phase} from './simulation/airport'
 import {icon} from './ui/icons'
 
 const el=(id:string)=>document.getElementById(id)!
@@ -13,18 +15,26 @@ const s=load(),panel=el('panel') as HTMLDialogElement
 let noticeTimer=0
 function notify(message:string){el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
 function persist(){if(!save(s))notify('Storage unavailable. Progress is held in this tab.')}
-let displayedOutbound:boolean | undefined
+let focusConcourse=()=>{}
+const planner=setupPlanner(s,message=>{persist();update();notify(message)},()=>focusConcourse())
+let alternate=false,displayedLeg=''
+button('switchFlight').onclick=()=>{alternate=!alternate;update()}
 function update() {
   el('cash').textContent=money(s.cash);el('flights').textContent=String(s.flights);el('passengers').textContent=String(passengers(s))
   el('level').textContent='LV. '+s.level
-  el('phase').textContent=labels[s.phase];el('bar').style.width=100*(phases.indexOf(s.phase)+progress(s))/phases.length+'%'
-  const outbound=phases.indexOf(s.phase)>=phases.indexOf('BOARDING')
-  if(outbound!==displayedOutbound){
-    document.querySelector('.route')!.innerHTML=(outbound?'Seabrook':'Greenfield')+' <i>'+icon('plane')+'</i> '+(outbound?'Greenfield':'Seabrook')
-    displayedOutbound=outbound
+  const current=alternate?s.secondary:s
+  el('phase').textContent=labels[current.phase];el('bar').style.width=100*(phases.indexOf(current.phase)+progress(s,0,current))/phases.length+'%'
+  const outbound=phases.indexOf(current.phase)>=phases.indexOf('BOARDING'),destination=alternate?'Lakeside':'Greenfield'
+  const leg=destination+outbound
+  if(leg!==displayedLeg){
+    document.querySelector('.route')!.innerHTML=(outbound?'Seabrook':destination)+' <i>'+icon('plane')+'</i> '+(outbound?destination:'Seabrook')
+    document.querySelector('.code')!.textContent=alternate?'SB 202':'SB 101';displayedLeg=leg
   }
-  el('offer').textContent=s.level===1?'Add a second processing lane to board and unload each flight in half the time.':'Both processing lanes are open. Your expanded hall handles four passengers per second.'
-  el('capacity').textContent=s.level===1?'2 → 4 pax/sec':'4 pax/sec'
+  button('switchFlight').disabled=!s.secondGate;button('switchFlight').textContent=(alternate?'GATE B2':'GATE A1')+(s.secondGate?' ⇄':'')
+  planner.refresh()
+  el('offer').textContent=s.level===1?'Extend the passenger hall to add one permanent lane for arrivals and one for boarding.':'Both permanent lanes are open. Fit out concourse bays to add specialist capacity.'
+  const arrivals=2*(s.level+roomCount(s,'baggage')),boarding=2*(s.level+roomCount(s,'kiosk'))
+  el('capacity').textContent=arrivals+' arriving / '+boarding+' boarding per sec'
   button('buy').disabled=s.level===2||s.cash<UPGRADE
   el('buy').textContent=s.level===2?'Terminal fully upgraded':'Expand terminal · '+money(UPGRADE)
 }
@@ -32,7 +42,8 @@ function openPanel(){update();if(!panel.open)panel.showModal()}
 button('details').onclick=openPanel;button('close').onclick=()=>panel.close()
 button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notify('Passenger hall expanded · Capacity doubled')}}
 function start(){
-  const world=createWorld(el('world') as HTMLCanvasElement,openPanel)
+  const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay)
+  focusConcourse=world.focusConcourse
   let paused=false,speed=1,last=performance.now(),acc=0,frames=0,raf=0
   button('pause').onclick=()=>{
     paused=!paused;const btn=button('pause')
@@ -47,8 +58,8 @@ function start(){
     if(!paused)acc+=delta*speed
     let changed=false
     while(acc>=TICK){
-      const before=s.flights;tick(s);acc-=TICK;frames++;changed=true
-      if(s.flights!==before){persist();notify('Flight complete · +'+money(PAYOUT))}
+      const before=s.flights,previousCash=s.cash;tick(s);acc-=TICK;frames++;changed=true
+      if(s.flights!==before){persist();notify('Flight complete · +'+money(s.cash-previousCash))}
       else if(frames%50===0)persist()
     }
     if(changed)update()

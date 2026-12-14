@@ -8,3 +8,5 @@
 | Three.js and OrbitControls | MIT, copyright 2010–2024 three.js authors. Distribution notice in public/THREE-LICENSE.txt |
 
 The production bundle loads all resources locally. The existing desktop screenshots are outside the game and its distribution.
+
+Version 0.2 adds original Canvas furniture illustrations, procedural gate and concourse geometry, terminal furnishings and a blue fictional shuttle livery. No reference screenshot is embedded in the game.

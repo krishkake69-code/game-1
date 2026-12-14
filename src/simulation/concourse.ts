@@ -1,0 +1,48 @@
+export const catalog = {
+  kiosk: {name:'Check-in desks',cost:1600,effect:'+1 boarding lane',mark:'CI'},
+  baggage: {name:'Baggage claim',cost:1900,effect:'+1 arrivals lane',mark:'BG'},
+  cafe: {name:'Harbor café',cost:2400,effect:'+$320 per flight',mark:'CF'},
+  lounge: {name:'Window lounge',cost:3000,effect:'+$440 per flight',mark:'LG'}
+} as const
+export type Facility=keyof typeof catalog
+export interface Room {kind:Facility;turn:number}
+export interface Layout {
+  cash:number; flights:number; rooms:(Room|null)[]; pier:boolean; secondGate:boolean; grants:number
+}
+export const GATE_COST=6600, PIER_COST=4800
+export function roomCount(s:Layout,kind?:Facility){return s.rooms.filter(r=>r && (!kind || r.kind===kind)).length}
+export function availableBays(s:Layout){return s.pier?8:4}
+export function place(s:Layout,slot:number,kind:Facility,turn:number){
+  if(!Number.isInteger(slot)||slot<0||slot>=availableBays(s)||s.rooms[slot]||!Object.hasOwn(catalog,kind)||
+    !Number.isInteger(turn)||turn<0||turn>3||s.cash<catalog[kind].cost)return false
+  s.rooms[slot]={kind,turn};s.cash-=catalog[kind].cost;return true
+}
+export function moveRoom(s:Layout,from:number,to:number){
+  const room=s.rooms[from]
+  if(!room||!Number.isInteger(to)||to<0||to>=availableBays(s)||s.rooms[to])return false
+  s.rooms[to]=room;s.rooms[from]=null;return true
+}
+export function remove(s:Layout,slot:number){
+  const room=s.rooms[slot];if(!room)return false
+  s.cash+=Math.floor(catalog[room.kind].cost/2);s.rooms[slot]=null;return true
+}
+export function expand(s:Layout){
+  if(s.pier||roomCount(s)<2||s.cash<PIER_COST)return false
+  s.cash-=PIER_COST;s.pier=true;return true
+}
+export function openGate(s:Layout){
+  if(s.secondGate||s.flights<1||s.cash<GATE_COST)return false
+  s.cash-=GATE_COST;s.secondGate=true;return true
+}
+export const goals=[
+  {title:'Fit out your first bay',target:1,reward:600,value:(s:Layout)=>roomCount(s)},
+  {title:'Complete two flights',target:2,reward:1400,value:(s:Layout)=>s.flights},
+  {title:'Open Gate B2',target:1,reward:1800,value:(s:Layout)=>Number(s.secondGate)},
+  {title:'Extend the concourse',target:1,reward:2000,value:(s:Layout)=>Number(s.pier)},
+  {title:'Operate six passenger facilities',target:6,reward:3200,value:(s:Layout)=>roomCount(s)}
+]
+export function claim(s:Layout){
+  const goal=goals[s.grants]
+  if(!goal||goal.value(s)<goal.target)return false
+  s.grants++;s.cash+=goal.reward;return true
+}

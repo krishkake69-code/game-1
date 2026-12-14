@@ -1,7 +1,7 @@
-import {initial,valid,type Airport} from '../simulation/airport'
+import {initial,restore,type Airport} from '../simulation/airport'
 export const KEY='airport-billionaire.v1'
 export function load(): Airport {
-  try { const s:unknown=JSON.parse(localStorage.getItem(KEY)??'null'); if(valid(s)) return s } catch { /* Storage may be unavailable. */ }
+  try { const s:unknown=JSON.parse(localStorage.getItem(KEY)??'null'); return restore(s) } catch { /* Storage may be unavailable. */ }
   return initial()
 }
 export function save(state:Airport) {

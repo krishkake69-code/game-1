@@ -5,3 +5,9 @@ Build. Fly. Expand. The player inherits a regional airport with $10,000, a termi
 In the first slice, observe the arrival, follow the gate turnaround, receive flight revenue and reinvest in a permanent terminal extension. The flight card shows the active leg and phase. The passenger counter records processed arrivals. Aircraft scheduling and payouts are automatic. The management decision is when to spend starting capital on throughput.
 
 The full game grows from a regional field into a global hub through construction, fleet expansion, route economics, staff, reputation and missions. Future milestones are ordered in TASKS.md. Use fictional destinations and liveries, avoid forced login and preserve an enjoyable standalone economy.
+
+## Version 0.2 · Concourse works
+
+The 20 visual references informed three decisions. The cutaway halls and check-in queues became a playable bay planner. Repeated apron stands became two scheduled Greenfield and Lakeside services sharing one runway. The modular growth and service catalogs became a pier extension and four facility types. Original models and illustrated furniture show the same configuration in the planning view and on the island.
+
+Choose between faster turnaround and higher revenue per departure. Rotate, build, relocate or remove facilities. Claim the current development grant, fund a second shuttle and develop the waterfront. Players can pause or leave at any point and resume their current rotation.

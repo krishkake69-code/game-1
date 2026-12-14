@@ -36,9 +36,9 @@ export function airfield() {
   }
   for(let i=0;i<55;i++) {
     const x=random()*48-24,z=-17-random()*1.6
-    tree(x,z,.7+random()*.8)
+    if(Math.abs(x+4)>2)tree(x,z,.7+random()*.8)
   }
-  for(let i=0;i<24;i++) tree(-23-random()*7,-2-random()*9,.65+random()*.7)
+  for(let i=0;i<24;i++) tree(-26-random()*4,-2-random()*9,.65+random()*.7)
   for(let i=0;i<14;i++) tree(24+random()*4,-4-random()*8,.6+random()*.85)
   // Short coastal runway, shoulders, edge lamps and painted thresholds.
   k.box('#b5b5a0',0,.035,5,62,.07,5.9)

@@ -1,13 +1,13 @@
 # Project progress
 
-**Current milestone:** M1 playable airport vertical slice. Implemented, with browser acceptance pending.
+**Current version:** 0.2.0, Concourse works. The Milestone 2 construction and two-gate management loop is implemented. Browser acceptance remains open.
 
-**Complete:** Vite, strict TypeScript, local Three.js WebGL 2 renderer, procedural coastal airport, one route and gate, all eleven aircraft phases, animated grouped passengers, processing, automatic flight settlement, cash and traffic HUD, one visible terminal expansion, pause/speed controls, camera pan/zoom/rotation/reset, touch controls, local saves and the project documentation.
+**Playable systems:** Original airport and terminal upgrade, selectable and rotatable service bays, free relocation, demolition refunds, check-in desks, baggage belts, cafés, lounges, a four-bay pier expansion, five development grants and a purchasable second shuttle. The planner and 3D furniture share one layout. Players can inspect bays from the airfield, see passenger queues and switch flight cards while both planes operate automatically.
 
-**Decisions:** Model one scheduled aircraft and one aggregate settlement. Keep simulation at 100 ms and use interpolation for visuals. Persist phase work so reloads resume the current rotation. Group passengers visually and share primitive geometry through instancing. Use a portable milestone-1.bundle checkpoint because the managed workspace denies creation of .git.
+**Decisions:** Reserve the pedestrian aisle by construction. Each plane has a dedicated gate and exclusive runway/taxi movement. Search the fixed taxi graph at startup and reuse its splines. Saves stay on the original localStorage key and migrate to schema v2. The twenty screenshots are visual references only.
 
-**Verification:** Six Vitest cases passed, strict type checking passed and the relative-path production build succeeded. Playwright could not start its server or launch Chromium in this sandbox. See TEST_REPORT.md.
+**Tests:** 14 Vitest cases passed, including legacy save migration, construction, relocation, service capacity, payouts, grant progression, graph traversal and a 30,000-tick runway contention test. Strict type checking and Vite production build passed. Playwright server startup was blocked by the sandbox. See TEST_REPORT.md.
 
-**Known limitations:** Runtime console, appearance, motion, physical touch usability and FPS remain unverified. The single-aircraft slice uses fixed paths and one reusable gate. The basic save records active play only. No confirmed gameplay bug remains from the unit suite.
+**Known limitations:** Development is limited to the designated concourse, eight bays and two scheduled shuttles. Runtime appearance, touch usability, console health and FPS need browser verification. No blocking simulation bug is known from the test suite.
 
-**Exact next task:** Run npm run build and npm run test:browser in a browser-capable environment. Visually inspect landing, passenger processing, departure and terminal expansion, then record results. M2 begins with grid occupancy and transactional placement validation.
+**Exact next task:** Run the three production browser smoke tests. Play a new airport through the first grant, second gate and pier on desktop and phone, then record pacing and legibility before starting Milestone 3 route economics and fleet choices.
