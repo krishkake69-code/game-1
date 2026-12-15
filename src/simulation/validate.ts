@@ -18,7 +18,7 @@ export function validAirline(s:Airport){
       !Number.isSafeInteger(a.profit)||!staff(a.crew)||typeof a.grounded!=='boolean'||![1,2].includes(a.interval))return false
     ids.add(a.id)
     if(a.gate!==null){
-      if(!gateIds.includes(a.gate)||gates.has(a.gate)||gateGrade(s,a.gate)<models[a.model].grade)return false
+      if(!gateIds.includes(a.gate)||gates.has(a.gate)||(s.infrastructure.runway??3)<models[a.model].grade||gateGrade(s,a.gate)<models[a.model].grade)return false
       gates.add(a.gate)
     }else if(!a.grounded)return false
   }

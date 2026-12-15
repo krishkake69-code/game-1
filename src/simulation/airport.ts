@@ -1,6 +1,6 @@
 import {dispatchEvent,opportunities,eventWindow,type Offer} from './events'
 import {validOffline,type Offline} from './offline'
-import {built,clock,foundation,gateForClock,gateIds,type Gate,type Infrastructure} from './infrastructure'
+import {built,clock,runwayLevel,foundation,gateForClock,gateIds,type Gate,type Infrastructure} from './infrastructure'
 import {airline,atGate,commission,logCash,manifest,quote,routes,settle,serviceHangar,type Airline,type Tail} from './fleet'
 import {validAirline} from './validate'
 import {catalog,goals,roomCount,type Layout} from './concourse'
@@ -67,6 +67,7 @@ function advance(s:Airport,g:Gate){
   if(f.ticks<limit)return
   // Hold at the stand or off-map until the entire movement area is clear.
   if(f.phase==='BOARDING'||f.phase==='DEPARTED'){
+    if(s.infrastructure.runwayOrder){f.ticks=limit-1;return}
     for(const id of gateIds){
       if(id!==g&&built(s,id)&&onMovementArea(clock(s,id))){f.ticks=limit-1;return}
     }
@@ -80,6 +81,9 @@ export function boostGate(s:Airport,g:Gate){return boostTurnaround(s,g,duration)
 export function performOp(s:Airport,g:Gate,kind:OpKind){return runOperation(s,g,kind,duration)}
 export function tick(s:Airport){
   s.elapsed++;serviceHangar(s)
+  if(s.infrastructure.runwayOrder&&!gateIds.some(g=>built(s,g)&&onMovementArea(clock(s,g)))){
+    s.infrastructure.runway=s.infrastructure.runwayOrder;delete s.infrastructure.runwayOrder
+  }
   const start=gateIds.indexOf(s.infrastructure.next)
   for(let i=0;i<gateIds.length;i++){
     const g=gateIds[(start+i)%gateIds.length]
@@ -118,6 +122,8 @@ export function valid(value:unknown):value is Airport {
   if(s.offer!==undefined&&(!s.offer||!Object.hasOwn(opportunities,s.offer.kind)||!Number.isSafeInteger(s.offer.window)||s.offer.window<0||s.offer.window>eventWindow(s)))return false
   const infra=s.infrastructure
   if((s.offline!==undefined&&!validOffline(s.offline))||s.version!==6||!validOnboarding(s.onboarding)||!validOperations(s.operations)||!validMissions(s.missions)||!infra||typeof infra.east!=='boolean'||!gateIds.includes(infra.next)||!infra.stands||typeof infra.stands!=='object'||Array.isArray(infra.stands))return false
+  if(infra.runway!==undefined&&![1,2,3].includes(infra.runway))return false
+  if(infra.runwayOrder!==undefined&&(![2,3].includes(infra.runwayOrder)||infra.runwayOrder!==(infra.runway??1)+1))return false
   if(!Object.keys(infra.stands).every(k=>(k==='A2'||k==='A3')&&infra.east))return false
   if(infra.east&&(!s.secondGate||s.level!==2))return false
   return validBase(s)&&validAirline(s)&&validFlight(s,aircraftFor(s,s))&&validFlight(s.secondary,aircraftFor(s,s.secondary))&&typeof s.secondGate==='boolean'&&
@@ -139,7 +145,7 @@ export function decode(value:unknown):Airport|null{
     const recovered={...value};delete recovered.offline
     return decode(recovered)
   }
-  if(valid(value))return value
+  if(valid(value)){value.infrastructure.runway??=runwayLevel(value);return value}
   if(value&&typeof value==='object'&&'version' in value&&(value.version===4||value.version===5)){
     return withOnboarding(value as Record<string,unknown>)
   }

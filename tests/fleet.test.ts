@@ -1,3 +1,4 @@
+import {orderRunway,runwayLevel} from '../src/simulation/infrastructure'
 import {describe,it,expect} from 'vitest'
 import {initial,restore,tick,valid} from '../src/simulation/airport'
 import {openGate} from '../src/simulation/concourse'
@@ -103,6 +104,7 @@ describe('deterministic progression playthrough',()=>{
       if(stage===ladder.length){if(s.fleet.find(a=>a.id===deploy)!.flights>=4)break;continue}
       const [m,r]=ladder[stage]
       if(!s.unlocked.includes(r)){unlock(s,r);continue}
+      if(runwayLevel(s)<models[m].grade){orderRunway(s,models[m].grade);continue}
       const plane=s.fleet.find(a=>a.model===m)
       if(!plane){purchase(s,m,s.nextId);continue}
       const old=atGate(s,'B2')

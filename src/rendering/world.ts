@@ -1,3 +1,4 @@
+import {runways,type RunwayLevel} from '../config/runway'
 import {built,clock,gateIds,stands,type Gate,type ExpansionGate} from '../simulation/infrastructure'
 import {eastApron} from './eastApron'
 import {portraits} from './portraits'
@@ -30,12 +31,16 @@ const westTracks:Partial<Record<Phase,Point[]>>={
 function splines(routes:typeof tracks){
   return new Map<string,T.Curve<T.Vector3>>(Object.entries(routes).map(([phase,points])=>[phase,new T.CatmullRomCurve3(points!.map(p=>new T.Vector3(...p)),false,'centripetal')]))
 }
-export function movementPaths(id:Gate,extensions:readonly ExpansionGate[]=[]){
-  if(id==='A1')return splines(tracks)
-  if(id==='B2')return splines(westTracks)
+export function movementPaths(id:Gate,extensions:readonly ExpansionGate[]=[],level:RunwayLevel=1){
+  const base=id==='B2'?westTracks:tracks,shift=(id==='B2'?1:-1)*runways[level].extension
+  const revised={...base}
+  for(const phase of ['APPROACH','LANDING','TAKEOFF'] as const){
+    revised[phase]=base[phase]!.map(([x,y,z],i,all):Point=>[x+shift*(phase==='LANDING'?1-i:phase==='TAKEOFF'?i/(all.length-1):1),y,z])
+  }
+  if(id==='A1'||id==='B2')return splines(revised)
   const gate=stands[id]
   const inbound=taxiRoute(gate.runway,id,extensions),outbound=taxiRoute(gate.push,gate.runway,extensions)
-  const paths=splines({...tracks,TAXI_TO_GATE:inbound,TAXI_TO_RUNWAY:outbound,PUSHBACK:[[gate.x,.16,gate.z],outbound[0]]})
+  const paths=splines({...revised,TAXI_TO_GATE:inbound,TAXI_TO_RUNWAY:outbound,PUSHBACK:[[gate.x,.16,gate.z],outbound[0]]})
   // Limit corner rounding to the painted lane, including on long straight sections.
   for(const [phase,points] of [['TAXI_TO_GATE',inbound],['TAXI_TO_RUNWAY',outbound]] as const){
     const curve=new T.CurvePath<T.Vector3>(),v=points.map(p=>new T.Vector3(...p))
@@ -62,10 +67,11 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   const sun=new T.DirectionalLight('#fff1d2',2.15);sun.position.set(-35,55,25);sun.castShadow=true
   Object.assign(sun.shadow.camera,{left:-47,right:47,top:43,bottom:-43,far:140});sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.035;sun.shadow.bias=-.0002;scene.add(sun)
-  const {group,annex,verge}=airfield();scene.add(group)
+  const {group,annex,verge,extendRunway}=airfield();scene.add(group)
   const hall=concourse();scene.add(hall.group)
   const district=eastApron();scene.add(district.group)
   const aircraftViews=new Map<Gate,{plane:T.Group;model:Model;topology:number;paths:ReturnType<typeof movementPaths>}>()
+  let runwayEnd=31
   let ownsEast=false,previewEast=false
   // Pooled ground service vehicles (one per gate), driven by SERVICING/BOARDING phase.
   const truckBody=new T.InstancedMesh(new T.BoxGeometry(1.15,.52,.65),new T.MeshStandardMaterial({color:'#efbc57',roughness:.8}),gateIds.length)
@@ -139,7 +145,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     else if(floorHit){
       const id=gateIds.find(g=>Math.abs(hit.x-stands[g].x)<4.7&&Math.abs(hit.z-stands[g].z)<3.5)
       if(id)onSite('Gates',id)
-      else if(Math.abs(hit.z-5)<2.7&&Math.abs(hit.x)<31)onSite('Runways')
+      else if(Math.abs(hit.z-5)<2.7&&Math.abs(hit.x)<runwayEnd)onSite('Runways')
       else if(hit.x>30&&hit.x<64&&hit.z>=-24&&hit.z<2)onSite('Land')
     }
   })
@@ -163,7 +169,9 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       if(scene.fog instanceof T.FogExp2)scene.fog.color.setRGB(bgR,bgG,bgB,T.SRGBColorSpace)
     }
     annex.visible=s.level===2;pierOpen=s.pier;hall.sync(s,dt,reduced)
-    const topology=(s.infrastructure.stands.A2?1:0)+(s.infrastructure.stands.A3?2:0)
+    const level=s.infrastructure.runway??1
+    extendRunway(runways[level].extension);runwayEnd=31+runways[level].extension
+    const topology=level*4+(s.infrastructure.stands.A2?1:0)+(s.infrastructure.stands.A3?2:0)
     const peopleCap=opts?.maxPeople??maxPeople
     let visible=0,trucks=0
     function drawFlight(f:Flight,index:number){
@@ -175,11 +183,11 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       }
       if(!view||view.model!==tail.model){
         if(view){scene.remove(view.plane);disposeAircraft(view.plane)}
-        view={plane:aircraft([orange,'#599ec6','#699c74','#bf7357'][index%4],tail.model),model:tail.model,topology,paths:movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[])}
+        view={plane:aircraft([orange,'#599ec6','#699c74','#bf7357'][index%4],tail.model),model:tail.model,topology,paths:movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[],level)}
         aircraftViews.set(id,view);scene.add(view.plane)
       }
-      if(index>=2&&view.topology!==topology&&!onMovementArea(f)){
-        view.paths=movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[])
+      if(Math.floor(view.topology/4)!==level||(index>=2&&view.topology!==topology&&!onMovementArea(f))){
+        view.paths=movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[],level)
         view.topology=topology
       }
       const {plane}=view,p=progress(s,alpha,f),path=view.paths.get(f.phase)

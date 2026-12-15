@@ -1,15 +1,18 @@
+import {runways,type RunwayLevel} from '../config/runway'
 import type {Airport,Flight} from './airport'
-import {logCash} from './fleet'
+import {logCash,models} from './fleet'
 import {taxiRoute} from './taxiway'
 
 import {stands,gateIds,parcelCost,type Gate,type ExpansionGate} from '../config/airfield'
 export {stands,gateIds,parcelCost,type Gate,type ExpansionGate} from '../config/airfield'
 export interface Infrastructure{
+  runway?:RunwayLevel
+  runwayOrder?:RunwayLevel
   east:boolean
   stands:Partial<Record<ExpansionGate,Flight>>
   next:Gate
 }
-export function foundation():Infrastructure{return {east:false,stands:{},next:'A1'}}
+export function foundation():Infrastructure{return {runway:1,east:false,stands:{},next:'A1'}}
 export function built(s:Airport,g:Gate){
   if(g==='A1')return true
   if(g==='B2')return s.secondGate
@@ -36,4 +39,14 @@ export function construct(s:Airport,plot:'east'|ExpansionGate){
   logCash(s,'Build stand '+plot,-stand.cost)
   s.infrastructure.stands[plot]={phase:'DEPARTED',ticks:0}
   return true
+}
+
+export function runwayLevel(s:Airport):RunwayLevel{
+  // Older airports retain runway clearance for their existing assigned fleet.
+  return s.infrastructure.runway??Math.max(1,...s.fleet.filter(a=>a.gate).map(a=>models[a.model]?.grade??1)) as RunwayLevel
+}
+export function orderRunway(s:Airport,target:RunwayLevel){
+  if(!Object.hasOwn(runways,target)||target!==runwayLevel(s)+1||s.infrastructure.runwayOrder||s.cash<runways[target].price)return false
+  logCash(s,runways[target].name+' extension',-runways[target].price)
+  s.infrastructure.runwayOrder=target;return true
 }

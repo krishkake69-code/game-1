@@ -1,5 +1,5 @@
 import type {EventKind} from './events'
-import {built,clock,gateIds,stands,type Gate} from './infrastructure'
+import {built,clock,runwayLevel,gateIds,stands,type Gate} from './infrastructure'
 import type {Airport} from './airport'
 import {roomCount} from './concourse'
 import {recordContractFlight} from './missions'
@@ -102,7 +102,7 @@ export function dispatch(s:Airport,id:number,g:Gate|null,r:Route,interval:1|2=1)
   if(!a||a.shop||active(s,a)||!s.unlocked.includes(r)||!compatible(a.model,r)||![1,2].includes(interval))return false
   if(g!==null){
     const occupant=atGate(s,g)
-    if(!gateIds.includes(g)||gateGrade(s,g)<models[a.model].grade||(occupant&&occupant!==a))return false
+    if(!gateIds.includes(g)||runwayLevel(s)<models[a.model].grade||gateGrade(s,g)<models[a.model].grade||(occupant&&occupant!==a))return false
   }
   if(a.gate)clock(s,a.gate).ticks=0
   a.gate=g;a.route=r;a.grounded=!g;a.interval=interval

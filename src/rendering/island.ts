@@ -55,10 +55,12 @@ export function airfield() {
   }
   for(let x=-22;x<=22;x+=4) k.box(cream,x,.15,5,1.8,.025,.14)
   for(const sx of [-21,-17,17,21])for(const sz of [3.55,6.45])k.box(cream,sx,.15,sz,2.2,.02,.32)
+  const ends:T.Group[]=[]
   for(const sign of [-1,1]) {
-    for(let z=3.2;z<7;z+=.52) k.box(cream,sign*28.4,.16,z,2.6,.024,.24)
+    const end=new T.Group(),marks=new Kit()
+    for(let z=3.2;z<7;z+=.52) marks.box(cream,sign*28.4,.16,z,2.6,.024,.24)
     const number=lettering(sign===1?'27':'09','#fff6dc',2.55,1.75)
-    number.rotation.order='YXZ';number.rotation.y=sign*Math.PI/2;number.rotation.x=-Math.PI/2;number.position.set(sign*25.3,.16,5);group.add(number)
+    number.rotation.order='YXZ';number.rotation.y=sign*Math.PI/2;number.rotation.x=-Math.PI/2;number.position.set(sign*25.3,.16,5);end.add(number);end.add(marks.finish());ends.push(end);group.add(end)
   }
   k.box(taxi,16,.09,.5,3.8,.1,8);k.box(taxi,5,.09,-3.8,25.8,.1,4.85)
   k.box('#a3b0a9',-3,.065,-5,17,.09,7.4)
@@ -129,5 +131,22 @@ export function airfield() {
   extra.box(cream,1.6,2.4,-7.1,2.2,1.1,1.1);extra.box(glass,1.6,2.45,-6.52,1.8,.65,.1)
   const annex=extra.finish();group.add(annex)
   const verge=eastVerge.finish();group.add(verge)
-  return {group,annex,verge}
+  let length=0
+  function extendRunway(target:number){
+    if(target<=length)return
+    const paving=new Kit(),delta=target-length
+    for(const [i,sign] of [-1,1].entries()){
+      const x=sign*(30.8+length+delta/2)
+      paving.box('#b8a381',x,-.53,5,delta,1.1,6.5)
+      paving.box(asphalt,x,.09,5,delta,.09,5.5)
+      for(const z of [2.53,7.47]){
+        paving.box(cream,x,.15,z,delta,.018,.09)
+        for(let j=2;j<=delta;j+=3)paving.cyl('#fff1a0',sign*(30+length+j),.25,z,.12,.25,6)
+      }
+      for(let j=1;j<delta;j+=4)paving.box(cream,sign*(24+length+j),.15,5,1.8,.025,.14)
+      ends[i].position.x=sign*target
+    }
+    length=target;group.add(paving.finish())
+  }
+  return {group,annex,verge,extendRunway}
 }
