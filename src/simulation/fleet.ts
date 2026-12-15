@@ -1,3 +1,4 @@
+import {built,clock,gateIds,stands,type Gate} from './infrastructure'
 import type {Airport} from './airport'
 import {roomCount} from './concourse'
 
@@ -18,7 +19,8 @@ export const routes={
 } as const
 export type Model=keyof typeof models
 export type Route=keyof typeof routes
-export type Gate='A1'|'B2'
+export type {Gate} from './infrastructure'
+export {clock} from './infrastructure'
 export const roles={checkin:'Check-in agents',baggage:'Baggage handlers',engineer:'Maintenance engineers',ground:'Ground service crew'} as const
 export type Role=keyof typeof roles
 export type Staff=Record<Role,number>
@@ -44,12 +46,11 @@ export function airline():Airline{
 }
 export function atGate(s:Airport,g:Gate){for(const tail of s.fleet)if(tail.gate===g)return tail}
 export function gateGrade(s:Airport,g:Gate){
-  if(g==='B2'&&!s.secondGate)return 0
+  if(!built(s,g))return 0
   return s.level===2&&g==='B2'&&s.pier?3:s.level
 }
 export function compatible(m:Model,r:Route){return routes[r].km<=models[m].range&&models[m].seats<=2*routes[r].demand}
 export function manifest(a:Tail){return Math.min(models[a.model].seats,routes[a.route].demand)}
-export function clock(s:Airport,g:Gate){return g==='A1'?s:s.secondary}
 export function active(s:Airport,a:Tail){return a.gate!==null&&clock(s,a.gate).phase!=='DEPARTED'}
 export function logCash(s:Airport,label:string,amount:number,receipt?:Receipt){
   s.cash+=amount
@@ -62,7 +63,7 @@ export function quote(s:Airport,a:Tail):Receipt{
   const cafe=Math.floor(320*pax/24)*roomCount(s,'cafe'),lounge=Math.floor(440*pax/24)*roomCount(s,'lounge')
   const fuel=Math.ceil(route.km*model.burn/10),maintenance=model.upkeep+Math.floor((100-a.condition)*model.upkeep/100)
   const crew=a.crew,wages=96+35*(crew.checkin+crew.baggage+crew.engineer+crew.ground)
-  const operations=104+Math.max(0,pax-24)*2,fees=route.fee
+  const operations=104+(a.gate?stands[a.gate].overhead:0)+Math.max(0,pax-24)*2,fees=route.fee
   const revenue=tickets+service+commercial+cafe+lounge,expenses=fuel+maintenance+wages+operations+fees
   return {tail:a.id,route:a.route,pax,tickets,service,commercial,cafe,lounge,fuel,maintenance,wages,operations,fees,revenue,expenses,net:revenue-expenses}
 }
@@ -85,7 +86,7 @@ export function unlock(s:Airport,r:Route){
 }
 export function purchase(s:Airport,m:Model,expectedId:number){
   if(!Object.hasOwn(models,m)||s.nextId!==expectedId||s.fleet.length>=(s.secondGate?16:15)||s.cash<models[m].price||
-    Math.max(gateGrade(s,'A1'),gateGrade(s,'B2'))<models[m].grade)return false
+    !gateIds.some(g=>gateGrade(s,g)>=models[m].grade))return false
   const route=s.unlocked.find(r=>compatible(m,r));if(!route)return false
   s.fleet.push(newTail(s.nextId++,m,null,route));logCash(s,'Purchase · '+models[m].name,-models[m].price);return true
 }
@@ -94,7 +95,7 @@ export function dispatch(s:Airport,id:number,g:Gate|null,r:Route,interval:1|2=1)
   if(!a||a.shop||active(s,a)||!s.unlocked.includes(r)||!compatible(a.model,r)||![1,2].includes(interval))return false
   if(g!==null){
     const occupant=atGate(s,g)
-    if(!['A1','B2'].includes(g)||gateGrade(s,g)<models[a.model].grade||(occupant&&occupant!==a))return false
+    if(!gateIds.includes(g)||gateGrade(s,g)<models[a.model].grade||(occupant&&occupant!==a))return false
   }
   if(a.gate)clock(s,a.gate).ticks=0
   a.gate=g;a.route=r;a.grounded=!g;a.interval=interval

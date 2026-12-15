@@ -1,3 +1,4 @@
+import {built,clock,gateIds} from './infrastructure'
 import type {Airport} from './airport'
 import {compatible,gateGrade,models,roles,routes,type Staff,type Receipt} from './fleet'
 const nat=(v:number)=>Number.isSafeInteger(v)&&v>=0
@@ -17,12 +18,12 @@ export function validAirline(s:Airport){
       !Number.isSafeInteger(a.profit)||!staff(a.crew)||typeof a.grounded!=='boolean'||![1,2].includes(a.interval))return false
     ids.add(a.id)
     if(a.gate!==null){
-      if(!['A1','B2'].includes(a.gate)||gates.has(a.gate)||gateGrade(s,a.gate)<models[a.model].grade)return false
+      if(!gateIds.includes(a.gate)||gates.has(a.gate)||gateGrade(s,a.gate)<models[a.model].grade)return false
       gates.add(a.gate)
     }else if(!a.grounded)return false
   }
   const b=s.book
-  return ids.has(1)&&(gates.has('A1')||s.phase==='DEPARTED')&&(gates.has('B2')||s.secondary?.phase==='DEPARTED')&&
+  return ids.has(1)&&gateIds.every(g=>!built(s,g)||gates.has(g)||clock(s,g)?.phase==='DEPARTED')&&
     nat(b.revenue)&&nat(b.expenses)&&!!b.byRoute&&typeof b.byRoute==='object'&&!Array.isArray(b.byRoute)&&
     Object.entries(b.byRoute).every(([r,v])=>Object.hasOwn(routes,r)&&Number.isSafeInteger(v))&&
     Array.isArray(b.trend)&&b.trend.length<=12&&b.trend.every(point=>point&&Object.hasOwn(routes,point.route)&&Number.isSafeInteger(point.net))&&

@@ -32,7 +32,7 @@ describe('fleet ownership and accounting',()=>{
   })
   it('upgrades a v2 two-gate save without inventing historical profit',()=>{
     const old={version:2,level:2,cash:6170,flights:15,phase:'BOARDING',ticks:57,rooms:Array(8).fill(null),pier:true,secondGate:true,secondary:{phase:'LANDING',ticks:30},grants:2}
-    const s=restore(old);expect(s).toMatchObject({...old,version:3,delivered:360})
+    const s=restore(old);expect(s).toMatchObject({...old,version:4,delivered:360})
     expect(s.fleet.length).toBe(2);expect(s.book.revenue).toBe(0);expect(valid(s)).toBe(true)
     for(const bad of [null,{...s,fleet:[null]},{...s,book:{}},{...s,staff:{}},{...s,unlocked:[]}])expect(restore(bad)).toEqual(initial())
   })

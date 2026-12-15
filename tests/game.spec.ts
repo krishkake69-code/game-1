@@ -55,3 +55,28 @@ test('hires a crew member on a phone and shows the dispatch payroll',async({page
   await expect(page.locator('#officeContent')).toContainText('$131')
   await expect(page.locator('#officeCash')).toHaveText('$9,750')
 })
+
+import {initial,upgrade} from '../src/simulation/airport'
+import {openGate} from '../src/simulation/concourse'
+import {purchase} from '../src/simulation/fleet'
+import {KEY} from '../src/platform/save'
+test('reclaims land, opens A2, assigns a hangared aircraft and settles a new-gate flight on mobile',async({page})=>{
+  test.setTimeout(180000)
+  const seed=initial();seed.cash=100000;seed.flights=1;upgrade(seed);openGate(seed);purchase(seed,'falcon',seed.nextId)
+  await page.addInitScript(({key,state})=>{if(!localStorage.getItem(key))localStorage.setItem(key,state)},{key:KEY,state:JSON.stringify(seed)})
+  await page.setViewportSize({width:390,height:844});await page.goto('/')
+  await page.getByRole('button',{name:'Flight office'}).click();await page.getByRole('button',{name:'Expansion',exact:true}).click()
+  await page.getByRole('button',{name:'Reclaim · $12,000'}).click()
+  await page.getByRole('button',{name:'Cancel',exact:true}).click()
+  await expect(page.getByRole('button',{name:'Build A2'})).toBeDisabled()
+  for(const name of ['Reclaim · $12,000','Build A2 · $7,500']){
+    await page.getByRole('button',{name}).click();await page.getByRole('button',{name:'Confirm',exact:true}).click()
+  }
+  await page.getByRole('button',{name:'Fleet',exact:true}).click()
+  await page.getByRole('button',{name:'SB 003 · Coastal Falcon'}).click()
+  await page.locator('#assignGate').selectOption('A2');await page.getByRole('button',{name:'Apply schedule'}).click()
+  await page.reload();await page.locator('#speed').click()
+  await expect.poll(async()=>page.evaluate(key=>{
+    const s=JSON.parse(localStorage.getItem(key)!);return s.fleet.find((a:{gate:string})=>a.gate==='A2')?.flights??0
+  },KEY),{timeout:150000}).toBeGreaterThan(0)
+})

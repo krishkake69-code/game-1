@@ -19,16 +19,16 @@ function lettering(text:string,color:string,w:number,h:number) {
   return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}))
 }
 export function airfield() {
-  const group=new T.Group(), k=new Kit()
+  const group=new T.Group(), k=new Kit(), eastVerge=new Kit()
   island(group,1.13,-1.15,.13,'#80c8be');island(group,1.065,-1.07,.58,'#e6d4a9')
   island(group,1.015,-.52,.47,'#b8a381');island(group,1,-.08,.08,turf)
   let seed=431
   function random(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
-  function tree(x:number,z:number,s:number) {
-    k.cyl('#82694d',x,s*.47,z,.17*s,s*.94,6)
+  function tree(x:number,z:number,s:number,kit=k) {
+    kit.cyl('#82694d',x,s*.47,z,.17*s,s*.94,6)
     const c=['#397d62','#579065','#438467'][Math.floor(random()*3)]
-    k.cyl(c,x,s*1.47,z,s*.95,s*1.68,7,.05)
-    k.cyl(c,x,s*2.1,z,s*.69,s*1.38,7,.015)
+    kit.cyl(c,x,s*1.47,z,s*.95,s*1.68,7,.05)
+    kit.cyl(c,x,s*2.1,z,s*.69,s*1.38,7,.015)
   }
   for(let i=0;i<76;i++){
     const x=random()*58-29,z=random()*2.4+9.4
@@ -39,7 +39,7 @@ export function airfield() {
     if(Math.abs(x+4)>2)tree(x,z,.7+random()*.8)
   }
   for(let i=0;i<24;i++) tree(-26-random()*4,-2-random()*9,.65+random()*.7)
-  for(let i=0;i<14;i++) tree(24+random()*4,-4-random()*8,.6+random()*.85)
+  for(let i=0;i<14;i++) tree(24+random()*4,-4-random()*8,.6+random()*.85,eastVerge)
   // Short coastal runway, shoulders, edge lamps and painted thresholds.
   k.box('#b5b5a0',0,.035,5,62,.07,5.9)
   k.box(asphalt,0,.09,5,61.6,.09,5.5)
@@ -98,8 +98,8 @@ export function airfield() {
     for(const a of [-.49,.49])for(const b of [-.4,.4])k.oval(asphalt,x+a,.24,z+b,.42,.43,.15)
   }
   // A windsock, small marina and approach buoys anchor the shoreline.
-  k.cyl(cream,25,1.6,-1,.075,3.2)
-  for(let i=0;i<5;i++) k.box(i%2?cream:orange,25.2+i*.34,3.14-i*.065,-1,.38,.46-i*.055,.46-i*.055,0,-.16)
+  eastVerge.cyl(cream,25,1.6,-1,.075,3.2)
+  for(let i=0;i<5;i++) eastVerge.box(i%2?cream:orange,25.2+i*.34,3.14-i*.065,-1,.38,.46-i*.055,.46-i*.055,0,-.16)
   for(let i=0;i<16;i++) k.box('#bc9469',-31+i*.005,-.14,9.6+i*.34,1.8,.25,.3)
   for(const x of [-32,-30])for(const z of [11,14]) k.cyl('#735d4a',x,-.46,z,.13,1.43)
   for(const [x,z] of [[-27,20],[23,19],[39,2],[-42,-10]]) {
@@ -114,5 +114,6 @@ export function airfield() {
   const extra=new Kit()
   extra.box(cream,4.5,1.25,-9.9,3,2.5,4.4);extra.box(glass,4.5,1.3,-7.66,2.6,1.7,.11);extra.box(navy,4.5,2.6,-9.9,3.4,.3,4.8)
   const annex=extra.finish();group.add(annex)
-  return {group,annex}
+  const verge=eastVerge.finish();group.add(verge)
+  return {group,annex,verge}
 }

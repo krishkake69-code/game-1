@@ -1,6 +1,7 @@
 # Milestone queue
 
-1. M3B browser acceptance: build and run all five Playwright cases, inspect all five aircraft portraits and verify a B2 replacement, route change, receipt drill-down and repair on desktop and phone. Profile two active gates and record hardware, resolution and frame times.
-2. Playtest the Falcon and Skyline purchase timings, staff tradeoffs and route profitability with first-time players. See the repeatable simulated baseline in BALANCE.md.
-3. Remaining progression work: airport reputation, tiers and bounded offline earnings. M4 adds audio, tutorial, graphics controls and additional content.
-4. M5 release: verify current official SDK methods and launch requirements, add platform persistence and approved optional monetization, test and prepare submission assets.
+1. **3C P0 browser acceptance:** run npm run build and npm run test:browser on a host permitting loopback and Chromium. Inspect A2/A3 taxi clearance, camera framing, mobile construction and a four-aircraft save/reload.
+2. **3C P1:** add a purchasable second terminal and independent service queues, two more stands, additional land, safe runway upgrades and associated renderer/UI tests.
+3. **3C P2:** add reputation, tier qualifications, terminal staffing, facility upgrades, mission receipts and progression simulations.
+4. **3C P3:** introduce independent runway reservations, the third terminal, international services and cargo; stress-test twelve aircraft before tagging 0.4.0.
+5. Later milestones retain commercial polish, device profiling and CrazyGames release preparation.

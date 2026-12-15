@@ -1,3 +1,4 @@
+import {built,clock,gateIds,type Gate} from './simulation/infrastructure'
 import {atGate,models,routes,manifest} from './simulation/fleet'
 import './style.css'
 import {office} from './ui/office'
@@ -20,13 +21,13 @@ function persist(){if(!save(s))notify('Storage unavailable. Progress is held in 
 let focusConcourse=()=>{}
 const planner=setupPlanner(s,message=>{persist();update();notify(message)},()=>focusConcourse())
 let refreshOffice=()=>{}
-let alternate=false,displayedLeg=''
-button('switchFlight').onclick=()=>{alternate=!alternate;update()}
+let selectedGate:Gate='A1',displayedLeg=''
+button('switchFlight').onclick=()=>{const open=gateIds.filter(g=>built(s,g));selectedGate=open[(open.indexOf(selectedGate)+1)%open.length];update()}
 function update() {
   el('cash').textContent=money(s.cash);el('flights').textContent=String(s.flights);el('passengers').textContent=String(passengers(s))
   el('level').textContent='LV. '+s.level
-  const current=alternate?s.secondary:s
-  const tail=atGate(s,alternate?'B2':'A1')
+  const current=clock(s,selectedGate)
+  const tail=atGate(s,selectedGate)
   document.querySelector('.planeinfo')!.textContent=tail?models[tail.model].name+' · '+manifest(tail)+' passengers':'Assign an aircraft in Flight office'
   el('phase').textContent=!tail?'Stand available':current.phase==='DEPARTED'&&tail.shop?'Under maintenance':current.phase==='DEPARTED'&&tail.grounded?'Grounded':current.phase==='DEPARTED'&&s.suspended.includes(tail.route)?'Route suspended':labels[current.phase];el('bar').style.width=100*(phases.indexOf(current.phase)+progress(s,0,current))/phases.length+'%'
   const outbound=phases.indexOf(current.phase)>=phases.indexOf('BOARDING'),destination=tail?routes[tail.route].name:'Unassigned'
@@ -35,7 +36,7 @@ function update() {
     document.querySelector('.route')!.innerHTML=(outbound?'Seabrook':destination)+' <i>'+icon('plane')+'</i> '+(outbound?destination:'Seabrook')
     document.querySelector('.code')!.textContent=tail?'SB '+String(tail.id).padStart(3,'0'):'—';displayedLeg=leg
   }
-  button('switchFlight').disabled=!s.secondGate;button('switchFlight').textContent=(alternate?'GATE B2':'GATE A1')+(s.secondGate?' ⇄':'')
+  button('switchFlight').disabled=!s.secondGate;button('switchFlight').textContent=('GATE '+selectedGate)+(s.secondGate?' ⇄':'')
   planner.refresh();refreshOffice()
   el('offer').textContent=s.level===1?'Extend the passenger hall to add one permanent lane for arrivals and one for boarding.':'Both permanent lanes are open. Fit out concourse bays to add specialist capacity.'
   const arrivals=2*(s.level+roomCount(s,'baggage')+s.staff.baggage),boarding=2*(s.level+roomCount(s,'kiosk')+s.staff.checkin)
@@ -49,7 +50,7 @@ button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notif
 function start(){
   const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay)
   focusConcourse=world.focusConcourse
-  refreshOffice=office(s,message=>{persist();update();notify(message)},world.portrait)
+  refreshOffice=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast)
   let paused=false,speed=1,last=performance.now(),acc=0,frames=0,raf=0
   button('pause').onclick=()=>{
     paused=!paused;const btn=button('pause')

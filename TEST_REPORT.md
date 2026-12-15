@@ -18,3 +18,17 @@ Coverage includes purchases and sales, affordability, idempotent receipt posting
 **Rendering measurements.** Replacing high-polygon window details with instanced window panels reduced the largest tested airframe from 13,344 to 3,408 triangles. The maximum was two instanced geometry batches per aircraft before shadow passes. Real browser draw calls, frame times, GPU memory and desktop/mobile FPS remain unmeasured.
 
 **Browser acceptance.** Five smoke cases cover the original flight cycle and save, mobile terminal controls, construction and grants, buying/selling aircraft, and mobile staff hiring. Run the production suite and inspect a complete Falcon rotation, repair and receipt on a physical phone.
+
+## 3C P0 checkpoint · 2026-12-15
+
+| Check | Observed result |
+|---|---|
+| Baseline | Clean 0.3.0 checkout, 30/30 passed |
+| Unit suite | 37/37 passed. New coverage includes land/stand transactions, duplicate protection, locked paths, dispatch compatibility, malformed expansion saves, v3 migration, fair scheduling, geometry and sampled clearance |
+| Four-aircraft run | 216,000 fixed ticks, 549 departures, gate counts 138 / 137 / 137 / 137. Six save/reloads. Cash reconciled with revenue and expenses. One run took 220 ms including test assertions and serialization; expanded save was 13,074 bytes |
+| Two-aircraft regression | 864,000 ticks, 1,519 departures, no conflicting movement reservations |
+| Geometry | Fully constructed additional district: seven meshes, 1,236 triangles, plus the separate preview line when locked. Four-stand path tests use conservative horizontal aircraft bounds sampled at 101 positions per movement phase |
+| Strict type checking and production build | Passed. HTML, CSS and JS total approximately 163.5 KB gzipped. Vite reports a JS chunk-size advisory |
+| Playwright | All six smoke cases discovered. Execution stopped before launch with `listen EPERM: operation not permitted 127.0.0.1:4173`. A direct Chromium attempt reported Mach-port registration `Permission denied (1100)` |
+
+CPU timings exclude browser rendering and UI. GPU draw calls, frame times and physical touch behavior remain unmeasured. Run `npm run build && npm run test:browser` from the checkout on a browser-capable host. The mobile expansion case seeds a developed regional airport, cancels a purchase, buys land and a stand, assigns a Falcon, reloads and waits for its first receipt.
