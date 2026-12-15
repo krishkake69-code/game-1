@@ -1,3 +1,4 @@
+import {collectAway,markTime,returnFromBreak} from './simulation/offline'
 import {recordAchievements} from './simulation/achievements'
 import {readPreferences,storePreferences,presets,type Quality} from './platform/preferences'
 import {soundscape} from './platform/sound'
@@ -47,7 +48,26 @@ function transactionSound(){
 }
 let noticeTimer=0
 function notify(message:string){el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
-function persist(){recordAchievements(s);transactionSound();if(!save(s))notify('Storage unavailable. Progress is held in this tab.')}
+function persist(){recordAchievements(s);markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
+const awayPanel=el('awayPanel') as HTMLDialogElement
+function showAway(){
+  if(!s.offline?.pending)return
+  const {seconds,pending}=s.offline
+  el('awaySummary').textContent=Math.floor(seconds/3600)+'h '+Math.floor(seconds%3600/60)+'m credited at 50% of sustainable operating profit · '+money(pending)
+  if(!awayPanel.open)awayPanel.showModal()
+}
+function resumeAirport(){
+  returnFromBreak(s,Date.now());persist();button('awayOpen').hidden=!s.offline?.pending
+  if(s.offline?.pending)showAway()
+}
+button('awayOpen').onclick=showAway
+button('awayClaim').onclick=()=>{
+  const previous={...s.offline!},cash=s.cash,recent=s.book.recent.slice()
+  const amount=collectAway(s)
+  if(!amount)return
+  if(!save(s)){s.cash=cash;s.offline=previous;s.book.recent=recent;el('awaySummary').textContent='Could not save collection. Reload before retrying.';return}
+  transactionSound();awayPanel.close();button('awayOpen').hidden=true;update();notify('Offline earnings collected · '+money(amount))
+}
 let focusConcourse=()=>{}
 const planner=setupPlanner(s,message=>{persist();update();notify(message)},()=>focusConcourse())
 let refreshOffice=()=>{},refreshOps=()=>{},refreshMissions=()=>{}
@@ -156,11 +176,11 @@ function start(){
     world.draw(s,acc/TICK,{...presets[prefs.quality],reducedMotion:prefs.reducedMotion,dayPhase:prefs.dayCycle&&!prefs.reducedMotion?(s.elapsed%6000)/6000:0});raf=requestAnimationFrame(frame)
   }
   document.addEventListener('visibilitychange',()=>{
-    audio.active(!paused&&!document.hidden);cancelAnimationFrame(raf);if(document.hidden)persist();else{last=performance.now();raf=requestAnimationFrame(frame)}
+    audio.active(!paused&&!document.hidden);cancelAnimationFrame(raf);if(document.hidden)persist();else{resumeAirport();last=performance.now();raf=requestAnimationFrame(frame)}
   })
-  window.addEventListener('pagehide',persist)
+  window.addEventListener('pagehide',()=>{if(!document.hidden)persist()})
   update();raf=requestAnimationFrame(frame)
 }
-try{recordAchievements(s);start()}catch(error){
+try{start();resumeAirport()}catch(error){
   console.error(error);el('fatal').hidden=false;el('fatal').textContent='Seabrook needs WebGL 2 to render. Enable hardware acceleration and reload the game.'
 }

@@ -1,3 +1,4 @@
+import {validOffline,type Offline} from './offline'
 import {built,clock,foundation,gateForClock,gateIds,type Gate,type Infrastructure} from './infrastructure'
 import {airline,atGate,commission,logCash,manifest,quote,routes,settle,serviceHangar,type Airline,type Tail} from './fleet'
 import {validAirline} from './validate'
@@ -13,6 +14,7 @@ export const CAPACITY = 24
 export const PAYOUT = 1260
 export interface Flight {phase:Phase;ticks:number}
 export interface Airport extends Flight,Layout,Airline {
+  offline?:Offline
   version: 6
   infrastructure:Infrastructure
   onboarding:Onboarding
@@ -112,7 +114,7 @@ export function valid(value:unknown):value is Airport {
   if(!value||typeof value!=='object')return false
   const s=value as Airport
   const infra=s.infrastructure
-  if(s.version!==6||!validOnboarding(s.onboarding)||!validOperations(s.operations)||!validMissions(s.missions)||!infra||typeof infra.east!=='boolean'||!gateIds.includes(infra.next)||!infra.stands||typeof infra.stands!=='object'||Array.isArray(infra.stands))return false
+  if((s.offline!==undefined&&!validOffline(s.offline))||s.version!==6||!validOnboarding(s.onboarding)||!validOperations(s.operations)||!validMissions(s.missions)||!infra||typeof infra.east!=='boolean'||!gateIds.includes(infra.next)||!infra.stands||typeof infra.stands!=='object'||Array.isArray(infra.stands))return false
   if(!Object.keys(infra.stands).every(k=>(k==='A2'||k==='A3')&&infra.east))return false
   if(infra.east&&(!s.secondGate||s.level!==2))return false
   return validBase(s)&&validAirline(s)&&validFlight(s,aircraftFor(s,s))&&validFlight(s.secondary,aircraftFor(s,s.secondary))&&typeof s.secondGate==='boolean'&&
@@ -130,6 +132,10 @@ function withOnboarding(candidate:Record<string,unknown>):Airport|null{
   return valid(upgraded)?upgraded:null
 }
 export function decode(value:unknown):Airport|null{
+  if(value&&typeof value==='object'&&'offline' in value&&!validOffline(value.offline as Offline)){
+    const recovered={...value};delete recovered.offline
+    return decode(recovered)
+  }
   if(valid(value))return value
   if(value&&typeof value==='object'&&'version' in value&&(value.version===4||value.version===5)){
     return withOnboarding(value as Record<string,unknown>)

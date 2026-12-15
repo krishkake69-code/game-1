@@ -1,0 +1,44 @@
+import type {Airport} from './airport'
+import {logCash,quote} from './fleet'
+
+export const MAX_AWAY=8*3600
+export interface Offline{anchor:number;seconds:number;pending:number}
+export function validOffline(v:Offline){
+  return !!v&&Number.isSafeInteger(v.anchor)&&v.anchor>0&&v.anchor<=8640000000000000&&
+    Number.isSafeInteger(v.seconds)&&v.seconds>=0&&v.seconds<=MAX_AWAY&&
+    Number.isSafeInteger(v.pending)&&v.pending>=0&&v.pending<=v.seconds*5000
+}
+// Limit historical throughput by today's eligible, fully worn operating fleet.
+export function overnightRate(s:Airport){
+  if(!s.elapsed||!s.flights)return 0
+  let potential=0
+  for(const a of s.fleet){
+    if(!a.gate||a.grounded||a.shop||!a.flights||s.suspended.includes(a.route))continue
+    const net=quote(s,{...a,condition:0,crew:s.staff}).net
+    potential+=Math.max(0,net)/(60*a.interval)
+  }
+  return .5*Math.max(0,Math.min(10000,potential,(s.book.revenue-s.book.expenses)/(s.elapsed*.1)))
+}
+export function markTime(s:Airport,now:number){
+  if(!Number.isSafeInteger(now)||now<=0||now>8640000000000000)return
+  if(!s.offline)s.offline={anchor:now,seconds:0,pending:0}
+  else s.offline.anchor=Math.max(now,s.offline.anchor)
+}
+export function returnFromBreak(s:Airport,now:number){
+  if(!Number.isSafeInteger(now)||now<=0||now>8640000000000000)return
+  const last=s.offline
+  if(last&&now>last.anchor){
+    const seconds=Math.min(MAX_AWAY-last.seconds,Math.floor((now-last.anchor)/1000))
+    if(seconds>=60){
+      const amount=Math.floor(overnightRate(s)*seconds)
+      if(amount>0){last.seconds+=seconds;last.pending+=amount}
+    }
+  }
+  markTime(s,now)
+}
+export function collectAway(s:Airport){
+  const o=s.offline
+  if(!o?.pending||!Number.isSafeInteger(s.cash+o.pending))return 0
+  const amount=o.pending;o.pending=0;o.seconds=0
+  logCash(s,'Offline operations',amount);return amount
+}
