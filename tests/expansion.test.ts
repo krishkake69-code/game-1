@@ -56,3 +56,31 @@ it('runs six active gates for twelve hours with exclusive movement and reloads',
   expect(s.fleet.filter(a=>stands[a.gate!].terminal==='B').every(a=>a.crew.checkin===baseStaff().checkin)).toBe(true)
   console.info('Six-gate 12h soak',{flights,ms:Math.round(performance.now()-start),bytes:JSON.stringify(s).length})
 })
+import {collectAway,markTime,returnFromBreak} from '../src/simulation/offline'
+it('compares starter overnight policies while protecting the existing claim',()=>{
+  const s=initial();for(let i=0;i<36000;i++)tick(s)
+  const historical=(s.book.revenue-s.book.expenses)/3600
+  const old=Math.floor(8*3600*historical*.5)
+  const tapered=Math.floor(historical*3600*(.5+7*.1))
+  const reduced=Math.floor(historical*3600*8*.05)
+  markTime(s,1000);returnFromBreak(s,1000+8*3600000)
+  expect(s.offline?.pending).toBe(12000)
+  console.info('8h starter policies',{old,tapered,reduced,fleetCeiling:s.offline?.pending})
+  s.offline!.pending=old
+  const copy=decode(JSON.parse(JSON.stringify(s)))!
+  expect(collectAway(copy)).toBe(old);expect(collectAway(copy)).toBe(0)
+})
+it('funds Harbor expansion from a new airport through normal flights',()=>{
+  const s=initial();let terminal=0
+  for(let i=1;i<180000;i++){
+    tick(s);if(i%10)continue
+    if(s.level===1){upgrade(s);continue}
+    if(!s.secondGate){openGate(s);continue}
+    if(!s.infrastructure.east){construct(s,'east');continue}
+    if(!s.infrastructure.harbor){buildHarbor(s,'land');continue}
+    if(!s.infrastructure.terminalB){if(buildHarbor(s,'terminal'))terminal=i/10;continue}
+    if(construct(s,'B1'))break
+  }
+  expect(built(s,'B1')).toBe(true)
+  console.info('Self-funded expansion (simulation seconds)',{terminal,firstHarborGate:s.elapsed/10})
+})

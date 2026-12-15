@@ -56,7 +56,7 @@ function showAway(){
   if(!s.offline?.pending)return
   const {seconds,pending}=s.offline
   const length=(n:number)=>Math.floor(n/3600)+'h '+Math.floor(n%3600/60)+'m'
-  el('awaySummary').textContent=length(s.offline.away??seconds)+' away · '+length(seconds)+' credited at 50% of sustainable operating profit · '+money(pending)
+  el('awaySummary').textContent=length(s.offline.away??seconds)+' away · '+length(seconds)+' credited · Up to 50% of sustainable profit, limited by operating fleet · '+money(pending)
   if(!awayPanel.open)awayPanel.showModal()
 }
 function resumeAirport(){
@@ -162,7 +162,7 @@ function start(){
     if(!paused)acc+=delta*speed
     let changed=false
     while(acc>=TICK){
-      const before=s.flights,hadFirst=s.onboarding.achievements.includes('first_departure'),previousEntry=s.book.recent[0],contracts=s.missions.completedContracts.length;tick(s);acc-=TICK;frames++;changed=true
+      const runwayOrder=s.infrastructure.runwayOrder,before=s.flights,hadFirst=s.onboarding.achievements.includes('first_departure'),previousEntry=s.book.recent[0],contracts=s.missions.completedContracts.length;tick(s);acc-=TICK;frames++;changed=true
       if(s.flights!==before){
         const settlement=s.book.recent.find(e=>e.receipt)?.amount??0
         const contract=s.missions.completedContracts.length>contracts?s.book.recent.find(e=>e.label.startsWith('Contract ·')):undefined
@@ -172,6 +172,7 @@ function start(){
       }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Service complete')){
         persist();notify(s.book.recent[0].label+' · Ready to resume')
       }
+      else if(runwayOrder&&!s.infrastructure.runwayOrder){persist();notify('Runway 09 / 27 · Level '+runwayOrder+' now operational')}
       else if(frames%50===0)persist()
     }
     if(changed){update();audio.thrust(gateIds.some(g=>built(s,g)&&['TAKEOFF','APPROACH'].includes(clock(s,g).phase)))}
