@@ -138,7 +138,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
           '<div class="stripPreview" aria-label="Both thresholds extend by seven units"></div>'+act('runway-'+next,'Extend · '+cash(plan.price),lock)+' '+esc(lock)
       }
     }
-    if(category==='Terminals')body='<h3>Terminal A · Level '+s.level+'</h3>'+line('Permanent lanes per service',s.level===1?'1 → 2':'2')+line('Extension',s.level===1?cash(UPGRADE):'Complete')+act('hall','Inspect passenger hall')
+    if(category==='Terminals')body='<h3>Terminal A · Level '+s.level+'</h3>'+line('Permanent lanes per service',s.level===1?'1 → 2':'2')+line('Terminal share of existing overhead','$80 per departure')+line('Extension',s.level===1?cash(UPGRADE):'Complete')+act('hall','Inspect passenger hall')
     if(category==='Facilities')body='<h3>Terminal A concourse</h3>'+line('Occupied bays',roomCount(s)+' / '+availableBays(s))+line('East pier',s.pier?'Open':'4 → 8 bays · '+cash(PIER_COST))+(!s.pier?'<p>Fit out two bays to extend the pier.</p>':'')+act('bays','Plan facility placement')
     if(category==='Gates'){
       const g=selectedStand,tail=atGate(s,g)
@@ -162,7 +162,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       (s.infrastructure.harbor?'Connected':project('land','Reclaim harbor',s.infrastructure.east?'':'Requires east apron'))+act('inspectHarbor','Preview harbor site')
     if(category==='Terminals'){
       body+='<h3>Harbor · Terminal B</h3>'
-      if(h)body+=line('Terminal level',String(h.level))+line('Arrivals / boarding per second',2*(h.level+roomCount(h,'baggage'))+' / '+2*(h.level+roomCount(h,'kiosk')))+line('Terminal overhead','$80 per departure')+
+      if(h)body+=line('Terminal level',String(h.level))+line('Arrivals / boarding per second',2*(h.level+roomCount(h,'baggage'))+' / '+2*(h.level+roomCount(h,'kiosk')))+line('Terminal overhead','$160 per departure')+
         (h.level===1?line('Extension','+2 passengers/s in each direction')+project('hall','Expand B'):'Hall expanded')+act('harborBays','Manage harbor bays')
       else body+=line('New capacity','Four bays and two independent passenger services')+project('terminal','Build Terminal B',s.infrastructure.harbor?'':'Reclaim harbor district first')+act('inspectHarbor','Preview harbor site')
     }

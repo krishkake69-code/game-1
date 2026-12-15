@@ -68,7 +68,8 @@ export function quote(s:Airport,a:Tail):Receipt{
   const cafe=Math.floor(320*pax/24*spending)*roomCount(harbor??s,'cafe'),lounge=Math.floor(440*pax/24*spending)*roomCount(harbor??s,'lounge')
   const fuel=Math.ceil(route.km*model.burn/10),maintenance=model.upkeep+Math.floor((100-a.condition)*model.upkeep/100)
   const crew=a.crew,wages=96+35*(crew.checkin+crew.baggage+crew.engineer+crew.ground)
-  const operations=104+(harbor?80:0)+(a.gate?stands[a.gate].overhead:0)+Math.max(0,pax-24)*2,fees=route.fee
+  const airfield=24,terminalOverhead=harbor?160:80
+  const operations=airfield+terminalOverhead+(a.gate?stands[a.gate].overhead:0)+Math.max(0,pax-24)*2,fees=route.fee
   const revenue=tickets+service+commercial+cafe+lounge,expenses=fuel+maintenance+wages+operations+fees
   return {tail:a.id,route:a.route,pax,tickets,service,commercial,cafe,lounge,fuel,maintenance,wages,operations,fees,revenue,expenses,net:revenue-expenses}
 }

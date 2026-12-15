@@ -2,7 +2,7 @@ import {runways,type RunwayLevel} from '../config/runway'
 import {built,clock,gateIds,stands,type Gate,type ExpansionGate} from '../simulation/infrastructure'
 import {eastApron} from './eastApron'
 import {portraits} from './portraits'
-import {atGate,type Model} from '../simulation/fleet'
+import {atGate,gateGrade,type Model} from '../simulation/fleet'
 import {taxiRoute} from '../simulation/taxiway'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -71,12 +71,22 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   const hall=concourse();scene.add(hall.group)
   const district=eastApron();scene.add(district.group)
   const aircraftViews=new Map<Gate,{plane:T.Group;model:Model;topology:number;paths:ReturnType<typeof movementPaths>}>()
+  // One completion pulse is shared by all construction sites.
+  const pulse=new T.Mesh(new T.RingGeometry(.92,1,32),new T.MeshBasicMaterial({color:'#ffe5a4',transparent:true,depthWrite:false}))
+  pulse.rotation.x=-Math.PI/2;pulse.visible=false;scene.add(pulse)
+  let pulseAge=1,initialized=false,lastHall=0,lastRunway=1
+  function announceSite(x:number,z:number){
+    if(!initialized)return
+    pulse.position.set(x,.24,z);pulseAge=0
+  }
   const addedGrades=new Map<Gate,number>()
   function syncStand(s:Airport,g:Gate){
-    const level=s.infrastructure.grades?.[g]??1,last=addedGrades.get(g)??1
+    const level=gateGrade(s,g),last=addedGrades.get(g)??0
     if(level<=last)return
     const st=stands[g],kit=new Kit()
-    for(let n=last+1;n<=level;n++){
+    announceSite(st.x,st.z);addedGrades.set(g,level)
+    if(level<=1)return
+    for(let n=Math.max(2,last+1);n<=level;n++){
       const side=n===2?-1:1
       kit.box('#88999a',st.x+side*5,.135,st.z,1.5,.09,7)
       kit.box('#f3dc99',st.x+side*5.4,.20,st.z,.1,.04,6)
@@ -84,7 +94,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       kit.box(cream,st.x+side*3.8,2.05,st.z-5.4,1.1,.8,2.1)
       kit.box('#559ca0',st.x+side*3.8,2.12,st.z-4.32,.82,.39,.07)
     }
-    scene.add(kit.finish());addedGrades.set(g,level)
+    scene.add(kit.finish())
   }
   let runwayEnd=31
   let ownsHarbor=false,hasHarborHall=false,harborPier=false,previewHarbor=false,ownsEast=false,previewEast=false
@@ -188,6 +198,10 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     }
     annex.visible=s.level===2;pierOpen=s.pier;hall.sync(s,dt,reduced)
     const level=s.infrastructure.runway??1
+    if(level!==lastRunway){announceSite(-30-runways[level].extension,5);lastRunway=level}
+    const hallLevel=s.infrastructure.terminalB?.level??0
+    if(hallLevel!==lastHall){announceSite(77,-35);lastHall=hallLevel}
+    if(!ownsHarbor&&s.infrastructure.harbor)announceSite(77,-10)
     extendRunway(runways[level].extension);runwayEnd=31+runways[level].extension
     const topology=level*16+(s.infrastructure.stands.A2?1:0)+(s.infrastructure.stands.A3?2:0)+(s.infrastructure.stands.B1?4:0)+(s.infrastructure.stands.B3?8:0)
     const peopleCap=opts?.maxPeople??maxPeople
@@ -253,6 +267,9 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
         trucks++
       }
     })
+    initialized=true;pulseAge=Math.min(1,pulseAge+dt)
+    pulse.visible=!reduced&&pulseAge<1
+    if(pulse.visible){pulse.scale.setScalar(2+6*pulseAge);pulse.material.opacity=.75*(1-pulseAge)}
     truckBody.count=trucks;truckCab.count=trucks
     truckBody.visible=trucks>0;truckCab.visible=trucks>0
     if(trucks>0){truckBody.instanceMatrix.needsUpdate=true;truckCab.instanceMatrix.needsUpdate=true}

@@ -38,16 +38,28 @@ function stand(id:ExpansionGate){
 export function eastApron(){
   const group=new T.Group(),line=new T.BufferGeometry().setFromPoints(coast.map(([x,z])=>new T.Vector3(x,-1.04,z)))
   const outline=new T.LineLoop(line,new T.LineDashedMaterial({color:'#a9d7cb',dashSize:1,gapSize:.8}));outline.computeLineDistances();group.add(outline)
+  const edge=[[57,-2],[63,-4],[63,-26],[68,-38],[88,-39],[94,-35],[96,-27],[94,0],[84,3],[62,2]]
+  const plotLine=new T.BufferGeometry().setFromPoints(edge.map(([x,z])=>new T.Vector3(x,-1.01,z)))
+  const harborPlot=new T.LineLoop(plotLine,outline.material)
+  harborPlot.computeLineDistances();group.add(harborPlot);harborPlot.visible=false
   let harbor=false,hall:ReturnType<typeof concourse>|undefined,annex:T.Group|undefined
   let owned=false
   const built=new Set<string>()
   function sync(s:Airport,dt=.016,reduced=false){
     if(!s.infrastructure.east)return
+    harborPlot.visible=!s.infrastructure.harbor
     if(!owned){group.add(reclaimedLand());outline.visible=false;owned=true}
     if(s.infrastructure.harbor&&!harbor){
       const k=new Kit()
-      k.box('#b9a589',76,-.63,-17,38,1.2,42)
-      k.box('#91b67f',76,-.03,-17,38,.08,42)
+      const shape=new T.Shape()
+      edge.forEach(([x,z],i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));shape.closePath()
+      const rock=new T.ExtrudeGeometry(shape,{depth:1.13,bevelEnabled:false});rock.rotateX(-Math.PI/2)
+      const shore=new T.Mesh(rock,new T.MeshStandardMaterial({color:'#b9a589'}));shore.position.y=-1.16;group.add(shore)
+      const sod=new T.ShapeGeometry(shape);sod.rotateX(-Math.PI/2)
+      const grass=new T.Mesh(sod,new T.MeshStandardMaterial({color:'#91b67f'}));grass.receiveShadow=true;group.add(grass)
+      for(const [x,z] of [[65,-13],[92,-9],[92,-22],[68,-33]]){
+        k.cyl('#8f7458',x,.55,z,.14,1.2);k.cyl('#588d72',x,1.5,z,.8,1.9,7,.15)
+      }
       k.box('#869394',73,.09,-3.7,36,.12,4.5);k.box('#ffda81',72,.17,-3.7,34,.025,.14)
       k.box('#657879',75,.10,-31.8,39,.1,2)
       for(let x=58;x<94;x+=3)k.box(cream,x,.17,-31.8,1,.02,.1)

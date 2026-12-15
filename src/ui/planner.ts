@@ -100,7 +100,7 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
       const pier=btn('pier');pier.disabled=layout().pier||roomCount(layout())<2||s.cash<PIER_COST
       pier.textContent=layout().pier?'Pier open':roomCount(layout())<2?'Fit out two bays':'Extend · '+money(PIER_COST)
     }
-    get('flightValue').textContent=harbor?'Terminal B · $80 overhead per flight':money(settlement(s))+' / flight'
+    get('flightValue').textContent=harbor?'Terminal B · $160 overhead per flight':money(settlement(s))+' / flight'
     const serving=gateIds.find(g=>built(s,g)&&stands[g].terminal===(harbor?'B':'A')&&['BOARDING','DISEMBARKING'].includes(clock(s,g).phase))
     const f=serving?clock(s,serving):s
     const boarding=!!serving&&f.phase==='BOARDING',arriving=!!serving&&f.phase==='DISEMBARKING'
