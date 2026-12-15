@@ -1,3 +1,4 @@
+import {built,clock,gateIds} from '../simulation/infrastructure'
 import {manifest} from '../simulation/fleet'
 import {aircraftFor} from '../simulation/airport'
 import {availableBays,catalog,claim,expand,GATE_COST,goals,moveRoom,openGate,PIER_COST,place,remove,roomCount,type Facility} from '../simulation/concourse'
@@ -95,7 +96,8 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:()=>
       pier.textContent=s.pier?'Pier open':roomCount(s)<2?'Fit out two bays':'Extend · '+money(PIER_COST)
     }
     get('flightValue').textContent=money(settlement(s))+' / flight'
-    const f=s.phase==='BOARDING'||s.phase==='DISEMBARKING'?s:s.secondGate?s.secondary:s
+    const serving=gateIds.find(g=>built(s,g)&&['BOARDING','DISEMBARKING'].includes(clock(s,g).phase))
+    const f=serving?clock(s,serving):s
     const boarding=f.phase==='BOARDING',arriving=f.phase==='DISEMBARKING'
     const waiting=boarding||arriving?Math.ceil(manifest(aircraftFor(s,f)!)*(1-progress(s,0,f))):0
     get('queueLabel').textContent=boarding||arriving?(boarding?'Boarding':'Baggage claim')+' · '+waiting+' waiting':'Walkway open'

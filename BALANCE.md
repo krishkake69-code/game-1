@@ -31,3 +31,13 @@ Starting at $10,000, the test builds a café, claims its grant, upgrades the ter
 | Atlas on Grand Meridian | 83:58 |
 
 The Falcon cost $22,000 in the first run of the same strategy and entered service at 11:07. Reducing its price to $19,000 moved the first fleet replacement into the ten-minute target. All 15 compatible routes/model pairs remained profitable with zero condition, maximum staff and no retail facilities. The lowest net was $760 per departure. This is a deterministic accessibility check. Human pacing and optimal long-run return on investment still need playtesting.
+
+## 3C P0 · Expansion investment
+
+| Purchase | Price | Requirement / effect |
+|---|---:|---|
+| East apron | $12,000 | Level 2 terminal and B2; opens two buildable plots |
+| A2 | $7,500 | Purchased apron; one empty standard stand |
+| A3 | $9,000 | Purchased apron; one empty standard stand |
+
+The $28,500 total buys land and stands. Aircraft purchases are separate. Each east-stand departure adds $48 to the existing operating-expenses line. Legacy stands retain their prior overhead. Current prerequisites bridge the development build to the future tier system. Four-stand stress results use a funded fixture; they do not establish the time an unaided player takes to fund expansion.

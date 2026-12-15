@@ -1,30 +1,59 @@
-// Each waypoint has a fixed world position. Rounded corners are added by the renderer.
-type Waypoint = [number,number]
-const points:Record<string,Waypoint>={
+import {stands,type ExpansionGate} from '../config/airfield'
+type Position=[number,number]
+export type TaxiPoint=[number,number,number]
+interface Link{to:string;distance:number;resource:string}
+const base:Record<string,Position>={
   eastRunway:[16,5],eastTurn:[17,4.5],eastBend:[17.1,3.5],eastExit:[16,2],
-  eastCorner:[16,-2.3],eastApron:[15.5,-3.3],eastLead:[14.5,-3.7],eastPush:[3,-3.7],A1:[0,-3.7],
-  westRunway:[-22,5],westTurn:[-23,4.4],westCorner:[-23,-2.3],westLead:[-22,-3.7],westPush:[-17,-3.7],B2:[-14,-3.7]
+  eastCorner:[16,-2.3],eastApron:[15.5,-3.3],eastLead:[14.5,-3.7],eastPush:[3,-3.7],A1:[stands.A1.x,stands.A1.z],
+  westRunway:[-22,5],westTurn:[-23,4.4],westCorner:[-23,-2.3],westLead:[-22,-3.7],westPush:[-17,-3.7],B2:[stands.B2.x,stands.B2.z]
 }
-const lanes=[
-  ['eastRunway','eastTurn','eastBend','eastExit','eastCorner','eastApron','eastLead','eastPush','A1'],
-  ['westRunway','westTurn','westCorner','westLead','westPush','B2']
-]
-export function taxiRoute(from:string,to:string):[number,number,number][]{
-  if(!Object.hasOwn(points,from)||!Object.hasOwn(points,to))return []
-  const queue=[from],parent=new Map<string,string|null>([[from,null]])
-  for(let i=0;i<queue.length;i++){
-    const at=queue[i]
-    if(at===to){
-      const route:[number,number,number][]=[]
-      for(let step:string|null=to;step!==null;step=parent.get(step)!)route.push([points[step][0],.16,points[step][1]])
-      return route.reverse()
+const spineZ=-3.7
+export function taxiGraph(extensions:readonly ExpansionGate[]){
+  const nodes={...base},lanes=[
+    ['eastRunway','eastTurn','eastBend','eastExit','eastCorner','eastApron','eastLead','eastPush','A1'],
+    ['westRunway','westTurn','westCorner','westLead','westPush','B2']
+  ]
+  if(extensions.length){
+    nodes.eastSpine=[18,spineZ]
+    const trunk=['eastCorner','eastSpine']
+    for(const id of [...extensions].sort()){
+      const {x,z,push}=stands[id],junction=id+'Junction'
+      nodes[id]=[x,z];nodes[junction]=[x,spineZ];nodes[push]=[x,z+5]
+      lanes.push([junction,push,id]);trunk.push(junction)
     }
-    for(const lane of lanes){
-      const index=lane.indexOf(at);if(index<0)continue
-      for(const next of [lane[index-1],lane[index+1]]){
-        if(!next||parent.has(next))continue
-        parent.set(next,at);queue.push(next)
-      }
+    lanes.push(trunk)
+  }
+  const links=new Map<string,Link[]>()
+  for(const lane of lanes)for(let i=1;i<lane.length;i++){
+    const from=lane[i-1],to=lane[i],a=nodes[from],b=nodes[to]
+    const distance=Math.hypot(a[0]-b[0],a[1]-b[1]),resource=[from,to].sort().join('/')
+    for(const [src,dst] of [[from,to],[to,from]]){
+      if(!links.has(src))links.set(src,[])
+      links.get(src)!.push({to:dst,distance,resource})
+    }
+  }
+  return {nodes,links}
+}
+const cache=new Map<string,TaxiPoint[]>()
+export function taxiRoute(from:string,to:string,extensions:readonly ExpansionGate[]=[]):TaxiPoint[]{
+  const key=[from,to,...extensions].join('/')
+  const cached=cache.get(key);if(cached)return cached
+  const {nodes,links}=taxiGraph(extensions)
+  if(!Object.hasOwn(nodes,from)||!Object.hasOwn(nodes,to))return []
+  const costs=new Map([[from,0]]),parent=new Map<string,string>(),pending=new Set([from])
+  while(pending.size){
+    let at='',best=Infinity
+    for(const id of pending){const cost=costs.get(id)!;if(cost<best){at=id;best=cost}}
+    pending.delete(at)
+    if(at===to){
+      const path:TaxiPoint[]=[]
+      for(let step:string|undefined=to;step!==undefined;step=parent.get(step))path.push([nodes[step][0],.16,nodes[step][1]])
+      path.reverse();cache.set(key,path);return path
+    }
+    for(const edge of links.get(at)??[]){
+      const cost=best+edge.distance
+      if(cost>=(costs.get(edge.to)??Infinity))continue
+      costs.set(edge.to,cost);parent.set(edge.to,at);pending.add(edge.to)
     }
   }
   return []

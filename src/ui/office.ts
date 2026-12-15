@@ -1,17 +1,18 @@
+import {built,construct,gateIds,stands,parcelCost,type ExpansionGate} from '../simulation/infrastructure'
 import {suspendRoute,changeStaff,repair,repairCost,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,purchase,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
 import {roomCount} from '../simulation/concourse'
 import type {Airport} from '../simulation/airport'
 
 const cash=(n:number)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!))
-const gates:Gate[]=['A1','B2']
+
 const grades=['','regional stand','level 2 terminal','level 2 terminal + B2 east pier']
-const tabs=['Fleet','Dealership','Routes','Finance','Staff'] as const
+const tabs=['Fleet','Dealership','Routes','Finance','Staff','Expansion'] as const
 type Tab=typeof tabs[number]
 const line=(label:string,value:string)=>'<div class="officeLine"><span>'+label+'</span><b>'+value+'</b></div>'
 const act=(id:string,label:string,reason='')=>'<button data-act="'+id+'" '+(reason?'disabled title="'+esc(reason)+'"':'')+'>'+label+'</button>'
 const sum=(a:Tail)=>'SB '+String(a.id).padStart(3,'0')
-export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>string){
+export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>string,focusEast:()=>void){
   const $=(id:string)=>document.getElementById(id)!
   const panel=$('office') as HTMLDialogElement,content=$('officeContent'),confirm=$('officeConfirm')
   let tab:Tab='Fleet',id=1,last='',commit:(()=>void)|null=null
@@ -40,7 +41,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   const selected=()=>s.fleet.find(a=>a.id===id)??s.fleet[0]
   function reason(m:Model){
     const p=models[m]
-    if(Math.max(...gates.map(g=>gateGrade(s,g)))<p.grade)return 'Requires '+grades[p.grade]
+    if(Math.max(...gateIds.map(g=>gateGrade(s,g)))<p.grade)return 'Requires '+grades[p.grade]
     if(!s.unlocked.some(r=>compatible(m,r)))return 'Unlock a compatible route'
     if(s.cash<p.price)return 'Needs '+cash(p.price-s.cash)+' more'
     if(s.fleet.length>=(s.secondGate?16:15))return 'Hangar full'
@@ -60,7 +61,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       '<div class="tailHero"><img src="'+portrait(a.model)+'" alt="'+models[a.model].shape+'"><div><small>'+sum(a)+' · '+status+'</small><h3>'+models[a.model].name+'</h3><p>'+models[a.model].seats+' seats · '+a.condition+'% condition</p></div></div>'+
       line('Projected departure net',cash(quote(s,a).net))+line('Lifetime operating profit',cash(a.profit))+line('Completed flights',String(a.flights))+(a.shop?line('Maintenance',busy?'Booked after departure':'<span id="shopSeconds">'+Math.ceil(a.shop/10)+'</span> simulation seconds remaining'):'')+(a.condition<35?'<p>Low condition raises upkeep and extends ground service.</p>':'')+line('Assigned service',(a.gate??'Hangar')+' · '+routes[a.route].name)+
       '<fieldset '+(locked?'disabled':'')+'><legend>Dispatch assignment</legend><label>Gate<select id="assignGate">'+
-      ['Hangar',...gates].map(g=>'<option '+((a.gate??'Hangar')===g?'selected ':'')+(g!=='Hangar'&&(gateGrade(s,g as Gate)<models[a.model].grade||!!atGate(s,g as Gate)&&atGate(s,g as Gate)!==a)?'disabled':'')+'>'+g+'</option>').join('')+'</select></label>'+
+      ['Hangar',...gateIds.filter(g=>built(s,g))].map(g=>'<option '+((a.gate??'Hangar')===g?'selected ':'')+(g!=='Hangar'&&(gateGrade(s,g as Gate)<models[a.model].grade||!!atGate(s,g as Gate)&&atGate(s,g as Gate)!==a)?'disabled':'')+'>'+g+'</option>').join('')+'</select></label>'+
       '<label>Route<select id="assignRoute">'+s.unlocked.filter(r=>compatible(a.model,r)).map(r=>'<option value="'+r+'" '+(a.route===r?'selected':'')+'>'+routes[r].name+'</option>').join('')+'</select></label>'+
       '<label>Frequency<select id="interval"><option value="1">Normal</option><option value="2" '+(a.interval===2?'selected':'')+'>Extended layover</option></select></label>'+act('assign','Apply schedule')+'</fieldset>'+
       (a.id===1?'<p>The founding Sparrow stays with Seabrook. It can always return to service.</p>':'')+(busy?'<p>Ground this aircraft to hold it after its current flight. Move the previous occupant to the hangar to free a gate.</p>':'')+
@@ -105,10 +106,20 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
         act('hire-'+r,'Hire · $250',s.staff[r]>=3?'Roster full':s.cash<recruitment?'Insufficient funds':'')+
         act('dismiss-'+r,'Dismiss',s.staff[r]===0?'Base crew retained':'')+'</div></article>').join('')
   }
+  function expansion(){
+    const owned=s.infrastructure.east
+    const landLock=owned?'Reclaimed':!s.secondGate||s.level!==2?'Open B2 and upgrade the original terminal':s.cash<parcelCost?'Insufficient capital':''
+    const plots=(['A2','A3'] as const).map(g=>{
+      const price=stands[g].cost,open=built(s,g),lock=open?'Operational':!owned?'Requires east apron':s.cash<price?'Insufficient capital':''
+      return '<article class="routeRow"><div><h3>Stand '+g+'</h3><small>Standard stand · Terminal A</small><p>Accepts aircraft up to Horizon 200. Adds $48 overhead per departure.</p></div><div>'+act('build-'+g,'Build '+g+' · '+cash(price),lock)+esc(lock)+'</div></article>'
+    }).join('')
+    return '<div class="apronMap" aria-label="East apron site plan"><span>Terminal A</span><i></i>'+(['A2','A3'] as const).map(g=>'<b class="'+(built(s,g)?'ready':owned&&s.cash>=stands[g].cost?'available':'locked')+'">'+g+'</b>').join('')+'</div>'+
+      '<article class="routeRow"><div><h3>East apron</h3><small>Coastal reclamation · Two stand plots</small><p>Connect the east runway exit to the new apron. Buy and assign aircraft separately.</p></div><div>'+act('build-east','Reclaim · '+cash(parcelCost),landLock)+esc(landLock)+'</div></article>'+plots+act('inspectEast','View site in 3D')
+  }
   function refresh(force=false){
     if(!panel.open)return
     $('officeCash').textContent=cash(s.cash)
-    const a=selected(),key=[tab,id,s.cash,s.flights,s.level,s.pier,s.secondGate,s.nextId,s.unlocked.length,s.fleet.length,a.grounded,a.shop>0,active(s,a),a.gate,a.route,a.interval,s.book.recent.length].join('/')
+    const a=selected(),top=s.book.recent[0],key=[tab,id,s.cash,s.flights,s.level,s.pier,s.secondGate,s.nextId,s.unlocked.length,s.fleet.length,a.grounded,a.shop>0,active(s,a),a.gate,a.route,a.interval,s.book.recent.length,top?.at??-1,top?.label??''].join('/')
     const shopTime=$('shopSeconds')
     if(shopTime)shopTime.textContent=String(Math.ceil(a.shop/10))
     const minute=$('perMinute')
@@ -118,7 +129,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const draft=keepSchedule?Array.from(content.querySelectorAll('select'),select=>[select.id,select.value]):[]
     last=key
     nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)))
-    content.innerHTML=tab==='Fleet'?fleet():tab==='Dealership'?dealer():tab==='Routes'?network():tab==='Staff'?staffing():finance()
+    content.innerHTML=tab==='Fleet'?fleet():tab==='Dealership'?dealer():tab==='Routes'?network():tab==='Staff'?staffing():tab==='Expansion'?expansion():finance()
     for(const [name,value] of draft){
       const select=$(name) as HTMLSelectElement|null
       if(select&&Array.from(select.options).some(option=>option.value===value&&!option.disabled))select.value=value
@@ -128,6 +139,11 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const b=(e.target as HTMLElement).closest('button');if(!b||b.disabled||commit)return
     const [cmd,arg]=b.dataset.act!.split('-'),a=selected()
     if(cmd==='tail'){id=Number(arg);refresh(true)}
+    if(cmd==='inspectEast'){panel.close();focusEast()}
+    if(cmd==='build'){
+      const plot=arg as ExpansionGate|'east',land=plot==='east'
+      ask((land?'Reclaim the east apron':'Open stand '+plot)+' for '+cash(land?parcelCost:stands[plot].cost)+'?',()=>result(construct(s,plot),land?'East apron connected':'Stand '+plot+' ready for assignment'))
+    }
     if(cmd==='viewFleet')switchTab('Fleet')
     if(cmd==='buy'){const m=arg as Model,expected=s.nextId;ask('Buy '+models[m].name+' for '+cash(models[m].price)+'?',()=>{const ok=purchase(s,m,expected);if(ok)id=expected;result(ok,'Aircraft delivered to the hangar')})}
     if(cmd==='route'){const r=arg as Route;ask('Unlock '+routes[r].name+' for '+cash(routes[r].price)+'?',()=>result(unlock(s,r),'Route unlocked · '+routes[r].name))}

@@ -17,3 +17,7 @@ Choose between faster turnaround and higher revenue per departure. Rotate, build
 A flight belongs to a specific aircraft, gate and route. A full short-haul plane can earn more per minute than a larger machine on a low-demand route. The player chooses between buying capacity, improving turnaround, opening a higher-fare destination and paying for maintenance. Route cards show projected profit for the selected aircraft. The flight receipt makes the actual outcome inspectable.
 
 A purchased aircraft starts in the hangar. Ground an active aircraft to hold its next dispatch, then release its gate and assign a replacement. Suspension and shop orders allow the current flight to finish. The founding Sparrow can always return to work, even at zero cash and zero condition. Low condition causes predictable cost and service penalties.
+
+## 3C P0 · East apron
+
+A developed Seabrook can reclaim land, choose which stand to build first and assign a separately purchased aircraft. The original B2 shuttle package remains available. Additional stands allow aircraft to process passengers while another aircraft uses the common runway. As the apron fills, runway contention limits the return from another aircraft. The prospective shoreline, construction foundations, jet bridges and connected taxi markings show each investment on the island.

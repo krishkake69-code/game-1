@@ -1,3 +1,5 @@
+import {built,clock,gateIds,stands,type Gate,type ExpansionGate} from '../simulation/infrastructure'
+import {eastApron} from './eastApron'
 import {portraits} from './portraits'
 import {atGate,type Model} from '../simulation/fleet'
 import {taxiRoute} from '../simulation/taxiway'
@@ -6,7 +8,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {concourse} from './concourse'
 import {airfield} from './island'
 import {aircraft,disposeAircraft,navy,cream,orange} from './models'
-import {progress,type Airport,type Flight,type Phase} from '../simulation/airport'
+import {onMovementArea,progress,type Airport,type Flight,type Phase} from '../simulation/airport'
 
 type Point=[number,number,number]
 const tracks:Partial<Record<Phase,Point[]>>={
@@ -26,9 +28,28 @@ const westTracks:Partial<Record<Phase,Point[]>>={
   TAKEOFF:[[-22,.16,5],[12,.16,5],[22,1,5],[34,4.1,5],[48,9,5]]
 }
 function splines(routes:typeof tracks){
-  return new Map(Object.entries(routes).map(([phase,points])=>[phase,new T.CatmullRomCurve3(points!.map(p=>new T.Vector3(...p)),false,'centripetal')]))
+  return new Map<string,T.Curve<T.Vector3>>(Object.entries(routes).map(([phase,points])=>[phase,new T.CatmullRomCurve3(points!.map(p=>new T.Vector3(...p)),false,'centripetal')]))
 }
-const paths=[splines(tracks),splines(westTracks)]
+export function movementPaths(id:Gate,extensions:readonly ExpansionGate[]=[]){
+  if(id==='A1')return splines(tracks)
+  if(id==='B2')return splines(westTracks)
+  const gate=stands[id]
+  const inbound=taxiRoute(gate.runway,id,extensions),outbound=taxiRoute(gate.push,gate.runway,extensions)
+  const paths=splines({...tracks,TAXI_TO_GATE:inbound,TAXI_TO_RUNWAY:outbound,PUSHBACK:[[gate.x,.16,gate.z],outbound[0]]})
+  // Limit corner rounding to the painted lane, including on long straight sections.
+  for(const [phase,points] of [['TAXI_TO_GATE',inbound],['TAXI_TO_RUNWAY',outbound]] as const){
+    const curve=new T.CurvePath<T.Vector3>(),v=points.map(p=>new T.Vector3(...p))
+    let start=v[0]
+    for(let i=1;i<v.length-1;i++){
+      const radius=Math.min(.55,v[i].distanceTo(v[i-1])/3,v[i].distanceTo(v[i+1])/3)
+      const before=v[i].clone().lerp(v[i-1],radius/v[i].distanceTo(v[i-1]))
+      const after=v[i].clone().lerp(v[i+1],radius/v[i].distanceTo(v[i+1]))
+      curve.add(new T.LineCurve3(start,before));curve.add(new T.QuadraticBezierCurve3(before,v[i],after));start=after
+    }
+    curve.add(new T.LineCurve3(start,v[v.length-1]));paths.set(phase,curve)
+  }
+  return paths
+}
 const clamp=T.MathUtils.clamp
 export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(index:number)=>void) {
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
@@ -41,9 +62,11 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   const sun=new T.DirectionalLight('#fff1d2',2.05);sun.position.set(-35,55,25);sun.castShadow=true
   Object.assign(sun.shadow.camera,{left:-47,right:47,top:43,bottom:-43,far:140});sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.035;sun.shadow.bias=-.0002;scene.add(sun)
-  const {group,annex}=airfield();scene.add(group)
+  const {group,annex,verge}=airfield();scene.add(group)
   const hall=concourse();scene.add(hall.group)
-  const planes=[aircraft(),aircraft('#599ec6')],seen:Model[]=['sparrow','sparrow'];scene.add(...planes)
+  const district=eastApron();scene.add(district.group)
+  const aircraftViews=new Map<Gate,{plane:T.Group;model:Model;topology:number;paths:ReturnType<typeof movementPaths>}>()
+  let ownsEast=false,previewEast=false
   const crowd=new T.Group(), count=16, maxPeople=2*(count+12)
   const coat=new T.InstancedMesh(new T.BoxGeometry(.29,.52,.25),new T.MeshStandardMaterial(),maxPeople)
   const head=new T.InstancedMesh(new T.SphereGeometry(.157,7,5),new T.MeshStandardMaterial(),maxPeople)
@@ -60,8 +83,8 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   controls.mouseButtons.LEFT=T.MOUSE.PAN;controls.touches.ONE=T.TOUCH.PAN;controls.touches.TWO=T.TOUCH.DOLLY_PAN
   controls.minZoom=.65;controls.maxZoom=3
   function reset(){
-    controls.target.set(0,0,-6);camera.position.copy(controls.target).add(new T.Vector3(30,52,74))
-    camera.zoom=1;camera.updateProjectionMatrix();controls.update()
+    previewEast=false;controls.target.set(ownsEast?14:0,0,-6);camera.position.copy(controls.target).add(new T.Vector3(30,52,74))
+    camera.zoom=ownsEast?.76:1;camera.updateProjectionMatrix();controls.update()
   }
   function resize() {
     const a=canvas.clientWidth/canvas.clientHeight
@@ -105,53 +128,63 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   const pos=new T.Vector3(),tangent=new T.Vector3(),matrix=new T.Matrix4()
   function draw(s:Airport,alpha:number){
     annex.visible=s.level===2;pierOpen=s.pier;hall.sync(s)
+    const topology=(s.infrastructure.stands.A2?1:0)+(s.infrastructure.stands.A3?2:0)
     let visible=0
     function drawFlight(f:Flight,index:number){
-      const tail=atGate(s,index?'B2':'A1')
-      if(!tail){planes[index].visible=false;return}
-      if(seen[index]!==tail.model){
-        scene.remove(planes[index]);disposeAircraft(planes[index])
-        planes[index]=aircraft(index?'#599ec6':orange,tail.model);scene.add(planes[index]);seen[index]=tail.model
+      const id=gateIds[index],stand=stands[id],tail=atGate(s,id)
+      let view=aircraftViews.get(id)
+      if(!tail){
+        if(view){scene.remove(view.plane);disposeAircraft(view.plane);aircraftViews.delete(id)}
+        return
       }
-      const plane=planes[index],p=progress(s,alpha,f),path=paths[index].get(f.phase)
+      if(!view||view.model!==tail.model){
+        if(view){scene.remove(view.plane);disposeAircraft(view.plane)}
+        view={plane:aircraft([orange,'#599ec6','#699c74','#bf7357'][index%4],tail.model),model:tail.model,topology,paths:movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[])}
+        aircraftViews.set(id,view);scene.add(view.plane)
+      }
+      if(index>=2&&view.topology!==topology&&!onMovementArea(f)){
+        view.paths=movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[])
+        view.topology=topology
+      }
+      const {plane}=view,p=progress(s,alpha,f),path=view.paths.get(f.phase)
       plane.visible=f.phase!=='DEPARTED'
-      const parkedHeading=index?0:Math.PI
+      const parkedHeading=stand.heading
       if(path){
         const t=f.phase==='LANDING'?1-(1-p)**1.6:f.phase==='TAKEOFF'?p**1.5:p
         path.getPointAt(t,pos);path.getTangentAt(t,tangent);plane.position.copy(pos)
         plane.rotation.order='YXZ'
         plane.rotation.y=f.phase==='PUSHBACK'?parkedHeading:f.phase==='TAXI_TO_RUNWAY'&&p<.2?parkedHeading-Math.PI*p/.2:-Math.atan2(tangent.z,tangent.x)
         plane.rotation.z=f.phase==='APPROACH'||f.phase==='TAKEOFF'?Math.asin(tangent.y)*.7:0
-      }else{plane.position.set(index?-14:0,.16,-3.7);plane.rotation.set(0,parkedHeading,0)}
+      }else{plane.position.set(stand.x,.16,stand.z);plane.rotation.set(0,parkedHeading,0)}
       if(f.phase!=='BOARDING'&&f.phase!=='DISEMBARKING')return
       // One waiting figure represents two passengers. The active service bay
       // and its remaining manifest determine where the visible line forms.
       const bay=s.rooms.findIndex(r=>r?.kind===(f.phase==='BOARDING'?'kiosk':'baggage'))
       const queueEnd=bay<0?-9:-8+6*Math.floor(bay/2)
       const waiting=Math.ceil(12*(1-p))
-      for(let i=0;i<waiting;i++){
+      for(let i=0;i<waiting&&visible<maxPeople;i++){
         const x=queueEnd+(i%6)*.44,z=-25+(i<6?-.38:.38)+index*.3
         legs.setMatrixAt(visible,matrix.makeTranslation(x,.5,z))
         coat.setMatrixAt(visible,matrix.makeTranslation(x,.86,z))
         head.setMatrixAt(visible,matrix.makeTranslation(x,1.24,z));visible++
       }
-      for(let i=0;i<count;i++){
+      for(let i=0;i<count&&visible<maxPeople;i++){
         const journey=p*2.15-i/(count-1)*1.15
         if(journey<0||journey>1)continue
         const t=f.phase==='BOARDING'?1-journey:journey
-        const x=index?-15.6+4.5*t:1.8-7*t,z=-4.25-2.95*t+.35*Math.sin(t*Math.PI)+(i%2)*.17
+        const x=index>1?stand.x+2.8*t:index?-15.6+4.5*t:1.8-7*t,z=(index>1?stand.z-.65:-4.25)-2.95*t+.35*Math.sin(t*Math.PI)+(i%2)*.17
         const bob=Math.abs(Math.sin(t*34+i))*.065
         legs.setMatrixAt(visible,matrix.makeTranslation(x,.31+bob,z));coat.setMatrixAt(visible,matrix.makeTranslation(x,.67+bob,z));head.setMatrixAt(visible,matrix.makeTranslation(x,1.05+bob,z));visible++
       }
     }
-    drawFlight(s,0)
-    if(s.secondGate)drawFlight(s.secondary,1);else planes[1].visible=false
+    ownsEast=s.infrastructure.east;verge.visible=!ownsEast;district.sync(s)
+    gateIds.forEach((id,index)=>{if(built(s,id))drawFlight(clock(s,id),index)})
     crowd.visible=visible>0
     for(const mesh of [legs,coat,head]){mesh.count=visible;mesh.instanceMatrix.needsUpdate=true}
     controls.update()
-    correction.set(clamp(controls.target.x,-26,26)-controls.target.x,-controls.target.y,clamp(controls.target.z,-32,15)-controls.target.z)
+    correction.set(clamp(controls.target.x,-26,(ownsEast||previewEast)?60:26)-controls.target.x,-controls.target.y,clamp(controls.target.z,-32,15)-controls.target.z)
     controls.target.add(correction);camera.position.add(correction)
     renderer.render(scene,camera)
   }
-  return {draw,zoom,rotate,reset,focusConcourse,portrait:portraits(renderer)}
+  return {draw,zoom,rotate,reset,focusConcourse,focusEast(){previewEast=true;controls.target.set(46,0,-10);camera.position.copy(controls.target).add(new T.Vector3(30,52,74));camera.zoom=1.5;camera.updateProjectionMatrix();controls.update()},portrait:portraits(renderer)}
 }
