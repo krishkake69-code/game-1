@@ -2,6 +2,7 @@ import {built,construct,gateIds,stands,parcelCost,type ExpansionGate} from '../s
 import {suspendRoute,changeStaff,repair,repairCost,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,purchase,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
 import {roomCount} from '../simulation/concourse'
 import type {Airport} from '../simulation/airport'
+import {syncOnboarding} from '../simulation/onboarding'
 
 const cash=(n:number)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!))
@@ -164,7 +165,9 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     }
     if(cmd==='sell')ask('Sell '+sum(a)+' for '+cash(Math.floor(models[a.model].price*.55))+'?',()=>result(sell(s,a.id),'Aircraft sold'))
   }
-  $('officeOpen').onclick=()=>{panel.showModal();refresh(true)}
+  function open(t?:Tab){if(t)tab=t;syncOnboarding(s,'office');panel.showModal();refresh(true)}
+  $('officeOpen').onclick=()=>open()
+  $('expandOpen').onclick=()=>open('Expansion')
   $('officeClose').onclick=()=>panel.close();panel.onclose=cancel
   return refresh
 }

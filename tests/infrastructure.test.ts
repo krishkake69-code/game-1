@@ -49,11 +49,12 @@ describe('east apron construction',()=>{
     for(let i=0;i<1800;i++)tick(s)
     expect(s.book.recent.some(e=>e.receipt)).toBe(true)
     expect(s.fleet.some(a=>a.condition<100)).toBe(true)
-    const {infrastructure:_,...rest}=JSON.parse(JSON.stringify(s))
+    const {infrastructure:_,onboarding:__,...rest}=JSON.parse(JSON.stringify(s))
     const v3={...rest,version:3},migrated=decode(v3)!
-    const {infrastructure,version,...after}=migrated
+    const {infrastructure,onboarding,version,...after}=migrated
     const {version:oldVersion,...before}=v3
-    expect(oldVersion).toBe(3);expect(version).toBe(4);expect(after).toEqual(before)
+    expect(oldVersion).toBe(3);expect(version).toBe(5);expect(after).toEqual(before)
+    expect(onboarding.done).toBe(true)
     expect(infrastructure.stands).toEqual({})
     expect(decode({...v3,fleet:[{...s.fleet[0],gate:'A2'}]})).toBeNull()
   })

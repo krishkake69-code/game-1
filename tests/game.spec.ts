@@ -80,3 +80,17 @@ test('reclaims land, opens A2, assigns a hangared aircraft and settles a new-gat
     const s=JSON.parse(localStorage.getItem(key)!);return s.fleet.find((a:{gate:string})=>a.gate==='A2')?.flights??0
   },KEY),{timeout:150000}).toBeGreaterThan(0)
 })
+test('supports onboarding skip, replay, expand shortcut and persistent guide state',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/')
+  await expect(page.locator('#guide')).toBeVisible()
+  await page.getByRole('button',{name:'Skip'}).click()
+  await expect(page.locator('#guide')).toBeHidden()
+  await page.reload()
+  await expect(page.locator('#guide')).toBeHidden()
+  await page.getByRole('button',{name:'Replay tutorial'}).click()
+  await expect(page.locator('#guide')).toBeVisible()
+  await page.getByRole('button',{name:/Expand/}).click()
+  await expect(page.locator('#office')).toBeVisible()
+  await expect(page.locator('#officeContent')).toContainText('East apron')
+})

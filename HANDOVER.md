@@ -1,23 +1,20 @@
-# Handover · Milestone 3C P0 (v0.3.0)
+# Handover · Retention R0 (v0.3.0)
 
 ## Branch and Checkpoint
 - **Branch:** `milestone-3c-infrastructure`
 - **Version:** `0.3.0`
-- **Scope:** QA bug-fix checkpoint on top of `de08584` (no P1 features added).
+- **Scope:** Retention R0 — First Impression and Onboarding (no P1 infrastructure changes).
 
 ## Changes Included
-1. **Mobile touch targets (`src/style.css`):** Increased `#officeOpen`, `.clock button`, `.maptools button`, `#switchFlight`, `#buildMenu`, and `#details` to `>= 44×44 px` on mobile viewports (`@media(max-width:680px)` and base `.clock/.maptools`), and adjusted `.maptools` / `#notice` bottom offset (`172px`) to clear the dock.
-2. **Mobile landscape HUD clearance (`src/style.css`):** Adjusted `.objective` `top` from `111px` to `118px` under `@media(max-height:520px)` to eliminate the 2 px overlap with `.location` at `844×390` and `800×360`.
-3. **Flight Office journal refresh (`src/ui/office.ts`):** Included `s.book.recent[0]?.at` and `s.book.recent[0]?.label` in `refresh()`'s cache `key` so `$0` maintenance completions update the Finance journal even when it is at its 40-entry cap.
-4. **Vendor chunk splitting (`vite.config.ts`):** Split `three` into a dedicated Rollup `manualChunks` vendor bundle (`73.34 kB` app JS vs `503.22 kB` `three` core).
+1. **Onboarding & Achievement Simulation (`src/simulation/onboarding.ts`, `src/simulation/airport.ts`, `src/simulation/concourse.ts`):**
+   - Added 6-step contextual guide (`step 0..6`), `skipOnboarding`, `replayOnboarding`, idempotent `claimOnboarding` (`$850` total across 4 steps), `First Departure` achievement, and per-cycle `boostTurnaround` (`Boost service`).
+   - Advanced save schema to `v5` with automatic `v1`–`v4` migration (`onboarding.done = true` when prior progress exists).
+2. **Onboarding HUD & Discoverability (`index.html`, `src/main.ts`, `src/ui/office.ts`, `src/style.css`):**
+   - Stacked `.objective` and `#guide` inside `.leftHud` (prevents overlap when `Claim $600` appears).
+   - Added `Expand ↗` HUD button opening `Flight office → Expansion`, affordability badges (`data-badge`), `?` replay button, `Boost service` flight-card action, and Level 2 capacity preview (`2 → 4 pax/sec`).
+3. **Tests & Documentation:**
+   - Added `tests/onboarding.test.ts` (3 unit tests) and Playwright test in `tests/game.spec.ts` (7th E2E test).
+   - Created `RETENTION_DESIGN.md` and `PLAYTEST_REPORT.md`; updated `PROGRESS.md`, `TASKS.md`, `GAME_DESIGN.md`, `ARCHITECTURE.md`, `BALANCE.md`, `TEST_REPORT.md`, and `HANDOVER.md`.
 
-## Verification
-- `npm test`: 37/37 passed.
-- `npm run typecheck`: Passed (0 errors).
-- `npm run build`: Passed (note: `three` core alone is `503.22 kB` minified / `128.71 kB` gzipped, so Vite's default 500 kB advisory still appears for the `three` vendor chunk).
-- `npm run test:browser`: 6/6 Playwright tests passed.
-- Browser layout/touch verification: 0 overlaps, 0 clipped elements, 0 touch targets `< 44×44 px` on `390×844`.
-
-## Remaining Notes & Next Task
-- Hardware GPU FPS and physical mobile touch ergonomics remain unverified (browser tests ran in headless Chromium with SwiftShader).
-- **Exact next task:** Begin Milestone 3C P1 (second terminal with independent processing queue) on `milestone-3c-infrastructure`.
+## Next Checkpoint
+- **Exact next task:** Begin **Retention R1** (dynamic multi-horizon objectives, operational bottleneck feedback, and strategic upgrade/route comparisons) on `milestone-3c-infrastructure`.

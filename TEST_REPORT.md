@@ -29,6 +29,16 @@ Coverage includes purchases and sales, affordability, idempotent receipt posting
 | `npm run test:browser` | 6/6 Playwright smoke tests passed (`1.7 m`) against `vite preview` (`127.0.0.1:4173`) |
 | HUD & touch audit | 0 clipped elements and 0 HUD overlaps across `1920x1080`, `1440x900`, `1366x768`, `1280x720`, `390x844`, `360x800`, `412x915`, `844x390`, `800x360`. 0 buttons below `44x44 px` on `390x844` |
 
+## Retention R0 Checkpoint · 2026-12-15
+
+| Check | Observed result |
+|---|---|
+| `npm test` | 40/40 passed across 5 suites (`710 ms`, including `tests/onboarding.test.ts`) |
+| `npm run typecheck` | Passed (`0` errors) |
+| `npm run build` | Passed (`429 ms`). App JS `78.75 kB` (`30.66 kB` gz), CSS `18.98 kB` (`5.31 kB` gz), HTML `5.34 kB` (`1.96 kB` gz), `three` vendor chunk `503.22 kB` (`128.71 kB` gz) |
+| `npm run test:browser` | 7/7 Playwright smoke tests passed against `vite preview` |
+| R0 HUD & touch audit | 0 clipped elements and 0 HUD overlaps across all 9 desktop/mobile viewports; `#guideSkip`, `#guideClaim`, `#boost`, `#expandOpen` all `>= 44x44 px` on `390x844` |
+
 ## 3C P0 checkpoint · 2026-12-15
 
 | Check | Observed result |

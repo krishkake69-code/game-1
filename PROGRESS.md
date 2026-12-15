@@ -1,17 +1,17 @@
 # Project progress
 
-**Current priority:** Milestone 3C P0 implemented and browser-verified on milestone-3c-infrastructure (QA bug-fix checkpoint). Package version stays at 0.3.0 until full milestone completion.
+**Current priority:** Retention R0 (First Impression and Onboarding) implemented and verified on milestone-3c-infrastructure. Package version stays at 0.3.0.
 
-**Baseline:** Verified clean main and GitHub main at 825924c. Five models, six routes, two gates, eight facility bays, one runway, four staff roles and schema v3 were present. All 30 prior tests passed.
+**Baseline:** Verified 3C P0 QA fix checkpoint (`b1935b6`) with 37 unit tests, 6 browser tests, and v4 saves.
 
-**Completed:** Buy the east apron and two individually priced stands, assign separate aircraft, inspect the new coastline and cycle through four flight cards. Weighted taxi routing, shared movement exclusion, rotating admission, dynamic aircraft views, expanded camera bounds, incremental stand expenses and v4 save validation are connected to normal gameplay. Legacy A1/B2 positions, original B2 package and backup saves are preserved.
+**Completed:** Contextual 6-step onboarding guide with Skip/Replay (`?`), idempotent claimable step bonuses (`+$150`/`+$250`/`+$200`/`+$250`), `First Departure` achievement, optional `Boost service` turnaround action, `Expand ↗` HUD shortcut with affordability badges, explicit Level 2 capacity preview (`2 → 4 pax/sec`), and v5 save schema with v1–v4 migration.
 
-**Decisions:** Keep one conservative reservation covering the runway and connected taxiways. Keep one terminal for P0. Preserve existing clock fields behind the stand registry so in-flight v3 saves resume without remapping. Purchased districts and aircraft models are created as needed.
+**Decisions:** Keep onboarding rewards explicitly claimable on the guide card so idle/unassisted runs remain undisturbed and returning v1–v4 players skip onboarding automatically when prior progress exists.
 
-**Verification:** 37 unit tests passed. Type checking, production build (with `three` split into a vendor chunk), and all 6 Playwright browser smoke cases passed against `vite preview`. Mobile touch targets (`>=44x44` px), landscape HUD clearance (`844x390`, `800x360`), and `office.ts` journal refresh key were verified. See TEST_REPORT.md and HANDOVER.md.
+**Verification:** 40 unit tests passed (`tests/onboarding.test.ts` + all 37 existing tests). Type checking, production build, and Playwright browser suite passed. See TEST_REPORT.md, RETENTION_DESIGN.md, and PLAYTEST_REPORT.md.
 
-**Known limitations:** Hardware GPU frame rates and physical touch-device ergonomics remain unverified (browser tests ran in headless Chromium with SwiftShader). Only Terminal A, the original runway, four gates and the eight existing bays operate in this checkpoint.
+**Known limitations:** Hardware GPU frame rates and physical touch-device ergonomics remain unverified. R1–R3 retention checkpoints and 3C P1–P3 infrastructure remain pending.
 
-**Remaining:** P1 multi-terminal processing, construction and runway extension; P2 reputation, tiers, facilities, staffing allocation and progression; P3 second runway, twelve gates and cargo.
+**Remaining:** R1 dynamic objectives and bottleneck hints; R2 game feel and procedural audio; R3 achievements, offline earnings, and events; then 3C P1–P3.
 
-**Exact next task:** Start 3C P1 by giving a purchasable second terminal its own processing queue and verifying that passengers at separate terminals advance independently.
+**Exact next task:** Start Retention R1 by adding dynamic multi-horizon objectives, operational bottleneck hints, and richer upgrade/route forecasts.

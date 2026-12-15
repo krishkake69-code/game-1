@@ -21,3 +21,7 @@ A purchased aircraft starts in the hangar. Ground an active aircraft to hold its
 ## 3C P0 · East apron
 
 A developed Seabrook can reclaim land, choose which stand to build first and assign a separately purchased aircraft. The original B2 shuttle package remains available. Additional stands allow aircraft to process passengers while another aircraft uses the common runway. As the apron fills, runway contention limits the return from another aircraft. The prospective shoreline, construction foundations, jet bridges and connected taxi markings show each investment on the island.
+
+## Retention R0 · First impression & onboarding
+
+New players receive a non-blocking 6-step airport guide (`GUIDE 1/6` → `6/6`) with Skip and Replay (`?`), claimable milestone bonuses, an optional `Boost service` turnaround action on active gate phases, a `First Departure` achievement, and a direct `Expand ↗` HUD shortcut with affordability badges. Returning saves migrate cleanly to schema v5 without repeating onboarding.

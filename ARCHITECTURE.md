@@ -15,3 +15,9 @@
 The scheduler rotates the first gate considered after a movement grant. A moving aircraft's saved phase reserves the entire connected movement area until it parks or departs. All four stands share Terminal A service capacity. This checkpoint uses one runway and one connected movement resource. The graph records weighted edges and shared segment IDs. The renderer rounds new taxi corners within their lane, keeps an active trajectory through construction and refreshes the topology when the aircraft clears the movement area.
 
 `rendering/eastApron.ts` draws a lightweight shoreline outline. Purchase creates the island and foundations; each gate purchase adds its stand and bridge. Aircraft models are keyed by gate and created on assignment. The existing passenger pool caps rendering independently of throughput. The HUD, fleet office, validation and queue display resolve clocks from gate IDs.
+
+## Retention R0 · Schema v5 & Onboarding
+
+- `simulation/onboarding.ts` owns the 6-step guide state, `First Departure` achievement, idempotent `pending`/`rewarded` step bonuses, per-cycle `boostTurnaround` (`Boost service`), and `validOnboarding` boundary checks.
+- `simulation/airport.ts` advances `version` to `5` and migrates `v1`–`v4` saves, marking `onboarding.done = true` automatically when prior airport progress exists.
+- `src/main.ts` and `src/ui/office.ts` connect the `.leftHud` guide card, `Expand ↗` tab shortcut, affordability badges, and Terminal Lv.2 capacity preview (`2 → 4 pax/sec`).

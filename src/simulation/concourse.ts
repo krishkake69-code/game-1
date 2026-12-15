@@ -1,5 +1,6 @@
 import {commission,logCash} from './fleet'
 import type {Airport} from './airport'
+import {syncOnboarding} from './onboarding'
 export const catalog = {
   kiosk: {name:'Check-in desks',cost:1600,effect:'+1 boarding lane',mark:'CI'},
   baggage: {name:'Baggage claim',cost:1900,effect:'+1 arrivals lane',mark:'BG'},
@@ -17,7 +18,7 @@ export function availableBays(s:Layout){return s.pier?8:4}
 export function place(s:Airport,slot:number,kind:Facility,turn:number){
   if(!Number.isInteger(slot)||slot<0||slot>=availableBays(s)||s.rooms[slot]||!Object.hasOwn(catalog,kind)||
     !Number.isInteger(turn)||turn<0||turn>3||s.cash<catalog[kind].cost)return false
-  s.rooms[slot]={kind,turn};logCash(s,catalog[kind].name,-catalog[kind].cost);return true
+  s.rooms[slot]={kind,turn};logCash(s,catalog[kind].name,-catalog[kind].cost);syncOnboarding(s);return true
 }
 export function moveRoom(s:Layout,from:number,to:number){
   const room=s.rooms[from]
@@ -34,7 +35,7 @@ export function expand(s:Airport){
 }
 export function openGate(s:Airport){
   if(s.secondGate||s.flights<1||s.cash<GATE_COST)return false
-  logCash(s,'West gate package',-GATE_COST);s.secondGate=true;commission(s);return true
+  logCash(s,'West gate package',-GATE_COST);s.secondGate=true;commission(s);syncOnboarding(s);return true
 }
 export const goals=[
   {title:'Fit out your first bay',target:1,reward:600,value:(s:Layout)=>roomCount(s)},

@@ -1,12 +1,13 @@
-import {built,clock,gateIds,type Gate} from './simulation/infrastructure'
-import {atGate,models,routes,manifest} from './simulation/fleet'
+import {built,clock,gateIds,parcelCost,stands,type Gate} from './simulation/infrastructure'
+import {atGate,compatible,gateGrade,manifest,models,routes} from './simulation/fleet'
 import './style.css'
 import {office} from './ui/office'
 import {roomCount} from './simulation/concourse'
 import {setupPlanner} from './ui/planner'
 import {createWorld} from './rendering/world'
 import {load,save} from './platform/save'
-import {TICK,UPGRADE,phases,progress,tick,upgrade,passengers,type Phase} from './simulation/airport'
+import {boostGate,TICK,UPGRADE,phases,progress,tick,upgrade,passengers,type Phase} from './simulation/airport'
+import {canBoost,claimOnboarding,ONBOARDING_REWARDS,replayOnboarding,skipOnboarding,syncOnboarding} from './simulation/onboarding'
 import {icon} from './ui/icons'
 
 const el=(id:string)=>document.getElementById(id)!
@@ -23,6 +24,24 @@ const planner=setupPlanner(s,message=>{persist();update();notify(message)},()=>f
 let refreshOffice=()=>{}
 let selectedGate:Gate='A1',displayedLeg=''
 button('switchFlight').onclick=()=>{const open=gateIds.filter(g=>built(s,g));selectedGate=open[(open.indexOf(selectedGate)+1)%open.length];update()}
+const guideCopy=[
+  'Watch SB 001 arrive at Gate A1. Tap 2× or wait for it to park.',
+  'SB 001 is at Gate A1. Tap Boost service or open Manage terminal.',
+  'Clear for takeoff! Collect your first flight earnings on departure.',
+  'Open Build concourse and fit out any bay to boost your airport.',
+  'Open Manage terminal and expand to Level 2 to double capacity.',
+  'Open Gate B2 in Build concourse or explore Flight office.'
+]
+function officeAffordable(){
+  const maxGrade=Math.max(...gateIds.map(g=>gateGrade(s,g)))
+  const canPlane=(Object.keys(models) as (keyof typeof models)[]).some(m=>m!=='sparrow'&&models[m].grade<=maxGrade&&s.cash>=models[m].price&&s.unlocked.some(r=>compatible(m,r)))
+  const canRoute=(Object.keys(routes) as (keyof typeof routes)[]).some(r=>!s.unlocked.includes(r)&&s.flights>=routes[r].flights&&s.cash>=routes[r].price)
+  return canPlane||canRoute
+}
+function expandAffordable(){
+  if(!s.infrastructure.east)return s.level===2&&s.secondGate&&s.cash>=parcelCost
+  return (['A2','A3'] as const).some(g=>!built(s,g)&&s.cash>=stands[g].cost)
+}
 function update() {
   el('cash').textContent=money(s.cash);el('flights').textContent=String(s.flights);el('passengers').textContent=String(passengers(s))
   el('level').textContent='LV. '+s.level
@@ -36,16 +55,32 @@ function update() {
     document.querySelector('.route')!.innerHTML=(outbound?'Seabrook':destination)+' <i>'+icon('plane')+'</i> '+(outbound?destination:'Seabrook')
     document.querySelector('.code')!.textContent=tail?'SB '+String(tail.id).padStart(3,'0'):'—';displayedLeg=leg
   }
+  button('boost').hidden=!canBoost(s,selectedGate)
   button('switchFlight').disabled=!s.secondGate;button('switchFlight').textContent=('GATE '+selectedGate)+(s.secondGate?' ⇄':'')
+  el('officeOpen').dataset.badge=String(officeAffordable())
+  el('expandOpen').dataset.badge=String(expandAffordable())
+  const ob=s.onboarding,pendingTotal=ob.pending.reduce((sum,step)=>sum+(ONBOARDING_REWARDS[step]?.amount??0),0)
+  el('guide').hidden=ob.done&&!pendingTotal
+  if(!el('guide').hidden){
+    el('guideStep').textContent=ob.done?'ONBOARDING COMPLETE':'GUIDE '+(ob.step+1)+'/6'
+    el('guideText').textContent=ob.done?'Claim your remaining onboarding bonus.':guideCopy[ob.step]??''
+    button('guideSkip').hidden=ob.done
+    button('guideClaim').hidden=!pendingTotal
+    if(pendingTotal)button('guideClaim').textContent='Claim +'+money(pendingTotal)
+  }
   planner.refresh();refreshOffice()
   el('offer').textContent=s.level===1?'Extend the passenger hall to add one permanent lane for arrivals and one for boarding.':'Both permanent lanes are open. Fit out concourse bays to add specialist capacity.'
   const arrivals=2*(s.level+roomCount(s,'baggage')+s.staff.baggage),boarding=2*(s.level+roomCount(s,'kiosk')+s.staff.checkin)
-  el('capacity').textContent=arrivals+' arriving / '+boarding+' boarding per sec'
+  el('capacity').textContent=s.level===1?`${arrivals} → ${arrivals+2} arriving / ${boarding} → ${boarding+2} boarding per sec`:arrivals+' arriving / '+boarding+' boarding per sec'
   button('buy').disabled=s.level===2||s.cash<UPGRADE
   el('buy').textContent=s.level===2?'Terminal fully upgraded':'Expand terminal · '+money(UPGRADE)
 }
-function openPanel(){update();if(!panel.open)panel.showModal()}
+function openPanel(){syncOnboarding(s,'inspect');update();if(!panel.open)panel.showModal()}
 button('details').onclick=openPanel;button('close').onclick=()=>panel.close()
+button('boost').onclick=()=>{if(boostGate(s,selectedGate)){persist();update();notify('Turnaround expedited · Ground crew boosted')}}
+button('guideSkip').onclick=()=>{skipOnboarding(s);persist();update()}
+button('guideReplay').onclick=()=>{replayOnboarding(s);persist();update();notify('Airport guide restarted')}
+button('guideClaim').onclick=()=>{const total=claimOnboarding(s);if(total){persist();update();notify('Guide reward · +'+money(total))}}
 button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notify('Passenger hall expanded · Capacity doubled')}}
 function start(){
   const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay)
@@ -65,9 +100,9 @@ function start(){
     if(!paused)acc+=delta*speed
     let changed=false
     while(acc>=TICK){
-      const before=s.flights,previousEntry=s.book.recent[0],previousCash=s.cash;tick(s);acc-=TICK;frames++;changed=true
+      const before=s.flights,hadFirst=s.onboarding.achievements.includes('first_departure'),previousEntry=s.book.recent[0],previousCash=s.cash;tick(s);acc-=TICK;frames++;changed=true
       if(s.flights!==before){
-        persist();notify('Flight complete · +'+money(s.cash-previousCash))
+        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'Achievement · First Departure! ':'Flight complete · ')+'+'+money(s.cash-previousCash))
         const marker=document.createElement('span');marker.className='incomeMarker';marker.textContent='+'+money(s.cash-previousCash)
         el('game').append(marker);window.setTimeout(()=>marker.remove(),1800)
       }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Service complete')){
