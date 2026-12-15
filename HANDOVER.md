@@ -24,9 +24,14 @@ Open **Manage terminal → Sound & display**. Default is Medium, muted, fixed da
 
 **Defects:** None confirmed. No R2 code changes required; all 48 existing unit tests preserved. R3 follows below.
 
-## R3 checkpoint · 0.3.0
+## R3 checkpoint · 0.3.0 — signed off
 - Missions → Airport roadmap lists 21 titles across three horizons. Twenty new achievements award titles. The first-departure payout still belongs to onboarding.
 - Airport v6 saves accept optional offline timestamps/pending credit, event reservations and per-flight event tags. Old saves establish an anchor on first load. Away periods of at least one minute accrue at 50% of the lower of historical net profit/sec and eligible fleet potential, capped at eight hours. Claims and ledger entries save together. Clock rollback cannot reuse credited time. Local wall-clock estimates cannot authenticate the device clock.
 - Missions → Local opportunities books one event per three simulated minutes. Qualifying dispatches keep their terms through settlement. Markets need actual café/lounge sales and festival traffic uses empty seats.
 - `seabrook.playtest.v1` stores aggregate counters for the last 24 local visits. No network delivery.
-- Next run `npm run test:browser` with loopback available. Check panel scrolling, target sizes and HUD overlap at desktop, portrait and landscape sizes before R3 sign-off.
+
+**Verified:** 54/54 unit tests, typecheck and production build passed. 13/13 Playwright browser tests passed against `vite preview`. Zero HUD overlaps across 9 viewports; mobile touch targets >=44x44 px. Achievements persistence, no-duplicate rewards, offline earning/cap/claim, invalid-clock handling, save migration, charter/demand events, bounded analytics, and all prior R0–R2 functionality verified. Desktop (1920x1080) and mobile (390x844) screenshots captured.
+
+**Economy audit:** Offline claims at 1/2/4/8 hours ≈ $29,600 / $59,200 / $118,400 / $236,828; an 8-hour claim is ~23× starting capital and can skip major early milestones. Rate bounded by historical net profit/sec, halved, and 8-hour capped. Recommended (no economy change yet): pace the welcome-back lump sum or gate large milestone unlocks behind active play; revisit the 8-hour cap for new airports.
+
+**Defects:** None confirmed. No R3 code changes required; all 54 existing unit tests preserved. Do not add features or start 3C P1.

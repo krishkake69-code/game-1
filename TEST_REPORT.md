@@ -1,10 +1,28 @@
-# R3 verification · 0.3.0
+# R3 verification · 0.3.0 · 2026-12-15 · macOS arm64 · Node 22.14.0
 
-54/54 unit tests passed (48 baseline, six new). Typecheck and production build passed. HTML, CSS and JS totaled 639.4 kB raw and 177.3 kB gzip. Vite reported the existing Three.js chunk-size advisory.
+| Check | Result |
+|---|---|
+| `npm test` (Vitest) | 54/54 passed across 9 suites. 48 baseline R0–R2 tests preserved; six new cover offline earning/capping/claim, invalid clocks, stale-tab writes, migration, retained titles, and charter/demand events |
+| `npm run typecheck` | Passed, 0 errors |
+| `npm run build` | Passed (432 ms). App JS 106.44 kB (40.09 kB gz), CSS 22.48 kB (5.97 kB gz), HTML 7.02 kB (2.41 kB gz), Three.js vendor 503.47 kB (128.80 kB gz). Existing >500 kB advisory on the Three.js chunk only |
+| `npm run test:browser` (Playwright) | 13/13 passed against `vite preview` on `127.0.0.1:4173` (includes new roadmap/charter persistence and offline-claim-across-reload cases) |
+| HUD overlap audit | 0 HUD overlaps across 9 viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360). No clipped elements |
+| Mobile touch targets | 0 buttons below 44x44 px on 390x844; settings/offline/roadmap targets >=44x44 px |
+| Achievements | 21 titles (First Departure + 20 new) across Short/Medium/Long horizons; recorded once into `onboarding.achievements`, persisted in v6 save; duplicate awards blocked by membership check |
+| Duplicate reward prevention | `recordAchievements` skips already-earned ids; `collectAway` zeroes `pending` after claim so offline credit pays once |
+| Offline earnings | `overnightRate` = 0.5 × min(10k/sec potential, sustainable net/sec). Capped at MAX_AWAY=8h; ≥1 minute away required. One hour of starter operation = $59,207 profit (~$16.45/sec net) → offline ~$8.22/sec credited |
+| Offline claim by away time | 1h ≈ $29,600 · 2h ≈ $59,200 · 4h ≈ $118,400 · 8h = $236,828 (matches report) |
+| Eight-hour cap | MAX_AWAY enforced in `validOffline` and `returnFromBreak` seconds clamp |
+| Invalid clock/timestamp | `markTime`/`returnFromBreak` reject unsafe or out-of-range `now`; `validOffline` rejects bad anchor/seconds/pending |
+| Existing save migration | Old v6 saves establish offline anchor on first load/persist; malformed offline object recovered by deleting the field |
+| Charter & demand events | One event per 3 simulated minutes; charter needs greenfield route, demand needs spare seats vs route demand, market needs café/lounge; terms kept through settlement, idempotent per window |
+| Local analytics | `seabrook.playtest.v1` stores aggregate counters for the last 24 local visits; no network delivery |
+| Existing R0–R2 functionality | All prior operations, missions, contracts, satisfaction, presentation, four-gate soak (138/137/137/137, 246 ms) and two-gate 24h soak (1,519 departures, 453 ms) intact |
+| Screenshots | Desktop (1920x1080) and mobile (390x844) captured in /tmp/opencode |
 
-One hour of starter operation generated $59,207 operating profit. The capped eight-hour offline claim paid $236,828 once. Tests cover a backward clock, malformed offline data, stale-tab writes, legacy v6 progress, retained titles, window reservation, actual charter receipts, spare-seat demand, commercial facilities and bounded analytics. Four gates completed 549 rotations in the existing six-hour soak.
+**Economy audit finding:** Offline earnings let a returning player skip major early milestones. An 8-hour claim ($236,828) is ~23× starting capital ($10,000) and covers terminal expansion ($10,000), east-apron reclaim ($12,000), A2 build ($7,500) and a Regional Sparrow ($8,000) in one lump sum. Even 1 hour (~$29,600) funds several milestones at once. Rate is already bounded by the player's own historical net profit/sec, halved, and capped at 8 hours, so a brand-new player earns $0 until they operate sustainably. Recommended (no economy change yet): pace the welcome-back lump sum or gate the largest milestone unlocks behind active play sessions so offline cash alone cannot bypass progression; revisit the 8-hour cap for new airports if data shows skipping.
 
-Playwright preview failed before launch with `listen EPERM: operation not permitted 127.0.0.1:4173`. Two new browser cases cover roadmap/charter persistence and an offline claim across reloads. Prior R2 browser results are historical. R3 visual acceptance and phone target measurements are pending.
+**Defects:** None confirmed. No R3 code changes required; all 54 existing unit tests preserved. R3 complete; do not start 3C P1.
 
 # Retention R2 verification · 0.3.0 · 2026-12-15 · macOS arm64 · Node 22.14.0
 

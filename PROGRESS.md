@@ -1,10 +1,16 @@
 # Project progress
 
-**Current priority:** R3A–C implemented at 0.3.0. Browser acceptance pending. Twenty new title achievements join First Departure in the Missions roadmap. Free offline collection uses 50% sustainable operating profit, capped at eight hours. Optional charter, festival and commercial events affect qualifying dispatched flights. Local playtest history retains 24 sessions.
+**Current priority:** R3A–C complete at 0.3.0 on `milestone-3c-infrastructure`. Browser acceptance verified; R3 signed off. No defects found; no code changes required.
 
-**Verification:** 54 unit tests, typecheck and production build passed. Existing v6 saves gain optional fields on use. Playwright could not bind its preview port. No R3 browser layout or touch measurements.
+**Completed:** Twenty new title achievements join First Departure in the Missions roadmap (21 total, Short/Medium/Long). Offline collection uses 50% of sustainable operating profit, capped at eight hours, with invalid-clock and duplicate-claim guards. Optional charter, festival and commercial events affect qualifying dispatched flights. Local playtest history retains 24 sessions.
 
-**Exact next task:** Run all 13 Playwright cases with local preview permission, then audit mobile HUD and tap targets with pending offline credit and a booked event.
+**Verification:** 54/54 unit tests passed; typecheck passed; production build passed; 13/13 Playwright browser tests passed against `vite preview`. Zero HUD overlaps across 9 viewports; mobile touch targets >=44x44 px. Achievements persistence, no-duplicate rewards, offline earning/cap/claim, invalid clock handling, save migration, charter/demand events, bounded analytics, and all prior R0–R2 functionality verified. Desktop (1920x1080) and mobile (390x844) screenshots captured.
+
+**Economy audit:** Offline claims at 1/2/4/8 hours ≈ $29,600 / $59,200 / $118,400 / $236,828; an 8-hour claim is ~23× starting capital and can skip major early milestones. Rate is bounded by historical net profit/sec, halved, and 8-hour capped. Recommended (no economy change yet): pace the welcome-back lump sum or gate large milestone unlocks behind active play; revisit the 8-hour cap for new airports.
+
+**Exact next task:** None for R3. Do not add features or start 3C P1.
+
+**R2 checkpoint:** Signed off at 3ca1fe3.
 
 **Previous priority:** Retention R2 presentation complete on `milestone-3c-infrastructure` at 0.3.0. Browser acceptance verified; R2 signed off. No defects found; no code changes required.
 
