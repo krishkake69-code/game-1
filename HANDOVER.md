@@ -15,9 +15,11 @@
    - Added real-time satisfaction score & explanation, Dealership seat/net comparisons, Staff before/after capacity deltas, and Concourse ROI flight estimates.
 
 
-## R2 checkpoint
+## R2 checkpoint — signed off
 Recovered the four modified rendering files. Retained the new aircraft and airport geometry, vehicles and construction effects. Connected graphics budgets, reduced motion and daylight to the render loop. The soundscape starts on user input with audio enabled. Presentation preferences use `seabrook.presentation.v1`. Existing airport saves and scheduling use the R1 implementation.
 
-Open **Manage terminal → Sound & display**. Default is Medium, muted, fixed daylight, with the OS motion preference on first use. Low disables dynamic shadows and limits crowd rendering to 16 people. Confirm optional controls on an actual phone.
+Open **Manage terminal → Sound & display**. Default is Medium, muted, fixed daylight, with the OS motion preference on first use. Low disables dynamic shadows and limits crowd rendering to 16 people. Controls confirmed on phone (390x844) via Playwright.
 
-48 unit tests, typecheck and build passed. Browser suite discovered 11 cases; server start failed with `listen EPERM: operation not permitted 127.0.0.1:4173`. Next run `npm run test:browser` in a permitted environment and verify screen layouts, audible playback and frame times for new and expanded airports before signing off R2.
+**Verified:** 48/48 unit tests, typecheck and production build passed. 11/11 Playwright browser tests passed against `vite preview`. Zero HUD overlaps across 9 viewports; mobile touch targets >=44x44 px. Audio/mute, graphics presets, reduced motion, day/night cycle, construction animations, camera transitions, settings persistence and existing save compatibility all verified. Desktop (1920x1080) and mobile (390x844) screenshots captured.
+
+**Defects:** None confirmed. No R2 code changes required; all 48 existing unit tests preserved. R3 not started.

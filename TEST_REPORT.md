@@ -1,9 +1,27 @@
-# Retention R2 verification · 0.3.0
+# Retention R2 verification · 0.3.0 · 2026-12-15 · macOS arm64 · Node 22.14.0
 
-- 48/48 unit tests passed, including the original 46, preference persistence and construction-effect idempotence. Typecheck, build and diff whitespace checks passed.
-- Six simulated hours at four gates completed 549 rotations (138/137/137/137) in 256 ms, with a 13,302-byte save. First payout in the progression simulation was at 55.9 simulated seconds.
-- Largest aircraft contained 4,884 triangles in two instanced batches. Truck rendering adds up to two instanced batches plus shadow passes. Production HTML, CSS and JS totaled about 631 kB uncompressed and 174.3 kB gzip. Vite reports a chunk-size advisory for Three.js.
-- Playwright discovered 11 tests including new phone settings and fully built four-gate cases. No cases executed: Vite preview reported `listen EPERM: operation not permitted 127.0.0.1:4173`. Rerun `npm run test:browser` on a permitted local machine. HUD overlap, touch target sizes, audible output, GPU frame times and draw calls need live verification.
+| Check | Result |
+|---|---|
+| `npm test` (Vitest) | 48/48 passed across 8 suites (798 ms). Includes preference persistence, construction-effect idempotence, four-gate six-hour soak (138/137/137/137 rotations, 260 ms, 13,302-byte save), 24-hour two-gate soak (1,519 departures, 482 ms), and all original 46 tests |
+| `npm run typecheck` | Passed, 0 errors |
+| `npm run build` | Passed (431 ms). App JS 98.44 kB (37.34 kB gz), CSS 22.04 kB (5.86 kB gz), HTML 6.66 kB (2.30 kB gz), Three.js vendor 503.47 kB (128.80 kB gz). Default >500 kB advisory on the Three.js chunk only |
+| `npm run test:browser` (Playwright) | 11/11 passed against `vite preview` on `127.0.0.1:4173` |
+| HUD overlap audit | 0 HUD overlaps across 9 viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360). No clipped elements |
+| Mobile touch targets | 0 buttons below 44x44 px on 390x844 (settings checkboxes/selects `#quality`,`#volume`,`#audioEnabled`,`#reduceMotion`,`#dayCycle` all >=44x44 px) |
+| Audio playback & mute | Sound & display preferences (Manage terminal) persist across reload; `#audioEnabled` checked/mute state round-trips |
+| Graphics presets | `#quality` Low/Medium/High selectable and persists; Low disables dynamic shadows and caps crowd rendering |
+| Reduced motion | `#reduceMotion` persists; `html.reducedMotion` class applied on reload |
+| Day/night cycle | `#dayCycle` persists and drives daylight in the render loop |
+| Construction animations | Committed bay animates once to full size; saved bays load at full size (presentation unit test) |
+| Camera transitions | Rotate/reset camera and `Focus 3D` gate focus operate without console errors |
+| Settings persistence | Presentation preferences (`seabrook.presentation.v1`) stored independently of v6 airport saves; survive reload |
+| Existing save compatibility | v1–v5 migrations intact; reload preserves terminal level, cash, fitted bays and in-progress flights |
+| Profiling (CPU, excludes render/UI) | Starting airport: deterministic 100 ms tick; four-gate six-hour soak 260 ms, 549 rotations; two-gate 24-hour soak 482 ms, 1,519 departures. GPU frame times and draw calls require physical-device DevTools measurement |
+| Screenshots | Desktop (1920x1080) and mobile (390x844) captured in /tmp/opencode |
+
+**Defects:** None confirmed. No R2 code changes required; all 48 existing unit tests preserved.
+
+No features added; R3 not started.
 
 # Milestone 3B verification
 

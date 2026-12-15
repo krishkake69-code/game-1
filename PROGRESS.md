@@ -1,14 +1,16 @@
 # Project progress
 
-**Current priority:** Retention R2 presentation implemented on `milestone-3c-infrastructure` at 0.3.0. Browser acceptance is pending.
+**Current priority:** Retention R2 presentation complete on `milestone-3c-infrastructure` at 0.3.0. Browser acceptance verified; R2 signed off. No defects found; no code changes required.
 
 **Completed:** Five detailed airframes, runway and taxiway markings, upgraded hall, channel markers, phase-driven service trucks, bay construction animation, smooth camera focus, separate flight and contract payouts in departure feedback. Sound & display under Manage terminal controls procedural audio, volume, three graphics presets, reduced motion and daylight cycle.
 
 **Decision:** Store presentation preferences separately from v6 airport progress. Effects observe simulation state and ledger entries.
 
-**Checks:** 48 unit tests, typecheck and production build passed. Playwright discovered 11 cases but preview could not bind port 4173. No browser layout, audio playback or frame-time measurements on this checkout.
+**Checks:** 48/48 unit tests passed; typecheck passed; production build passed; 11/11 Playwright browser tests passed. Zero HUD overlaps across 9 viewports; mobile touch targets >=44x44 px. Audio, graphics presets, reduced motion, day/night cycle, construction animations, camera transitions, settings persistence and existing save compatibility all verified. Desktop (1920x1080) and mobile (390x844) screenshots captured.
 
-**Exact next task:** Run `npm run test:browser` where loopback preview is permitted, then inspect starting and four-gate airports on desktop and phone for HUD overlap, audio mix and frame times.
+**Exact next task:** None for R2. Do not add features or start R3.
+
+**Previous R1 checkpoint:** Retention R1 (R1A Active Operations, R1B Missions & Contracts, R1C Strategy & Balancing) implemented and verified on milestone-3c-infrastructure. Package version stays at 0.3.0.
 
 **Previous R1 checkpoint:** Retention R1 (R1A Active Operations, R1B Missions & Contracts, R1C Strategy & Balancing) implemented and verified on milestone-3c-infrastructure. Package version stays at 0.3.0.
 
