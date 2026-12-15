@@ -79,3 +79,8 @@ html.reducedMotion .incomeMarker{display:none}
 .infraCategories{display:flex;flex-wrap:wrap;gap:4px;margin-block:8px}.infraCategories button{min-width:44px;min-height:44px}.infraCategories [aria-pressed=true]{color:white!important;background:#245c5c!important}
 .stripPreview{height:26px;margin:12px 4px;background:repeating-linear-gradient(90deg,white 0 10px,transparent 10px 20px) center/100% 2px no-repeat,#455860;border-inline:18px solid #78ac8f}
 #officeContent button,#officeConfirm button{min-height:44px;min-width:44px}
+.sitePlan{margin:10px 0;background:#e3eddf;padding:0 8px;border-radius:6px}.sitePlan summary{cursor:pointer;min-height:44px;align-content:center}
+.planRunway,.planHalls span{padding:6px;text-align:center;border-radius:4px}.planRunway{background:#46565c;color:#fff}.planStands,.planHalls{display:grid;gap:2px;margin:5px 0;grid-template-columns:repeat(6,minmax(44px,1fr))}
+.planHalls{grid-template-columns:2fr 1fr}.planHalls span{background:#f7f4db;border:1px solid #668580}.sitePlan .planned{border:1px dashed #5b726f!important;background:#edf2e8!important}
+@media(max-width:380px){.planStands{grid-template-columns:repeat(3,1fr)}}
+#construct,#turn,#officeNav button{min-height:44px;min-width:44px}

@@ -1,3 +1,11 @@
+# 3C P1 verification · 0.3.0
+
+- Baseline 54/54 unit tests. Final 61/61, typecheck and production build passed. All 13 previous browser cases remain, with two additional construction cases discovered.
+- 432,000 fixed ticks (12 simulated hours) took 979 ms including reservation checks and hourly reloads. Per-tail departures: 184/183/183/183/183/183. Save size 13,958 bytes. Sampled each gate's movement paths against all parked aircraft envelopes at all three runway levels.
+- Covered simultaneous independent terminal processing, local café receipts, isolated staffing, upgrade charges, legacy heavy-aircraft migration mid-landing, dispatch restrictions and full-value collection of previously accrued offline income.
+- Production HTML/CSS/JS totaled 655.15 kB raw and 182.48 kB gzip. Vite emitted its existing Three.js size advisory. Hardware FPS and GPU draw calls were not measured.
+- npm run test:browser failed before launching a browser: `listen EPERM: operation not permitted 127.0.0.1:4173`. Run on a machine permitting Vite preview. Actual desktop/mobile overlap, picking, touch sizes and appearance await verification.
+
 # R3 verification · 0.3.0 · 2026-12-15 · macOS arm64 · Node 22.14.0
 
 | Check | Result |

@@ -48,3 +48,8 @@ The $28,500 total buys land and stands. Aircraft purchases are separate. Each ea
 - Active gate operations (`Prepare gate`, `Expedite baggage`, `Coordinate crew`, `Prioritize boarding`) are capped at once per flight cycle per gate.
 - 15 tiered missions pay `$350–$6,000` once each; 4 optional contracts pay `$550–$1,100` (max 1 active).
 - 20-minute 4-strategy simulation (`12,000` ticks): Staff `$24,234` (22 flights), Commercial `$32,038` (16 flights), Fleet `$34,692` (25 flights), Route/Falcon `$29,603` (15 flights).
+
+## 3C P1
+Commercial/heavy runway extensions cost $14,000/$48,000 and add seven world units per end each. Stand retrofits cost $5,200/$15,000. Harbor land costs $16,000 after the east apron, its terminal $22,000, and B1/B3 $11,500/$13,500. Terminal B contributes $160 overhead per flight versus $80 at A, plus the shared $24 airfield charge and applicable stand charge. A self-funded strategy using only the first two shuttles opened B at 24m30s and B1 at 29m44s simulated time.
+
+Eight-hour starter comparison from one simulated operating hour ($59,207 net): previous 50% returned $236,828; 50% first hour then 10% returned $71,048; flat 5% returned $23,682. Selected an eligible-fleet ceiling: $1,500/$6,000/$20,000 per hour for 1/2/3 active proven tails, existing sustainable rate for four or more. Starter eight-hour payout $12,000. Splitting a break does not raise its hourly rate. The new rule applies to future accruals; existing pending cash remains collectible in full.

@@ -35,3 +35,8 @@ Open **Manage terminal → Sound & display**. Default is Medium, muted, fixed da
 **Economy audit:** Offline claims at 1/2/4/8 hours ≈ $29,600 / $59,200 / $118,400 / $236,828; an 8-hour claim is ~23× starting capital and can skip major early milestones. Rate bounded by historical net profit/sec, halved, and 8-hour capped. Recommended (no economy change yet): pace the welcome-back lump sum or gate large milestone unlocks behind active play; revisit the 8-hour cap for new airports.
 
 **Defects:** None confirmed. No R3 code changes required; all 54 existing unit tests preserved. Do not add features or start 3C P1.
+
+## 3C P1 · 0.3.0
+Infrastructure uses the original Expansion tab's purchase confirmation and save path. Land → East apron → Harbor district unlocks the Terminal B site. Build the terminal, buy B1/B3 individually, then use Fleet to assign compatible aircraft. Facilities → Manage harbor bays opens the shared planner on B's own room array. Paid staff remain at A. The single runway applies prepaid queued orders at the first safe tick before admitting more traffic.
+
+Seven new simulation tests supplement the 54-test R3 baseline. Two new desktop/phone browser scenarios await execution. Next run npm run test:browser with local server access and inspect the six-gate airport, short-screen dialogs and world selection.

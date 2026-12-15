@@ -174,3 +174,24 @@ test('collects one offline receipt across reloads',async({page})=>{
   const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),KEY)
   expect(saved.book.recent.filter((e:{label:string})=>e.label==='Offline operations')).toHaveLength(1)
 })
+
+for(const width of [390,1280])test('builds Harbor infrastructure and restores its concourse at width '+width,async({page})=>{
+  const s=initial();s.cash=150000;s.flights=1;upgrade(s);openGate(s);construct(s,'east')
+  await page.addInitScript(({k,data})=>{if(!localStorage.getItem(k))localStorage.setItem(k,data)},{k:KEY,data:JSON.stringify(s)})
+  await page.setViewportSize({width,height:844});await page.goto('/')
+  const button=(name:string)=>page.getByRole('button',{name,exact:true})
+  async function purchase(label:string){await button(label).click();await button('Confirm').click()}
+  await page.locator('#expandOpen').click();await purchase('Reclaim harbor · $16,000')
+  await button('Terminals').click();await purchase('Build Terminal B · $22,000')
+  await button('Gates').click();await button('B1').click();await purchase('Build B1 · $11,500')
+  await purchase('Upgrade · $5,200')
+  await button('Runways').click();await purchase('Extend · $14,000')
+  await button('Facilities').click();await button('Manage harbor bays').click()
+  await page.locator('#construct').click()
+  await page.reload();await page.locator('#expandOpen').click();await button('Facilities').click();await button('Manage harbor bays').click()
+  await expect(page.locator('#planner h2')).toContainText('Harbor')
+  await expect(page.locator('#bayTitle')).toContainText('Check-in desks')
+  for(const id of ['construct','turn']){
+    const box=await page.locator('#'+id).boundingBox();expect(box?.height).toBeGreaterThanOrEqual(44)
+  }
+})

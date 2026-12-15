@@ -31,7 +31,7 @@ export function setupOperations(
     if(boarding<arrivals)return `Bottleneck: Boarding (${boarding} vs ${arrivals} pax/s arrivals).`
     if(waitingMove>0)return 'Runway queue active: another aircraft is using the movement area.'
     if(lowCond)return `SB ${String(lowCond.id).padStart(3,'0')} is at ${lowCond.condition}% condition — consider maintenance.`
-    return `Balanced terminal lanes (${arrivals} pax/s arrivals & boarding).`
+    return `Terminal A lanes balanced (${arrivals} pax/s arrivals & boarding).`
   }
 
   function refresh(force=false){
@@ -40,12 +40,14 @@ export function setupOperations(
     const key=open.map(g=>{
       const f=clock(s,g),a=atGate(s,g),op=eligibleOp(s,g)
       return [g,a?.id??0,a?.condition??0,f.phase,op??'-'].join(':')
-    }).join('|')+'/'+s.level+'/'+s.rooms.filter(Boolean).length+'/'+s.staff.checkin+'/'+s.staff.baggage
+    }).join('|')+'/'+s.infrastructure.terminalB?.level+'/'+s.infrastructure.terminalB?.rooms.map(r=>r?.kind).join()+'/'+s.level+'/'+s.rooms.filter(Boolean).length+'/'+s.staff.checkin+'/'+s.staff.baggage
 
     if(force||last!==key){
       last=key
       const sat=satisfaction(s)
-      content.innerHTML=`<div class="opsBanner"><div>${bottleneck()}</div><small>Satisfaction ${sat.score}% · ${sat.summary}</small></div>`+open.map(g=>{
+      const harbor=s.infrastructure.terminalB
+      const local=harbor?'<small>Harbor B · '+2*(harbor.level+roomCount(harbor,'baggage'))+' arrivals/s · '+2*(harbor.level+roomCount(harbor,'kiosk'))+' boarding/s · independent base crew</small>':''
+      content.innerHTML=`<div class="opsBanner"><div>${bottleneck()}</div><small>Satisfaction ${sat.score}% · ${sat.summary}</small>${local}</div>`+open.map(g=>{
         const f=clock(s,g),a=atGate(s,g),op=eligibleOp(s,g)
         const pct=Math.round(100*(phases.indexOf(f.phase)+progress(s,0,f))/phases.length)
         const net=a?quote(s,a).net:0

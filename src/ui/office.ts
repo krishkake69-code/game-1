@@ -171,7 +171,10 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       const price=stands[selectedStand].cost,lock=!h?'Requires Terminal B':s.cash<price?'Insufficient capital':''
       body+=act('build-'+selectedStand,'Build '+selectedStand+' · '+cash(price),lock)+' '+esc(lock)
     }
-    return '<h2>Infrastructure</h2>'+menu+body
+    const plan='<details class="sitePlan"><summary>Construction site plan</summary><div class="planRunway">09 ━ ━ ━ ━ 27</div><div class="planStands">'+
+      gateIds.map(g=>'<button data-act="plot-'+g+'" class="'+(built(s,g)?'operating':'planned')+'" aria-label="Inspect '+g+'">'+g+'</button>').join('')+
+      '</div><div class="planHalls"><span>Terminal A</span><span class="'+(h?'operating':'planned')+'">Harbor B</span></div><small>Dashed outlines show unbuilt plots.</small></details>'
+    return '<h2>Infrastructure</h2>'+menu+plan+body
   }
   function refresh(force=false){
     if(!panel.open)return
@@ -201,6 +204,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(cmd==='harborBays'){panel.close();harborBays()}
     if(cmd==='inspectHarbor'){panel.close();focusHarbor()}
     if(cmd==='category'){category=arg as Category;refresh(true)}
+    if(cmd==='plot'){selectedStand=arg as Gate;category='Gates';refresh(true)}
     if(cmd==='stand'){selectedStand=arg as Gate;refresh(true)}
     if(cmd==='inspectStand'){panel.close();focusGate(selectedStand)}
     if(cmd==='hall'||cmd==='bays'){panel.close();$(cmd==='hall'?'details':'buildMenu').click()}

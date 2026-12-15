@@ -84,3 +84,18 @@ it('funds Harbor expansion from a new airport through normal flights',()=>{
   expect(built(s,'B1')).toBe(true)
   console.info('Self-funded expansion (simulation seconds)',{terminal,firstHarborGate:s.elapsed/10})
 })
+
+it('migrates a heavy aircraft mid-flight and prevents fresh dispatch on a short runway',()=>{
+  const s=initial();s.cash=120000;s.level=2;s.pier=true;s.flights=1;openGate(s)
+  const tail=s.fleet[1];tail.model='atlas';tail.route='meridian';s.unlocked.push('meridian')
+  s.phase='PARKED';s.secondary.phase='LANDING';s.secondary.ticks=12
+  delete s.infrastructure.runway
+  const save=JSON.parse(JSON.stringify(s))
+  const next=decode(save)!
+  expect(runwayLevel(next)).toBe(3);expect(next.secondary).toEqual(s.secondary);expect(next.fleet).toEqual(s.fleet)
+  next.secondary.phase='DEPARTED';next.secondary.ticks=0
+  expect(dispatch(next,tail.id,null,'meridian')).toBe(true)
+  next.infrastructure.runway=2;expect(dispatch(next,tail.id,'B2','meridian')).toBe(false)
+  expect(orderRunway(next,3)).toBe(true);tick(next)
+  expect(dispatch(next,tail.id,'B2','meridian')).toBe(true)
+})

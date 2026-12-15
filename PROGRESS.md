@@ -1,6 +1,16 @@
 # Project progress
 
-**Current priority:** R3A–C complete at 0.3.0 on `milestone-3c-infrastructure`. Browser acceptance verified; R3 signed off. No defects found; no code changes required.
+**Current priority:** 3C P1 implementation and automated simulation verification complete. Browser acceptance pending. Version 0.3.0 on milestone-3c-infrastructure.
+
+**Completed:** Infrastructure inspection, three runway/stand grades, safe runway construction, Harbor reclamation, leveled Terminal B, four-to-eight local bays and six functional gates. Updated geometry, camera focus, operations panel and overnight balance.
+
+**Decisions:** Retain the exclusive movement lock. A1/B2/A2/A3 stay at Terminal A. B1/B3 use Harbor's independent lanes and base crew. Paid specialist staff stay with A. Optional v6 fields preserve existing airport, finance and retention state; existing assigned aircraft establish legacy runway clearance.
+
+**Verification:** 61 unit tests, typecheck and production build passed. Six aircraft completed 1,099 flights in 12 simulated hours with hourly reloads and no conflicting movement reservation. No confirmed simulation blocker. Browser visual, touch and frame-time checks remain open.
+
+**Exact next task:** Run all 15 Playwright cases with loopback preview permitted; verify HUD spacing, 3D picking, both concourses and 44px touch targets at desktop, portrait and landscape sizes before signing off P1.
+
+**Signed-off baseline:** R3A–C complete at 0.3.0 on `milestone-3c-infrastructure`. Browser acceptance verified; R3 signed off. No defects found; no code changes required.
 
 **Completed:** Twenty new title achievements join First Departure in the Missions roadmap (21 total, Short/Medium/Long). Offline collection uses 50% of sustainable operating profit, capped at eight hours, with invalid-clock and duplicate-claim guards. Optional charter, festival and commercial events affect qualifying dispatched flights. Local playtest history retains 24 sessions.
 
@@ -8,7 +18,7 @@
 
 **Economy audit:** Offline claims at 1/2/4/8 hours ≈ $29,600 / $59,200 / $118,400 / $236,828; an 8-hour claim is ~23× starting capital and can skip major early milestones. Rate is bounded by historical net profit/sec, halved, and 8-hour capped. Recommended (no economy change yet): pace the welcome-back lump sum or gate large milestone unlocks behind active play; revisit the 8-hour cap for new airports.
 
-**Exact next task:** None for R3. Do not add features or start 3C P1.
+**R3 checkpoint:** 8d65923.
 
 **R2 checkpoint:** Signed off at 3ca1fe3.
 
