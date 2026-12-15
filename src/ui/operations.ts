@@ -1,0 +1,92 @@
+import {built,clock,gateIds,type Gate} from '../simulation/infrastructure'
+import {atGate,models,quote,routes} from '../simulation/fleet'
+import {roomCount} from '../simulation/concourse'
+import {onMovementArea,performOp,phases,progress,type Airport,type Phase} from '../simulation/airport'
+import {eligibleOp,OP_ACTIONS} from '../simulation/operations'
+import {satisfaction} from '../simulation/satisfaction'
+
+const money=(n:number)=>'$'+n.toLocaleString('en-US')
+
+export function setupOperations(
+  s:Airport,
+  labels:Record<Phase,string>,
+  changed:(message:string)=>void,
+  focusGate:(g:Gate)=>void
+){
+  const $= (id:string)=>document.getElementById(id)!
+  const panel=$('opsPanel') as HTMLDialogElement
+  const content=$('opsContent')
+  let last=''
+
+  function bottleneck(){
+    const arrivals=2*(s.level+roomCount(s,'baggage')+s.staff.baggage)
+    const boarding=2*(s.level+roomCount(s,'kiosk')+s.staff.checkin)
+    const open=gateIds.filter(g=>built(s,g))
+    const waitingMove=open.filter(g=>{
+      const f=clock(s,g)
+      return (f.phase==='BOARDING'||f.phase==='DEPARTED')&&open.some(o=>o!==g&&onMovementArea(clock(s,o)))
+    }).length
+    const lowCond=open.map(g=>atGate(s,g)).find(a=>a&&a.condition<50)
+    if(arrivals<boarding)return `Bottleneck: Baggage claim (${arrivals} vs ${boarding} pax/s boarding).`
+    if(boarding<arrivals)return `Bottleneck: Boarding (${boarding} vs ${arrivals} pax/s arrivals).`
+    if(waitingMove>0)return 'Runway queue active: another aircraft is using the movement area.'
+    if(lowCond)return `SB ${String(lowCond.id).padStart(3,'0')} is at ${lowCond.condition}% condition — consider maintenance.`
+    return `Balanced terminal lanes (${arrivals} pax/s arrivals & boarding).`
+  }
+
+  function refresh(force=false){
+    if(!panel.open)return
+    const open=gateIds.filter(g=>built(s,g))
+    const key=open.map(g=>{
+      const f=clock(s,g),a=atGate(s,g),op=eligibleOp(s,g)
+      return [g,a?.id??0,a?.condition??0,f.phase,op??'-'].join(':')
+    }).join('|')+'/'+s.level+'/'+s.rooms.filter(Boolean).length+'/'+s.staff.checkin+'/'+s.staff.baggage
+
+    if(force||last!==key){
+      last=key
+      const sat=satisfaction(s)
+      content.innerHTML=`<div class="opsBanner"><div>${bottleneck()}</div><small>Satisfaction ${sat.score}% · ${sat.summary}</small></div>`+open.map(g=>{
+        const f=clock(s,g),a=atGate(s,g),op=eligibleOp(s,g)
+        const pct=Math.round(100*(phases.indexOf(f.phase)+progress(s,0,f))/phases.length)
+        const net=a?quote(s,a).net:0
+        const title=a?`SB ${String(a.id).padStart(3,'0')} · ${models[a.model].name}`:'Stand available'
+        const route=a?`${routes[a.route].name} · +${money(net)} est.`:'Assign in Flight office'
+        const opBtn=op
+          ?`<button data-op="${g}:${op}">${OP_ACTIONS[op].label} <small>${OP_ACTIONS[op].benefit}</small></button>`
+          :(a?`<button disabled>${f.phase==='DEPARTED'?'Between flights':'Action used'}</button>`:'')
+        return `<article class="opsRow" data-gate="${g}">
+          <div class="opsHead"><b>GATE ${g}</b><span>${title}</span><strong class="opsPhase">${a?labels[f.phase]:'Idle'}</strong></div>
+          <div class="opsSub">${route}</div>
+          <div class="opsTrack"><i style="width:${pct}%"></i></div>
+          <div class="opsBtns"><button data-focus="${g}">Focus 3D</button>${opBtn}</div>
+        </article>`
+      }).join('')
+    }else{
+      for(const g of open){
+        const f=clock(s,g),bar=content.querySelector<HTMLElement>(`.opsRow[data-gate="${g}"] .opsTrack i`)
+        if(bar)bar.style.width=Math.round(100*(phases.indexOf(f.phase)+progress(s,0,f))/phases.length)+'%'
+      }
+    }
+  }
+
+  content.onclick=e=>{
+    const b=(e.target as HTMLElement).closest('button')
+    if(!b||b.disabled)return
+    if(b.dataset.focus){
+      panel.close()
+      focusGate(b.dataset.focus as Gate)
+      return
+    }
+    if(b.dataset.op){
+      const [g,kind]=b.dataset.op.split(':') as [Gate,keyof typeof OP_ACTIONS]
+      if(performOp(s,g,kind)){
+        changed(`${OP_ACTIONS[kind].label} · Gate ${g}`)
+        refresh(true)
+      }
+    }
+  }
+
+  $('opsOpen').onclick=()=>{panel.showModal();refresh(true)}
+  $('opsClose').onclick=()=>panel.close()
+  return {refresh}
+}

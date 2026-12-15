@@ -1,0 +1,91 @@
+import {acceptContract,claimMission,CONTRACTS,MISSIONS,nextMission,type MissionAction} from '../simulation/missions'
+import type {Airport} from '../simulation/airport'
+
+const money=(n:number)=>'$'+n.toLocaleString('en-US')
+
+export function setupMissions(
+  s:Airport,
+  changed:(message:string)=>void,
+  onAction:(action:MissionAction)=>void
+){
+  const $= (id:string)=>document.getElementById(id)!
+  const panel=$('missionsPanel') as HTMLDialogElement
+  const content=$('missionsContent')
+  let last=''
+
+  function refresh(force=false){
+    const rec=nextMission(s)
+    const hud=$('missionHud')
+    if(rec){
+      const val=Math.min(rec.target,rec.value(s)),ready=val>=rec.target
+      hud.textContent=`${rec.title} · ${val.toLocaleString('en-US')}/${rec.target.toLocaleString('en-US')}`
+      const claimBtn=$('missionClaim') as HTMLButtonElement
+      claimBtn.hidden=!ready
+      if(ready){claimBtn.textContent=`Claim +${money(rec.reward)}`;claimBtn.dataset.id=rec.id}
+    }else{
+      hud.textContent='All 15 missions complete'
+      ;($('missionClaim') as HTMLButtonElement).hidden=true
+    }
+
+    if(!panel.open)return
+    const key=[
+      s.missions.claimed.length,
+      s.missions.activeContract?.id??'',
+      s.missions.activeContract?.progress??0,
+      s.missions.completedContracts.length,
+      s.flights,s.delivered,s.level,s.pier,s.secondGate,s.infrastructure.east,s.cash
+    ].join('/')
+    if(!force&&last===key)return
+    last=key
+
+    const active=s.missions.activeContract
+    const contractHtml=`<h3>Flight contracts <small>(Max 1 active)</small></h3><div class="missionList">`+CONTRACTS.map(c=>{
+      const done=s.missions.completedContracts.includes(c.id)
+      const isCur=active?.id===c.id
+      const prog=isCur?active!.progress:done?c.target:0
+      const btn=done?'<button disabled>Completed</button>'
+        :isCur?`<button disabled>Active · ${prog}/${c.target}</button>`
+        :active?'<button disabled>Contract active</button>'
+        :`<button data-contract="${c.id}">Accept · +${money(c.reward)}</button>`
+      return `<article class="opsRow"><div class="opsHead"><b>CONTRACT</b><span>${c.title}</span><strong class="opsPhase">+${money(c.reward)}</strong></div><div class="opsSub">${c.description} (${prog}/${c.target})</div><div class="opsBtns">${btn}</div></article>`
+    }).join('')+'</div>'
+
+    const missionHtml=`<h3>Missions (${s.missions.claimed.length}/${MISSIONS.length})</h3><div class="missionList">`+MISSIONS.map(m=>{
+      const claimed=s.missions.claimed.includes(m.id)
+      const val=Math.min(m.target,m.value(s)),ready=!claimed&&val>=m.target
+      const btn=claimed?'<button disabled>Claimed</button>'
+        :ready?`<button data-claim="${m.id}">Claim +${money(m.reward)}</button>`
+        :`<button data-go="${m.action}">Go →</button>`
+      return `<article class="opsRow"><div class="opsHead"><b>${m.tier.toUpperCase()}</b><span>${m.title}</span><strong class="opsPhase">${val.toLocaleString('en-US')}/${m.target.toLocaleString('en-US')}</strong></div><div class="opsSub">${m.description} · Reward ${money(m.reward)}</div><div class="opsBtns">${btn}</div></article>`
+    }).join('')+'</div>'
+
+    content.innerHTML=contractHtml+missionHtml
+  }
+
+  content.onclick=e=>{
+    const b=(e.target as HTMLElement).closest('button')
+    if(!b||b.disabled)return
+    if(b.dataset.claim){
+      const id=b.dataset.claim,def=MISSIONS.find(m=>m.id===id)
+      if(claimMission(s,id)){changed(`Mission complete · +${money(def!.reward)}`);refresh(true)}
+    }else if(b.dataset.contract){
+      const id=b.dataset.contract,def=CONTRACTS.find(c=>c.id===id)
+      if(acceptContract(s,id)){changed(`Contract accepted · ${def!.title}`);refresh(true)}
+    }else if(b.dataset.go){
+      panel.close()
+      onAction(b.dataset.go as MissionAction)
+    }
+  }
+
+  $('missionClaim').onclick=()=>{
+    const id=$('missionClaim').dataset.id
+    if(id&&claimMission(s,id)){
+      const def=MISSIONS.find(m=>m.id===id)
+      changed(`Mission complete · +${money(def!.reward)}`)
+      refresh(true)
+    }
+  }
+  $('missionsOpen').onclick=()=>{panel.showModal();refresh(true)}
+  $('missionsClose').onclick=()=>panel.close()
+  return {refresh}
+}

@@ -39,6 +39,17 @@ Coverage includes purchases and sales, affordability, idempotent receipt posting
 | `npm run test:browser` | 7/7 Playwright smoke tests passed against `vite preview` |
 | R0 HUD & touch audit | 0 clipped elements and 0 HUD overlaps across all 9 desktop/mobile viewports; `#guideSkip`, `#guideClaim`, `#boost`, `#expandOpen` all `>= 44x44 px` on `390x844` |
 
+## Retention R1 Checkpoint (R1A/R1B/R1C) · 2026-12-15
+
+| Check | Observed result |
+|---|---|
+| `npm test` | 46/46 passed across 7 suites (`761 ms`, including `tests/operations.test.ts` and `tests/missions.test.ts`) |
+| 20-min 4-strategy sim | `staff`: `$24,234` (22 flights), `commercial`: `$32,038` (16 flights), `fleet`: `$34,692` (25 flights), `route`: `$29,603` (15 flights) |
+| `npm run typecheck` | Passed (`0` errors) |
+| `npm run build` | Passed (`435 ms`). App JS `92.12 kB` (`34.96 kB` gz), CSS `21.39 kB` (`5.71 kB` gz), HTML `6.19 kB` (`2.11 kB` gz), `three` vendor chunk `503.22 kB` (`128.71 kB` gz) |
+| `npm run test:browser` | 9/9 Playwright smoke tests passed against `vite preview` |
+| R1 HUD & touch audit | 0 clipped elements and 0 HUD overlaps across all 9 desktop/mobile viewports (`1920x1080` to `800x360`); 0 touch targets `< 44x44 px` on `390x844` |
+
 ## 3C P0 checkpoint · 2026-12-15
 
 | Check | Observed result |

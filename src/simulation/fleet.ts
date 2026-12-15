@@ -1,6 +1,7 @@
 import {built,clock,gateIds,stands,type Gate} from './infrastructure'
 import type {Airport} from './airport'
 import {roomCount} from './concourse'
+import {recordContractFlight} from './missions'
 
 export const models={
   sparrow:{name:'Regional Sparrow',price:8000,seats:24,range:800,burn:8,upkeep:80,grade:1,shape:'Commuter twin'},
@@ -74,7 +75,9 @@ export function settle(s:Airport,a:Tail){
   s.book.trend.push({route:a.route,net:r.net});if(s.book.trend.length>12)s.book.trend.shift()
   a.profit+=r.net;a.flights++;s.flights++;s.delivered+=r.pax
   a.condition=Math.max(0,a.condition-Math.max(1,3-a.crew.engineer))
-  logCash(s,routes[a.route].name+' · SB '+a.id,r.net,r);return true
+  logCash(s,routes[a.route].name+' · SB '+a.id,r.net,r)
+  recordContractFlight(s,a)
+  return true
 }
 export function commission(s:Airport){
   if(!s.unlocked.includes('lakeside'))s.unlocked.push('lakeside')

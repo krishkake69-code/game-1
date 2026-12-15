@@ -57,12 +57,12 @@ describe('onboarding and retention R0',()=>{
     expect(s.cash).toBe(cashAfterFirst)
   })
 
-  it('migrates v4 saves cleanly and rejects malformed onboarding payloads',()=>{
+  it('migrates v4 and v5 saves cleanly and rejects malformed onboarding payloads',()=>{
     const v4=JSON.parse(JSON.stringify(initial()))
-    delete v4.onboarding
+    delete v4.onboarding;delete v4.operations
     v4.version=4
     const freshMigrated=decode(v4)!
-    expect(freshMigrated.version).toBe(5)
+    expect(freshMigrated.version).toBe(6)
     expect(freshMigrated.onboarding.done).toBe(false)
 
     v4.flights=2

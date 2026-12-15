@@ -48,10 +48,11 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(s.fleet.length>=(s.secondGate?16:15))return 'Hangar full'
     return ''
   }
-  function dealer(){return '<div class="officeCards">'+(Object.keys(models) as Model[]).map(m=>{
-    const p=models[m],lock=reason(m)
+  function dealer(){const base=models[selected().model];return '<div class="officeCards">'+(Object.keys(models) as Model[]).map(m=>{
+    const p=models[m],lock=reason(m),bestRoute=s.unlocked.filter(r=>compatible(m,r)).map(r=>quote(s,{...selected(),model:m,route:r,crew:s.staff}).net).sort((a,b)=>b-a)[0]
     return '<article><img src="'+portrait(m)+'" alt="'+p.shape+'"><section><small>'+p.shape+'</small><h3>'+p.name+'</h3>'+
-      line('Seats / range',p.seats+' / '+p.range.toLocaleString()+' km')+line('Fuel / 100 km',p.burn+' units')+
+      line('Seats / range',(p.seats===base.seats?String(p.seats):base.seats+' → '+p.seats)+' / '+p.range.toLocaleString()+' km')+
+      line('Est. best net',bestRoute!==undefined?cash(bestRoute)+' / flight':'Unlock compatible route')+
       line('Base maintenance',cash(p.upkeep)+' / flight')+line('Stand',grades[p.grade])+
       act('buy-'+m,'Buy · '+cash(p.price),lock)+(lock?'<p>'+lock+'</p>':'')+'</section></article>'
   }).join('')+'</div>'}
@@ -95,10 +96,10 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   function staffing(){
     const boarding=s.level+roomCount(s,'kiosk')+s.staff.checkin,arrivals=s.level+roomCount(s,'baggage')+s.staff.baggage
     const effects:Record<Role,string>={
-      checkin:'Boarding capacity · '+2*boarding+' passengers/s',
-      baggage:'Arrival capacity · '+2*arrivals+' passengers/s',
-      engineer:'Condition loss · '+Math.max(1,3-s.staff.engineer)+' points/flight. Shop speed ×'+(1+s.staff.engineer),
-      ground:'Ground service · '+(3.5/(1+s.staff.ground)).toFixed(1)+'s at full condition'
+      checkin:`Boarding: ${2*boarding} → ${2*(boarding+(s.staff.checkin<3?1:0))} pax/s`,
+      baggage:`Arrivals: ${2*arrivals} → ${2*(arrivals+(s.staff.baggage<3?1:0))} pax/s`,
+      engineer:`Wear: ${Math.max(1,3-s.staff.engineer)} → ${Math.max(1,2-s.staff.engineer)} pts/flight · Shop ×${1+s.staff.engineer}`,
+      ground:`Service: ${(3.5/(1+s.staff.ground)).toFixed(1)}s → ${(3.5/(1+Math.min(3,s.staff.ground+1))).toFixed(1)}s`
     }
     return '<p>The base crew operates every service. Additional staff cost $250 to recruit and $35 each per dispatched flight. Rosters are fixed at dispatch.</p>'+
       line('Passenger bottleneck',boarding===arrivals?'Balanced lanes':boarding<arrivals?'Boarding':'Baggage claim')+
@@ -169,5 +170,5 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   $('officeOpen').onclick=()=>open()
   $('expandOpen').onclick=()=>open('Expansion')
   $('officeClose').onclick=()=>panel.close();panel.onclose=cancel
-  return refresh
+  return {refresh,open}
 }

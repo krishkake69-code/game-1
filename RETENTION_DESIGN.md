@@ -17,6 +17,10 @@ Playtesting the v0.3.0 build revealed five primary barriers to first-session enj
   - Optional **Boost service** turnaround action on the flight card (once per turnaround phase, idle-safe).
   - First persistent achievement (**First Departure**, `+$250` one-time reward) + idempotent step rewards (`$150` + `$200` + `$250` = `$850` total across onboarding).
   - Discoverable HUD affordances: `Expand` quick-jump to `Flight office → Expansion`, non-intrusive affordability badge on `Flight office`, and explicit capacity preview in Terminal Management.
-- **R1 — Core Gameplay & Progression (Next):** Dynamic multi-horizon objectives, operational bottleneck hints, richer route/fleet tradeoffs.
+- **R1 — Core Gameplay & Progression (Completed):**
+  - 4 phase-linked active operations (`Prepare gate`, `Expedite baggage`, `Coordinate crew`, `Prioritize boarding`) capped once per cycle per gate.
+  - Live Operations panel (`#opsPanel`) with bottleneck diagnosis, passenger satisfaction (`20–100%`), and `Focus 3D` camera centering.
+  - 15 tiered missions + 4 optional flight contracts (max 1 active) with idempotent rewards in schema `v6`.
+  - Before/after upgrade comparisons in Dealership, Staff, and Concourse.
 - **R2 — Game Feel & Visual Polish:** Construction/revenue animations, procedural Web Audio SFX with mute/volume, airport liveliness.
 - **R3 — Longer-Term Retention:** Full achievement collection, bounded offline earnings (max 8h), optional weekend/charter events, progression roadmap preview, local playtest telemetry.

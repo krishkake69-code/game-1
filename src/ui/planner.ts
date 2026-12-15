@@ -84,7 +84,8 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:()=>
       })
       cards.forEach((b,i)=>{b.disabled=!!room;b.setAttribute('aria-pressed',String(kinds[i]===kind&&!room))})
       get('bayTitle').textContent='Bay '+String(slot+1).padStart(2,'0')+' · '+(room?catalog[room.kind].name:catalog[kind].name)
-      get('bayEffect').textContent=room?catalog[room.kind].effect:catalog[kind].effect+' from the next eligible operation'
+      const roi=kind==='cafe'?` (pays back in ~${Math.ceil(catalog.cafe.cost/320)} flights)`:kind==='lounge'?` (pays back in ~${Math.ceil(catalog.lounge.cost/440)} flights)`:' (+2 pax/s)'
+      get('bayEffect').textContent=room?catalog[room.kind].effect:catalog[kind].effect+roi+' from next operation'
       btn('moveBay').hidden=!room
       btn('moveBay').textContent=moving?'Cancel move':'Move'
       btn('turn').disabled=moving

@@ -50,3 +50,16 @@
 #boost{padding:4px 8px;border-radius:4px;background:#f4a06d;color:#173e41;font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.4px}
 @media(max-width:680px){#expandOpen{right:10px;top:178px;padding:9px 11px;min-height:44px}.guide{width:min(220px,calc(100vw - 150px));padding:8px 10px}.guide p{font-size:11px}#guideSkip,#guideClaim,#boost{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:6px 10px}}
 @media(max-height:520px){#expandOpen{top:111px;right:154px;padding:9px 11px}.guide{width:240px;padding:6px 9px;gap:3px}.guide p{font-size:10px;line-height:1.25}}
+
+/* Retention R1A: Live Operations panel */
+#opsOpen{position:absolute;right:23px;top:253px;background:#fffbed;color:#183f42;border:1px solid #dce3d7;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:750;box-shadow:0 4px 14px #264b4420}
+#opsPanel{width:min(620px,95vw);padding:0;max-height:90dvh;overflow:auto;overscroll-behavior:contain}#opsClose{margin-left:auto;font-size:24px;background:#305654;color:#fff;width:35px;height:35px;border-radius:50%}
+#opsContent{padding:14px 18px;display:grid;gap:10px}.opsBanner{padding:9px 12px;border-left:3px solid #f4a06d;background:#eef3e6;border-radius:0 6px 6px 0;font-size:12px;font-weight:650}
+.opsRow{border:1px solid #ced8c9;border-radius:9px;padding:11px 13px;background:#f8f6eb;display:grid;gap:6px}.opsHead{display:flex;align-items:center;gap:8px;font-size:13px}.opsHead b{background:#173e41;color:#fff8e9;padding:2px 7px;border-radius:4px;font:700 10px ui-monospace,Menlo,monospace}.opsPhase{margin-left:auto;font-size:11px;color:#3c6154}.opsSub{font-size:11px;color:#4f6b61}.opsTrack{height:4px;background:#d6dfd3;border-radius:2px;overflow:hidden}.opsTrack i{display:block;height:100%;background:#f4a06d}.opsBtns{display:flex;gap:7px;flex-wrap:wrap}.opsBtns button{padding:7px 11px;border-radius:6px;background:#dce7d8;font-size:12px;font-weight:700}.opsBtns button[data-op]{background:#f2a472;color:#173e41}.opsBtns button small{font-weight:500;opacity:.85;margin-left:4px}
+@media(max-width:680px){#opsOpen{right:10px;top:228px;padding:9px 11px;min-height:44px}.opsBtns button{min-height:44px}}
+@media(max-height:520px){#opsOpen{top:111px;right:258px;padding:9px 11px}}
+
+/* Retention R1B/R1C: Missions, Contracts & Satisfaction */
+.missionTag{margin-top:4px;color:#53706d}.objActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}#missionsOpen{background:#e3e9dc;color:#173e41}#missionsPanel{width:min(680px,95vw);padding:0;max-height:90dvh;overflow:auto;overscroll-behavior:contain}#missionsClose{margin-left:auto;font-size:24px;background:#305654;color:#fff;width:35px;height:35px;border-radius:50%}#missionsContent{padding:14px 18px;display:grid;gap:10px}#missionsContent h3{margin:6px 0 0;font-size:15px}#missionsContent h3 small{font-weight:500;color:#517064}.missionList{display:grid;gap:8px}
+@media(max-width:680px){#missionsOpen,#missionClaim{min-height:44px;display:inline-flex;align-items:center}}
+@media(max-height:520px){.missionTag,#missionHud{display:none}.objective{padding:4px 8px;gap:2px}#missionsOpen{padding:4px 8px;font-size:11px}}

@@ -3,6 +3,8 @@ import {airline,atGate,commission,logCash,manifest,quote,routes,settle,serviceHa
 import {validAirline} from './validate'
 import {catalog,goals,roomCount,type Layout} from './concourse'
 import {boostTurnaround,freshOnboarding,grantAchievement,syncOnboarding,validOnboarding,type Onboarding} from './onboarding'
+import {freshOperations,hasGatePrep,runOperation,validOperations,type OpKind,type OperationsState} from './operations'
+import {freshMissions,validMissions,type MissionState} from './missions'
 export const phases = ['APPROACH','LANDING','TAXI_TO_GATE','PARKED','DISEMBARKING','SERVICING','BOARDING','PUSHBACK','TAXI_TO_RUNWAY','TAKEOFF','DEPARTED'] as const
 export type Phase = typeof phases[number]
 export const TICK = 0.1
@@ -11,9 +13,11 @@ export const CAPACITY = 24
 export const PAYOUT = 1260
 export interface Flight {phase:Phase;ticks:number}
 export interface Airport extends Flight,Layout,Airline {
-  version: 5
+  version: 6
   infrastructure:Infrastructure
   onboarding:Onboarding
+  operations:OperationsState
+  missions:MissionState
   secondary:Flight
   level: 1 | 2
   cash: number
@@ -22,7 +26,7 @@ export interface Airport extends Flight,Layout,Airline {
   ticks: number
 }
 export function initial(): Airport {
-  return {...airline(),version:5,infrastructure:foundation(),onboarding:freshOnboarding(),rooms:Array(8).fill(null),pier:false,secondGate:false,grants:0,secondary:{phase:'DEPARTED',ticks:0},level:1,cash:10000,flights:0,phase:'APPROACH',ticks:0}
+  return {...airline(),version:6,infrastructure:foundation(),onboarding:freshOnboarding(),operations:freshOperations(),missions:freshMissions(),rooms:Array(8).fill(null),pier:false,secondGate:false,grants:0,secondary:{phase:'DEPARTED',ticks:0},level:1,cash:10000,flights:0,phase:'APPROACH',ticks:0}
 }
 const times: Record<Phase,number> = {APPROACH:55,LANDING:60,TAXI_TO_GATE:90,PARKED:14,DISEMBARKING:120,SERVICING:35,BOARDING:120,PUSHBACK:25,TAXI_TO_RUNWAY:80,TAKEOFF:80,DEPARTED:25}
 export function processing(phase: Phase) { return phase === 'BOARDING' || phase === 'DISEMBARKING' }
@@ -39,15 +43,14 @@ function duration(f:Flight,a?:Tail){
   return times[f.phase]
 }
 function rate(s:Airport,f:Flight){
-  const crew=aircraftFor(s,f)?.crew
-  if(!processing(f.phase))return f.phase==='SERVICING'?1+(crew?.ground??0):1
-  const own=gateForClock(s,f)!
+  const own=gateForClock(s,f)!,crew=aircraftFor(s,f)?.crew,prep=hasGatePrep(s,own)?1:0
+  if(!processing(f.phase))return f.phase==='SERVICING'?1+(crew?.ground??0)+prep:1
   for(const g of gateIds){
     if(!built(s,g)||g===own)continue
     const other=clock(s,g)
     if(other.phase===f.phase&&(other.ticks>f.ticks||(other.ticks===f.ticks&&gateIds.indexOf(g)<gateIds.indexOf(own))))return 0
   }
-  return s.level+roomCount(s,f.phase==='BOARDING'?'kiosk':'baggage')+(f.phase==='BOARDING'?crew?.checkin??0:crew?.baggage??0)
+  return s.level+roomCount(s,f.phase==='BOARDING'?'kiosk':'baggage')+(f.phase==='BOARDING'?crew?.checkin??0:crew?.baggage??0)+(f.phase==='DISEMBARKING'?prep:0)
 }
 export function onMovementArea(f:Flight){
   return f.phase==='APPROACH'||f.phase==='LANDING'||f.phase==='TAXI_TO_GATE'||f.phase==='PUSHBACK'||f.phase==='TAXI_TO_RUNWAY'||f.phase==='TAKEOFF'
@@ -70,6 +73,7 @@ function advance(s:Airport,g:Gate){
   f.phase=phases[(phases.indexOf(f.phase)+1)%phases.length];f.ticks=0
 }
 export function boostGate(s:Airport,g:Gate){return boostTurnaround(s,g,duration)}
+export function performOp(s:Airport,g:Gate,kind:OpKind){return runOperation(s,g,kind,duration)}
 export function tick(s:Airport){
   s.elapsed++;serviceHangar(s)
   const start=gateIds.indexOf(s.infrastructure.next)
@@ -108,7 +112,7 @@ export function valid(value:unknown):value is Airport {
   if(!value||typeof value!=='object')return false
   const s=value as Airport
   const infra=s.infrastructure
-  if(s.version!==5||!validOnboarding(s.onboarding)||!infra||typeof infra.east!=='boolean'||!gateIds.includes(infra.next)||!infra.stands||typeof infra.stands!=='object'||Array.isArray(infra.stands))return false
+  if(s.version!==6||!validOnboarding(s.onboarding)||!validOperations(s.operations)||!validMissions(s.missions)||!infra||typeof infra.east!=='boolean'||!gateIds.includes(infra.next)||!infra.stands||typeof infra.stands!=='object'||Array.isArray(infra.stands))return false
   if(!Object.keys(infra.stands).every(k=>(k==='A2'||k==='A3')&&infra.east))return false
   if(infra.east&&(!s.secondGate||s.level!==2))return false
   return validBase(s)&&validAirline(s)&&validFlight(s,aircraftFor(s,s))&&validFlight(s.secondary,aircraftFor(s,s.secondary))&&typeof s.secondGate==='boolean'&&
@@ -121,13 +125,13 @@ function withOnboarding(candidate:Record<string,unknown>):Airport|null{
   const flights=Number(candidate.flights??0),grants=Number(candidate.grants??0),level=Number(candidate.level??1)
   const secondGate=Boolean(candidate.secondGate),rooms=Array.isArray(candidate.rooms)?candidate.rooms:[]
   const progressed=flights>0||grants>0||level>1||secondGate||rooms.some(Boolean)
-  const upgraded={...candidate,version:5,onboarding:freshOnboarding(progressed)} as Airport
+  const upgraded={...candidate,version:6,onboarding:candidate.version===5?candidate.onboarding:freshOnboarding(progressed),operations:freshOperations(),missions:freshMissions()} as Airport
   if(flights>0)grantAchievement(upgraded,'first_departure')
   return valid(upgraded)?upgraded:null
 }
 export function decode(value:unknown):Airport|null{
   if(valid(value))return value
-  if(value&&typeof value==='object'&&'version' in value&&value.version===4){
+  if(value&&typeof value==='object'&&'version' in value&&(value.version===4||value.version===5)){
     return withOnboarding(value as Record<string,unknown>)
   }
   if(value&&typeof value==='object'&&'version' in value&&value.version===3){

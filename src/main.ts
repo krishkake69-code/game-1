@@ -6,8 +6,11 @@ import {roomCount} from './simulation/concourse'
 import {setupPlanner} from './ui/planner'
 import {createWorld} from './rendering/world'
 import {load,save} from './platform/save'
-import {boostGate,TICK,UPGRADE,phases,progress,tick,upgrade,passengers,type Phase} from './simulation/airport'
-import {canBoost,claimOnboarding,ONBOARDING_REWARDS,replayOnboarding,skipOnboarding,syncOnboarding} from './simulation/onboarding'
+import {boostGate,performOp,TICK,UPGRADE,phases,progress,tick,upgrade,passengers,type Phase} from './simulation/airport'
+import {claimOnboarding,ONBOARDING_REWARDS,replayOnboarding,skipOnboarding,syncOnboarding} from './simulation/onboarding'
+import {eligibleOp,OP_ACTIONS} from './simulation/operations'
+import {setupOperations} from './ui/operations'
+import {setupMissions} from './ui/missions'
 import {icon} from './ui/icons'
 
 const el=(id:string)=>document.getElementById(id)!
@@ -21,7 +24,7 @@ function notify(message:string){el('notice').textContent=message;clearTimeout(no
 function persist(){if(!save(s))notify('Storage unavailable. Progress is held in this tab.')}
 let focusConcourse=()=>{}
 const planner=setupPlanner(s,message=>{persist();update();notify(message)},()=>focusConcourse())
-let refreshOffice=()=>{}
+let refreshOffice=()=>{},refreshOps=()=>{},refreshMissions=()=>{}
 let selectedGate:Gate='A1',displayedLeg=''
 button('switchFlight').onclick=()=>{const open=gateIds.filter(g=>built(s,g));selectedGate=open[(open.indexOf(selectedGate)+1)%open.length];update()}
 const guideCopy=[
@@ -55,7 +58,9 @@ function update() {
     document.querySelector('.route')!.innerHTML=(outbound?'Seabrook':destination)+' <i>'+icon('plane')+'</i> '+(outbound?destination:'Seabrook')
     document.querySelector('.code')!.textContent=tail?'SB '+String(tail.id).padStart(3,'0'):'—';displayedLeg=leg
   }
-  button('boost').hidden=!canBoost(s,selectedGate)
+  const op=eligibleOp(s,selectedGate)
+  button('boost').hidden=!op
+  if(op){button('boost').textContent=OP_ACTIONS[op].label;button('boost').title=OP_ACTIONS[op].benefit}
   button('switchFlight').disabled=!s.secondGate;button('switchFlight').textContent=('GATE '+selectedGate)+(s.secondGate?' ⇄':'')
   el('officeOpen').dataset.badge=String(officeAffordable())
   el('expandOpen').dataset.badge=String(expandAffordable())
@@ -68,7 +73,7 @@ function update() {
     button('guideClaim').hidden=!pendingTotal
     if(pendingTotal)button('guideClaim').textContent='Claim +'+money(pendingTotal)
   }
-  planner.refresh();refreshOffice()
+  planner.refresh();refreshOffice();refreshOps();refreshMissions()
   el('offer').textContent=s.level===1?'Extend the passenger hall to add one permanent lane for arrivals and one for boarding.':'Both permanent lanes are open. Fit out concourse bays to add specialist capacity.'
   const arrivals=2*(s.level+roomCount(s,'baggage')+s.staff.baggage),boarding=2*(s.level+roomCount(s,'kiosk')+s.staff.checkin)
   el('capacity').textContent=s.level===1?`${arrivals} → ${arrivals+2} arriving / ${boarding} → ${boarding+2} boarding per sec`:arrivals+' arriving / '+boarding+' boarding per sec'
@@ -77,7 +82,7 @@ function update() {
 }
 function openPanel(){syncOnboarding(s,'inspect');update();if(!panel.open)panel.showModal()}
 button('details').onclick=openPanel;button('close').onclick=()=>panel.close()
-button('boost').onclick=()=>{if(boostGate(s,selectedGate)){persist();update();notify('Turnaround expedited · Ground crew boosted')}}
+button('boost').onclick=()=>{const op=eligibleOp(s,selectedGate);if(op&&performOp(s,selectedGate,op)){persist();update();notify(`${OP_ACTIONS[op].label} · ${OP_ACTIONS[op].benefit}`)}}
 button('guideSkip').onclick=()=>{skipOnboarding(s);persist();update()}
 button('guideReplay').onclick=()=>{replayOnboarding(s);persist();update();notify('Airport guide restarted')}
 button('guideClaim').onclick=()=>{const total=claimOnboarding(s);if(total){persist();update();notify('Guide reward · +'+money(total))}}
@@ -85,7 +90,15 @@ button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notif
 function start(){
   const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay)
   focusConcourse=world.focusConcourse
-  refreshOffice=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast)
+  const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast)
+  refreshOffice=officeCtrl.refresh
+  refreshOps=setupOperations(s,labels,message=>{persist();update();notify(message)},world.focusGate).refresh
+  refreshMissions=setupMissions(s,message=>{persist();update();notify(message)},action=>{
+    if(action==='concourse')button('buildMenu').click()
+    else if(action==='terminal')openPanel()
+    else if(action==='operations')button('opsOpen').click()
+    else officeCtrl.open(action==='dealership'?'Dealership':action==='routes'?'Routes':action==='staff'?'Staff':action==='expansion'?'Expansion':'Fleet')
+  }).refresh
   let paused=false,speed=1,last=performance.now(),acc=0,frames=0,raf=0
   button('pause').onclick=()=>{
     paused=!paused;const btn=button('pause')

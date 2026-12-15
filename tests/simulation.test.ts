@@ -103,7 +103,7 @@ describe('concourse development',()=>{
   })
   it('migrates mid-flight v1 progress and rejects corrupted v2 layouts',()=>{
     const legacy={version:1,level:2,cash:8490,flights:3,phase:'BOARDING',ticks:13}
-    const s=restore(legacy);expect(valid(s)).toBe(true);expect(s).toMatchObject({...legacy,version:5})
+    const s=restore(legacy);expect(valid(s)).toBe(true);expect(s).toMatchObject({...legacy,version:6})
     expect(s.onboarding.done).toBe(true)
     place(s,0,'lounge',3);expect(restore(JSON.parse(JSON.stringify(s)))).toEqual(s)
     expect(valid({...s,rooms:s.rooms.slice(2)})).toBe(false)

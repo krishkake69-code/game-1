@@ -42,7 +42,9 @@ The Falcon cost $22,000 in the first run of the same strategy and entered servic
 
 The $28,500 total buys land and stands. Aircraft purchases are separate. Each east-stand departure adds $48 to the existing operating-expenses line. Legacy stands retain their prior overhead. Current prerequisites bridge the development build to the future tier system. Four-stand stress results use a funded fixture; they do not establish the time an unaided player takes to fund expansion.
 
-## Retention R0 · Onboarding bonuses
+## Retention R0–R1 · Bonuses, Missions & Contracts
 
 - Claimable one-time guide rewards total **$850** across four milestones (`+$150` first service action, `+$250` First Departure achievement, `+$200` first facility built, `+$250` terminal expanded).
-- `Boost service` advances an active `DISEMBARKING`, `SERVICING`, or `BOARDING` clock by `15` ticks (`1.5 s` base) once per flight cycle per gate.
+- Active gate operations (`Prepare gate`, `Expedite baggage`, `Coordinate crew`, `Prioritize boarding`) are capped at once per flight cycle per gate.
+- 15 tiered missions pay `$350–$6,000` once each; 4 optional contracts pay `$550–$1,100` (max 1 active).
+- 20-minute 4-strategy simulation (`12,000` ticks): Staff `$24,234` (22 flights), Commercial `$32,038` (16 flights), Fleet `$34,692` (25 flights), Route/Falcon `$29,603` (15 flights).

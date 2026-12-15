@@ -186,5 +186,5 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     controls.target.add(correction);camera.position.add(correction)
     renderer.render(scene,camera)
   }
-  return {draw,zoom,rotate,reset,focusConcourse,focusEast(){previewEast=true;controls.target.set(46,0,-10);camera.position.copy(controls.target).add(new T.Vector3(30,52,74));camera.zoom=1.5;camera.updateProjectionMatrix();controls.update()},portrait:portraits(renderer)}
+  return {draw,zoom,rotate,reset,focusConcourse,focusGate(g:Gate){const st=stands[g];if(st.parcel==='east')previewEast=true;controls.target.set(st.x,0,st.z);camera.position.copy(controls.target).add(new T.Vector3(24,44,58));camera.zoom=1.55;camera.updateProjectionMatrix();controls.update()},focusEast(){previewEast=true;controls.target.set(46,0,-10);camera.position.copy(controls.target).add(new T.Vector3(30,52,74));camera.zoom=1.5;camera.updateProjectionMatrix();controls.update()},portrait:portraits(renderer)}
 }
