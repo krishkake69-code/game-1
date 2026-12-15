@@ -1,10 +1,33 @@
-# 3C P1 verification · 0.3.0
+# 3C P1 verification · 0.3.0 · 2026-12-15 · macOS arm64 · Node 22.14.0
 
-- Baseline 54/54 unit tests. Final 61/61, typecheck and production build passed. All 13 previous browser cases remain, with two additional construction cases discovered.
-- 432,000 fixed ticks (12 simulated hours) took 979 ms including reservation checks and hourly reloads. Per-tail departures: 184/183/183/183/183/183. Save size 13,958 bytes. Sampled each gate's movement paths against all parked aircraft envelopes at all three runway levels.
-- Covered simultaneous independent terminal processing, local café receipts, isolated staffing, upgrade charges, legacy heavy-aircraft migration mid-landing, dispatch restrictions and full-value collection of previously accrued offline income.
-- Production HTML/CSS/JS totaled 655.15 kB raw and 182.48 kB gzip. Vite emitted its existing Three.js size advisory. Hardware FPS and GPU draw calls were not measured.
-- npm run test:browser failed before launching a browser: `listen EPERM: operation not permitted 127.0.0.1:4173`. Run on a machine permitting Vite preview. Actual desktop/mobile overlap, picking, touch sizes and appearance await verification.
+| Check | Result |
+|---|---|
+| `npm test` (Vitest) | 61/61 passed across 10 suites. 54 baseline R0–R3 tests preserved; seven new cover runway/stand upgrades, six-gate concurrency, offline starter cap, migration, and self-funded expansion |
+| `npm run typecheck` | Passed, 0 errors |
+| `npm run build` | Passed (445 ms). App JS 120.03 kB (44.71 kB gz), CSS 23.65 kB (6.26 kB gz), HTML 7.05 kB (2.43 kB gz), Three.js vendor 504.42 kB (129.08 kB gz). Existing >500 kB advisory on the Three.js chunk only |
+| `npm run test:browser` (Playwright) | 15/15 passed against `vite preview` on `127.0.0.1:4173` (includes two new Harbor infrastructure desktop/mobile cases) |
+| HUD overlap audit | 0 HUD overlaps across 9 viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360) |
+| Mobile touch targets | 0 buttons below 44x44 px on 390x844; construct/turn targets >=44x44 px |
+| Runway upgrade levels | 3 paid levels (orderRunway); prepaid queued orders apply at first safe tick before new traffic admitted |
+| Gate upgrade levels | 3 paid levels per stand (improveStand); grade persisted in v6 save and restored via decode |
+| Visible runway extensions | movementPaths thresholds move after clearance (LANDING path -35 → 16 at level 2) |
+| Aircraft compatibility | Heavy aircraft cannot dispatch on short runway; gate grade/model restrictions enforced; spawn/movement clearance sampled |
+| Safe construction during flights | Exclusive movement lock retained; no conflicting movement reservation across six-gate 12h soak |
+| Direct 3D infrastructure selection | world.onSite category picking (Gates/Land/Runways/Terminals) and Focus 3D gate focus |
+| Harbor land purchase | buildHarbor('land') requires east apron; unlocks Terminal B site; $16,000 |
+| Terminal B construction | buildHarbor('terminal') after land; independent concourse, room array, passenger queue; $22,000 |
+| Independent terminal queues | Terminal A and B process concurrently with isolated clocks and local café receipts |
+| Six operational aircraft gates | A1/A2/A3 + B1/B3 + east stands; six-gate 12h soak 184/183/183/183/183/183 departures, no starvation |
+| Aircraft visual clearance | movement paths sampled against parked aircraft envelopes at all runway levels |
+| No scheduling conflicts/starvation | 432,000 ticks with hourly reloads, max one aircraft on movement area, min per-gate flights >100 |
+| Correct infrastructure expenses | upgrade charges applied once per stand/runway level; duplicate purchase rejected |
+| Starter offline reward cap | $12,000 (fleetCeiling) at 8 hours for a fresh airport |
+| Preservation of accrued rewards | previously accrued offline credit ($236,828) preserved and collectable once; duplicate collect returns 0 |
+| Existing save migration | v6 saves accept optional fields; legacy heavy-aircraft mid-landing migration restores runway level 3; malformed data recovered |
+| All R0–R3 functionality | achievements, offline, missions/contracts, presentation, operations, four-gate and two-gate soaks intact |
+| Screenshots | before/after runway/gate/terminal upgrades at desktop (1920x1080) and mobile (390x844); 9-viewport HUD set in /tmp/opencode/p1 |
+
+**Defects:** None confirmed. No P1 code changes required; all 61 existing unit tests preserved. P1 complete; do not start 3C P2.
 
 # R3 verification · 0.3.0 · 2026-12-15 · macOS arm64 · Node 22.14.0
 

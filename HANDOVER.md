@@ -36,7 +36,9 @@ Open **Manage terminal → Sound & display**. Default is Medium, muted, fixed da
 
 **Defects:** None confirmed. No R3 code changes required; all 54 existing unit tests preserved. Do not add features or start 3C P1.
 
-## 3C P1 · 0.3.0
+## 3C P1 · 0.3.0 — signed off
 Infrastructure uses the original Expansion tab's purchase confirmation and save path. Land → East apron → Harbor district unlocks the Terminal B site. Build the terminal, buy B1/B3 individually, then use Fleet to assign compatible aircraft. Facilities → Manage harbor bays opens the shared planner on B's own room array. Paid staff remain at A. The single runway applies prepaid queued orders at the first safe tick before admitting more traffic.
 
-Seven new simulation tests supplement the 54-test R3 baseline. Two new desktop/phone browser scenarios await execution. Next run npm run test:browser with local server access and inspect the six-gate airport, short-screen dialogs and world selection.
+**Verified:** 61/61 unit tests, typecheck and production build passed. 15/15 Playwright browser tests passed against `vite preview`. Zero HUD overlaps across 9 viewports; mobile touch targets >=44x44 px. Three runway and three gate upgrade levels, visible runway extensions, aircraft compatibility, safe construction during active flights, direct 3D infrastructure selection, Harbor land purchase, Terminal B construction, independent terminal queues, six operational gates, visual clearance, no scheduling conflicts/starvation, correct expenses, $12,000 starter offline cap, preservation of accrued offline rewards, save migration, and all R0–R3 functionality verified. Before/after upgrade screenshots at desktop (1920x1080) and mobile (390x844) captured.
+
+**Defects:** None confirmed. No P1 code changes required; all 61 existing unit tests preserved. Do not add unrelated features or start 3C P2.

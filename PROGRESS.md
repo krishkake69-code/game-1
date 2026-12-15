@@ -1,14 +1,16 @@
 # Project progress
 
-**Current priority:** 3C P1 implementation and automated simulation verification complete. Browser acceptance pending. Version 0.3.0 on milestone-3c-infrastructure.
+**Current priority:** 3C P1 complete at 0.3.0 on `milestone-3c-infrastructure`. Browser acceptance verified; P1 signed off. No defects found; no code changes required.
 
 **Completed:** Infrastructure inspection, three runway/stand grades, safe runway construction, Harbor reclamation, leveled Terminal B, four-to-eight local bays and six functional gates. Updated geometry, camera focus, operations panel and overnight balance.
 
 **Decisions:** Retain the exclusive movement lock. A1/B2/A2/A3 stay at Terminal A. B1/B3 use Harbor's independent lanes and base crew. Paid specialist staff stay with A. Optional v6 fields preserve existing airport, finance and retention state; existing assigned aircraft establish legacy runway clearance.
 
-**Verification:** 61 unit tests, typecheck and production build passed. Six aircraft completed 1,099 flights in 12 simulated hours with hourly reloads and no conflicting movement reservation. No confirmed simulation blocker. Browser visual, touch and frame-time checks remain open.
+**Verification:** 61/61 unit tests passed; typecheck passed; production build passed; 15/15 Playwright browser tests passed against `vite preview`. Zero HUD overlaps across 9 viewports; mobile touch targets >=44x44 px. Runway/gate upgrades, Harbor/Territory B, six-gate concurrency, offline $12,000 starter cap, accrued-reward preservation, migration, and all R0–R3 functionality verified. Before/after upgrade screenshots at desktop (1920x1080) and mobile (390x844) captured.
 
-**Exact next task:** Run all 15 Playwright cases with loopback preview permitted; verify HUD spacing, 3D picking, both concourses and 44px touch targets at desktop, portrait and landscape sizes before signing off P1.
+**Exact next task:** None for P1. Do not add unrelated features or start 3C P2.
+
+**Signed-off baseline:** R3A–C complete at 0.3.0 on `milestone-3c-infrastructure`. Browser acceptance verified; R3 signed off. No defects found; no code changes required.
 
 **Signed-off baseline:** R3A–C complete at 0.3.0 on `milestone-3c-infrastructure`. Browser acceptance verified; R3 signed off. No defects found; no code changes required.
 
