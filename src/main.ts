@@ -137,9 +137,9 @@ button('guideReplay').onclick=()=>{replayOnboarding(s);persist();update();notify
 button('guideClaim').onclick=()=>{const total=claimOnboarding(s);if(total){persist();update();notify('Guide reward · +'+money(total))}}
 button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notify('Passenger hall expanded · Capacity doubled')}}
 function start(){
-  const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay)
+  const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay,(category,g)=>officeCtrl.inspect(category,g))
   focusConcourse=world.focusConcourse
-  const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast)
+  const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate)
   refreshOffice=officeCtrl.refresh
   refreshOps=setupOperations(s,labels,message=>{persist();update();notify(message)},world.focusGate).refresh
   refreshMissions=setupMissions(s,message=>{persist();update();notify(message)},action=>{

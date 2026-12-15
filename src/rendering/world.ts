@@ -51,7 +51,7 @@ export function movementPaths(id:Gate,extensions:readonly ExpansionGate[]=[]){
   return paths
 }
 const clamp=T.MathUtils.clamp
-export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(index:number)=>void) {
+export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(index:number)=>void,onSite:(category:'Gates'|'Land'|'Runways',g?:Gate)=>void) {
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -136,6 +136,12 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     if(floorHit&&hit.z>=-31.5&&hit.z<=-18.5&&hit.x>=-11&&hit.x<(pierOpen?13:1)){
       onBay(2*Math.floor((hit.x+11)/6)+(hit.z>-25?1:0))
     }else if(ray.ray.intersectsBox(terminalBounds))onTerminal()
+    else if(floorHit){
+      const id=gateIds.find(g=>Math.abs(hit.x-stands[g].x)<4.7&&Math.abs(hit.z-stands[g].z)<3.5)
+      if(id)onSite('Gates',id)
+      else if(Math.abs(hit.z-5)<2.7&&Math.abs(hit.x)<31)onSite('Runways')
+      else if(hit.x>30&&hit.x<64&&hit.z>=-24&&hit.z<2)onSite('Land')
+    }
   })
   const pos=new T.Vector3(),tangent=new T.Vector3(),matrix=new T.Matrix4(),truckMat=new T.Matrix4()
   let lastDraw=performance.now(),lastDayPhase=-1

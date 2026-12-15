@@ -76,3 +76,4 @@ html.reducedMotion .incomeMarker{display:none}
 #titles{max-height:32dvh;overflow:auto;padding:0 10px;background:#f4f4e7}#titles p{font-size:.87rem;line-height:1.4}
 #awayPanel{width:min(360px,92vw);padding:20px}#awayClaim,#awayOpen{min-height:44px;min-width:44px}
 #missionsContent button[data-event]{min-width:44px;min-height:44px;padding:8px 12px;background:#dce7d8;border-radius:6px}
+.infraCategories{display:flex;flex-wrap:wrap;gap:4px;margin-block:8px}.infraCategories button{min-width:44px;min-height:44px}.infraCategories [aria-pressed=true]{color:white!important;background:#245c5c!important}

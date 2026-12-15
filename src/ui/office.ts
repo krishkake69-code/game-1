@@ -1,7 +1,7 @@
 import {built,construct,gateIds,stands,parcelCost,type ExpansionGate} from '../simulation/infrastructure'
 import {suspendRoute,changeStaff,repair,repairCost,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,purchase,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
-import {roomCount} from '../simulation/concourse'
-import type {Airport} from '../simulation/airport'
+import {availableBays,GATE_COST,PIER_COST,roomCount} from '../simulation/concourse'
+import {UPGRADE,type Airport} from '../simulation/airport'
 import {syncOnboarding} from '../simulation/onboarding'
 
 const cash=(n:number)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
@@ -9,14 +9,17 @@ const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 
 const grades=['','regional stand','level 2 terminal','level 2 terminal + B2 east pier']
 const tabs=['Fleet','Dealership','Routes','Finance','Staff','Expansion'] as const
+const categories=['Runways','Terminals','Gates','Land','Facilities'] as const
+export type Category=typeof categories[number]
 type Tab=typeof tabs[number]
 const line=(label:string,value:string)=>'<div class="officeLine"><span>'+label+'</span><b>'+value+'</b></div>'
 const act=(id:string,label:string,reason='')=>'<button data-act="'+id+'" '+(reason?'disabled title="'+esc(reason)+'"':'')+'>'+label+'</button>'
 const sum=(a:Tail)=>'SB '+String(a.id).padStart(3,'0')
-export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>string,focusEast:()=>void){
+export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>string,focusEast:()=>void,focusGate:(gate:Gate)=>void){
   const $=(id:string)=>document.getElementById(id)!
   const panel=$('office') as HTMLDialogElement,content=$('officeContent'),confirm=$('officeConfirm')
   let tab:Tab='Fleet',id=1,last='',commit:(()=>void)|null=null
+  let category:Category='Land',selectedStand:Gate='A1'
   const nav=$('officeNav')
   nav.innerHTML=tabs.map(t=>'<button data-tab="'+t+'">'+t+'</button>').join('')
   function switchTab(t:Tab){tab=t;cancel();refresh(true)}
@@ -108,7 +111,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
         act('hire-'+r,'Hire · $250',s.staff[r]>=3?'Roster full':s.cash<recruitment?'Insufficient funds':'')+
         act('dismiss-'+r,'Dismiss',s.staff[r]===0?'Base crew retained':'')+'</div></article>').join('')
   }
-  function expansion(){
+  function land(){
     const owned=s.infrastructure.east
     const landLock=owned?'Reclaimed':!s.secondGate||s.level!==2?'Open B2 and upgrade the original terminal':s.cash<parcelCost?'Insufficient capital':''
     const plots=(['A2','A3'] as const).map(g=>{
@@ -117,6 +120,23 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     }).join('')
     return '<div class="apronMap" aria-label="East apron site plan"><span>Terminal A</span><i></i>'+(['A2','A3'] as const).map(g=>'<b class="'+(built(s,g)?'ready':owned&&s.cash>=stands[g].cost?'available':'locked')+'">'+g+'</b>').join('')+'</div>'+
       '<article class="routeRow"><div><h3>East apron</h3><small>Coastal reclamation · Two stand plots</small><p>Connect the east runway exit to the new apron. Buy and assign aircraft separately.</p></div><div>'+act('build-east','Reclaim · '+cash(parcelCost),landLock)+esc(landLock)+'</div></article>'+plots+act('inspectEast','View site in 3D')
+  }
+  function expansion(){
+    const menu='<nav class="infraCategories" aria-label="Infrastructure categories">'+categories.map(c=>
+      '<button data-act="category-'+c+'" aria-pressed="'+(category===c)+'">'+c+'</button>').join('')+'</nav>'
+    let body=''
+    if(category==='Land')body=land()
+    if(category==='Runways')body='<h3>Runway 09 / 27</h3>'+line('Movement capacity','One aircraft at a time')+line('Connected stands',String(gateIds.filter(g=>built(s,g)).length))
+    if(category==='Terminals')body='<h3>Terminal A · Level '+s.level+'</h3>'+line('Permanent lanes per service',s.level===1?'1 → 2':'2')+line('Extension',s.level===1?cash(UPGRADE):'Complete')+act('hall','Inspect passenger hall')
+    if(category==='Facilities')body='<h3>Terminal A concourse</h3>'+line('Occupied bays',roomCount(s)+' / '+availableBays(s))+line('East pier',s.pier?'Open':'4 → 8 bays · '+cash(PIER_COST))+(!s.pier?'<p>Fit out two bays to extend the pier.</p>':'')+act('bays','Plan facility placement')
+    if(category==='Gates'){
+      const g=selectedStand,tail=atGate(s,g)
+      body='<div class="infraCategories">'+gateIds.map(id=>act('stand-'+id,id)).join('')+'</div><h3>Stand '+g+'</h3>'
+      if(built(s,g))body+=line('Current grade',String(gateGrade(s,g)))+line('Assigned aircraft',tail?sum(tail):'Available')+line('Stand overhead',cash(stands[g].overhead)+' / flight')+act('inspectStand','View stand in 3D')
+      else if(g==='B2')body+=line('Shuttle package',cash(GATE_COST))+line('Requirement','One completed flight')+act('bays','Plan west gate')
+      else body+=line('New capacity','One additional aircraft')+line('Construction',cash(stands[g].cost))+act('category-Land','Preview apron construction')
+    }
+    return '<h2>Infrastructure</h2>'+menu+body
   }
   function refresh(force=false){
     if(!panel.open)return
@@ -140,6 +160,10 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   content.onclick=e=>{
     const b=(e.target as HTMLElement).closest('button');if(!b||b.disabled||commit)return
     const [cmd,arg]=b.dataset.act!.split('-'),a=selected()
+    if(cmd==='category'){category=arg as Category;refresh(true)}
+    if(cmd==='stand'){selectedStand=arg as Gate;refresh(true)}
+    if(cmd==='inspectStand'){panel.close();focusGate(selectedStand)}
+    if(cmd==='hall'||cmd==='bays'){panel.close();$(cmd==='hall'?'details':'buildMenu').click()}
     if(cmd==='tail'){id=Number(arg);refresh(true)}
     if(cmd==='inspectEast'){panel.close();focusEast()}
     if(cmd==='build'){
@@ -168,7 +192,8 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   }
   function open(t?:Tab){if(t)tab=t;syncOnboarding(s,'office');panel.showModal();refresh(true)}
   $('officeOpen').onclick=()=>open()
-  $('expandOpen').onclick=()=>open('Expansion')
+  function inspect(c:Category,g?:Gate){category=c;if(g)selectedStand=g;open('Expansion')}
+  $('expandOpen').onclick=()=>inspect('Land')
   $('officeClose').onclick=()=>panel.close();panel.onclose=cancel
-  return {refresh,open}
+  return {refresh,open,inspect}
 }
