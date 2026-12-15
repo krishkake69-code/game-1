@@ -11,3 +11,11 @@ it('pays once, restores pending works and moves thresholds after clearance',()=>
   const p=movementPaths('A1',[],2)
   expect(p.get('LANDING')!.getPoint(0).x).toBe(-35);expect(p.get('LANDING')!.getPoint(1).x).toBe(16)
 })
+import {improveStand} from '../src/simulation/stands'
+import {gateGrade} from '../src/simulation/fleet'
+it('upgrades each built stand independently and retains its paid grade',()=>{
+  const s=initial();expect(improveStand(s,'A2',2)).toBe(false)
+  expect(improveStand(s,'A1',2)).toBe(true);expect(improveStand(s,'A1',2)).toBe(false)
+  expect(improveStand(s,'A1',3)).toBe(false);expect(s.cash).toBe(4800)
+  expect(gateGrade(decode(JSON.parse(JSON.stringify(s)))!,'A1')).toBe(2)
+})

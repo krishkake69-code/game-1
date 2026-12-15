@@ -50,7 +50,7 @@ export function airline():Airline{
 export function atGate(s:Airport,g:Gate){for(const tail of s.fleet)if(tail.gate===g)return tail}
 export function gateGrade(s:Airport,g:Gate){
   if(!built(s,g))return 0
-  return s.level===2&&g==='B2'&&s.pier?3:s.level
+  return Math.max(s.infrastructure.grades?.[g]??0,s.level===2&&g==='B2'&&s.pier?3:s.level)
 }
 export function compatible(m:Model,r:Route){return routes[r].km<=models[m].range&&models[m].seats<=2*routes[r].demand}
 export function manifest(a:Tail){return Math.min(models[a.model].seats,Math.floor(routes[a.route].demand*(a.event==='demand'?1.25:1)))}

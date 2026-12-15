@@ -1,3 +1,4 @@
+import {gateWorks,improveStand} from '../simulation/stands'
 import {runways,type RunwayLevel} from '../config/runway'
 import {built,construct,orderRunway,runwayLevel,gateIds,stands,parcelCost,type ExpansionGate} from '../simulation/infrastructure'
 import {suspendRoute,changeStaff,repair,repairCost,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,purchase,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
@@ -143,6 +144,12 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       const g=selectedStand,tail=atGate(s,g)
       body='<div class="infraCategories">'+gateIds.map(id=>act('stand-'+id,id)).join('')+'</div><h3>Stand '+g+'</h3>'
       if(built(s,g))body+=line('Current grade',String(gateGrade(s,g)))+line('Assigned aircraft',tail?sum(tail):'Available')+line('Stand overhead',cash(stands[g].overhead)+' / flight')+act('inspectStand','View stand in 3D')
+      if(built(s,g)){
+        const grade=gateGrade(s,g),next=gateWorks[grade+1]
+        body+=line(gateWorks[grade].name,'Up to '+gateWorks[grade].capacity+' seats')
+        if(next)body+=line(next.name,gateWorks[grade].capacity+' → '+next.capacity+' seats')+
+          line('Ground service work / tick','+'+grade+' over base crew')+act('improve-'+g,'Upgrade · '+cash(next.cost),s.cash<next.cost?'Insufficient capital':'')
+      }
       else if(g==='B2')body+=line('Shuttle package',cash(GATE_COST))+line('Requirement','One completed flight')+act('bays','Plan west gate')
       else body+=line('New capacity','One additional aircraft')+line('Construction',cash(stands[g].cost))+act('category-Land','Preview apron construction')
     }
@@ -170,6 +177,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   content.onclick=e=>{
     const b=(e.target as HTMLElement).closest('button');if(!b||b.disabled||commit)return
     const [cmd,arg]=b.dataset.act!.split('-'),a=selected()
+    if(cmd==='improve'){const g=arg as Gate,n=gateGrade(s,g)+1;ask('Fit out '+g+' for '+cash(gateWorks[n].cost)+'?',()=>result(improveStand(s,g,n),'Stand '+g+' upgraded'))}
     if(cmd==='runway'){const n=Number(arg) as RunwayLevel;ask('Extend to '+runways[n].name+' for '+cash(runways[n].price)+' after movement clears?',()=>result(orderRunway(s,n),'Runway works funded'))}
     if(cmd==='category'){category=arg as Category;refresh(true)}
     if(cmd==='stand'){selectedStand=arg as Gate;refresh(true)}

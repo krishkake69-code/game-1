@@ -8,6 +8,7 @@ export {stands,gateIds,parcelCost,type Gate,type ExpansionGate} from '../config/
 export interface Infrastructure{
   runway?:RunwayLevel
   runwayOrder?:RunwayLevel
+  grades?:Partial<Record<Gate,number>>
   east:boolean
   stands:Partial<Record<ExpansionGate,Flight>>
   next:Gate

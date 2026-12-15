@@ -8,7 +8,7 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {concourse} from './concourse'
 import {airfield} from './island'
-import {aircraft,disposeAircraft,navy,cream,orange} from './models'
+import {Kit,aircraft,disposeAircraft,navy,cream,orange} from './models'
 import {onMovementArea,progress,type Airport,type Flight,type Phase} from '../simulation/airport'
 
 type Point=[number,number,number]
@@ -71,6 +71,21 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   const hall=concourse();scene.add(hall.group)
   const district=eastApron();scene.add(district.group)
   const aircraftViews=new Map<Gate,{plane:T.Group;model:Model;topology:number;paths:ReturnType<typeof movementPaths>}>()
+  const addedGrades=new Map<Gate,number>()
+  function syncStand(s:Airport,g:Gate){
+    const level=s.infrastructure.grades?.[g]??1,last=addedGrades.get(g)??1
+    if(level<=last)return
+    const st=stands[g],kit=new Kit()
+    for(let n=last+1;n<=level;n++){
+      const side=n===2?-1:1
+      kit.box('#88999a',st.x+side*5,.135,st.z,1.5,.09,7)
+      kit.box('#f3dc99',st.x+side*5.4,.20,st.z,.1,.04,6)
+      kit.box(navy,st.x+side*3.8,1,st.z-5.1,.3,1.8,.4)
+      kit.box(cream,st.x+side*3.8,2.05,st.z-5.4,1.1,.8,2.1)
+      kit.box('#559ca0',st.x+side*3.8,2.12,st.z-4.32,.82,.39,.07)
+    }
+    scene.add(kit.finish());addedGrades.set(g,level)
+  }
   let runwayEnd=31
   let ownsEast=false,previewEast=false
   // Pooled ground service vehicles (one per gate), driven by SERVICING/BOARDING phase.
@@ -225,7 +240,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     gateIds.forEach((id,index)=>{
       if(!built(s,id))return
       const f=clock(s,id)
-      drawFlight(f,index)
+      syncStand(s,id);drawFlight(f,index)
       if(opts?.showVehicles!==false&&atGate(s,id)&&(f.phase==='DISEMBARKING'||f.phase==='SERVICING'||f.phase==='BOARDING')){
         const st=stands[id],p=progress(s,alpha,f)
         const approach=f.phase==='DISEMBARKING'?p:f.phase==='SERVICING'?1:1-p

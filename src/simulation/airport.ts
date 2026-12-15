@@ -48,7 +48,7 @@ function duration(f:Flight,a?:Tail){
 }
 function rate(s:Airport,f:Flight){
   const own=gateForClock(s,f)!,crew=aircraftFor(s,f)?.crew,prep=hasGatePrep(s,own)?1:0
-  if(!processing(f.phase))return f.phase==='SERVICING'?1+(crew?.ground??0)+prep:1
+  if(!processing(f.phase))return f.phase==='SERVICING'?1+(crew?.ground??0)+prep+Math.max(0,(s.infrastructure.grades?.[own]??1)-1):1
   for(const g of gateIds){
     if(!built(s,g)||g===own)continue
     const other=clock(s,g)
@@ -122,6 +122,7 @@ export function valid(value:unknown):value is Airport {
   if(s.offer!==undefined&&(!s.offer||!Object.hasOwn(opportunities,s.offer.kind)||!Number.isSafeInteger(s.offer.window)||s.offer.window<0||s.offer.window>eventWindow(s)))return false
   const infra=s.infrastructure
   if((s.offline!==undefined&&!validOffline(s.offline))||s.version!==6||!validOnboarding(s.onboarding)||!validOperations(s.operations)||!validMissions(s.missions)||!infra||typeof infra.east!=='boolean'||!gateIds.includes(infra.next)||!infra.stands||typeof infra.stands!=='object'||Array.isArray(infra.stands))return false
+  if(infra.grades!==undefined&&(!infra.grades||typeof infra.grades!=='object'||Array.isArray(infra.grades)||!Object.entries(infra.grades).every(([g,n])=>gateIds.includes(g as Gate)&&built(s,g as Gate)&&[2,3].includes(n))))return false
   if(infra.runway!==undefined&&![1,2,3].includes(infra.runway))return false
   if(infra.runwayOrder!==undefined&&(![2,3].includes(infra.runwayOrder)||infra.runwayOrder!==(infra.runway??1)+1))return false
   if(!Object.keys(infra.stands).every(k=>(k==='A2'||k==='A3')&&infra.east))return false
