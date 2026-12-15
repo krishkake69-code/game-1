@@ -1,13 +1,15 @@
 # Project progress
 
-**Current version:** 0.2.0, Concourse works. The Milestone 2 construction and two-gate management loop is implemented. Browser acceptance remains open.
+**Current milestone:** 3B fleet management and economy, version 0.3.0. P0 simulation, P1 management panels and P2 staffing, maintenance and tuning are implemented. Browser acceptance is pending.
 
-**Playable systems:** Original airport and terminal upgrade, selectable and rotatable service bays, free relocation, demolition refunds, check-in desks, baggage belts, cafés, lounges, a four-bay pier expansion, five development grants and a purchasable second shuttle. The planner and 3D furniture share one layout. Players can inspect bays from the airfield, see passenger queues and switch flight cards while both planes operate automatically.
+**Baseline:** Local main and GitHub main matched e445ef1 at the start. All 14 existing tests passed. Routes were fixed to gates and flight settlement was a flat award.
 
-**Decisions:** Reserve the pedestrian aisle by construction. Each plane has a dedicated gate and exclusive runway/taxi movement. Search the fixed taxi graph at startup and reuse its splines. Saves stay on the original localStorage key and migrate to schema v2. The twenty screenshots are visual references only.
+**Completed:** Five purchasable, geometrically distinct aircraft models, hangar and gate assignments, six routes, route suspension, frequency selection, grounding, resale, funded maintenance, four staff roles, itemized flight receipts, finance chart, tiered infrastructure requirements and bounded transaction history. Existing construction, grants and camera controls remain available. Schema v3 migrates v1/v2 and keeps a previous valid save.
 
-**Tests:** 14 Vitest cases passed, including legacy save migration, construction, relocation, service capacity, payouts, grant progression, graph traversal and a 30,000-tick runway contention test. Strict type checking and Vite production build passed. Playwright server startup was blocked by the sandbox. See TEST_REPORT.md.
+**Decisions:** Two active gates share one movement area. Spare aircraft stay in the hangar. Revenue uses the smaller of seats and demand. Staff costs accrue per dispatched rotation. Capital transactions and grants affect treasury separately from operating profit. Protecting the founding aircraft keeps a free recovery path. Use the existing Three.js renderer for locally generated portraits.
 
-**Known limitations:** Development is limited to the designated concourse, eight bays and two scheduled shuttles. Runtime appearance, touch usability, console health and FPS need browser verification. No blocking simulation bug is known from the test suite.
+**Test results:** 30 Vitest cases passed, strict type checking passed and the relative-path production build succeeded. A 24-hour simulation completed 1,519 departures without overlapping movement reservations. The revised Falcon reached service at 9:48 in the tested strategy. Full details are in TEST_REPORT.md and BALANCE.md.
 
-**Exact next task:** Run the three production browser smoke tests. Play a new airport through the first grant, second gate and pier on desktop and phone, then record pacing and legibility before starting Milestone 3 route economics and fleet choices.
+**Known limitations:** Playwright could not start its server in this sandbox. Real-device performance, visual quality, touch ergonomics and human pacing remain unverified. The airport supports two concurrent aircraft and a bounded hangar. Historical receipts start with v3.
+
+**Exact next task:** Run the five Playwright production smoke tests on a machine with loopback and Chromium access. On a touch device, replace the B2 shuttle with a Falcon, observe its complete rotation and verify the receipt and maintenance interaction. Record frame times with both gates active.

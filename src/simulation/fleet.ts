@@ -1,0 +1,147 @@
+import type {Airport} from './airport'
+import {roomCount} from './concourse'
+
+export const models={
+  sparrow:{name:'Regional Sparrow',price:8000,seats:24,range:800,burn:8,upkeep:80,grade:1,shape:'Commuter twin'},
+  falcon:{name:'Coastal Falcon',price:19000,seats:48,range:1600,burn:11,upkeep:140,grade:1,shape:'High-wing turboprop'},
+  skyline:{name:'Skyline 100',price:65000,seats:96,range:3600,burn:20,upkeep:340,grade:2,shape:'Rear-engine T-tail'},
+  horizon:{name:'Horizon 200',price:180000,seats:180,range:7200,burn:36,upkeep:580,grade:2,shape:'Swept-wing twinjet'},
+  atlas:{name:'Atlas 400',price:500000,seats:320,range:12000,burn:58,upkeep:940,grade:3,shape:'Double-deck four-engine'}
+} as const
+export const routes={
+  greenfield:{name:'Greenfield',km:200,demand:48,fare:65,fee:100,price:0,flights:0},
+  lakeside:{name:'Lakeside',km:340,demand:64,fare:84,fee:150,price:1500,flights:1},
+  coast:{name:'Silver Coast',km:1150,demand:112,fare:132,fee:280,price:3600,flights:3},
+  metro:{name:'Metro City',km:2850,demand:160,fare:235,fee:600,price:11000,flights:7},
+  aurora:{name:'Aurora Island',km:6100,demand:220,fare:395,fee:1200,price:28000,flights:14},
+  meridian:{name:'Grand Meridian',km:9600,demand:340,fare:570,fee:2300,price:60000,flights:24}
+} as const
+export type Model=keyof typeof models
+export type Route=keyof typeof routes
+export type Gate='A1'|'B2'
+export const roles={checkin:'Check-in agents',baggage:'Baggage handlers',engineer:'Maintenance engineers',ground:'Ground service crew'} as const
+export type Role=keyof typeof roles
+export type Staff=Record<Role,number>
+export const baseStaff=():Staff=>({checkin:0,baggage:0,engineer:0,ground:0})
+export interface Tail{
+  id:number;model:Model;gate:Gate|null;route:Route;grounded:boolean;condition:number;shop:number
+  cycle:number;flights:number;profit:number;crew:Staff;interval:1|2
+}
+export interface Receipt{
+  tail:number;route:Route;pax:number;tickets:number;service:number;commercial:number;cafe:number;lounge:number
+  fuel:number;maintenance:number;wages:number;operations:number;fees:number;revenue:number;expenses:number;net:number
+}
+export interface Entry{at:number;label:string;amount:number;receipt?:Receipt}
+export interface Airline{
+  fleet:Tail[];nextId:number;unlocked:Route[];suspended:Route[];staff:Staff;elapsed:number;delivered:number
+  book:{revenue:number;expenses:number;trend:{route:Route;net:number}[];byRoute:Partial<Record<Route,number>>;recent:Entry[]}
+}
+export function newTail(id:number,model:Model,gate:Gate|null,route:Route):Tail{
+  return {id,model,gate,route,grounded:!gate,condition:100,shop:0,cycle:id===1?1:0,flights:0,profit:0,crew:baseStaff(),interval:1}
+}
+export function airline():Airline{
+  return {fleet:[newTail(1,'sparrow','A1','greenfield')],nextId:2,unlocked:['greenfield'],suspended:[],staff:baseStaff(),elapsed:0,delivered:0,book:{revenue:0,expenses:0,trend:[],byRoute:{},recent:[]}}
+}
+export function atGate(s:Airport,g:Gate){for(const tail of s.fleet)if(tail.gate===g)return tail}
+export function gateGrade(s:Airport,g:Gate){
+  if(g==='B2'&&!s.secondGate)return 0
+  return s.level===2&&g==='B2'&&s.pier?3:s.level
+}
+export function compatible(m:Model,r:Route){return routes[r].km<=models[m].range&&models[m].seats<=2*routes[r].demand}
+export function manifest(a:Tail){return Math.min(models[a.model].seats,routes[a.route].demand)}
+export function clock(s:Airport,g:Gate){return g==='A1'?s:s.secondary}
+export function active(s:Airport,a:Tail){return a.gate!==null&&clock(s,a.gate).phase!=='DEPARTED'}
+export function logCash(s:Airport,label:string,amount:number,receipt?:Receipt){
+  s.cash+=amount
+  s.book.recent.unshift({at:s.elapsed,label,amount,...(receipt?{receipt}:{})})
+  if(s.book.recent.length>40)s.book.recent.pop()
+}
+export function quote(s:Airport,a:Tail):Receipt{
+  const model=models[a.model],route=routes[a.route],pax=manifest(a)
+  const tickets=pax*route.fare,service=pax*6,commercial=pax*4
+  const cafe=Math.floor(320*pax/24)*roomCount(s,'cafe'),lounge=Math.floor(440*pax/24)*roomCount(s,'lounge')
+  const fuel=Math.ceil(route.km*model.burn/10),maintenance=model.upkeep+Math.floor((100-a.condition)*model.upkeep/100)
+  const crew=a.crew,wages=96+35*(crew.checkin+crew.baggage+crew.engineer+crew.ground)
+  const operations=104+Math.max(0,pax-24)*2,fees=route.fee
+  const revenue=tickets+service+commercial+cafe+lounge,expenses=fuel+maintenance+wages+operations+fees
+  return {tail:a.id,route:a.route,pax,tickets,service,commercial,cafe,lounge,fuel,maintenance,wages,operations,fees,revenue,expenses,net:revenue-expenses}
+}
+export function settle(s:Airport,a:Tail){
+  if(!a.gate||clock(s,a.gate).phase!=='TAKEOFF'||a.cycle!==a.flights+1)return false
+  const r=quote(s,a)
+  s.book.revenue+=r.revenue;s.book.expenses+=r.expenses;s.book.byRoute[a.route]=(s.book.byRoute[a.route]??0)+r.net
+  s.book.trend.push({route:a.route,net:r.net});if(s.book.trend.length>12)s.book.trend.shift()
+  a.profit+=r.net;a.flights++;s.flights++;s.delivered+=r.pax
+  a.condition=Math.max(0,a.condition-Math.max(1,3-a.crew.engineer))
+  logCash(s,routes[a.route].name+' · SB '+a.id,r.net,r);return true
+}
+export function commission(s:Airport){
+  if(!s.unlocked.includes('lakeside'))s.unlocked.push('lakeside')
+  s.fleet.push(newTail(s.nextId++,'sparrow','B2','lakeside'))
+}
+export function unlock(s:Airport,r:Route){
+  if(!Object.hasOwn(routes,r)||s.unlocked.includes(r)||s.flights<routes[r].flights||s.cash<routes[r].price)return false
+  s.unlocked.push(r);logCash(s,'Route · '+routes[r].name,-routes[r].price);return true
+}
+export function purchase(s:Airport,m:Model,expectedId:number){
+  if(!Object.hasOwn(models,m)||s.nextId!==expectedId||s.fleet.length>=(s.secondGate?16:15)||s.cash<models[m].price||
+    Math.max(gateGrade(s,'A1'),gateGrade(s,'B2'))<models[m].grade)return false
+  const route=s.unlocked.find(r=>compatible(m,r));if(!route)return false
+  s.fleet.push(newTail(s.nextId++,m,null,route));logCash(s,'Purchase · '+models[m].name,-models[m].price);return true
+}
+export function dispatch(s:Airport,id:number,g:Gate|null,r:Route,interval:1|2=1){
+  const a=s.fleet.find(t=>t.id===id)
+  if(!a||a.shop||active(s,a)||!s.unlocked.includes(r)||!compatible(a.model,r)||![1,2].includes(interval))return false
+  if(g!==null){
+    const occupant=atGate(s,g)
+    if(!['A1','B2'].includes(g)||gateGrade(s,g)<models[a.model].grade||(occupant&&occupant!==a))return false
+  }
+  if(a.gate)clock(s,a.gate).ticks=0
+  a.gate=g;a.route=r;a.grounded=!g;a.interval=interval
+  if(g){const f=clock(s,g);f.phase='DEPARTED';f.ticks=0}
+  return true
+}
+export function sell(s:Airport,id:number){
+  const a=s.fleet.find(t=>t.id===id)
+  if(!a||a.id===1||!a.grounded||a.shop||active(s,a))return false
+  if(a.gate)clock(s,a.gate).ticks=0
+  s.fleet.splice(s.fleet.indexOf(a),1);logCash(s,'Sale · '+models[a.model].name,Math.floor(models[a.model].price*.55));return true
+}
+
+export const recruitment=250
+export function changeStaff(s:Airport,role:Role,change:1|-1,expected:number){
+  if(!Object.hasOwn(roles,role)||![-1,1].includes(change)||s.staff[role]!==expected)return false
+  const total=expected+change
+  if(total<0||total>3||(change>0&&s.cash<recruitment))return false
+  s.staff[role]=total;logCash(s,(change>0?'Hire · ':'Dismiss · ')+roles[role],change>0?-recruitment:0)
+  return true
+}
+export function repairCost(a:Tail){
+  return models[a.model].upkeep+Math.ceil((100-a.condition)*models[a.model].upkeep/25)
+}
+export function repair(s:Airport,id:number,quotedCost?:number){
+  const a=s.fleet.find(t=>t.id===id)
+  if(!a||a.shop||a.condition===100)return false
+  const cost=repairCost(a)
+  if(s.cash<cost||(quotedCost!==undefined&&quotedCost!==cost))return false
+  a.shop=Math.ceil((100+2*(100-a.condition))/(1+s.staff.engineer));a.grounded=true
+  s.book.expenses+=cost;a.profit-=cost
+  logCash(s,'Maintenance · SB '+a.id,-cost);return true
+}
+export function serviceHangar(s:Airport){
+  for(const a of s.fleet){
+    if(a.shop===0||active(s,a))continue
+    a.shop--
+    if(a.shop===0){
+      a.condition=100
+      logCash(s,'Service complete · SB '+a.id,0)
+    }
+  }
+}
+
+export function suspendRoute(s:Airport,r:Route,hold:boolean){
+  if(!s.unlocked.includes(r)||s.suspended.includes(r)===hold)return false
+  if(hold)s.suspended.push(r)
+  else s.suspended.splice(s.suspended.indexOf(r),1)
+  return true
+}

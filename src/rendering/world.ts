@@ -1,9 +1,11 @@
+import {portraits} from './portraits'
+import {atGate,type Model} from '../simulation/fleet'
 import {taxiRoute} from '../simulation/taxiway'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {concourse} from './concourse'
 import {airfield} from './island'
-import {aircraft,navy,cream,orange} from './models'
+import {aircraft,disposeAircraft,navy,cream,orange} from './models'
 import {progress,type Airport,type Flight,type Phase} from '../simulation/airport'
 
 type Point=[number,number,number]
@@ -41,7 +43,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.035;sun.shadow.bias=-.0002;scene.add(sun)
   const {group,annex}=airfield();scene.add(group)
   const hall=concourse();scene.add(hall.group)
-  const planes=[aircraft(),aircraft('#599ec6')];scene.add(...planes)
+  const planes=[aircraft(),aircraft('#599ec6')],seen:Model[]=['sparrow','sparrow'];scene.add(...planes)
   const crowd=new T.Group(), count=16, maxPeople=2*(count+12)
   const coat=new T.InstancedMesh(new T.BoxGeometry(.29,.52,.25),new T.MeshStandardMaterial(),maxPeople)
   const head=new T.InstancedMesh(new T.SphereGeometry(.157,7,5),new T.MeshStandardMaterial(),maxPeople)
@@ -72,7 +74,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   function rotate(dir:number){offset.copy(camera.position).sub(controls.target).applyAxisAngle(up,dir*Math.PI/8);camera.position.copy(controls.target).add(offset);controls.update()}
   function zoom(factor:number){camera.zoom=clamp(camera.zoom*factor,.65,3);camera.updateProjectionMatrix()}
   window.addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey)return
+    if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return
     const key=e.key.toLowerCase()
     if(key==='q'||key==='e')rotate(key==='q'?-1:1)
     const movement:Record<string,[number,number]>={w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]}
@@ -105,6 +107,12 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     annex.visible=s.level===2;pierOpen=s.pier;hall.sync(s)
     let visible=0
     function drawFlight(f:Flight,index:number){
+      const tail=atGate(s,index?'B2':'A1')
+      if(!tail){planes[index].visible=false;return}
+      if(seen[index]!==tail.model){
+        scene.remove(planes[index]);disposeAircraft(planes[index])
+        planes[index]=aircraft(index?'#599ec6':orange,tail.model);scene.add(planes[index]);seen[index]=tail.model
+      }
       const plane=planes[index],p=progress(s,alpha,f),path=paths[index].get(f.phase)
       plane.visible=f.phase!=='DEPARTED'
       const parkedHeading=index?0:Math.PI
@@ -145,5 +153,5 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     controls.target.add(correction);camera.position.add(correction)
     renderer.render(scene,camera)
   }
-  return {draw,zoom,rotate,reset,focusConcourse}
+  return {draw,zoom,rotate,reset,focusConcourse,portrait:portraits(renderer)}
 }

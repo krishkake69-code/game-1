@@ -1,3 +1,4 @@
+import type {Model} from '../simulation/fleet'
 import * as T from 'three'
 
 // Batch identical primitives, including per-instance paint, after assembly.
@@ -35,7 +36,8 @@ export class Kit {
   }
 }
 export const navy='#164951', glass='#4f959f', cream='#fff4dc', orange='#fa7543'
-export function aircraft(livery=orange) {
+export function aircraft(livery=orange,model:Model='sparrow') {
+  if(model!=='sparrow')return airliner(model,livery)
   const k=new Kit()
   k.oval(cream,0,1,0,7.1,1.04,1.05)
   k.oval(navy,2.35,1.3,0,1.6,.52,.94)
@@ -44,11 +46,56 @@ export function aircraft(livery=orange) {
     k.box(livery,-.66,.97,sign*3.47,1.18,.18,.43,-sign*.19)
     k.oval(navy,.28,.79,sign*1.55,1.9,.56,.56)
     k.box(livery,-2.82,1.14,sign*.75,.79,.14,1.45,-sign*.24)
-    for(let i=0;i<7;i++) k.oval(navy,-1.5+i*.47,1.16,sign*.49,.24,.24,.08)
+    for(let i=0;i<7;i++){
+      const x=-1.5+i*.47,z=.52*Math.sqrt(.9-(x/3.55)**2)
+      k.box(navy,x,1.16,sign*z,.22,.18,.075)
+    }
     k.oval('#303c3c',-.5,.24,sign*.49,.44,.46,.18)
   }
   k.box(livery,-2.75,1.66,0,.84,1.65,.18,0,.34)
   k.box(cream,-2.85,1.89,0,.86,.2,.2,0,.34)
   k.oval(navy,2,.23,0,.36,.43,.2)
   return k.finish()
+}
+
+function airliner(model:Exclude<Model,'sparrow'>,paint:string){
+  const k=new Kit(),prop=model==='falcon',rear=model==='skyline',jumbo=model==='atlas'
+  const length=prop?7.4:rear?8.1:jumbo?9.3:8.8, girth=prop?.97:rear?1.15:jumbo?1.62:1.38
+  const wingHeight=prop?1.55:1.02,span=prop?3.2:jumbo?3.95:3.55
+  k.oval(cream,0,1.18,0,length,girth,girth)
+  k.oval(navy,length*.34,1.44,0,1.42,.47,girth*.79)
+  if(jumbo)k.oval(cream,1.25,1.68,0,4.36,1.04,1.22)
+  for(const sign of [-1,1]){
+    const sweep=prop?.055:rear?.23:.34
+    k.box(cream,-.5,wingHeight,sign*span*.52,prop?1.03:1.68,.18,span,-sign*sweep)
+    k.box(paint,-.5-span*sweep*.48,wingHeight+.09,sign*span,.75,prop?.14:.46,.17)
+    const engineZ=rear?.76:1.58,engineX=rear?-2.24:.45
+    k.oval(paint,engineX,wingHeight-.23,sign*engineZ,prop?1.32:1.85,.6,.64)
+    if(prop){
+      k.box(navy,1.16,1.33,sign*engineZ,.09,1.45,.13)
+      k.box(navy,1.16,1.33,sign*engineZ,.09,.13,1.45)
+      k.oval(paint,1.21,1.33,sign*engineZ,.27,.23,.23)
+    }
+    if(jumbo)k.oval(navy,-.25,.78,sign*2.85,1.47,.52,.55)
+    for(let i=0;i<(jumbo?12:9);i++){
+      const x=-length*.27+i*.4,z=girth*.5*Math.sqrt(1-(2*x/length)**2-(.42/girth)**2)
+      k.box(navy,x,1.39,sign*z,.2,.16,.075)
+    }
+    if(jumbo)for(let i=0;i<6;i++)k.box(navy,.4+i*.37,1.91,sign*.52,.17,.14,.09)
+    k.box(cream,-length*.39,rear?2.56:1.42,sign*.89,1.03,.15,1.74,-sign*.24)
+    k.oval(navy,-.55,.26,sign*.62,.5,.48,.23)
+  }
+  k.box(paint,-length*.37,1.94,0,1.11,1.93,.21,0,.35)
+  k.box(cream,-length*.39,2.29,0,.94,.2,.23,0,.35)
+  k.oval(navy,length*.29,.27,0,.43,.47,.25)
+  return k.finish()
+}
+export function disposeAircraft(group:T.Group){
+  const geometry=new Set<T.BufferGeometry>(),materials=new Set<T.Material>()
+  group.traverse(obj=>{
+    if(obj instanceof T.InstancedMesh){
+      geometry.add(obj.geometry);materials.add(obj.material as T.Material);obj.dispose()
+    }
+  })
+  geometry.forEach(g=>g.dispose());materials.forEach(m=>m.dispose())
 }

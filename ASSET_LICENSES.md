@@ -10,3 +10,5 @@
 The production bundle loads all resources locally. The existing desktop screenshots are outside the game and its distribution.
 
 Version 0.2 adds original Canvas furniture illustrations, procedural gate and concourse geometry, terminal furnishings and a blue fictional shuttle livery. No reference screenshot is embedded in the game.
+
+Version 0.3 adds four original procedural aircraft assemblies and updates the founding Sparrow. Dealership portraits render those same models locally. The finance chart is native HTML/CSS.

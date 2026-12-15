@@ -1,3 +1,5 @@
+import {manifest} from '../simulation/fleet'
+import {aircraftFor} from '../simulation/airport'
 import {availableBays,catalog,claim,expand,GATE_COST,goals,moveRoom,openGate,PIER_COST,place,remove,roomCount,type Facility} from '../simulation/concourse'
 import {progress,settlement,type Airport} from '../simulation/airport'
 import {icon} from './icons'
@@ -95,7 +97,7 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:()=>
     get('flightValue').textContent=money(settlement(s))+' / flight'
     const f=s.phase==='BOARDING'||s.phase==='DISEMBARKING'?s:s.secondGate?s.secondary:s
     const boarding=f.phase==='BOARDING',arriving=f.phase==='DISEMBARKING'
-    const waiting=boarding||arriving?Math.ceil(24*(1-progress(s,0,f))):0
+    const waiting=boarding||arriving?Math.ceil(manifest(aircraftFor(s,f)!)*(1-progress(s,0,f))):0
     get('queueLabel').textContent=boarding||arriving?(boarding?'Boarding':'Baggage claim')+' · '+waiting+' waiting':'Walkway open'
     const people=get('walkers').children
     for(let i=0;i<people.length;i++){

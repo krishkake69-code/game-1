@@ -103,9 +103,20 @@ describe('concourse development',()=>{
   })
   it('migrates mid-flight v1 progress and rejects corrupted v2 layouts',()=>{
     const legacy={version:1,level:2,cash:8490,flights:3,phase:'BOARDING',ticks:13}
-    const s=restore(legacy);expect(valid(s)).toBe(true);expect(s).toMatchObject({...legacy,version:2})
+    const s=restore(legacy);expect(valid(s)).toBe(true);expect(s).toMatchObject({...legacy,version:3})
     place(s,0,'lounge',3);expect(restore(JSON.parse(JSON.stringify(s)))).toEqual(s)
     expect(valid({...s,rooms:s.rooms.slice(2)})).toBe(false)
     s.rooms[7]={kind:'cafe',turn:0};expect(valid(s)).toBe(false)
   })
+})
+
+it('recovers the previous validated snapshot when the primary save is truncated',()=>{
+  const data=new Map<string,string>()
+  vi.stubGlobal('localStorage',{getItem:(key:string)=>data.get(key)??null,setItem:(k:string,v:string)=>data.set(k,v)})
+  try{
+    const s=initial();s.cash=7300;save(s);tick(s);save(s)
+    data.set('airport-billionaire.v1','{"version":')
+    const previous=load();expect(previous.cash).toBe(7300);expect(previous.ticks).toBe(0)
+    expect(save(previous)).toBe(true);expect(load()).toEqual(previous)
+  }finally{vi.unstubAllGlobals()}
 })

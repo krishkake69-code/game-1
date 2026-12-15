@@ -1,26 +1,33 @@
-# Milestone 1 balance
+# Fleet and airport balance · v0.3
 
-| Parameter | Value |
+| Aircraft | Price | Seats | Range km | Fuel units/100 km | Base upkeep/flight |
+|---|---:|---:|---:|---:|---:|
+| Regional Sparrow | $8,000 | 24 | 800 | 8 | $80 |
+| Coastal Falcon | $19,000 | 48 | 1,600 | 11 | $140 |
+| Skyline 100 | $65,000 | 96 | 3,600 | 20 | $340 |
+| Horizon 200 | $180,000 | 180 | 7,200 | 36 | $580 |
+| Atlas 400 | $500,000 | 320 | 12,000 | 58 | $940 |
+
+Each flight carries up to route demand. Range must cover the sector and seats must be at most twice route demand. A1 accepts regional aircraft initially. Level 2 admits jets. The Atlas needs level 2, B2 and the east pier.
+
+Tickets are fare times passengers. Airport service adds $6 and the base commercial concession $4 per passenger. Each café adds $320 and each lounge $440 per 24 passengers, scaled to the actual manifest and rounded down. Fuel costs $10 per unit. Expenses also include wear-based upkeep, $96 base payroll, $35 per additional rostered worker, airport overhead and route fees. The first full-condition Greenfield Sparrow earns $1,800 gross, spends $540 and nets $1,260.
+
+Recruitment costs $250 per specialist. Each department supports three extra staff. Check-in and baggage staff add two passengers/s to their respective stage. Ground staff speed servicing. Engineers reduce wear and shorten shop jobs. Scheduled shop work costs base upkeep plus a condition-dependent repair charge. Its cost appears in operating expenses and individual aircraft profit. Resale returns 55% of purchase price. The founding aircraft stays with the airport.
+
+The terminal extension costs $3,500, B2 with an aircraft costs $6,600, and four extra pier bays cost $4,800. Four facility types cost $1,600–$3,000. Five development grants pay $600, $1,400, $1,800, $2,000 and $3,200.
+
+## Deterministic pacing experiment
+
+Starting at $10,000, the test builds a café, claims its grant, upgrades the terminal, opens B2, adds a kiosk and pursues successive route and aircraft upgrades. It expands the pier after deploying the Falcon. Times below are simulation time at 1×.
+
+| Event | Elapsed |
 |---|---:|
-| Starting cash | $10,000 |
-| Regional Sparrow manifest each way | 24 |
-| Net settlement per completed departure | $1,260 |
-| Second processing lane | $3,500 |
-| Arrivals and boarding rate per lane | 2 passengers/s |
-| Base rotation including departed interval | 70.4 simulation seconds |
-| Expanded rotation | 58.4 simulation seconds |
+| First payout | 55.9 s |
+| B2 in service | 1:55 |
+| Falcon on Silver Coast | 9:48 |
+| East pier | 11:28 |
+| Skyline on Metro City | 26:43 |
+| Horizon on Aurora Island | 47:43 |
+| Atlas on Grand Meridian | 83:58 |
 
-The first payout arrives at 67.9 simulation seconds, or 55.9 with the upgrade bought before processing. At 2× speed these durations halve in real time. The extension reduces both arrival processing and boarding from 12 to 6 simulation seconds. Income is an aggregate flight settlement. Itemized costs and route profitability come in Milestone 3. These figures describe deterministic behavior. Player comprehension, perceived pacing and satisfaction need playtesting.
-
-## Concourse works economy
-
-| Purchase | Cost | Effect |
-|---|---:|---|
-| Check-in desks | $1,600 | +2 boarding passengers/s |
-| Baggage claim | $1,900 | +2 arriving passengers/s |
-| Harbor café | $2,400 | +$320 per completed departure |
-| Window lounge | $3,000 | +$440 per completed departure |
-| Gate B2 | $6,600 | Lakeside aircraft and west taxiway after one departure |
-| East pier | $4,800 | Four more bays once two facilities are installed |
-
-Room benefits stack. Relocation and rotation are free. Removal refunds 50%. The permanent terminal upgrade still improves both passenger stages. Simultaneous manifests share each processing service and aircraft take turns using the movement area. Five single-use grants pay $600, $1,400, $1,800, $2,000 and $3,200 in order. The test strategy reaches all five in under 30 departures. Human pacing awaits playtesting.
+The Falcon cost $22,000 in the first run of the same strategy and entered service at 11:07. Reducing its price to $19,000 moved the first fleet replacement into the ten-minute target. All 15 compatible routes/model pairs remained profitable with zero condition, maximum staff and no retail facilities. The lowest net was $760 per departure. This is a deterministic accessibility check. Human pacing and optimal long-run return on investment still need playtesting.

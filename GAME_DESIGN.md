@@ -11,3 +11,9 @@ The full game grows from a regional field into a global hub through construction
 The 20 visual references informed three decisions. The cutaway halls and check-in queues became a playable bay planner. Repeated apron stands became two scheduled Greenfield and Lakeside services sharing one runway. The modular growth and service catalogs became a pier extension and four facility types. Original models and illustrated furniture show the same configuration in the planning view and on the island.
 
 Choose between faster turnaround and higher revenue per departure. Rotate, build, relocate or remove facilities. Claim the current development grant, fund a second shuttle and develop the waterfront. Players can pause or leave at any point and resume their current rotation.
+
+## Flight office · 0.3
+
+A flight belongs to a specific aircraft, gate and route. A full short-haul plane can earn more per minute than a larger machine on a low-demand route. The player chooses between buying capacity, improving turnaround, opening a higher-fare destination and paying for maintenance. Route cards show projected profit for the selected aircraft. The flight receipt makes the actual outcome inspectable.
+
+A purchased aircraft starts in the hangar. Ground an active aircraft to hold its next dispatch, then release its gate and assign a replacement. Suspension and shop orders allow the current flight to finish. The founding Sparrow can always return to work, even at zero cash and zero condition. Low condition causes predictable cost and service penalties.

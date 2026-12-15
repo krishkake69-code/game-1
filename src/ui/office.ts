@@ -1,0 +1,154 @@
+import {suspendRoute,changeStaff,repair,repairCost,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,purchase,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
+import {roomCount} from '../simulation/concourse'
+import type {Airport} from '../simulation/airport'
+
+const cash=(n:number)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
+const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!))
+const gates:Gate[]=['A1','B2']
+const grades=['','regional stand','level 2 terminal','level 2 terminal + B2 east pier']
+const tabs=['Fleet','Dealership','Routes','Finance','Staff'] as const
+type Tab=typeof tabs[number]
+const line=(label:string,value:string)=>'<div class="officeLine"><span>'+label+'</span><b>'+value+'</b></div>'
+const act=(id:string,label:string,reason='')=>'<button data-act="'+id+'" '+(reason?'disabled title="'+esc(reason)+'"':'')+'>'+label+'</button>'
+const sum=(a:Tail)=>'SB '+String(a.id).padStart(3,'0')
+export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>string){
+  const $=(id:string)=>document.getElementById(id)!
+  const panel=$('office') as HTMLDialogElement,content=$('officeContent'),confirm=$('officeConfirm')
+  let tab:Tab='Fleet',id=1,last='',commit:(()=>void)|null=null
+  const nav=$('officeNav')
+  nav.innerHTML=tabs.map(t=>'<button data-tab="'+t+'">'+t+'</button>').join('')
+  function switchTab(t:Tab){tab=t;cancel();refresh(true)}
+  nav.onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElement>('button');if(b)switchTab(b.dataset.tab as Tab)}
+  function cancel(){confirm.hidden=true;commit=null;content.inert=false;nav.inert=false}
+  function ask(message:string,action:()=>void){
+    commit=action;content.inert=true;nav.inert=true;confirm.hidden=false
+    confirm.innerHTML='<b>'+message+'</b>'+act('cancel','Cancel')+act('yes','Confirm')
+    confirm.querySelector('button')?.focus()
+  }
+  confirm.onclick=e=>{const choice=(e.target as HTMLElement).closest('button')?.dataset.act;if(!choice)return
+    const fn=commit;cancel();if(choice==='yes')fn?.()}
+  function result(ok:boolean,message:string){
+    $('officeFeedback').textContent=ok?message:'Operation unavailable. Check the stand, flight status and treasury.'
+    if(ok){
+      changed(message)
+      if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        $('officeCash').animate([{transform:'scale(1.08)',color:'#fff5bc'},{transform:'scale(1)'}],{duration:260})
+      }
+    }
+    refresh(true)
+  }
+  const selected=()=>s.fleet.find(a=>a.id===id)??s.fleet[0]
+  function reason(m:Model){
+    const p=models[m]
+    if(Math.max(...gates.map(g=>gateGrade(s,g)))<p.grade)return 'Requires '+grades[p.grade]
+    if(!s.unlocked.some(r=>compatible(m,r)))return 'Unlock a compatible route'
+    if(s.cash<p.price)return 'Needs '+cash(p.price-s.cash)+' more'
+    if(s.fleet.length>=(s.secondGate?16:15))return 'Hangar full'
+    return ''
+  }
+  function dealer(){return '<div class="officeCards">'+(Object.keys(models) as Model[]).map(m=>{
+    const p=models[m],lock=reason(m)
+    return '<article><img src="'+portrait(m)+'" alt="'+p.shape+'"><section><small>'+p.shape+'</small><h3>'+p.name+'</h3>'+
+      line('Seats / range',p.seats+' / '+p.range.toLocaleString()+' km')+line('Fuel / 100 km',p.burn+' units')+
+      line('Base maintenance',cash(p.upkeep)+' / flight')+line('Stand',grades[p.grade])+
+      act('buy-'+m,'Buy · '+cash(p.price),lock)+(lock?'<p>'+lock+'</p>':'')+'</section></article>'
+  }).join('')+'</div>'}
+  function fleet(){
+    const a=selected(),busy=active(s,a),locked=busy||a.shop>0
+    const status=a.shop?(busy?'Service on return':'In maintenance'):s.suspended.includes(a.route)&&!busy?'Route suspended':a.grounded?(busy?'Ground after landing cycle':'Grounded'):busy?'In service':'Between flights'
+    return '<div class="tailList">'+s.fleet.map(v=>act('tail-'+v.id,sum(v)+' · '+models[v.model].name,v.id===a.id?'Selected':'')).join('')+'</div>'+
+      '<div class="tailHero"><img src="'+portrait(a.model)+'" alt="'+models[a.model].shape+'"><div><small>'+sum(a)+' · '+status+'</small><h3>'+models[a.model].name+'</h3><p>'+models[a.model].seats+' seats · '+a.condition+'% condition</p></div></div>'+
+      line('Projected departure net',cash(quote(s,a).net))+line('Lifetime operating profit',cash(a.profit))+line('Completed flights',String(a.flights))+(a.shop?line('Maintenance',busy?'Booked after departure':'<span id="shopSeconds">'+Math.ceil(a.shop/10)+'</span> simulation seconds remaining'):'')+(a.condition<35?'<p>Low condition raises upkeep and extends ground service.</p>':'')+line('Assigned service',(a.gate??'Hangar')+' · '+routes[a.route].name)+
+      '<fieldset '+(locked?'disabled':'')+'><legend>Dispatch assignment</legend><label>Gate<select id="assignGate">'+
+      ['Hangar',...gates].map(g=>'<option '+((a.gate??'Hangar')===g?'selected ':'')+(g!=='Hangar'&&(gateGrade(s,g as Gate)<models[a.model].grade||!!atGate(s,g as Gate)&&atGate(s,g as Gate)!==a)?'disabled':'')+'>'+g+'</option>').join('')+'</select></label>'+
+      '<label>Route<select id="assignRoute">'+s.unlocked.filter(r=>compatible(a.model,r)).map(r=>'<option value="'+r+'" '+(a.route===r?'selected':'')+'>'+routes[r].name+'</option>').join('')+'</select></label>'+
+      '<label>Frequency<select id="interval"><option value="1">Normal</option><option value="2" '+(a.interval===2?'selected':'')+'>Extended layover</option></select></label>'+act('assign','Apply schedule')+'</fieldset>'+
+      (a.id===1?'<p>The founding Sparrow stays with Seabrook. It can always return to service.</p>':'')+(busy?'<p>Ground this aircraft to hold it after its current flight. Move the previous occupant to the hangar to free a gate.</p>':'')+
+      '<div class="officeButtons">'+act('ground',a.grounded?'Resume flying':'Ground aircraft',!a.gate?'Assign a gate first':a.shop?(busy?'Service on return':'In maintenance'):'')+
+      act('repair','Service · '+cash(repairCost(a)),a.condition===100?'Aircraft at full condition':a.shop?'Service already booked':s.cash<repairCost(a)?'Insufficient funds':'')+act('sell','Sell · '+cash(Math.floor(models[a.model].price*.55)),a.id===1?'Founding aircraft':!a.grounded||locked?'Ground and finish the current flight':'')+'</div>'
+  }
+  function network(){
+    const a=selected()
+    return '<p>Forecast for '+sum(a)+' · '+models[a.model].name+'. Assign an unlocked route from Fleet.</p>'+
+      (Object.keys(routes) as Route[]).map(r=>{
+        const v=routes[r],owned=s.unlocked.includes(r),can=compatible(a.model,r),lock=s.flights<v.flights?'Requires '+v.flights+' completed flights':s.cash<v.price?'Insufficient funds':''
+        return '<article class="routeRow"><div><h3>'+v.name+'</h3><small>'+v.km.toLocaleString()+' km · '+v.demand+' travelers · '+cash(v.fare)+' fare</small><p>'+
+          (can?cash(quote(s,{...a,crew:s.staff,route:r}).net)+' forecast net / flight':'Outside this aircraft’s range or capacity class')+'</p></div><div>'+
+          (owned?act('viewFleet','Manage assignment')+act('hold-'+r,s.suspended.includes(r)?'Resume route':'Suspend route'):act('route-'+r,'Unlock · '+cash(v.price),lock))+(owned?'':esc(lock))+'</div></article>'
+      }).join('')
+  }
+  function finance(){
+    const b=s.book,profit=b.revenue-b.expenses,flights=b.trend
+    const max=Math.max(1,...flights.map(r=>Math.abs(r.net))),best=Object.entries(b.byRoute).sort((a,c)=>c[1]-a[1])[0]
+    return '<div class="officeStats">'+line('Revenue',cash(b.revenue))+line('Operating expenses',cash(b.expenses))+line('Operating profit',cash(profit))+line('Per simulation minute','<span id="perMinute">'+cash(s.elapsed?Math.round(profit*600/s.elapsed):0)+'</span>')+'</div>'+
+      line('Top route by flight profit',best?routes[best[0] as Route].name+' · '+cash(best[1]):'Awaiting a departure')+
+      '<h3>Recent flight profits</h3><div class="profitChart">'+(flights.length?flights.map(r=>'<i title="'+routes[r.route].name+' · '+cash(r.net)+'" style="height:'+Math.max(3,Math.abs(r.net)*95/max)+'%"></i>').join(''):'First receipt on departure')+'</div>'+
+      '<h3>Profit by aircraft</h3>'+s.fleet.map(a=>line(sum(a)+' · '+models[a.model].name,cash(a.profit))).join('')+
+      '<h3>Cash journal</h3><small>Operating totals start with the first recorded receipt. Asset purchases and grants appear in cash flow.</small>'+
+      b.recent.map(e=>{
+        const r=e.receipt,title=esc(e.label)+' <b>'+cash(e.amount)+'</b>'
+        return r?'<details><summary>'+title+'</summary>'+line('Tickets · '+r.pax+' passengers',cash(r.tickets))+line('Airport service',cash(r.service))+line('Commercial concessions',cash(r.commercial))+line('Café / lounge',cash(r.cafe)+' / '+cash(r.lounge))+line('Fuel / maintenance',cash(r.fuel)+' / '+cash(r.maintenance))+line('Staff / airport overhead',cash(r.wages)+' / '+cash(r.operations))+line('Route costs',cash(r.fees))+'</details>':line(esc(e.label),cash(e.amount))
+      }).join('')
+  }
+  function staffing(){
+    const boarding=s.level+roomCount(s,'kiosk')+s.staff.checkin,arrivals=s.level+roomCount(s,'baggage')+s.staff.baggage
+    const effects:Record<Role,string>={
+      checkin:'Boarding capacity · '+2*boarding+' passengers/s',
+      baggage:'Arrival capacity · '+2*arrivals+' passengers/s',
+      engineer:'Condition loss · '+Math.max(1,3-s.staff.engineer)+' points/flight. Shop speed ×'+(1+s.staff.engineer),
+      ground:'Ground service · '+(3.5/(1+s.staff.ground)).toFixed(1)+'s at full condition'
+    }
+    return '<p>The base crew operates every service. Additional staff cost $250 to recruit and $35 each per dispatched flight. Rosters are fixed at dispatch.</p>'+
+      line('Passenger bottleneck',boarding===arrivals?'Balanced lanes':boarding<arrivals?'Boarding':'Baggage claim')+
+      line('Next flight payroll',cash(96+35*Object.values(s.staff).reduce((total,n)=>total+n,0)))+
+      (Object.keys(roles) as Role[]).map(r=>'<article class="routeRow"><div><h3>'+roles[r]+' · '+s.staff[r]+'/3</h3><p>'+effects[r]+'</p></div><div>'+
+        act('hire-'+r,'Hire · $250',s.staff[r]>=3?'Roster full':s.cash<recruitment?'Insufficient funds':'')+
+        act('dismiss-'+r,'Dismiss',s.staff[r]===0?'Base crew retained':'')+'</div></article>').join('')
+  }
+  function refresh(force=false){
+    if(!panel.open)return
+    $('officeCash').textContent=cash(s.cash)
+    const a=selected(),key=[tab,id,s.cash,s.flights,s.level,s.pier,s.secondGate,s.nextId,s.unlocked.length,s.fleet.length,a.grounded,a.shop>0,active(s,a),a.gate,a.route,a.interval,s.book.recent.length].join('/')
+    const shopTime=$('shopSeconds')
+    if(shopTime)shopTime.textContent=String(Math.ceil(a.shop/10))
+    const minute=$('perMinute')
+    if(minute)minute.textContent=cash(s.elapsed?Math.round((s.book.revenue-s.book.expenses)*600/s.elapsed):0)
+    if(!force&&last===key)return
+    const keepSchedule=!force&&tab==='Fleet'&&content.querySelector('fieldset:not(:disabled)')
+    const draft=keepSchedule?Array.from(content.querySelectorAll('select'),select=>[select.id,select.value]):[]
+    last=key
+    nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)))
+    content.innerHTML=tab==='Fleet'?fleet():tab==='Dealership'?dealer():tab==='Routes'?network():tab==='Staff'?staffing():finance()
+    for(const [name,value] of draft){
+      const select=$(name) as HTMLSelectElement|null
+      if(select&&Array.from(select.options).some(option=>option.value===value&&!option.disabled))select.value=value
+    }
+  }
+  content.onclick=e=>{
+    const b=(e.target as HTMLElement).closest('button');if(!b||b.disabled||commit)return
+    const [cmd,arg]=b.dataset.act!.split('-'),a=selected()
+    if(cmd==='tail'){id=Number(arg);refresh(true)}
+    if(cmd==='viewFleet')switchTab('Fleet')
+    if(cmd==='buy'){const m=arg as Model,expected=s.nextId;ask('Buy '+models[m].name+' for '+cash(models[m].price)+'?',()=>{const ok=purchase(s,m,expected);if(ok)id=expected;result(ok,'Aircraft delivered to the hangar')})}
+    if(cmd==='route'){const r=arg as Route;ask('Unlock '+routes[r].name+' for '+cash(routes[r].price)+'?',()=>result(unlock(s,r),'Route unlocked · '+routes[r].name))}
+    if(cmd==='hold'){const r=arg as Route,hold=!s.suspended.includes(r);result(suspendRoute(s,r,hold),routes[r].name+(hold?' suspended after active flights':' resumed'))}
+    if(cmd==='ground'&&a.gate&&!a.shop){a.grounded=!a.grounded;result(true,a.grounded?'Ground order recorded':'Schedule resumed')}
+    if(cmd==='assign'){
+      const val=(k:string)=>($(k) as HTMLSelectElement).value,g=val('assignGate')
+      result(dispatch(s,a.id,g==='Hangar'?null:g as Gate,val('assignRoute') as Route,Number(val('interval')) as 1|2),'Dispatch assignment saved')
+    }
+    if(cmd==='repair'){const cost=repairCost(a);ask('Book maintenance for '+sum(a)+' at '+cash(repairCost(a))+'? The aircraft stays grounded after service.',()=>{
+      result(repair(s,a.id,cost),'Maintenance booked · '+sum(a))
+    })}
+    if(cmd==='hire'||cmd==='dismiss'){
+      const role=arg as Role,expected=s.staff[role],hire=cmd==='hire'
+      const action=()=>result(changeStaff(s,role,hire?1:-1,expected),(hire?'Hired · ':'Dismissed · ')+roles[role])
+      if(hire)ask('Hire '+roles[role]+' for '+cash(recruitment)+' and $35 per future departure?',action)
+      else action()
+    }
+    if(cmd==='sell')ask('Sell '+sum(a)+' for '+cash(Math.floor(models[a.model].price*.55))+'?',()=>result(sell(s,a.id),'Aircraft sold'))
+  }
+  $('officeOpen').onclick=()=>{panel.showModal();refresh(true)}
+  $('officeClose').onclick=()=>panel.close();panel.onclose=cancel
+  return refresh
+}

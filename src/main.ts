@@ -1,4 +1,6 @@
+import {atGate,models,routes,manifest} from './simulation/fleet'
 import './style.css'
+import {office} from './ui/office'
 import {roomCount} from './simulation/concourse'
 import {setupPlanner} from './ui/planner'
 import {createWorld} from './rendering/world'
@@ -17,23 +19,26 @@ function notify(message:string){el('notice').textContent=message;clearTimeout(no
 function persist(){if(!save(s))notify('Storage unavailable. Progress is held in this tab.')}
 let focusConcourse=()=>{}
 const planner=setupPlanner(s,message=>{persist();update();notify(message)},()=>focusConcourse())
+let refreshOffice=()=>{}
 let alternate=false,displayedLeg=''
 button('switchFlight').onclick=()=>{alternate=!alternate;update()}
 function update() {
   el('cash').textContent=money(s.cash);el('flights').textContent=String(s.flights);el('passengers').textContent=String(passengers(s))
   el('level').textContent='LV. '+s.level
   const current=alternate?s.secondary:s
-  el('phase').textContent=labels[current.phase];el('bar').style.width=100*(phases.indexOf(current.phase)+progress(s,0,current))/phases.length+'%'
-  const outbound=phases.indexOf(current.phase)>=phases.indexOf('BOARDING'),destination=alternate?'Lakeside':'Greenfield'
-  const leg=destination+outbound
+  const tail=atGate(s,alternate?'B2':'A1')
+  document.querySelector('.planeinfo')!.textContent=tail?models[tail.model].name+' · '+manifest(tail)+' passengers':'Assign an aircraft in Flight office'
+  el('phase').textContent=!tail?'Stand available':current.phase==='DEPARTED'&&tail.shop?'Under maintenance':current.phase==='DEPARTED'&&tail.grounded?'Grounded':current.phase==='DEPARTED'&&s.suspended.includes(tail.route)?'Route suspended':labels[current.phase];el('bar').style.width=100*(phases.indexOf(current.phase)+progress(s,0,current))/phases.length+'%'
+  const outbound=phases.indexOf(current.phase)>=phases.indexOf('BOARDING'),destination=tail?routes[tail.route].name:'Unassigned'
+  const leg=destination+outbound+tail?.id
   if(leg!==displayedLeg){
     document.querySelector('.route')!.innerHTML=(outbound?'Seabrook':destination)+' <i>'+icon('plane')+'</i> '+(outbound?destination:'Seabrook')
-    document.querySelector('.code')!.textContent=alternate?'SB 202':'SB 101';displayedLeg=leg
+    document.querySelector('.code')!.textContent=tail?'SB '+String(tail.id).padStart(3,'0'):'—';displayedLeg=leg
   }
   button('switchFlight').disabled=!s.secondGate;button('switchFlight').textContent=(alternate?'GATE B2':'GATE A1')+(s.secondGate?' ⇄':'')
-  planner.refresh()
+  planner.refresh();refreshOffice()
   el('offer').textContent=s.level===1?'Extend the passenger hall to add one permanent lane for arrivals and one for boarding.':'Both permanent lanes are open. Fit out concourse bays to add specialist capacity.'
-  const arrivals=2*(s.level+roomCount(s,'baggage')),boarding=2*(s.level+roomCount(s,'kiosk'))
+  const arrivals=2*(s.level+roomCount(s,'baggage')+s.staff.baggage),boarding=2*(s.level+roomCount(s,'kiosk')+s.staff.checkin)
   el('capacity').textContent=arrivals+' arriving / '+boarding+' boarding per sec'
   button('buy').disabled=s.level===2||s.cash<UPGRADE
   el('buy').textContent=s.level===2?'Terminal fully upgraded':'Expand terminal · '+money(UPGRADE)
@@ -44,6 +49,7 @@ button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notif
 function start(){
   const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay)
   focusConcourse=world.focusConcourse
+  refreshOffice=office(s,message=>{persist();update();notify(message)},world.portrait)
   let paused=false,speed=1,last=performance.now(),acc=0,frames=0,raf=0
   button('pause').onclick=()=>{
     paused=!paused;const btn=button('pause')
@@ -58,8 +64,14 @@ function start(){
     if(!paused)acc+=delta*speed
     let changed=false
     while(acc>=TICK){
-      const before=s.flights,previousCash=s.cash;tick(s);acc-=TICK;frames++;changed=true
-      if(s.flights!==before){persist();notify('Flight complete · +'+money(s.cash-previousCash))}
+      const before=s.flights,previousEntry=s.book.recent[0],previousCash=s.cash;tick(s);acc-=TICK;frames++;changed=true
+      if(s.flights!==before){
+        persist();notify('Flight complete · +'+money(s.cash-previousCash))
+        const marker=document.createElement('span');marker.className='incomeMarker';marker.textContent='+'+money(s.cash-previousCash)
+        el('game').append(marker);window.setTimeout(()=>marker.remove(),1800)
+      }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Service complete')){
+        persist();notify(s.book.recent[0].label+' · Ready to resume')
+      }
       else if(frames%50===0)persist()
     }
     if(changed)update()

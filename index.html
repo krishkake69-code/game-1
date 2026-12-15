@@ -5,7 +5,7 @@
 <div class="meters"><div><i data-icon="wallet"></i><span><small>TREASURY</small><strong id="cash">$10,000</strong></span></div><div><i data-icon="users"></i><span><small>PASSENGERS</small><strong id="passengers">0</strong></span></div><div><i data-icon="landing"></i><span><small>FLIGHTS</small><strong id="flights">0</strong></span></div></div></header>
 <div class="location"><small><u></u> REGIONAL AIRFIELD</small><h1>Seabrook Airfield</h1><span>SBK &nbsp;/&nbsp; COASTAL REGION</span></div>
 <div class="objective"><small>DEVELOPMENT GRANT</small><span id="objective"></span><button id="bonus" hidden></button></div>
-<div class="clock"><button id="pause" aria-label="Pause simulation" title="Pause simulation" data-icon="pause"></button><button id="speed" title="Change simulation speed">1×</button></div>
+<button id="officeOpen">Flight office <span>↗</span></button><div class="clock"><button id="pause" aria-label="Pause simulation" title="Pause simulation" data-icon="pause"></button><button id="speed" title="Change simulation speed">1×</button></div>
 <div class="maptools"><button id="plus" data-icon="plus" aria-label="Zoom in" title="Zoom in"></button><button id="minus" data-icon="minus" aria-label="Zoom out" title="Zoom out"></button><button id="rotate" data-icon="rotate" aria-label="Rotate camera" title="Rotate camera (Q/E)"></button><button id="reset" data-icon="focus" aria-label="Reset camera" title="Reset camera"></button></div>
 <div id="notice" role="status"></div>
 <section class="dock" aria-label="Airport operations"><article class="flight"><div class="eyebrow"><span class="pulse"></span> LIVE FLIGHT <span class="code">SB 101</span></div><div class="route">Greenfield <i data-icon="plane"></i> Seabrook</div><div class="planeinfo">Regional Sparrow <span>•</span> 24 seats</div><div class="track"><div id="bar"></div></div><div class="flightfoot"><span id="phase"></span><button id="switchFlight" disabled>GATE A1</button></div></article>
@@ -17,4 +17,6 @@
 <p class="planHint">Select a bay, choose a facility, then build.</p><div id="catalog"></div>
 <div class="buildActions"><div><b id="bayTitle"></b><small id="bayEffect"></small></div><button id="moveBay" hidden>Move</button><button id="turn">Rotate ↻</button><button id="construct"></button></div><p id="buildResult" role="status"></p>
 <div class="expansions"><div><b>Lakeside shuttle</b><small>Second gate and aircraft</small><button id="gate"></button></div><div><b>East pier</b><small>Four additional building bays</small><button id="pier"></button></div></div></div></dialog>
+<dialog id="office" aria-labelledby="officeTitle"><div class="plannerHead"><div><small>SBK &nbsp;/&nbsp; AIRLINE OPERATIONS</small><h2 id="officeTitle">Flight office</h2></div><strong id="officeCash"></strong><button id="officeClose" aria-label="Close flight office">×</button></div>
+<nav id="officeNav" aria-label="Flight office sections"></nav><div id="officeContent"></div><div id="officeFeedback" role="status"></div><div id="officeConfirm" hidden></div></dialog>
 <div id="fatal" hidden></div></main><script type="module" src="/src/main.ts"></script></body></html>
