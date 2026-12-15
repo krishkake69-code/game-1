@@ -119,7 +119,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   function refresh(force=false){
     if(!panel.open)return
     $('officeCash').textContent=cash(s.cash)
-    const a=selected(),key=[tab,id,s.cash,s.flights,s.level,s.pier,s.secondGate,s.nextId,s.unlocked.length,s.fleet.length,a.grounded,a.shop>0,active(s,a),a.gate,a.route,a.interval,s.book.recent.length].join('/')
+    const a=selected(),top=s.book.recent[0],key=[tab,id,s.cash,s.flights,s.level,s.pier,s.secondGate,s.nextId,s.unlocked.length,s.fleet.length,a.grounded,a.shop>0,active(s,a),a.gate,a.route,a.interval,s.book.recent.length,top?.at??-1,top?.label??''].join('/')
     const shopTime=$('shopSeconds')
     if(shopTime)shopTime.textContent=String(Math.ceil(a.shop/10))
     const minute=$('perMinute')

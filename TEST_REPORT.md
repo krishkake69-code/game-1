@@ -19,6 +19,16 @@ Coverage includes purchases and sales, affordability, idempotent receipt posting
 
 **Browser acceptance.** Five smoke cases cover the original flight cycle and save, mobile terminal controls, construction and grants, buying/selling aircraft, and mobile staff hiring. Run the production suite and inspect a complete Falcon rotation, repair and receipt on a physical phone.
 
+## 3C P0 QA Fix Checkpoint · 2026-12-15
+
+| Check | Observed result |
+|---|---|
+| `npm test` | 37/37 passed across 4 suites (`688 ms`) |
+| `npm run typecheck` | Passed (`0` errors) |
+| `npm run build` | Passed (`436 ms`). App JS `73.34 kB` (`28.88 kB` gz), CSS `17.11 kB` (`4.94 kB` gz), HTML `4.83 kB` (`1.80 kB` gz), `three` vendor chunk `503.22 kB` (`128.71 kB` gz). Vite emits its default >500 kB advisory on the `three` vendor chunk alone |
+| `npm run test:browser` | 6/6 Playwright smoke tests passed (`1.7 m`) against `vite preview` (`127.0.0.1:4173`) |
+| HUD & touch audit | 0 clipped elements and 0 HUD overlaps across `1920x1080`, `1440x900`, `1366x768`, `1280x720`, `390x844`, `360x800`, `412x915`, `844x390`, `800x360`. 0 buttons below `44x44 px` on `390x844` |
+
 ## 3C P0 checkpoint · 2026-12-15
 
 | Check | Observed result |
