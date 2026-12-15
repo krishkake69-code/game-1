@@ -72,3 +72,5 @@
 #preferences input[type=checkbox]{width:44px;height:44px;accent-color:#306c61}
 html.reducedMotion *,html.reducedMotion *::after,html.reducedMotion *::before{animation-duration:.001ms!important;transition-duration:0s!important;scroll-behavior:auto!important}
 html.reducedMotion .incomeMarker{display:none}
+#roadmap{margin:6px 14px;color:#214d53}#roadmap summary{cursor:pointer;min-height:44px;align-content:center}
+#titles{max-height:32dvh;overflow:auto;padding:0 10px;background:#f4f4e7}#titles p{font-size:.87rem;line-height:1.4}

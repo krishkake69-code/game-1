@@ -3,10 +3,7 @@ import {atGate,logCash} from './fleet'
 import {roomCount} from './concourse'
 import type {Airport,Flight} from './airport'
 
-export const ACHIEVEMENTS = {
-  first_departure: {title:'First Departure',detail:'Completed your first flight at Seabrook Airfield'}
-} as const
-export type AchievementId = keyof typeof ACHIEVEMENTS
+import {achievements as ACHIEVEMENTS,type AchievementId} from './achievements'
 
 export interface Onboarding {
   step: number

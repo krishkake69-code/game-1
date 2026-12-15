@@ -1,3 +1,4 @@
+import {recordAchievements} from './simulation/achievements'
 import {readPreferences,storePreferences,presets,type Quality} from './platform/preferences'
 import {soundscape} from './platform/sound'
 import {built,clock,gateIds,parcelCost,stands,type Gate} from './simulation/infrastructure'
@@ -46,7 +47,7 @@ function transactionSound(){
 }
 let noticeTimer=0
 function notify(message:string){el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
-function persist(){transactionSound();if(!save(s))notify('Storage unavailable. Progress is held in this tab.')}
+function persist(){recordAchievements(s);transactionSound();if(!save(s))notify('Storage unavailable. Progress is held in this tab.')}
 let focusConcourse=()=>{}
 const planner=setupPlanner(s,message=>{persist();update();notify(message)},()=>focusConcourse())
 let refreshOffice=()=>{},refreshOps=()=>{},refreshMissions=()=>{}
@@ -160,6 +161,6 @@ function start(){
   window.addEventListener('pagehide',persist)
   update();raf=requestAnimationFrame(frame)
 }
-try{start()}catch(error){
+try{recordAchievements(s);start()}catch(error){
   console.error(error);el('fatal').hidden=false;el('fatal').textContent='Seabrook needs WebGL 2 to render. Enable hardware acceleration and reload the game.'
 }

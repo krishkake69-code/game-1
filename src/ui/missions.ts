@@ -1,3 +1,4 @@
+import {achievementIds,achievements} from '../simulation/achievements'
 import {acceptContract,claimMission,CONTRACTS,MISSIONS,nextMission,type MissionAction} from '../simulation/missions'
 import type {Airport} from '../simulation/airport'
 
@@ -59,6 +60,12 @@ export function setupMissions(
       return `<article class="opsRow"><div class="opsHead"><b>${m.tier.toUpperCase()}</b><span>${m.title}</span><strong class="opsPhase">${val.toLocaleString('en-US')}/${m.target.toLocaleString('en-US')}</strong></div><div class="opsSub">${m.description} · Reward ${money(m.reward)}</div><div class="opsBtns">${btn}</div></article>`
     }).join('')+'</div>'
 
+    $('titles').innerHTML=['Short','Medium','Long'].map((h,i)=>
+      `<h3>${h}-term · ${['Establish regional service','Develop the concourse and network','Master four-gate operations'][i]}</h3>`+
+      achievementIds.filter(id=>achievements[id].horizon===h).map(id=>{
+        const a=achievements[id],earned=s.onboarding.achievements.includes(id)
+        return `<p><strong>${a.title}</strong> · ${earned?'Earned':a.value(s).toLocaleString()+'/'+a.target.toLocaleString()}<br>${a.detail}</p>`
+      }).join('')).join('')
     content.innerHTML=contractHtml+missionHtml
   }
 
