@@ -1,3 +1,10 @@
+# Retention R2 verification · 0.3.0
+
+- 48/48 unit tests passed, including the original 46, preference persistence and construction-effect idempotence. Typecheck, build and diff whitespace checks passed.
+- Six simulated hours at four gates completed 549 rotations (138/137/137/137) in 256 ms, with a 13,302-byte save. First payout in the progression simulation was at 55.9 simulated seconds.
+- Largest aircraft contained 4,884 triangles in two instanced batches. Truck rendering adds up to two instanced batches plus shadow passes. Production HTML, CSS and JS totaled about 631 kB uncompressed and 174.3 kB gzip. Vite reports a chunk-size advisory for Three.js.
+- Playwright discovered 11 tests including new phone settings and fully built four-gate cases. No cases executed: Vite preview reported `listen EPERM: operation not permitted 127.0.0.1:4173`. Rerun `npm run test:browser` on a permitted local machine. HUD overlap, touch target sizes, audible output, GPU frame times and draw calls need live verification.
+
 # Milestone 3B verification
 
 2026-12-15 · Apple Silicon macOS · Node 22.14.0

@@ -1,3 +1,5 @@
+import {readPreferences,storePreferences,presets,type Quality} from './platform/preferences'
+import {soundscape} from './platform/sound'
 import {built,clock,gateIds,parcelCost,stands,type Gate} from './simulation/infrastructure'
 import {atGate,compatible,gateGrade,manifest,models,routes} from './simulation/fleet'
 import './style.css'
@@ -19,9 +21,32 @@ const money=(n:number)=>'$'+n.toLocaleString('en-US')
 const labels:Record<Phase,string>={APPROACH:'Final approach',LANDING:'Landing roll',TAXI_TO_GATE:'Taxiing to gate',PARKED:'At gate',DISEMBARKING:'Arrivals processing',SERVICING:'Ground service',BOARDING:'Boarding',PUSHBACK:'Pushback',TAXI_TO_RUNWAY:'Taxiing to runway',TAKEOFF:'Taking off',DEPARTED:'Flight complete'}
 for(const node of document.querySelectorAll<HTMLElement>('[data-icon]'))node.innerHTML=icon(node.dataset.icon!)
 const s=load(),panel=el('panel') as HTMLDialogElement
+const prefs=readPreferences(matchMedia('(prefers-reduced-motion: reduce)').matches)
+const audio=soundscape(prefs)
+const input=(id:string)=>el(id) as HTMLInputElement
+const quality=el('quality') as HTMLSelectElement
+quality.value=prefs.quality
+input('volume').value=String(prefs.volume);input('audioEnabled').checked=!prefs.muted
+input('reduceMotion').checked=prefs.reducedMotion;input('dayCycle').checked=prefs.dayCycle
+document.documentElement.classList.toggle('reducedMotion',prefs.reducedMotion)
+el('preferences').addEventListener('input',()=>{
+  prefs.quality=quality.value as Quality;prefs.volume=input('volume').valueAsNumber;prefs.muted=!input('audioEnabled').checked
+  prefs.reducedMotion=input('reduceMotion').checked;prefs.dayCycle=input('dayCycle').checked
+  document.documentElement.classList.toggle('reducedMotion',prefs.reducedMotion)
+  audio.unlock();audio.mix();storePreferences(prefs)
+})
+document.addEventListener('pointerdown',audio.unlock);document.addEventListener('keydown',audio.unlock)
+let lastTransaction=s.book.recent[0]
+function transactionSound(){
+  const entry=s.book.recent[0]
+  if(entry&&entry!==lastTransaction){
+    lastTransaction=entry
+    if(entry.amount!==0)audio.cue(entry.amount>0?'reward':'build')
+  }
+}
 let noticeTimer=0
 function notify(message:string){el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
-function persist(){if(!save(s))notify('Storage unavailable. Progress is held in this tab.')}
+function persist(){transactionSound();if(!save(s))notify('Storage unavailable. Progress is held in this tab.')}
 let focusConcourse=()=>{}
 const planner=setupPlanner(s,message=>{persist();update();notify(message)},()=>focusConcourse())
 let refreshOffice=()=>{},refreshOps=()=>{},refreshMissions=()=>{}
@@ -103,7 +128,7 @@ function start(){
   button('pause').onclick=()=>{
     paused=!paused;const btn=button('pause')
     btn.innerHTML=icon(paused?'play':'pause');btn.ariaLabel=btn.title=paused?'Resume simulation':'Pause simulation'
-    last=performance.now()
+    audio.active(!paused&&!document.hidden);last=performance.now()
   }
   button('speed').onclick=()=>{speed=speed===1?2:1;el('speed').textContent=speed+'×'}
   button('plus').onclick=()=>world.zoom(1.2);button('minus').onclick=()=>world.zoom(1/1.2)
@@ -113,21 +138,24 @@ function start(){
     if(!paused)acc+=delta*speed
     let changed=false
     while(acc>=TICK){
-      const before=s.flights,hadFirst=s.onboarding.achievements.includes('first_departure'),previousEntry=s.book.recent[0],previousCash=s.cash;tick(s);acc-=TICK;frames++;changed=true
+      const before=s.flights,hadFirst=s.onboarding.achievements.includes('first_departure'),previousEntry=s.book.recent[0],contracts=s.missions.completedContracts.length;tick(s);acc-=TICK;frames++;changed=true
       if(s.flights!==before){
-        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'Achievement · First Departure! ':'Flight complete · ')+'+'+money(s.cash-previousCash))
-        const marker=document.createElement('span');marker.className='incomeMarker';marker.textContent='+'+money(s.cash-previousCash)
+        const settlement=s.book.recent.find(e=>e.receipt)?.amount??0
+        const contract=s.missions.completedContracts.length>contracts?s.book.recent.find(e=>e.label.startsWith('Contract ·')):undefined
+        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'Achievement · First Departure! ':'Flight complete · ')+'+'+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):''))
+        const marker=document.createElement('span');marker.className='incomeMarker';marker.textContent='+'+money(settlement)
         el('game').append(marker);window.setTimeout(()=>marker.remove(),1800)
       }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Service complete')){
         persist();notify(s.book.recent[0].label+' · Ready to resume')
       }
       else if(frames%50===0)persist()
     }
-    if(changed)update()
-    world.draw(s,acc/TICK);raf=requestAnimationFrame(frame)
+    if(changed){update();audio.thrust(gateIds.some(g=>built(s,g)&&['TAKEOFF','APPROACH'].includes(clock(s,g).phase)))}
+
+    world.draw(s,acc/TICK,{...presets[prefs.quality],reducedMotion:prefs.reducedMotion,dayPhase:prefs.dayCycle&&!prefs.reducedMotion?(s.elapsed%6000)/6000:0});raf=requestAnimationFrame(frame)
   }
   document.addEventListener('visibilitychange',()=>{
-    cancelAnimationFrame(raf);if(document.hidden)persist();else{last=performance.now();raf=requestAnimationFrame(frame)}
+    audio.active(!paused&&!document.hidden);cancelAnimationFrame(raf);if(document.hidden)persist();else{last=performance.now();raf=requestAnimationFrame(frame)}
   })
   window.addEventListener('pagehide',persist)
   update();raf=requestAnimationFrame(frame)

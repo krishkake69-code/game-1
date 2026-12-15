@@ -113,3 +113,45 @@ test('opens missions and contracts modal and accepts a flight contract',async({p
   await page.locator('#missionsContent button[data-contract="shuttle_greenfield"]').click()
   await expect(page.locator('#missionsContent')).toContainText('Active · 0/3')
 })
+
+test('restores terminal sound and display controls on mobile',async({page})=>{
+  await page.setViewportSize({width:390,height:844});await page.goto('/')
+  async function settings(){
+    await page.getByRole('button',{name:'Manage terminal'}).click()
+    await page.locator('#preferences summary').click()
+  }
+  await settings()
+  await page.getByLabel('Airport audio').check();await page.getByLabel('Graphics').selectOption('Low')
+  await page.getByLabel('Reduced motion').check()
+  await page.reload();await settings()
+  await expect(page.getByLabel('Airport audio')).toBeChecked()
+  await expect(page.getByLabel('Graphics')).toHaveValue('Low')
+  await expect(page.locator('html')).toHaveClass(/reducedMotion/)
+})
+
+import {construct} from '../src/simulation/infrastructure'
+import {dispatch} from '../src/simulation/fleet'
+import {place,expand} from '../src/simulation/concourse'
+test('renders four operating gates and eight fitted bays with reachable phone settings',async({page})=>{
+  const seed=initial();seed.cash=150000;seed.flights=1;upgrade(seed);openGate(seed)
+  for(let i=0;i<8;i++){
+    if(i===4)expect(expand(seed)).toBe(true)
+    expect(place(seed,i,i%2?'cafe':'baggage',i%4)).toBe(true)
+  }
+  expect(construct(seed,'east')).toBe(true)
+  for(const g of ['A2','A3'] as const){
+    expect(construct(seed,g)).toBe(true)
+    const id=seed.nextId;expect(purchase(seed,'sparrow',id)).toBe(true);expect(dispatch(seed,id,g,'greenfield')).toBe(true)
+  }
+  await page.addInitScript(({key,data})=>localStorage.setItem(key,data),{key:KEY,data:JSON.stringify(seed)})
+  await page.setViewportSize({width:390,height:844});await page.goto('/')
+  await expect(page.locator('#level')).toHaveText('LV. 2')
+  for(const gate of ['B2','A2','A3']){
+    await page.locator('#switchFlight').click();await expect(page.locator('#switchFlight')).toContainText(gate)
+  }
+  await page.locator('#details').click();await page.locator('#preferences summary').click()
+  for(const id of ['quality','volume','audioEnabled','reduceMotion','dayCycle']){
+    const box=await page.locator('#'+id).boundingBox()
+    expect(box?.height).toBeGreaterThanOrEqual(44);expect(box?.width).toBeGreaterThanOrEqual(44)
+  }
+})

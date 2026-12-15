@@ -1,6 +1,6 @@
-# Handover · Retention R1 (v0.3.0)
+# Handover · Retention R2 (v0.3.0)
 
-## Branch and Checkpoint
+## R1 baseline
 - **Branch:** `milestone-3c-infrastructure`
 - **Version:** `0.3.0`
 - **Scope:** Retention R1 (R1A Active Operations, R1B Missions & Contracts, R1C Strategy & Balancing).
@@ -14,5 +14,10 @@
 3. **Strategy, Satisfaction & Upgrade Comparisons (`src/simulation/satisfaction.ts`, `src/ui/office.ts`, `src/ui/planner.ts`):**
    - Added real-time satisfaction score & explanation, Dealership seat/net comparisons, Staff before/after capacity deltas, and Concourse ROI flight estimates.
 
-## Next Checkpoint
-- **Exact next task:** Begin **Retention R2** (procedural Web Audio with volume/mute controls, revenue/construction feedback, and airport visual liveliness) on `milestone-3c-infrastructure`.
+
+## R2 checkpoint
+Recovered the four modified rendering files. Retained the new aircraft and airport geometry, vehicles and construction effects. Connected graphics budgets, reduced motion and daylight to the render loop. The soundscape starts on user input with audio enabled. Presentation preferences use `seabrook.presentation.v1`. Existing airport saves and scheduling use the R1 implementation.
+
+Open **Manage terminal → Sound & display**. Default is Medium, muted, fixed daylight, with the OS motion preference on first use. Low disables dynamic shadows and limits crowd rendering to 16 people. Confirm optional controls on an actual phone.
+
+48 unit tests, typecheck and build passed. Browser suite discovered 11 cases; server start failed with `listen EPERM: operation not permitted 127.0.0.1:4173`. Next run `npm run test:browser` in a permitted environment and verify screen layouts, audible playback and frame times for new and expanded airports before signing off R2.

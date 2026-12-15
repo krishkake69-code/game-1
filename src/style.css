@@ -63,3 +63,12 @@
 .missionTag{margin-top:4px;color:#53706d}.objActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}#missionsOpen{background:#e3e9dc;color:#173e41}#missionsPanel{width:min(680px,95vw);padding:0;max-height:90dvh;overflow:auto;overscroll-behavior:contain}#missionsClose{margin-left:auto;font-size:24px;background:#305654;color:#fff;width:35px;height:35px;border-radius:50%}#missionsContent{padding:14px 18px;display:grid;gap:10px}#missionsContent h3{margin:6px 0 0;font-size:15px}#missionsContent h3 small{font-weight:500;color:#517064}.missionList{display:grid;gap:8px}
 @media(max-width:680px){#missionsOpen,#missionClaim{min-height:44px;display:inline-flex;align-items:center}}
 @media(max-height:520px){.missionTag,#missionHud{display:none}.objective{padding:4px 8px;gap:2px}#missionsOpen{padding:4px 8px;font-size:11px}}
+
+#panel{max-height:88dvh;overflow-y:auto}
+#preferences{margin-top:12px;border-top:1px solid #acbab0}
+#preferences summary,#preferences label{min-height:44px;align-content:center;cursor:pointer}
+#preferences label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#preferences input,#preferences select{min-width:44px;min-height:44px}
+#preferences input[type=checkbox]{width:44px;height:44px;accent-color:#306c61}
+html.reducedMotion *,html.reducedMotion *::after,html.reducedMotion *::before{animation-duration:.001ms!important;transition-duration:0s!important;scroll-behavior:auto!important}
+html.reducedMotion .incomeMarker{display:none}
