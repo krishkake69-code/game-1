@@ -1,3 +1,4 @@
+import type {EventKind} from './events'
 import {built,clock,gateIds,stands,type Gate} from './infrastructure'
 import type {Airport} from './airport'
 import {roomCount} from './concourse'
@@ -28,6 +29,7 @@ export type Staff=Record<Role,number>
 export const baseStaff=():Staff=>({checkin:0,baggage:0,engineer:0,ground:0})
 export interface Tail{
   id:number;model:Model;gate:Gate|null;route:Route;grounded:boolean;condition:number;shop:number
+  event?:EventKind
   cycle:number;flights:number;profit:number;crew:Staff;interval:1|2
 }
 export interface Receipt{
@@ -51,7 +53,7 @@ export function gateGrade(s:Airport,g:Gate){
   return s.level===2&&g==='B2'&&s.pier?3:s.level
 }
 export function compatible(m:Model,r:Route){return routes[r].km<=models[m].range&&models[m].seats<=2*routes[r].demand}
-export function manifest(a:Tail){return Math.min(models[a.model].seats,routes[a.route].demand)}
+export function manifest(a:Tail){return Math.min(models[a.model].seats,Math.floor(routes[a.route].demand*(a.event==='demand'?1.25:1)))}
 export function active(s:Airport,a:Tail){return a.gate!==null&&clock(s,a.gate).phase!=='DEPARTED'}
 export function logCash(s:Airport,label:string,amount:number,receipt?:Receipt){
   s.cash+=amount
@@ -60,8 +62,9 @@ export function logCash(s:Airport,label:string,amount:number,receipt?:Receipt){
 }
 export function quote(s:Airport,a:Tail):Receipt{
   const model=models[a.model],route=routes[a.route],pax=manifest(a)
-  const tickets=pax*route.fare,service=pax*6,commercial=pax*4
-  const cafe=Math.floor(320*pax/24)*roomCount(s,'cafe'),lounge=Math.floor(440*pax/24)*roomCount(s,'lounge')
+  const tickets=pax*(route.fare+(a.event==='charter'?12:0)),service=pax*6,commercial=pax*4
+  const spending=a.event==='market'?1.25:1
+  const cafe=Math.floor(320*pax/24*spending)*roomCount(s,'cafe'),lounge=Math.floor(440*pax/24*spending)*roomCount(s,'lounge')
   const fuel=Math.ceil(route.km*model.burn/10),maintenance=model.upkeep+Math.floor((100-a.condition)*model.upkeep/100)
   const crew=a.crew,wages=96+35*(crew.checkin+crew.baggage+crew.engineer+crew.ground)
   const operations=104+(a.gate?stands[a.gate].overhead:0)+Math.max(0,pax-24)*2,fees=route.fee
@@ -77,6 +80,7 @@ export function settle(s:Airport,a:Tail){
   a.condition=Math.max(0,a.condition-Math.max(1,3-a.crew.engineer))
   logCash(s,routes[a.route].name+' · SB '+a.id,r.net,r)
   recordContractFlight(s,a)
+  delete a.event
   return true
 }
 export function commission(s:Airport){

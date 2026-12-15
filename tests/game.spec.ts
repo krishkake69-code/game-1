@@ -56,7 +56,7 @@ test('hires a crew member on a phone and shows the dispatch payroll',async({page
   await expect(page.locator('#officeCash')).toHaveText('$9,750')
 })
 
-import {initial,upgrade} from '../src/simulation/airport'
+import {initial,upgrade,tick} from '../src/simulation/airport'
 import {openGate} from '../src/simulation/concourse'
 import {purchase} from '../src/simulation/fleet'
 import {KEY} from '../src/platform/save'
@@ -154,4 +154,23 @@ test('renders four operating gates and eight fitted bays with reachable phone se
     const box=await page.locator('#'+id).boundingBox()
     expect(box?.height).toBeGreaterThanOrEqual(44);expect(box?.width).toBeGreaterThanOrEqual(44)
   }
+})
+
+test('books a local charter and restores the regional roadmap on mobile',async({page})=>{
+  await page.setViewportSize({width:390,height:844});await page.goto('/')
+  await page.locator('#missionsOpen').click();await page.locator('#roadmap summary').click()
+  await expect(page.locator('#titles')).toContainText('Master four-gate operations')
+  await page.locator('[data-event=charter]').click()
+  await page.reload();await page.locator('#missionsOpen').click()
+  await expect(page.locator('[data-event=charter]')).toHaveText('Booked')
+})
+test('collects one offline receipt across reloads',async({page})=>{
+  const s=initial();for(let i=0;i<6000;i++)tick(s)
+  s.offline={anchor:Date.now()-3600000,seconds:0,pending:0}
+  await page.addInitScript(({k,data})=>{if(!localStorage.getItem(k))localStorage.setItem(k,data)},{k:KEY,data:JSON.stringify(s)})
+  await page.goto('/');await expect(page.locator('#awaySummary')).toContainText('50%')
+  await page.locator('#awayClaim').click();await page.reload()
+  await expect(page.locator('#awayPanel')).toBeHidden()
+  const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),KEY)
+  expect(saved.book.recent.filter((e:{label:string})=>e.label==='Offline operations')).toHaveLength(1)
 })

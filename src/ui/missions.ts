@@ -1,3 +1,4 @@
+import {opportunities,acceptEvent,matchesEvent,eventWindow,type EventKind} from '../simulation/events'
 import {achievementIds,achievements} from '../simulation/achievements'
 import {acceptContract,claimMission,CONTRACTS,MISSIONS,nextMission,type MissionAction} from '../simulation/missions'
 import type {Airport} from '../simulation/airport'
@@ -30,7 +31,7 @@ export function setupMissions(
 
     if(!panel.open)return
     const key=[
-      s.missions.claimed.length,
+      s.fleet.map(a=>[a.gate,a.route,a.grounded,a.shop>0].join()).join(),s.suspended.join(),eventWindow(s),s.offer?.kind,s.offer?.window,s.missions.claimed.length,
       s.missions.activeContract?.id??'',
       s.missions.activeContract?.progress??0,
       s.missions.completedContracts.length,
@@ -66,13 +67,21 @@ export function setupMissions(
         const a=achievements[id],earned=s.onboarding.achievements.includes(id)
         return `<p><strong>${a.title}</strong> · ${earned?'Earned':a.value(s).toLocaleString()+'/'+a.target.toLocaleString()}<br>${a.detail}</p>`
       }).join('')).join('')
-    content.innerHTML=contractHtml+missionHtml
+    const booked=s.offer?.window===eventWindow(s)
+    const events=(Object.keys(opportunities) as EventKind[]).map(kind=>{
+      const def=opportunities[kind],eligible=s.fleet.some(a=>matchesEvent(s,a,kind))
+      return `<article class="opsRow"><strong>${def.name}</strong><p>${def.detail}</p><button data-event="${kind}" ${booked||!eligible?'disabled':''}>${booked?(s.offer?.kind===kind?'Booked':'Another event booked'):eligible?'Accept opportunity':'Requirements unmet'}</button></article>`
+    }).join('')
+    content.innerHTML=contractHtml+missionHtml+'<h3>Local opportunities</h3><p>Choose one per three minutes of airport operations. Qualifying flights receive the benefit when dispatched during this window.</p>'+events
   }
 
   content.onclick=e=>{
     const b=(e.target as HTMLElement).closest('button')
     if(!b||b.disabled)return
-    if(b.dataset.claim){
+    if(b.dataset.event){
+      const kind=b.dataset.event as EventKind
+      if(acceptEvent(s,kind)){changed(opportunities[kind].name+' booked');refresh(true)}
+    }else if(b.dataset.claim){
       const id=b.dataset.claim,def=MISSIONS.find(m=>m.id===id)
       if(claimMission(s,id)){changed(`Mission complete · +${money(def!.reward)}`);refresh(true)}
     }else if(b.dataset.contract){

@@ -75,3 +75,4 @@ html.reducedMotion .incomeMarker{display:none}
 #roadmap{margin:6px 14px;color:#214d53}#roadmap summary{cursor:pointer;min-height:44px;align-content:center}
 #titles{max-height:32dvh;overflow:auto;padding:0 10px;background:#f4f4e7}#titles p{font-size:.87rem;line-height:1.4}
 #awayPanel{width:min(360px,92vw);padding:20px}#awayClaim,#awayOpen{min-height:44px;min-width:44px}
+#missionsContent button[data-event]{min-width:44px;min-height:44px;padding:8px 12px;background:#dce7d8;border-radius:6px}

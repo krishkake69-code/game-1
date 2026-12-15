@@ -1,6 +1,12 @@
 # Project progress
 
-**Current priority:** Retention R2 presentation complete on `milestone-3c-infrastructure` at 0.3.0. Browser acceptance verified; R2 signed off. No defects found; no code changes required.
+**Current priority:** R3A–C implemented at 0.3.0. Browser acceptance pending. Twenty new title achievements join First Departure in the Missions roadmap. Free offline collection uses 50% sustainable operating profit, capped at eight hours. Optional charter, festival and commercial events affect qualifying dispatched flights. Local playtest history retains 24 sessions.
+
+**Verification:** 54 unit tests, typecheck and production build passed. Existing v6 saves gain optional fields on use. Playwright could not bind its preview port. No R3 browser layout or touch measurements.
+
+**Exact next task:** Run all 13 Playwright cases with local preview permission, then audit mobile HUD and tap targets with pending offline credit and a booked event.
+
+**Previous priority:** Retention R2 presentation complete on `milestone-3c-infrastructure` at 0.3.0. Browser acceptance verified; R2 signed off. No defects found; no code changes required.
 
 **Completed:** Five detailed airframes, runway and taxiway markings, upgraded hall, channel markers, phase-driven service trucks, bay construction animation, smooth camera focus, separate flight and contract payouts in departure feedback. Sound & display under Manage terminal controls procedural audio, volume, three graphics presets, reduced motion and daylight cycle.
 
@@ -8,7 +14,7 @@
 
 **Checks:** 48/48 unit tests passed; typecheck passed; production build passed; 11/11 Playwright browser tests passed. Zero HUD overlaps across 9 viewports; mobile touch targets >=44x44 px. Audio, graphics presets, reduced motion, day/night cycle, construction animations, camera transitions, settings persistence and existing save compatibility all verified. Desktop (1920x1080) and mobile (390x844) screenshots captured.
 
-**Exact next task:** None for R2. Do not add features or start R3.
+**R2 checkpoint:** Signed off at 3ca1fe3.
 
 **Previous R1 checkpoint:** Retention R1 (R1A Active Operations, R1B Missions & Contracts, R1C Strategy & Balancing) implemented and verified on milestone-3c-infrastructure. Package version stays at 0.3.0.
 

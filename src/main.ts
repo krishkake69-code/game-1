@@ -1,3 +1,4 @@
+import {playtest} from './platform/playtest'
 import {collectAway,markTime,returnFromBreak} from './simulation/offline'
 import {recordAchievements} from './simulation/achievements'
 import {readPreferences,storePreferences,presets,type Quality} from './platform/preferences'
@@ -38,6 +39,7 @@ el('preferences').addEventListener('input',()=>{
   audio.unlock();audio.mix();storePreferences(prefs)
 })
 document.addEventListener('pointerdown',audio.unlock);document.addEventListener('keydown',audio.unlock)
+const recordSession=playtest(s)
 let lastTransaction=s.book.recent[0]
 function transactionSound(){
   const entry=s.book.recent[0]
@@ -48,12 +50,13 @@ function transactionSound(){
 }
 let noticeTimer=0
 function notify(message:string){el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
-function persist(){recordAchievements(s);markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
+function persist(){recordAchievements(s);recordSession();markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
 const awayPanel=el('awayPanel') as HTMLDialogElement
 function showAway(){
   if(!s.offline?.pending)return
   const {seconds,pending}=s.offline
-  el('awaySummary').textContent=Math.floor(seconds/3600)+'h '+Math.floor(seconds%3600/60)+'m credited at 50% of sustainable operating profit · '+money(pending)
+  const length=(n:number)=>Math.floor(n/3600)+'h '+Math.floor(n%3600/60)+'m'
+  el('awaySummary').textContent=length(s.offline.away??seconds)+' away · '+length(seconds)+' credited at 50% of sustainable operating profit · '+money(pending)
   if(!awayPanel.open)awayPanel.showModal()
 }
 function resumeAirport(){

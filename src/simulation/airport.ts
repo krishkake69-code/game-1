@@ -1,3 +1,4 @@
+import {dispatchEvent,opportunities,eventWindow,type Offer} from './events'
 import {validOffline,type Offline} from './offline'
 import {built,clock,foundation,gateForClock,gateIds,type Gate,type Infrastructure} from './infrastructure'
 import {airline,atGate,commission,logCash,manifest,quote,routes,settle,serviceHangar,type Airline,type Tail} from './fleet'
@@ -14,6 +15,7 @@ export const CAPACITY = 24
 export const PAYOUT = 1260
 export interface Flight {phase:Phase;ticks:number}
 export interface Airport extends Flight,Layout,Airline {
+  offer?:Offer
   offline?:Offline
   version: 6
   infrastructure:Infrastructure
@@ -71,7 +73,7 @@ function advance(s:Airport,g:Gate){
     s.infrastructure.next=gateIds[(gateIds.indexOf(g)+1)%gateIds.length]
   }
   if(f.phase==='TAKEOFF')settle(s,a)
-  if(f.phase==='DEPARTED'){a.crew={...s.staff};a.cycle=a.flights+1}
+  if(f.phase==='DEPARTED'){dispatchEvent(s,a);a.crew={...s.staff};a.cycle=a.flights+1}
   f.phase=phases[(phases.indexOf(f.phase)+1)%phases.length];f.ticks=0
 }
 export function boostGate(s:Airport,g:Gate){return boostTurnaround(s,g,duration)}
@@ -113,6 +115,7 @@ function validBase(s:Airport){
 export function valid(value:unknown):value is Airport {
   if(!value||typeof value!=='object')return false
   const s=value as Airport
+  if(s.offer!==undefined&&(!s.offer||!Object.hasOwn(opportunities,s.offer.kind)||!Number.isSafeInteger(s.offer.window)||s.offer.window<0||s.offer.window>eventWindow(s)))return false
   const infra=s.infrastructure
   if((s.offline!==undefined&&!validOffline(s.offline))||s.version!==6||!validOnboarding(s.onboarding)||!validOperations(s.operations)||!validMissions(s.missions)||!infra||typeof infra.east!=='boolean'||!gateIds.includes(infra.next)||!infra.stands||typeof infra.stands!=='object'||Array.isArray(infra.stands))return false
   if(!Object.keys(infra.stands).every(k=>(k==='A2'||k==='A3')&&infra.east))return false

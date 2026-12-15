@@ -1,3 +1,11 @@
+# R3 verification · 0.3.0
+
+54/54 unit tests passed (48 baseline, six new). Typecheck and production build passed. HTML, CSS and JS totaled 639.4 kB raw and 177.3 kB gzip. Vite reported the existing Three.js chunk-size advisory.
+
+One hour of starter operation generated $59,207 operating profit. The capped eight-hour offline claim paid $236,828 once. Tests cover a backward clock, malformed offline data, stale-tab writes, legacy v6 progress, retained titles, window reservation, actual charter receipts, spare-seat demand, commercial facilities and bounded analytics. Four gates completed 549 rotations in the existing six-hour soak.
+
+Playwright preview failed before launch with `listen EPERM: operation not permitted 127.0.0.1:4173`. Two new browser cases cover roadmap/charter persistence and an offline claim across reloads. Prior R2 browser results are historical. R3 visual acceptance and phone target measurements are pending.
+
 # Retention R2 verification · 0.3.0 · 2026-12-15 · macOS arm64 · Node 22.14.0
 
 | Check | Result |
