@@ -50,7 +50,7 @@ export function airline():Airline{
 export function atGate(s:Airport,g:Gate){for(const tail of s.fleet)if(tail.gate===g)return tail}
 export function gateGrade(s:Airport,g:Gate){
   if(!built(s,g))return 0
-  return Math.max(s.infrastructure.grades?.[g]??0,s.level===2&&g==='B2'&&s.pier?3:s.level)
+  return Math.max(s.infrastructure.grades?.[g]??0,stands[g].terminal==='B'?(s.infrastructure.terminalB?.level??1):s.level===2&&g==='B2'&&s.pier?3:s.level)
 }
 export function compatible(m:Model,r:Route){return routes[r].km<=models[m].range&&models[m].seats<=2*routes[r].demand}
 export function manifest(a:Tail){return Math.min(models[a.model].seats,Math.floor(routes[a.route].demand*(a.event==='demand'?1.25:1)))}
@@ -63,11 +63,12 @@ export function logCash(s:Airport,label:string,amount:number,receipt?:Receipt){
 export function quote(s:Airport,a:Tail):Receipt{
   const model=models[a.model],route=routes[a.route],pax=manifest(a)
   const tickets=pax*(route.fare+(a.event==='charter'?12:0)),service=pax*6,commercial=pax*4
+  const harbor=a.gate&&stands[a.gate].terminal==='B'?s.infrastructure.terminalB:undefined
   const spending=a.event==='market'?1.25:1
-  const cafe=Math.floor(320*pax/24*spending)*roomCount(s,'cafe'),lounge=Math.floor(440*pax/24*spending)*roomCount(s,'lounge')
+  const cafe=Math.floor(320*pax/24*spending)*roomCount(harbor??s,'cafe'),lounge=Math.floor(440*pax/24*spending)*roomCount(harbor??s,'lounge')
   const fuel=Math.ceil(route.km*model.burn/10),maintenance=model.upkeep+Math.floor((100-a.condition)*model.upkeep/100)
   const crew=a.crew,wages=96+35*(crew.checkin+crew.baggage+crew.engineer+crew.ground)
-  const operations=104+(a.gate?stands[a.gate].overhead:0)+Math.max(0,pax-24)*2,fees=route.fee
+  const operations=104+(harbor?80:0)+(a.gate?stands[a.gate].overhead:0)+Math.max(0,pax-24)*2,fees=route.fee
   const revenue=tickets+service+commercial+cafe+lounge,expenses=fuel+maintenance+wages+operations+fees
   return {tail:a.id,route:a.route,pax,tickets,service,commercial,cafe,lounge,fuel,maintenance,wages,operations,fees,revenue,expenses,net:revenue-expenses}
 }

@@ -13,25 +13,29 @@ export interface Layout {
   cash:number; flights:number; rooms:(Room|null)[]; pier:boolean; secondGate:boolean; grants:number
 }
 export const GATE_COST=6600, PIER_COST=4800
-export function roomCount(s:Layout,kind?:Facility){let count=0;for(const room of s.rooms)if(room&&(!kind||room.kind===kind))count++;return count}
-export function availableBays(s:Layout){return s.pier?8:4}
-export function place(s:Airport,slot:number,kind:Facility,turn:number){
-  if(!Number.isInteger(slot)||slot<0||slot>=availableBays(s)||s.rooms[slot]||!Object.hasOwn(catalog,kind)||
+export function roomCount(s:Pick<Layout,'rooms'>,kind?:Facility){let count=0;for(const room of s.rooms)if(room&&(!kind||room.kind===kind))count++;return count}
+export function availableBays(s:Pick<Layout,'pier'>){return s.pier?8:4}
+export function place(s:Airport,slot:number,kind:Facility,turn:number,terminalB=false){
+  const layout=terminalB?s.infrastructure.terminalB:s
+  if(!layout)return false
+  if(!Number.isInteger(slot)||slot<0||slot>=availableBays(layout)||layout.rooms[slot]||!Object.hasOwn(catalog,kind)||
     !Number.isInteger(turn)||turn<0||turn>3||s.cash<catalog[kind].cost)return false
-  s.rooms[slot]={kind,turn};logCash(s,catalog[kind].name,-catalog[kind].cost);syncOnboarding(s);return true
+  layout.rooms[slot]={kind,turn};logCash(s,catalog[kind].name,-catalog[kind].cost);syncOnboarding(s);return true
 }
-export function moveRoom(s:Layout,from:number,to:number){
+export function moveRoom(s:Pick<Layout,'rooms'|'pier'>,from:number,to:number){
   const room=s.rooms[from]
   if(!room||!Number.isInteger(to)||to<0||to>=availableBays(s)||s.rooms[to])return false
   s.rooms[to]=room;s.rooms[from]=null;return true
 }
-export function remove(s:Airport,slot:number){
-  const room=s.rooms[slot];if(!room)return false
-  logCash(s,'Bay refund',Math.floor(catalog[room.kind].cost/2));s.rooms[slot]=null;return true
+export function remove(s:Airport,slot:number,terminalB=false){
+  const layout=terminalB?s.infrastructure.terminalB:s;if(!layout)return false
+  const room=layout.rooms[slot];if(!room)return false
+  logCash(s,'Bay refund',Math.floor(catalog[room.kind].cost/2));layout.rooms[slot]=null;return true
 }
-export function expand(s:Airport){
-  if(s.pier||roomCount(s)<2||s.cash<PIER_COST)return false
-  logCash(s,'East pier',-PIER_COST);s.pier=true;return true
+export function expand(s:Airport,terminalB=false){
+  const layout=terminalB?s.infrastructure.terminalB:s
+  if(!layout||layout.pier||roomCount(layout)<2||s.cash<PIER_COST)return false
+  logCash(s,terminalB?'Harbor pier':'East pier',-PIER_COST);layout.pier=true;return true
 }
 export function openGate(s:Airport){
   if(s.secondGate||s.flights<1||s.cash<GATE_COST)return false

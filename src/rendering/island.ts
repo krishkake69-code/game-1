@@ -10,7 +10,7 @@ function island(group:T.Group,scale:number,y:number,h:number,color:string) {
   const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color,flatShading:true}))
   mesh.position.y=y;mesh.receiveShadow=true;group.add(mesh)
 }
-function lettering(text:string,color:string,w:number,h:number) {
+export function lettering(text:string,color:string,w:number,h:number) {
   const c=document.createElement('canvas');c.width=768;c.height=128
   const ctx=c.getContext('2d')!
   ctx.fillStyle=color;ctx.font='bold 96px Helvetica, Arial';ctx.textAlign='center';ctx.textBaseline='middle'

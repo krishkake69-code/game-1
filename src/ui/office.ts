@@ -1,6 +1,6 @@
 import {gateWorks,improveStand} from '../simulation/stands'
 import {runways,type RunwayLevel} from '../config/runway'
-import {built,construct,orderRunway,runwayLevel,gateIds,stands,parcelCost,type ExpansionGate} from '../simulation/infrastructure'
+import {built,construct,buildHarbor,harborProjects,orderRunway,runwayLevel,gateIds,stands,parcelCost,type ExpansionGate} from '../simulation/infrastructure'
 import {suspendRoute,changeStaff,repair,repairCost,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,purchase,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
 import {availableBays,GATE_COST,PIER_COST,roomCount} from '../simulation/concourse'
 import {UPGRADE,type Airport} from '../simulation/airport'
@@ -9,7 +9,7 @@ import {syncOnboarding} from '../simulation/onboarding'
 const cash=(n:number)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!))
 
-const grades=['','regional stand','level 2 terminal','level 2 terminal + B2 east pier']
+const grades=['','regional stand','commercial gate','heavy aircraft gate']
 const tabs=['Fleet','Dealership','Routes','Finance','Staff','Expansion'] as const
 const categories=['Runways','Terminals','Gates','Land','Facilities'] as const
 export type Category=typeof categories[number]
@@ -17,7 +17,7 @@ type Tab=typeof tabs[number]
 const line=(label:string,value:string)=>'<div class="officeLine"><span>'+label+'</span><b>'+value+'</b></div>'
 const act=(id:string,label:string,reason='')=>'<button data-act="'+id+'" '+(reason?'disabled title="'+esc(reason)+'"':'')+'>'+label+'</button>'
 const sum=(a:Tail)=>'SB '+String(a.id).padStart(3,'0')
-export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>string,focusEast:()=>void,focusGate:(gate:Gate)=>void){
+export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>string,focusEast:()=>void,focusGate:(gate:Gate)=>void,focusHarbor:()=>void,harborBays:()=>void){
   const $=(id:string)=>document.getElementById(id)!
   const panel=$('office') as HTMLDialogElement,content=$('officeContent'),confirm=$('officeConfirm')
   let tab:Tab='Fleet',id=1,last='',commit:(()=>void)|null=null
@@ -151,7 +151,25 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
           line('Ground service work / tick','+'+grade+' over base crew')+act('improve-'+g,'Upgrade · '+cash(next.cost),s.cash<next.cost?'Insufficient capital':'')
       }
       else if(g==='B2')body+=line('Shuttle package',cash(GATE_COST))+line('Requirement','One completed flight')+act('bays','Plan west gate')
-      else body+=line('New capacity','One additional aircraft')+line('Construction',cash(stands[g].cost))+act('category-Land','Preview apron construction')
+      else body+=line('New capacity','One additional aircraft')+line('Construction',cash(stands[g].cost))+(stands[g].terminal==='B'?act('inspectHarbor','Preview harbor site'):act('category-Land','Preview apron construction'))
+    }
+    const h=s.infrastructure.terminalB
+    const project=(p:keyof typeof harborProjects,label:string,needs='')=>{
+      const lock=needs||(s.cash<harborProjects[p]?'Insufficient capital':'')
+      return act('harbor-'+p,label+' · '+cash(harborProjects[p]),lock)+' '+esc(lock)
+    }
+    if(category==='Land')body+='<h3>Harbor district</h3>'+line('Reclamation','Two gate plots and a terminal site')+
+      (s.infrastructure.harbor?'Connected':project('land','Reclaim harbor',s.infrastructure.east?'':'Requires east apron'))+act('inspectHarbor','Preview harbor site')
+    if(category==='Terminals'){
+      body+='<h3>Harbor · Terminal B</h3>'
+      if(h)body+=line('Terminal level',String(h.level))+line('Arrivals / boarding per second',2*(h.level+roomCount(h,'baggage'))+' / '+2*(h.level+roomCount(h,'kiosk')))+line('Terminal overhead','$80 per departure')+
+        (h.level===1?line('Extension','+2 passengers/s in each direction')+project('hall','Expand B'):'Hall expanded')+act('harborBays','Manage harbor bays')
+      else body+=line('New capacity','Four bays and two independent passenger services')+project('terminal','Build Terminal B',s.infrastructure.harbor?'':'Reclaim harbor district first')+act('inspectHarbor','Preview harbor site')
+    }
+    if(category==='Facilities'&&h)body+=act('harborBays','Manage harbor bays')
+    if(category==='Gates'&&stands[selectedStand].terminal==='B'&&!built(s,selectedStand)){
+      const price=stands[selectedStand].cost,lock=!h?'Requires Terminal B':s.cash<price?'Insufficient capital':''
+      body+=act('build-'+selectedStand,'Build '+selectedStand+' · '+cash(price),lock)+' '+esc(lock)
     }
     return '<h2>Infrastructure</h2>'+menu+body
   }
@@ -179,6 +197,9 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const [cmd,arg]=b.dataset.act!.split('-'),a=selected()
     if(cmd==='improve'){const g=arg as Gate,n=gateGrade(s,g)+1;ask('Fit out '+g+' for '+cash(gateWorks[n].cost)+'?',()=>result(improveStand(s,g,n),'Stand '+g+' upgraded'))}
     if(cmd==='runway'){const n=Number(arg) as RunwayLevel;ask('Extend to '+runways[n].name+' for '+cash(runways[n].price)+' after movement clears?',()=>result(orderRunway(s,n),'Runway works funded'))}
+    if(cmd==='harbor'){const p=arg as keyof typeof harborProjects;ask('Fund harbor '+p+' for '+cash(harborProjects[p])+'?',()=>result(buildHarbor(s,p),'Harbor '+p+' complete'))}
+    if(cmd==='harborBays'){panel.close();harborBays()}
+    if(cmd==='inspectHarbor'){panel.close();focusHarbor()}
     if(cmd==='category'){category=arg as Category;refresh(true)}
     if(cmd==='stand'){selectedStand=arg as Gate;refresh(true)}
     if(cmd==='inspectStand'){panel.close();focusGate(selectedStand)}

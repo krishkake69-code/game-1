@@ -1,4 +1,4 @@
-import {built,clock,gateIds} from '../simulation/infrastructure'
+import {built,clock,stands,gateIds} from '../simulation/infrastructure'
 import {manifest} from '../simulation/fleet'
 import {aircraftFor} from '../simulation/airport'
 import {availableBays,catalog,claim,expand,GATE_COST,goals,moveRoom,openGate,PIER_COST,place,remove,roomCount,type Facility} from '../simulation/concourse'
@@ -40,15 +40,17 @@ function roomArt(kind:Facility,turn:number){
   const ctx=canvas.getContext('2d')!;ctx.translate(74,44);ctx.scale(turn%2?1.18:1.65,turn%2?1.18:1.65)
   ctx.rotate(turn*Math.PI/2);furnishings(ctx,kind);return canvas
 }
-export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:()=>void){
+export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(harbor:boolean)=>void){
   const panel=get('planner') as HTMLDialogElement,board=get('bays'),options=get('catalog')
+  let harbor=false
+  const layout=()=>harbor?s.infrastructure.terminalB!:s
   let slot=0,kind:Facility='kiosk',turn=0,demolish=false,moving=false,previous=''
   const cells:HTMLButtonElement[]=[]
   for(let i=0;i<8;i++){
     const cell=document.createElement('button');cell.className='bay';cell.style.gridRow=i%2?'3':'1';cell.style.gridColumn=String(1+Math.floor(i/2))
     cell.onclick=()=>{
       if(moving){
-        if(!moveRoom(s,slot,i)){get('buildResult').textContent='Choose an empty unlocked bay.';return}
+        if(!moveRoom(layout(),slot,i)){get('buildResult').textContent='Choose an empty unlocked bay.';return}
         moving=false;slot=i;finish(true,'Facility moved');return
       }
       slot=i;turn=0;demolish=false;refresh(true)
@@ -67,12 +69,14 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:()=>
     if(goal)btn('bonus').textContent='Claim '+money(goal.reward)
     if(!panel.open)return
     get('planCash').textContent=money(s.cash)
-    const key=JSON.stringify([s.rooms,s.cash,s.flights,s.pier,s.secondGate,slot,kind,turn,demolish])
+    get('gate').parentElement!.hidden=harbor
+    get('planner').querySelector('h2')!.textContent=harbor?'Harbor concourse · B':'Concourse works · A'
+    const key=JSON.stringify([harbor,layout().rooms,s.cash,s.flights,layout().pier,s.secondGate,slot,kind,turn,demolish])
     if(force||previous!==key){
       previous=key
-      const room=s.rooms[slot],free=availableBays(s)
+      const room=layout().rooms[slot],free=availableBays(layout())
       cells.forEach((b,i)=>{
-        const current=s.rooms[i],locked=i>=free,bayName='Bay '+String(i+1).padStart(2,'0')
+        const current=layout().rooms[i],locked=i>=free,bayName='Bay '+String(i+1).padStart(2,'0')
         b.disabled=locked;b.classList.toggle('selected',i===slot);b.classList.toggle('leased',!!current)
         b.replaceChildren()
         const cap=document.createElement('small');cap.textContent=bayName.toUpperCase();b.append(cap)
@@ -93,13 +97,13 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:()=>
       build.textContent=room?(demolish?'Confirm removal':'Remove · +'+money(catalog[room.kind].cost/2)):'Build · '+money(catalog[kind].cost)
       const gate=btn('gate');gate.disabled=s.secondGate||s.flights<1||s.cash<GATE_COST
       gate.textContent=s.secondGate?'B2 operational':s.flights<1?'After first flight':'Open B2 · '+money(GATE_COST)
-      const pier=btn('pier');pier.disabled=s.pier||roomCount(s)<2||s.cash<PIER_COST
-      pier.textContent=s.pier?'Pier open':roomCount(s)<2?'Fit out two bays':'Extend · '+money(PIER_COST)
+      const pier=btn('pier');pier.disabled=layout().pier||roomCount(layout())<2||s.cash<PIER_COST
+      pier.textContent=layout().pier?'Pier open':roomCount(layout())<2?'Fit out two bays':'Extend · '+money(PIER_COST)
     }
-    get('flightValue').textContent=money(settlement(s))+' / flight'
-    const serving=gateIds.find(g=>built(s,g)&&['BOARDING','DISEMBARKING'].includes(clock(s,g).phase))
+    get('flightValue').textContent=harbor?'Terminal B · $80 overhead per flight':money(settlement(s))+' / flight'
+    const serving=gateIds.find(g=>built(s,g)&&stands[g].terminal===(harbor?'B':'A')&&['BOARDING','DISEMBARKING'].includes(clock(s,g).phase))
     const f=serving?clock(s,serving):s
-    const boarding=f.phase==='BOARDING',arriving=f.phase==='DISEMBARKING'
+    const boarding=!!serving&&f.phase==='BOARDING',arriving=!!serving&&f.phase==='DISEMBARKING'
     const waiting=boarding||arriving?Math.ceil(manifest(aircraftFor(s,f)!)*(1-progress(s,0,f))):0
     get('queueLabel').textContent=boarding||arriving?(boarding?'Boarding':'Baggage claim')+' · '+waiting+' waiting':'Walkway open'
     const people=get('walkers').children
@@ -115,25 +119,25 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:()=>
   }
   btn('moveBay').onclick=()=>{moving=!moving;demolish=false;get('buildResult').textContent=moving?'Select an empty bay to move here.':'';refresh(true)}
   btn('turn').onclick=()=>{
-    const room=s.rooms[slot]
+    const room=layout().rooms[slot]
     if(room){room.turn=(room.turn+1)%4;finish(true,'Facility rotated')}
     else{turn=(turn+1)%4;refresh(true)}
   }
   btn('construct').onclick=()=>{
     moving=false
-    if(s.rooms[slot]){
+    if(layout().rooms[slot]){
       if(!demolish){demolish=true;refresh(true);return}
-      demolish=false;finish(remove(s,slot),'Bay cleared · 50% refunded')
-    }else finish(place(s,slot,kind,turn),catalog[kind].name+' open in bay '+(slot+1))
+      demolish=false;finish(remove(s,slot,harbor),'Bay cleared · 50% refunded')
+    }else finish(place(s,slot,kind,turn,harbor),catalog[kind].name+' open in bay '+(slot+1))
   }
   btn('gate').onclick=()=>finish(openGate(s),'Gate B2 open · Lakeside shuttle scheduled')
-  btn('pier').onclick=()=>finish(expand(s),'East pier open · Four new bays')
+  btn('pier').onclick=()=>finish(expand(s,harbor),'East pier open · Four new bays')
   btn('bonus').onclick=()=>{const reward=goals[s.grants]?.reward;if(claim(s)){changed('Development grant · +'+money(reward));refresh(true)}}
-  btn('buildMenu').onclick=()=>{moving=false;demolish=false;panel.showModal();get('buildResult').textContent='';refresh(true)}
-  btn('inspect').onclick=()=>{panel.close();focus()}
+  btn('buildMenu').onclick=()=>{harbor=false;slot=0;moving=false;demolish=false;panel.showModal();get('buildResult').textContent='';refresh(true)}
+  btn('inspect').onclick=()=>{panel.close();focus(harbor)}
   btn('closePlanner').onclick=()=>panel.close()
   get('walkers').innerHTML=Array.from({length:12},(_,i)=>'<i hidden style="--coat:'+['#bd7458','#638984','#bd964d'][i%3]+'"></i>').join('')
   btn('closePlanner').innerHTML=icon('close')
-  function selectBay(i:number){slot=i;turn=0;moving=false;demolish=false;panel.showModal();get('buildResult').textContent='';refresh(true)}
+  function selectBay(i:number,b=false){harbor=b;slot=i;turn=0;moving=false;demolish=false;panel.showModal();get('buildResult').textContent='';refresh(true)}
   return {refresh,selectBay}
 }

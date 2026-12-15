@@ -19,3 +19,40 @@ it('upgrades each built stand independently and retains its paid grade',()=>{
   expect(improveStand(s,'A1',3)).toBe(false);expect(s.cash).toBe(4800)
   expect(gateGrade(decode(JSON.parse(JSON.stringify(s)))!,'A1')).toBe(2)
 })
+import {buildHarbor,built,clock,construct,gateIds,stands} from '../src/simulation/infrastructure'
+import {baseStaff,dispatch,purchase,quote} from '../src/simulation/fleet'
+import {openGate,place} from '../src/simulation/concourse'
+import {upgrade} from '../src/simulation/airport'
+function six(){
+  const s=initial();s.cash=200000;s.flights=1;upgrade(s);openGate(s)
+  expect(construct(s,'east')).toBe(true)
+  expect(construct(s,'B1')).toBe(false);expect(buildHarbor(s,'terminal')).toBe(false)
+  expect(buildHarbor(s,'land')).toBe(true);expect(buildHarbor(s,'terminal')).toBe(true)
+  const cash=s.cash;expect(buildHarbor(s,'terminal')).toBe(false);expect(s.cash).toBe(cash)
+  for(const g of ['A2','A3','B1','B3'] as const){
+    expect(construct(s,g)).toBe(true);const id=s.nextId
+    expect(purchase(s,'sparrow',id)).toBe(true);expect(dispatch(s,id,g,'greenfield')).toBe(true)
+  }
+  return s
+}
+it('processes two terminal queues concurrently and settles only local spending',()=>{
+  const s=six();s.phase='BOARDING';s.ticks=12
+  Object.assign(clock(s,'B1'),{phase:'BOARDING',ticks:12});place(s,0,'kiosk',0,true);place(s,1,'cafe',0,true)
+  tick(s);expect(s.ticks).toBe(14);expect(clock(s,'B1').ticks).toBe(14)
+  place(s,2,'kiosk',0,true);tick(s);expect(s.ticks).toBe(16);expect(clock(s,'B1').ticks).toBe(17)
+  expect(quote(s,s.fleet[0]).cafe).toBe(0);expect(quote(s,s.fleet.at(-1)!).cafe).toBe(320)
+  expect(decode({...s,infrastructure:{...s.infrastructure,harbor:false}})).toBeNull()
+})
+it('runs six active gates for twelve hours with exclusive movement and reloads',()=>{
+  let s=six();s.staff.checkin=2
+  const start=performance.now()
+  for(let i=0;i<432000;i++){
+    tick(s)
+    if(gateIds.filter(g=>built(s,g)&&onMovementArea(clock(s,g))).length>1)throw Error('Movement conflict')
+    if(i%36000===0)s=decode(JSON.parse(JSON.stringify(s)))!
+  }
+  const flights=s.fleet.map(a=>a.flights)
+  expect(Math.min(...flights)).toBeGreaterThan(100)
+  expect(s.fleet.filter(a=>stands[a.gate!].terminal==='B').every(a=>a.crew.checkin===baseStaff().checkin)).toBe(true)
+  console.info('Six-gate 12h soak',{flights,ms:Math.round(performance.now()-start),bytes:JSON.stringify(s).length})
+})

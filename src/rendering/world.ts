@@ -56,7 +56,7 @@ export function movementPaths(id:Gate,extensions:readonly ExpansionGate[]=[],lev
   return paths
 }
 const clamp=T.MathUtils.clamp
-export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(index:number)=>void,onSite:(category:'Gates'|'Land'|'Runways',g?:Gate)=>void) {
+export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(index:number,harbor?:boolean)=>void,onSite:(category:'Gates'|'Land'|'Runways'|'Terminals',g?:Gate)=>void) {
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -87,7 +87,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     scene.add(kit.finish());addedGrades.set(g,level)
   }
   let runwayEnd=31
-  let ownsEast=false,previewEast=false
+  let ownsHarbor=false,hasHarborHall=false,harborPier=false,previewHarbor=false,ownsEast=false,previewEast=false
   // Pooled ground service vehicles (one per gate), driven by SERVICING/BOARDING phase.
   const truckBody=new T.InstancedMesh(new T.BoxGeometry(1.15,.52,.65),new T.MeshStandardMaterial({color:'#efbc57',roughness:.8}),gateIds.length)
   const truckCab=new T.InstancedMesh(new T.BoxGeometry(.45,.42,.58),new T.MeshStandardMaterial({color:cream,roughness:.7}),gateIds.length)
@@ -116,8 +116,8 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   }
   function reset(){
     focusing=false
-    previewEast=false;controls.target.set(ownsEast?14:0,0,-6);camera.position.copy(controls.target).add(new T.Vector3(30,52,74))
-    camera.zoom=ownsEast?.76:1;camera.updateProjectionMatrix();controls.update()
+    previewHarbor=false;previewEast=false;controls.target.set(ownsHarbor?28:ownsEast?14:0,0,-6);camera.position.copy(controls.target).add(new T.Vector3(30,52,74))
+    camera.zoom=ownsHarbor?.65:ownsEast?.76:1;camera.updateProjectionMatrix();controls.update()
   }
   function resize() {
     const a=canvas.clientWidth/canvas.clientHeight
@@ -141,8 +141,8 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       camera.position.add(offset);controls.target.add(offset)
     }
   })
-  function focusConcourse(){
-    focus(0,-24,13,65,-48,2.4)
+  function focusConcourse(harbor=false){
+    focus(harbor?80:0,-24,13,65,-48,2.4)
   }
   let pierOpen=false
   const floorPlane=new T.Plane(new T.Vector3(0,1,0),-.32),hit=new T.Vector3()
@@ -156,12 +156,15 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     const floorHit=ray.ray.intersectPlane(floorPlane,hit)
     if(floorHit&&hit.z>=-31.5&&hit.z<=-18.5&&hit.x>=-11&&hit.x<(pierOpen?13:1)){
       onBay(2*Math.floor((hit.x+11)/6)+(hit.z>-25?1:0))
-    }else if(ray.ray.intersectsBox(terminalBounds))onTerminal()
+    }else if(floorHit&&hasHarborHall&&hit.x>=69&&hit.x<(harborPier?93:81)&&hit.z>=-31.5&&hit.z<=-18.5){
+      onBay(2*Math.floor((hit.x-69)/6)+(hit.z>-25?1:0),true)
+    }else if(floorHit&&hasHarborHall&&hit.x>65&&hit.x<92&&hit.z< -32&&hit.z> -38)onSite('Terminals')
+    else if(ray.ray.intersectsBox(terminalBounds))onTerminal()
     else if(floorHit){
       const id=gateIds.find(g=>Math.abs(hit.x-stands[g].x)<4.7&&Math.abs(hit.z-stands[g].z)<3.5)
       if(id)onSite('Gates',id)
       else if(Math.abs(hit.z-5)<2.7&&Math.abs(hit.x)<runwayEnd)onSite('Runways')
-      else if(hit.x>30&&hit.x<64&&hit.z>=-24&&hit.z<2)onSite('Land')
+      else if(hit.x>30&&hit.x<(ownsHarbor?96:64)&&hit.z>=-24&&hit.z<2)onSite('Land')
     }
   })
   const pos=new T.Vector3(),tangent=new T.Vector3(),matrix=new T.Matrix4(),truckMat=new T.Matrix4()
@@ -186,7 +189,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     annex.visible=s.level===2;pierOpen=s.pier;hall.sync(s,dt,reduced)
     const level=s.infrastructure.runway??1
     extendRunway(runways[level].extension);runwayEnd=31+runways[level].extension
-    const topology=level*4+(s.infrastructure.stands.A2?1:0)+(s.infrastructure.stands.A3?2:0)
+    const topology=level*16+(s.infrastructure.stands.A2?1:0)+(s.infrastructure.stands.A3?2:0)+(s.infrastructure.stands.B1?4:0)+(s.infrastructure.stands.B3?8:0)
     const peopleCap=opts?.maxPeople??maxPeople
     let visible=0,trucks=0
     function drawFlight(f:Flight,index:number){
@@ -201,7 +204,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
         view={plane:aircraft([orange,'#599ec6','#699c74','#bf7357'][index%4],tail.model),model:tail.model,topology,paths:movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[],level)}
         aircraftViews.set(id,view);scene.add(view.plane)
       }
-      if(Math.floor(view.topology/4)!==level||(index>=2&&view.topology!==topology&&!onMovementArea(f))){
+      if(Math.floor(view.topology/16)!==level||(index>=2&&view.topology!==topology&&!onMovementArea(f))){
         view.paths=movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[],level)
         view.topology=topology
       }
@@ -218,11 +221,11 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       if(f.phase!=='BOARDING'&&f.phase!=='DISEMBARKING')return
       // One waiting figure represents two passengers. The active service bay
       // and its remaining manifest determine where the visible line forms.
-      const bay=s.rooms.findIndex(r=>r?.kind===(f.phase==='BOARDING'?'kiosk':'baggage'))
+      const bay=(stand.terminal==='B'?s.infrastructure.terminalB!.rooms:s.rooms).findIndex(r=>r?.kind===(f.phase==='BOARDING'?'kiosk':'baggage'))
       const queueEnd=bay<0?-9:-8+6*Math.floor(bay/2)
       const waiting=Math.ceil(12*(1-p))
       for(let i=0;i<waiting&&visible<peopleCap;i++){
-        const x=queueEnd+(i%6)*.44,z=-25+(i<6?-.38:.38)+index*.3
+        const x=(stand.terminal==='B'?80:0)+queueEnd+(i%6)*.44,z=-25+(i<6?-.38:.38)+index*.3
         legs.setMatrixAt(visible,matrix.makeTranslation(x,.5,z))
         coat.setMatrixAt(visible,matrix.makeTranslation(x,.86,z))
         head.setMatrixAt(visible,matrix.makeTranslation(x,1.24,z));visible++
@@ -236,7 +239,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
         legs.setMatrixAt(visible,matrix.makeTranslation(x,.31+bob,z));coat.setMatrixAt(visible,matrix.makeTranslation(x,.67+bob,z));head.setMatrixAt(visible,matrix.makeTranslation(x,1.05+bob,z));visible++
       }
     }
-    ownsEast=s.infrastructure.east;verge.visible=!ownsEast;district.sync(s)
+    ownsEast=s.infrastructure.east;verge.visible=!ownsEast;ownsHarbor=!!s.infrastructure.harbor;hasHarborHall=!!s.infrastructure.terminalB;harborPier=!!s.infrastructure.terminalB?.pier;district.sync(s,dt,reduced)
     gateIds.forEach((id,index)=>{
       if(!built(s,id))return
       const f=clock(s,id)
@@ -262,11 +265,12 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       camera.zoom+=(focusZoom-camera.zoom)*blend;camera.updateProjectionMatrix();focusing=!end
     }
     controls.update()
-    correction.set(clamp(controls.target.x,-26,(ownsEast||previewEast)?60:26)-controls.target.x,-controls.target.y,clamp(controls.target.z,-32,15)-controls.target.z)
+    correction.set(clamp(controls.target.x,-runwayEnd,ownsHarbor||previewHarbor?95:(ownsEast||previewEast)?60:26)-controls.target.x,-controls.target.y,clamp(controls.target.z,ownsHarbor?-39:-32,15)-controls.target.z)
     controls.target.add(correction);camera.position.add(correction)
     renderer.render(scene,camera)
   }
   return {draw,zoom,rotate,reset,focusConcourse,
+    focusHarbor(){previewHarbor=true;focus(77,-17,30,52,74,1.4)},
     focusGate(g:Gate){const st=stands[g];if(st.parcel==='east')previewEast=true;focus(st.x,st.z,24,44,58,1.55)},
     focusEast(){previewEast=true;focus(46,-10,30,52,74,1.5)},portrait:portraits(renderer)}
 }

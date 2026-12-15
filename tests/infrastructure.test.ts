@@ -105,7 +105,7 @@ it('keeps aircraft envelopes clear of every other parked stand along each moveme
   const length=4.8,wing=4.15
   const pos=new Vector3(),heading=new Vector3()
   for(const id of gateIds){
-    const paths=movementPaths(id,['A2','A3'])
+    const paths=movementPaths(id,['A2','A3','B1','B3'])
     for(const [phase,path] of paths)for(let step=0;step<=100;step++){
       const t=step/100
       path.getPointAt(t,pos);path.getTangentAt(t,heading)

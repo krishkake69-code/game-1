@@ -1,7 +1,7 @@
 import {dispatchEvent,opportunities,eventWindow,type Offer} from './events'
 import {validOffline,type Offline} from './offline'
-import {built,clock,runwayLevel,foundation,gateForClock,gateIds,type Gate,type Infrastructure} from './infrastructure'
-import {airline,atGate,commission,logCash,manifest,quote,routes,settle,serviceHangar,type Airline,type Tail} from './fleet'
+import {built,clock,runwayLevel,foundation,stands,gateForClock,gateIds,type Gate,type Infrastructure} from './infrastructure'
+import {baseStaff,airline,atGate,commission,logCash,manifest,quote,routes,settle,serviceHangar,type Airline,type Tail} from './fleet'
 import {validAirline} from './validate'
 import {catalog,goals,roomCount,type Layout} from './concourse'
 import {boostTurnaround,freshOnboarding,grantAchievement,syncOnboarding,validOnboarding,type Onboarding} from './onboarding'
@@ -49,12 +49,13 @@ function duration(f:Flight,a?:Tail){
 function rate(s:Airport,f:Flight){
   const own=gateForClock(s,f)!,crew=aircraftFor(s,f)?.crew,prep=hasGatePrep(s,own)?1:0
   if(!processing(f.phase))return f.phase==='SERVICING'?1+(crew?.ground??0)+prep+Math.max(0,(s.infrastructure.grades?.[own]??1)-1):1
+  const layout=stands[own].terminal==='B'?s.infrastructure.terminalB!:s
   for(const g of gateIds){
-    if(!built(s,g)||g===own)continue
+    if(!built(s,g)||g===own||stands[g].terminal!==stands[own].terminal)continue
     const other=clock(s,g)
     if(other.phase===f.phase&&(other.ticks>f.ticks||(other.ticks===f.ticks&&gateIds.indexOf(g)<gateIds.indexOf(own))))return 0
   }
-  return s.level+roomCount(s,f.phase==='BOARDING'?'kiosk':'baggage')+(f.phase==='BOARDING'?crew?.checkin??0:crew?.baggage??0)+(f.phase==='DISEMBARKING'?prep:0)
+  return layout.level+roomCount(layout,f.phase==='BOARDING'?'kiosk':'baggage')+(f.phase==='BOARDING'?crew?.checkin??0:crew?.baggage??0)+(f.phase==='DISEMBARKING'?prep:0)
 }
 export function onMovementArea(f:Flight){
   return f.phase==='APPROACH'||f.phase==='LANDING'||f.phase==='TAXI_TO_GATE'||f.phase==='PUSHBACK'||f.phase==='TAXI_TO_RUNWAY'||f.phase==='TAKEOFF'
@@ -74,7 +75,7 @@ function advance(s:Airport,g:Gate){
     s.infrastructure.next=gateIds[(gateIds.indexOf(g)+1)%gateIds.length]
   }
   if(f.phase==='TAKEOFF')settle(s,a)
-  if(f.phase==='DEPARTED'){dispatchEvent(s,a);a.crew={...s.staff};a.cycle=a.flights+1}
+  if(f.phase==='DEPARTED'){dispatchEvent(s,a);a.crew=stands[g].terminal==='B'?baseStaff():{...s.staff};a.cycle=a.flights+1}
   f.phase=phases[(phases.indexOf(f.phase)+1)%phases.length];f.ticks=0
 }
 export function boostGate(s:Airport,g:Gate){return boostTurnaround(s,g,duration)}
@@ -125,7 +126,10 @@ export function valid(value:unknown):value is Airport {
   if(infra.grades!==undefined&&(!infra.grades||typeof infra.grades!=='object'||Array.isArray(infra.grades)||!Object.entries(infra.grades).every(([g,n])=>gateIds.includes(g as Gate)&&built(s,g as Gate)&&[2,3].includes(n))))return false
   if(infra.runway!==undefined&&![1,2,3].includes(infra.runway))return false
   if(infra.runwayOrder!==undefined&&(![2,3].includes(infra.runwayOrder)||infra.runwayOrder!==(infra.runway??1)+1))return false
-  if(!Object.keys(infra.stands).every(k=>(k==='A2'||k==='A3')&&infra.east))return false
+  if(infra.harbor!==undefined&&(typeof infra.harbor!=='boolean'||infra.harbor&&!infra.east))return false
+  const b=infra.terminalB
+  if(b!==undefined&&(!b||!infra.harbor||![1,2].includes(b.level)||typeof b.pier!=='boolean'||!Array.isArray(b.rooms)||b.rooms.length!==8||!b.rooms.every((r,i)=>r===null||((b.pier||i<4)&&r&&Object.hasOwn(catalog,r.kind)&&Number.isInteger(r.turn)&&r.turn>=0&&r.turn<4))))return false
+  if(!Object.keys(infra.stands).every(k=>((k==='A2'||k==='A3')&&infra.east)||((k==='B1'||k==='B3')&&b)))return false
   if(infra.east&&(!s.secondGate||s.level!==2))return false
   return validBase(s)&&validAirline(s)&&validFlight(s,aircraftFor(s,s))&&validFlight(s.secondary,aircraftFor(s,s.secondary))&&typeof s.secondGate==='boolean'&&
     typeof s.pier==='boolean'&&Number.isInteger(s.grants)&&s.grants>=0&&s.grants<=goals.length&&
@@ -139,7 +143,8 @@ function withOnboarding(candidate:Record<string,unknown>):Airport|null{
   const progressed=flights>0||grants>0||level>1||secondGate||rooms.some(Boolean)
   const upgraded={...candidate,version:6,onboarding:candidate.version===5?candidate.onboarding:freshOnboarding(progressed),operations:freshOperations(),missions:freshMissions()} as Airport
   if(flights>0)grantAchievement(upgraded,'first_departure')
-  return valid(upgraded)?upgraded:null
+  if(!valid(upgraded))return null
+  upgraded.infrastructure.runway??=runwayLevel(upgraded);return upgraded
 }
 export function decode(value:unknown):Airport|null{
   if(value&&typeof value==='object'&&'offline' in value&&!validOffline(value.offline as Offline)){
@@ -151,7 +156,7 @@ export function decode(value:unknown):Airport|null{
     return withOnboarding(value as Record<string,unknown>)
   }
   if(value&&typeof value==='object'&&'version' in value&&value.version===3){
-    return withOnboarding({...value,infrastructure:foundation()})
+    return withOnboarding({...value,infrastructure:{...foundation(),runway:undefined}})
   }
   if(!value||typeof value!=='object'||!('version' in value)||(value.version!==1&&value.version!==2))return null
   const old=value as Airport

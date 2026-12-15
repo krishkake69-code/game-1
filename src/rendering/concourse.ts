@@ -66,7 +66,7 @@ export function concourse(){
   const rooms=new Map<Facility,T.Group>()
   const placed:(T.Group|null)[]=Array(8).fill(null), keys:string[]=Array(8).fill(''), anim:number[]=Array(8).fill(1)
   let initialized=false
-  function sync(s:Airport,dt=0.016,reducedMotion=false){
+  function sync(s:Pick<Airport,'rooms'|'pier'|'secondGate'>,dt=0.016,reducedMotion=false){
     if(s.pier&&!pier){pier=section(7);group.add(pier)}
     if(s.secondGate&&!stand){stand=westStand();group.add(stand)}
     s.rooms.forEach((room,i)=>{
