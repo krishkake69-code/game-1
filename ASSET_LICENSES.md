@@ -17,3 +17,4 @@ The 3C P0 east apron outline, coastline, reclaimed turf, foundations, taxi marki
 
 P2C–H checkpoint, restroom, restaurant and premium lounge fixtures, upgrade marks and planner icons are original procedural Three.js and Canvas artwork.
 Sound Bank terrain, thresholds, edge lights and signs use original procedural geometry and Canvas lettering.
+Crown Terminal C, reclaimed aprons, stand extensions and lighting use original procedural models.

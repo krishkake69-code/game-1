@@ -1,0 +1,71 @@
+import * as T from 'three'
+import {Kit,cream,navy,glass,orange} from './models'
+import {stand} from './eastApron'
+import {concourse} from './concourse'
+import {lettering} from './island'
+import {gateIds,stands,type ExpansionGate} from '../config/airfield'
+import type {Airport} from '../simulation/airport'
+
+function outline(left:number,right:number){
+  const line=new T.LineLoop(new T.BufferGeometry().setFromPoints([[left,-41],[left,2],[right,2],[right,-41]].map(([x,z])=>new T.Vector3(x,-1,z))),
+    new T.LineDashedMaterial({color:'#c4e8d9',dashSize:1,gapSize:.8}))
+  line.computeLineDistances();return line
+}
+function platform(left:number,right:number){
+  const k=new Kit(),mid=(left+right)/2,width=right-left
+  k.box('#c9b18e',mid,-.64,-19.5,width,1.08,43)
+  k.box('#96bc79',mid,-.08,-19.5,width,.13,42)
+  k.box('#869394',mid,.09,-3.7,width,.12,4.5)
+  k.box('#ffda81',mid,.17,-3.7,width,.025,.14)
+  for(const z of [-21,-39]){
+    k.box('#51656b',mid,.03,z,width,.1,2)
+    for(let x=left+1;x<right;x+=3)k.box(cream,x,.11,z,1,.03,.12)
+  }
+  for(let x=left+4;x<right;x+=7){
+    k.box(navy,x,1.55,-19,.11,3,.11);k.box('#ffefaf',x,3,-19,.7,.24,.4)
+    k.cyl('#4c8669',x,1,-40.5,.9,2,7,.2)
+  }
+  return k.finish()
+}
+function crownHall(){
+  const group=new T.Group(),k=new Kit()
+  k.box(cream,141,1.85,-34.4,33,3.7,5.4)
+  k.box(glass,141,1.97,-31.6,32.8,2.95,.3)
+  for(let i=-8;i<=8;i++){
+    k.box(cream,141+i*2,1.96,-31.35,.15,3.5,.24)
+    k.box(navy,141+i*2,3.9,-34.2,2,.4,6.9)
+    k.box('#70b6bb',141+i*2,4.17,-34.4,1.78,.19,3.4)
+  }
+  k.box(cream,141,4.26,-31.1,35,.3,.8)
+  k.box(navy,141,3.2,-31,18,1.45,.45)
+  k.box(orange,141,1.4,-30.9,9,.25,1.5)
+  const sign=lettering('CROWN   /   TERMINAL C',cream,16,1.35)
+  sign.position.set(141,3.2,-30.74);group.add(sign,k.finish());return group
+}
+export function crownDistrict(){
+  const group=new T.Group(),site=outline(96,161),freight=outline(161,192)
+  group.add(site,freight)
+  const made=new Set<ExpansionGate>()
+  const plots=gateIds.filter((g):g is ExpansionGate=>stands[g].x>98)
+  let pad=false,outer=false,hall:ReturnType<typeof concourse>|undefined,wing=false
+  function sync(s:Airport,dt:number,reduced:boolean,preview:boolean){
+    const i=s.infrastructure,h=i.terminalC
+    site.visible=(!!i.sound||preview)&&!pad;freight.visible=(pad||preview)&&!outer
+    if(!i.crown)return
+    if(!pad){group.add(platform(96,161));pad=true;site.visible=false}
+    if(i.logistics&&!outer){group.add(platform(161,192));outer=true;freight.visible=false}
+    for(const g of plots)if(i.stands[g]&&!made.has(g)){group.add(stand(g));made.add(g)}
+    if(!h)return
+    if(!hall){hall=concourse();hall.group.position.x=142;group.add(hall.group,crownHall())}
+    hall.sync({rooms:h.rooms,pier:h.pier,secondGate:false},dt,reduced)
+    if(h.level===2&&!wing){
+      const k=new Kit()
+      for(const x of [121,160]){
+        k.box(cream,x,2,-34,5,4,5);k.box(glass,x,2,-31.44,4.5,3,.24)
+        k.box(navy,x,4.1,-34,5.6,.38,5.7);k.box(orange,x,4.45,-34,3,.4,3)
+      }
+      group.add(k.finish());wing=true
+    }
+  }
+  return {group,sync}
+}

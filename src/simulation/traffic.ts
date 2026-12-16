@@ -29,7 +29,7 @@ export function fundSound(s:Airport,p:Project){
   return true
 }
 export function onMovementArea(f:Flight){
-  return f.phase==='APPROACH'||f.phase==='LANDING'||f.phase==='TAXI_TO_GATE'||f.phase==='PUSHBACK'||f.phase==='TAXI_TO_RUNWAY'||f.phase==='TAKEOFF'
+  return !!f&&(f.phase==='APPROACH'||f.phase==='LANDING'||f.phase==='TAXI_TO_GATE'||f.phase==='PUSHBACK'||f.phase==='TAXI_TO_RUNWAY'||f.phase==='TAKEOFF')
 }
 export function eligible(s:Airport,g:Gate,a:Tail,strip:Strip){
   const route=routes[a.route]

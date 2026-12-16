@@ -1,3 +1,4 @@
+import {hall,type Selection} from './terminals'
 import {advanceTier} from './tiers'
 import {commission,logCash} from './fleet'
 import type {Airport} from './airport'
@@ -32,8 +33,8 @@ export function refund(room:Room){
   const level=room.level??1,cost=catalog[room.kind].cost
   return Math.floor((cost+cost*level*(level-1)/4)/2)
 }
-export function upgradeRoom(s:Airport,slot:number,expected:number,harbor=false){
-  const room=(harbor?s.infrastructure.terminalB:s)?.rooms[slot]
+export function upgradeRoom(s:Airport,slot:number,expected:number,harbor:Selection=false){
+  const room=(hall(s,harbor))?.rooms[slot]
   if(!room||!overhead(room.kind)||room.kind==='restroom'||expected!==(room.level??1)||expected>=3||s.cash<upgradePrice(room))return false
   logCash(s,'Upgrade · '+catalog[room.kind].name,-upgradePrice(room));room.level=expected+1;return true
 }
@@ -44,8 +45,8 @@ export function validRoom(r:Room){
 export const GATE_COST=6600, PIER_COST=4800
 export function roomCount(s:Pick<Layout,'rooms'>,kind?:Facility){let count=0;for(const room of s.rooms)if(room&&(!kind||room.kind===kind))count++;return count}
 export function availableBays(s:Pick<Layout,'pier'>){return s.pier?8:4}
-export function place(s:Airport,slot:number,kind:Facility,turn:number,terminalB=false){
-  const layout=terminalB?s.infrastructure.terminalB:s
+export function place(s:Airport,slot:number,kind:Facility,turn:number,terminalB:Selection=false){
+  const layout=hall(s,terminalB)
   if(!layout)return false
   if(!Number.isInteger(slot)||slot<0||slot>=availableBays(layout)||layout.rooms[slot]||!Object.hasOwn(catalog,kind)||
     !Number.isInteger(turn)||turn<0||turn>3||(kind==='premium'&&(s.tier??1)<2)||s.cash<catalog[kind].cost)return false
@@ -56,15 +57,15 @@ export function moveRoom(s:Pick<Layout,'rooms'|'pier'>,from:number,to:number){
   if(!room||!Number.isInteger(to)||to<0||to>=availableBays(s)||s.rooms[to])return false
   s.rooms[to]=room;s.rooms[from]=null;return true
 }
-export function remove(s:Airport,slot:number,terminalB=false){
-  const layout=terminalB?s.infrastructure.terminalB:s;if(!layout)return false
+export function remove(s:Airport,slot:number,terminalB:Selection=false){
+  const layout=hall(s,terminalB);if(!layout)return false
   const room=layout.rooms[slot];if(!room)return false
   logCash(s,'Bay refund',refund(room));layout.rooms[slot]=null;return true
 }
-export function expand(s:Airport,terminalB=false){
-  const layout=terminalB?s.infrastructure.terminalB:s
+export function expand(s:Airport,terminalB:Selection=false){
+  const layout=hall(s,terminalB)
   if(!layout||layout.pier||roomCount(layout)<2||s.cash<PIER_COST)return false
-  logCash(s,terminalB?'Harbor pier':'East pier',-PIER_COST);layout.pier=true;return true
+  logCash(s,terminalB==='C'?'Crown pier':terminalB?'Harbor pier':'East pier',-PIER_COST);layout.pier=true;return true
 }
 export function openGate(s:Airport){
   if(s.secondGate||s.flights<1||s.cash<GATE_COST)return false

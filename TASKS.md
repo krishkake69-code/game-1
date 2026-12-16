@@ -7,3 +7,4 @@
 5. **P1 and P2A–H signed off.** P2C–G committed. P2H integration passes 78 unit tests, typecheck and build. 19/19 Playwright browser cases pass against `vite preview`. Zero HUD overlaps across nine viewports; touch targets >=44x44 px. Twelve-hour stress: 1,100 flights, 66 repairs, zero movement conflicts, zero financial discrepancies. P2 complete at 0.3.0.
 6. **M5 Launch:** Official CrazyGames SDK verification, platform saves, approved optional ads, and release materials.
 P3A local checks passed. Next implement Terminal C and six additional plots.
+P3B implemented. P3C international services and certification next.

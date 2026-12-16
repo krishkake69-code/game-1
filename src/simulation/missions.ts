@@ -17,7 +17,7 @@ export interface MissionDef {
   value: (s: Airport) => number
 }
 
-const hasRoom=(s:Airport,kind:Facility)=>Number(roomCount(s,kind)+(s.infrastructure.terminalB?roomCount(s.infrastructure.terminalB,kind):0)>0)
+const hasRoom=(s:Airport,kind:Facility)=>Number(roomCount(s,kind)+(s.infrastructure.terminalC?roomCount(s.infrastructure.terminalC,kind):0)+(s.infrastructure.terminalB?roomCount(s.infrastructure.terminalB,kind):0)>0)
 function project(id:string,title:string,description:string,action:MissionAction,reward:number,value:(s:Airport)=>number):MissionDef{
   return {id:'p2_'+id,title,description,action,reward,value,tier:'Intermediate',target:1}
 }

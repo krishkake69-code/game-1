@@ -26,7 +26,7 @@ function reclaimedLand(){
   }
   group.add(k.finish());return group
 }
-function stand(id:ExpansionGate){
+export function stand(id:ExpansionGate){
   const k=new Kit(),{x,z}=stands[id]
   k.box('#899898',x,.13,-11.3,10,.13,14.9);k.box('#ffdb81',x,.21,-9.25,.15,.025,11.1)
   k.box(cream,x,1.1,-21.5,5.4,2.1,1.65);k.box(glass,x,1.21,-20.65,5.1,1.36,.13)

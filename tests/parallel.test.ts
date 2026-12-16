@@ -4,17 +4,7 @@ import {openGate} from '../src/simulation/concourse'
 import {clock,construct,buildHarbor,orderRunway,gateIds,built} from '../src/simulation/infrastructure'
 import {dispatch,purchase} from '../src/simulation/fleet'
 
-export function hub(){
-  const s=initial();s.cash=650000;s.flights=100;s.reputation.score=s.reputation.peak=60
-  openGate(s);upgrade(s);orderRunway(s,2);while(s.infrastructure.runwayOrder)tick(s)
-  construct(s,'east');buildHarbor(s,'land');buildHarbor(s,'terminal')
-  for(const g of ['A2','A3','B1','B3'] as const){
-    expect(construct(s,g)).toBe(true)
-    const id=s.nextId
-    expect(purchase(s,'sparrow',id)&&dispatch(s,id,g,'greenfield')).toBe(true)
-  }
-  return s
-}
+import {hub} from './hub'
 it('restores legacy movement without a second runway or a new reservation',()=>{
   const s=hub();tick(s)
   const old=JSON.parse(JSON.stringify(s))
@@ -77,7 +67,7 @@ it('increases six-gate throughput with separated movement paths and fair service
 import {movementPaths} from '../src/rendering/world'
 import {Vector3} from 'three'
 it('keeps sampled parallel paths separated and connected to the right thresholds',()=>{
-  const gates=['A2','A3','B1','B3'] as const
+  const gates=['A2','A3','B1','B3','B4','C1','C2','C3','C4','C5'] as const
   const points=(g:typeof gateIds[number],sound:boolean)=>{
     const paths=movementPaths(g,gates,3,sound)
     return [...paths.values()].flatMap(path=>Array.from({length:31},(_,i)=>path.getPointAt(i/30,new Vector3())))

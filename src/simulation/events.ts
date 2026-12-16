@@ -1,3 +1,4 @@
+import {layoutAt} from './terminals'
 import {stands} from '../config/airfield'
 import type {Airport} from './airport'
 import {routes,models,type Tail} from './fleet'
@@ -13,7 +14,7 @@ export function matchesEvent(s:Airport,a:Tail,kind:EventKind){
   if(!a.gate||a.grounded||a.shop||s.suspended.includes(a.route))return false
   if(kind==='demand')return models[a.model].seats>routes[a.route].demand
   if(kind==='charter')return a.route==='greenfield'
-  return (stands[a.gate].terminal==='B'?s.infrastructure.terminalB?.rooms??[]:s.rooms).some(r=>r?.kind==='cafe'||r?.kind==='lounge')
+  return layoutAt(s,a.gate).rooms.some(r=>r?.kind==='cafe'||r?.kind==='lounge')
 }
 export function acceptEvent(s:Airport,kind:EventKind){
   if(!Object.hasOwn(opportunities,kind)||s.offer?.window===eventWindow(s)||!s.fleet.some(a=>matchesEvent(s,a,kind)))return false

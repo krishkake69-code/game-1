@@ -118,3 +118,4 @@ Previously the measured National eight-hour credit was $475,262. Preserve the 50
 
 ## P3A · Sound Bank
 Matched six-Sparrow trials over 120 simulated minutes without repairs or claims completed 182 departures on 09/27 ($229,812 operating profit) and 336 on both ($400,990). Parallel use lasted 59,800 of 72,000 ticks. The $35,000 bank and $155,000 strip cost about 133 minutes of incremental profit at that utilization. The departure runway costs $24 or $72, never both. Heavy extension costs $48,000.
+P3B · Releasing boarding lanes during parallel pushback holds improved the six-gate 120-minute result to 360 departures and $436,594 profit. Crown costs $32k land, $56k terminal and $18k hall. Logistics land costs $38k.

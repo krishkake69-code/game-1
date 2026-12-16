@@ -262,3 +262,17 @@ test('cancels, funds and restores the parallel strip on mobile',async({page})=>{
   await expect(page.locator('#officeContent')).toContainText('Commercial runway')
   expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!).infrastructure.sound,KEY)).toBe(2)
 })
+import {hub} from './hub'
+import {fundSound} from '../src/simulation/traffic'
+test('builds Crown and a separate C1 stand, then opens the third concourse',async({page})=>{
+  const s=hub();fundSound(s,'bank');fundSound(s,'pave')
+  await page.addInitScript(({k,data})=>{if(!localStorage.getItem(k))localStorage.setItem(k,data)},{k:KEY,data:JSON.stringify(s)})
+  await page.goto('/')
+  const click=(act:string)=>page.locator('[data-act="'+act+'"]').first().click()
+  await page.locator('#expandOpen').click();await click('category-Terminals')
+  for(const p of ['crown','terminal']){await click('crown-'+p);await click('yes')}
+  await click('category-Gates');await click('stand-C1');await click('build-C1');await click('yes')
+  await expect(page.locator('#officeContent')).toContainText('Available')
+  await click('category-Facilities');await click('crownBays')
+  await expect(page.locator('#planner h2')).toContainText('Crown')
+})

@@ -1,3 +1,4 @@
+import {layoutAt} from './terminals'
 import type {Airport} from './airport'
 import type {Tail} from './fleet'
 import {stands} from '../config/airfield'
@@ -25,7 +26,7 @@ export function observeDeparture(s:Airport,a:Tail,pax:number){
   if(!a.gate||r.last>=s.flights)return
   // Pre-upgrade flights lack a full observation from dispatch.
   if(a.demandPct===undefined){r.last=s.flights;r.delta=0;return}
-  const harbor=stands[a.gate].terminal==='B',layout=harbor?s.infrastructure.terminalB!:s
+  const layout=layoutAt(s,a.gate)
   const serviceTypes=new Set(layout.rooms.flatMap(room=>room?[room.kind]:[])).size
   const hold=a.holdTicks??0,processing=a.processingTicks??0
   const sample:Observation={gate:a.gate,condition:a.condition,hold,processing,pax,serviceTypes,

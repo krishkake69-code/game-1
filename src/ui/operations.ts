@@ -64,9 +64,11 @@ export function setupOperations(
     if(force||last!==key){
       last=key
       const sat=satisfaction(s)
+      const c=s.infrastructure.terminalC
+      const crown=c?'<small>Crown C · '+2*arrivalLanes(c,terminalCrew(s,'C').baggage)+' arrivals/s · '+2*(c.level+roomCount(c,'kiosk')+terminalCrew(s,'C').checkin)+' boarding/s</small>':''
       const harbor=s.infrastructure.terminalB
       const local=harbor?'<small>Harbor B · '+2*(arrivalLanes(harbor,terminalCrew(s,true).baggage))+' arrivals/s · '+2*(harbor.level+roomCount(harbor,'kiosk')+terminalCrew(s,true).checkin)+' boarding/s · local roster</small>':''
-      content.innerHTML=`<div class="opsBanner"><div>${bottleneck()}</div><small>Satisfaction ${sat.score}% · ${sat.summary}</small>${local}</div>`+open.map(g=>{
+      content.innerHTML=`<div class="opsBanner"><div>${bottleneck()}</div><small>Satisfaction ${sat.score}% · ${sat.summary}</small>${local}${crown}</div>`+open.map(g=>{
         const f=clock(s,g),a=atGate(s,g),op=eligibleOp(s,g)
         const pct=Math.round(100*(phases.indexOf(f.phase)+progress(s,0,f))/phases.length)
         const net=a?quote(s,a).net:0

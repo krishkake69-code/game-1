@@ -98,3 +98,4 @@ P2F implemented: ten additional missions with retained eligibility and single-cl
 
 P2G implemented: four self-funded 120-minute simulations, 24 measurement rows, ROI and offline trials recorded in BALANCE.md. Adjusted developed offline ceilings after measuring $475,262 National accrual. P2H stress passed with 1,100 departures and 66 maintenance cycles.
 P3A implemented. Sound Bank supports parallel movements, independent clearance, heavy upgrades and live utilization. 83 tests and build passed. P3B next.
+P3B implemented. Terminal C, shared hall and roster lookups, B4 and C1–5, apron and logistics plots, local queues, camera focus and procedural buildings. Fixed dual-runway starvation by releasing the boarding lane during pushback holds.

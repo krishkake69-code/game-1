@@ -13,7 +13,7 @@ export function tierRequirements(s:Airport,index:number){
     {label:'Reputation',value:s.reputation.score,target:d.rep,action:'operations'},
     {label:'Departures',value:s.flights,target:d.flights,action:'fleet'},
     {label:'Operational gates',value:gateIds.filter(g=>built(s,g)).length,target:d.gates,action:'Gates'},
-    {label:'Terminals',value:1+Number(!!s.infrastructure.terminalB),target:d.terminals,action:'Terminals'},
+    {label:'Terminals',value:1+Number(!!s.infrastructure.terminalB)+Number(!!s.infrastructure.terminalC),target:d.terminals,action:'Terminals'},
     {label:'Runway grade',value:runwayLevel(s),target:d.runway,action:'Runways'}
   ].filter(row=>row.target>0)
 }

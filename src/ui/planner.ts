@@ -1,3 +1,4 @@
+import {hall,terminalId,type Selection} from '../simulation/terminals'
 import {built,clock,stands,gateIds} from '../simulation/infrastructure'
 import {manifest} from '../simulation/fleet'
 import {aircraftFor} from '../simulation/airport'
@@ -40,10 +41,10 @@ function roomArt(kind:Facility,turn:number){
   const ctx=canvas.getContext('2d')!;ctx.translate(74,44);ctx.scale(turn%2?1.18:1.65,turn%2?1.18:1.65)
   ctx.rotate(turn*Math.PI/2);furnishings(ctx,kind);return canvas
 }
-export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(harbor:boolean)=>void){
+export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(harbor:Selection)=>void){
   const panel=get('planner') as HTMLDialogElement,board=get('bays'),options=get('catalog')
-  let harbor=false
-  const layout=()=>harbor?s.infrastructure.terminalB!:s
+  let harbor:Selection=false
+  const layout=()=>hall(s,harbor)!
   let slot=0,kind:Facility='kiosk',turn=0,demolish=false,moving=false,previous=''
   const cells:HTMLButtonElement[]=[]
   for(let i=0;i<8;i++){
@@ -69,8 +70,8 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
     if(goal)btn('bonus').textContent='Claim '+money(goal.reward)
     if(!panel.open)return
     get('planCash').textContent=money(s.cash)
-    get('gate').parentElement!.hidden=harbor
-    get('planner').querySelector('h2')!.textContent=harbor?'Harbor concourse · B':'Concourse works · A'
+    get('gate').parentElement!.hidden=!!harbor
+    get('planner').querySelector('h2')!.textContent=harbor==='C'?'Crown concourse · C':harbor?'Harbor concourse · B':'Concourse works · A'
     const key=JSON.stringify([harbor,layout().rooms,s.cash,s.flights,layout().pier,s.secondGate,slot,kind,turn,demolish])
     if(force||previous!==key){
       previous=key
@@ -107,8 +108,8 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
       const pier=btn('pier');pier.disabled=layout().pier||roomCount(layout())<2||s.cash<PIER_COST
       pier.textContent=layout().pier?'Pier open':roomCount(layout())<2?'Fit out two bays':'Extend · '+money(PIER_COST)
     }
-    get('flightValue').textContent=harbor?'Terminal B · $160 overhead per flight':money(settlement(s))+' / flight'
-    const serving=gateIds.find(g=>built(s,g)&&stands[g].terminal===(harbor?'B':'A')&&['BOARDING','DISEMBARKING'].includes(clock(s,g).phase))
+    get('flightValue').textContent=harbor==='C'?'Terminal C · $220 overhead per flight':harbor?'Terminal B · $160 overhead per flight':money(settlement(s))+' / flight'
+    const serving=gateIds.find(g=>built(s,g)&&stands[g].terminal===terminalId(harbor)&&['BOARDING','DISEMBARKING'].includes(clock(s,g).phase))
     const f=serving?clock(s,serving):s
     const boarding=!!serving&&f.phase==='BOARDING',arriving=!!serving&&f.phase==='DISEMBARKING'
     const waiting=boarding||arriving?Math.ceil(manifest(aircraftFor(s,f)!)*(1-progress(s,0,f))):0
@@ -146,6 +147,6 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
   btn('closePlanner').onclick=()=>panel.close()
   get('walkers').innerHTML=Array.from({length:12},(_,i)=>'<i hidden style="--coat:'+['#bd7458','#638984','#bd964d'][i%3]+'"></i>').join('')
   btn('closePlanner').innerHTML=icon('close')
-  function selectBay(i:number,b=false){harbor=b;slot=i;turn=0;moving=false;demolish=false;panel.showModal();get('buildResult').textContent='';refresh(true)}
+  function selectBay(i:number,b:Selection=false){harbor=b;slot=i;turn=0;moving=false;demolish=false;panel.showModal();get('buildResult').textContent='';refresh(true)}
   return {refresh,selectBay}
 }

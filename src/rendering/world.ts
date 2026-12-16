@@ -1,3 +1,5 @@
+import {layoutAt,terminals,terminalId,type Selection} from '../simulation/terminals'
+import {crownDistrict} from './crown'
 import {soundBank} from './sound'
 import {tiers} from '../simulation/tiers'
 import {runways,type RunwayLevel} from '../config/runway'
@@ -47,6 +49,7 @@ export function movementPaths(id:Gate,extensions:readonly ExpansionGate[]=[],lev
     revised.LANDING=[[end,.16,22],[98,.16,22]]
     revised.TAKEOFF=[[98,.16,22],[130,.16,22],[end,1,22],[end+22,9,22]]
   }
+  if(!extensions.includes(id))extensions=[...extensions,id]
   const inbound=taxiRoute(entry,id,extensions),outbound=taxiRoute(gate.push,entry,extensions)
   const paths=splines({...revised,TAXI_TO_GATE:inbound,TAXI_TO_RUNWAY:outbound,PUSHBACK:[[gate.x,.16,gate.z],outbound[0]]})
   // Limit corner rounding to the painted lane, including on long straight sections.
@@ -64,7 +67,7 @@ export function movementPaths(id:Gate,extensions:readonly ExpansionGate[]=[],lev
   return paths
 }
 const clamp=T.MathUtils.clamp
-export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(index:number,harbor?:boolean)=>void,onSite:(category:'Gates'|'Land'|'Runways'|'Terminals',g?:Gate)=>void) {
+export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(index:number,harbor?:Selection)=>void,onSite:(category:'Gates'|'Land'|'Runways'|'Terminals',g?:Gate)=>void) {
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -77,6 +80,8 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.035;sun.shadow.bias=-.0002;scene.add(sun)
   const {group,annex,verge,extendRunway,setAirportClass}=airfield();scene.add(group)
   const hall=concourse();scene.add(hall.group)
+  const crown=crownDistrict();scene.add(crown.group)
+  let previewCrown=false,crownLand=false,crownLevel=0,crownPier=false
   const sound=soundBank();scene.add(sound.group)
   let previewSound=false,hasBank=false
   const district=eastApron();scene.add(district.group)
@@ -136,8 +141,8 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   }
   function reset(){
     focusing=false
-    previewSound=false;previewHarbor=false;previewEast=false;controls.target.set(hasBank?57:ownsHarbor?28:ownsEast?14:0,0,-6);camera.position.copy(controls.target).add(new T.Vector3(30,52,74))
-    camera.zoom=hasBank?.38:ownsHarbor?.65:ownsEast?.76:1;camera.updateProjectionMatrix();controls.update()
+    previewCrown=false;previewSound=false;previewHarbor=false;previewEast=false;controls.target.set(crownLand?76:hasBank?57:ownsHarbor?28:ownsEast?14:0,0,-6);camera.position.copy(controls.target).add(new T.Vector3(30,52,74))
+    camera.zoom=crownLand?.32:hasBank?.38:ownsHarbor?.65:ownsEast?.76:1;camera.updateProjectionMatrix();controls.update()
   }
   function resize() {
     const a=canvas.clientWidth/canvas.clientHeight
@@ -161,8 +166,8 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       camera.position.add(offset);controls.target.add(offset)
     }
   })
-  function focusConcourse(harbor=false){
-    focus(harbor?80:0,-24,13,65,-48,2.4)
+  function focusConcourse(harbor:Selection=false){
+    focus(terminals[terminalId(harbor)].offset,-24,13,65,-48,2.4)
   }
   let pierOpen=false
   const floorPlane=new T.Plane(new T.Vector3(0,1,0),-.32),hit=new T.Vector3()
@@ -174,7 +179,10 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     const r=canvas.getBoundingClientRect()
     ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera)
     const floorHit=ray.ray.intersectPlane(floorPlane,hit)
-    if(floorHit&&hit.z>=-31.5&&hit.z<=-18.5&&hit.x>=-11&&hit.x<(pierOpen?13:1)){
+    if(floorHit&&crownLevel&&hit.x>=131&&hit.x<(crownPier?155:143)&&hit.z>=-31.5&&hit.z<=-18.5){
+      onBay(2*Math.floor((hit.x-131)/6)+(hit.z>-25?1:0),'C')
+    }else if(floorHit&&crownLevel&&hit.x>=118&&hit.x<=163&&hit.z< -31.5&&hit.z>=-38)onSite('Terminals')
+    else if(floorHit&&hit.z>=-31.5&&hit.z<=-18.5&&hit.x>=-11&&hit.x<(pierOpen?13:1)){
       onBay(2*Math.floor((hit.x+11)/6)+(hit.z>-25?1:0))
     }else if(floorHit&&hasHarborHall&&hit.x>=69&&hit.x<(harborPier?93:81)&&hit.z>=-31.5&&hit.z<=-18.5){
       onBay(2*Math.floor((hit.x-69)/6)+(hit.z>-25?1:0),true)
@@ -185,6 +193,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       if(id)onSite('Gates',id)
       else if((hasBank||previewSound||hasHarborHall)&&Math.abs(hit.z-22)<7&&Math.abs(hit.x-110)<51)onSite('Runways')
       else if(Math.abs(hit.z-5)<2.7&&Math.abs(hit.x)<runwayEnd)onSite('Runways')
+      else if(hit.x>=96&&hit.x<192&&hit.z>=-41&&hit.z<=2&&(hasBank||previewCrown))onSite('Land')
       else if(hit.x>30&&hit.x<(ownsHarbor?96:64)&&hit.z>=-24&&hit.z<2)onSite('Land')
     }
   })
@@ -215,16 +224,21 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     if(hallLevel!==lastHall){announceSite(77,-35);lastHall=hallLevel}
     if(!ownsHarbor&&s.infrastructure.harbor)announceSite(77,-10)
     extendRunway(runways[level].extension);runwayEnd=31+runways[level].extension
+    crownLand=!!s.infrastructure.crown;crownPier=!!s.infrastructure.terminalC?.pier
+    const nextLevel=s.infrastructure.terminalC?.level??0
+    if(crownLevel!==nextLevel){announceSite(141,-34);crownLevel=nextLevel}
+    crown.sync(s,dt,reduced,previewCrown)
     hasBank=!!s.infrastructure.bank
     if(sound.sync(s.infrastructure,previewSound))announceSite(110,22)
-    controls.minZoom=hasBank||previewSound?.32:.65
-    const plots=(s.infrastructure.stands.A2?1:0)+(s.infrastructure.stands.A3?2:0)+(s.infrastructure.stands.B1?4:0)+(s.infrastructure.stands.B3?8:0)
+    controls.minZoom=hasBank||previewSound||previewCrown?.32:.65
+    let plots=0
+    for(let n=2;n<gateIds.length;n++)if(built(s,gateIds[n]))plots|=1<<n
     const peopleCap=opts?.maxPeople??maxPeople
     let visible=0,trucks=0
     function drawFlight(f:Flight,index:number){
       const id=gateIds[index],stand=stands[id],tail=atGate(s,id)
       const useSound=f.strip==='sound',grade=useSound?s.infrastructure.sound!:level
-      const topology=(grade+(useSound?4:0))*16+plots
+      const topology=(grade+(useSound?4:0))*4096+plots
       let view=aircraftViews.get(id)
       if(!tail){
         if(view){scene.remove(view.plane);disposeAircraft(view.plane);aircraftViews.delete(id)}
@@ -235,7 +249,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
         view={plane:aircraft([orange,'#599ec6','#699c74','#bf7357'][index%4],tail.model),model:tail.model,topology,paths:movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[],grade,useSound)}
         aircraftViews.set(id,view);scene.add(view.plane)
       }
-      if(Math.floor(view.topology/16)!==Math.floor(topology/16)||(index>=2&&view.topology!==topology&&!onMovementArea(f))){
+      if(Math.floor(view.topology/4096)!==Math.floor(topology/4096)||(index>=2&&view.topology!==topology&&!onMovementArea(f))){
         view.paths=movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[],grade,useSound)
         view.topology=topology
       }
@@ -252,11 +266,11 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       if(f.phase!=='BOARDING'&&f.phase!=='DISEMBARKING')return
       // One waiting figure represents two passengers. The active service bay
       // and its remaining manifest determine where the visible line forms.
-      const bay=(stand.terminal==='B'?s.infrastructure.terminalB!.rooms:s.rooms).findIndex(r=>r?.kind===(f.phase==='BOARDING'?'kiosk':'baggage'))
+      const bay=layoutAt(s,id).rooms.findIndex(r=>r?.kind===(f.phase==='BOARDING'?'kiosk':'baggage'))
       const queueEnd=bay<0?-9:-8+6*Math.floor(bay/2)
       const waiting=Math.ceil(12*(1-p))
       for(let i=0;i<waiting&&visible<peopleCap;i++){
-        const x=(stand.terminal==='B'?80:0)+queueEnd+(i%6)*.44,z=-25+(i<6?-.38:.38)+index*.3
+        const x=terminals[stand.terminal].offset+queueEnd+(i%6)*.44,z=-25+(i<6?-.38:.38)+index*.3
         legs.setMatrixAt(visible,matrix.makeTranslation(x,.5,z))
         coat.setMatrixAt(visible,matrix.makeTranslation(x,.86,z))
         head.setMatrixAt(visible,matrix.makeTranslation(x,1.24,z));visible++
@@ -299,11 +313,12 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       camera.zoom+=(focusZoom-camera.zoom)*blend;camera.updateProjectionMatrix();focusing=!end
     }
     controls.update()
-    correction.set(clamp(controls.target.x,-runwayEnd,hasBank||previewSound?162:ownsHarbor||previewHarbor?95:(ownsEast||previewEast)?60:26)-controls.target.x,-controls.target.y,clamp(controls.target.z,ownsHarbor?-39:-32,hasBank||previewSound?33:15)-controls.target.z)
+    correction.set(clamp(controls.target.x,-runwayEnd,crownLand||previewCrown?192:hasBank||previewSound?162:ownsHarbor||previewHarbor?95:(ownsEast||previewEast)?60:26)-controls.target.x,-controls.target.y,clamp(controls.target.z,previewCrown||crownLand?-43:ownsHarbor?-39:-32,hasBank||previewSound?33:15)-controls.target.z)
     controls.target.add(correction);camera.position.add(correction)
     renderer.render(scene,camera)
   }
   return {draw,zoom,rotate,reset,focusConcourse,
+    focusCrown(){previewCrown=true;focus(145,-18,22,58,72,.7)},
     focusSound(){previewSound=true;focus(110,22,15,60,72,.68)},
     focusHarbor(){previewHarbor=true;focus(77,-17,30,52,74,1.4)},
     focusGate(g:Gate){const st=stands[g];if(st.parcel==='east')previewEast=true;focus(st.x,st.z,24,44,58,1.55)},

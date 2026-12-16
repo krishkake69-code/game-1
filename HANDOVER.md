@@ -81,3 +81,4 @@ P2H integration: existing save migration, new facilities/staff/routes persist, a
 
 **Confirmed defect fixed:** `buildMenu` was 34px at 1920x1080 (< 44px touch target) due to `.terminal button#buildMenu{min-height:33px}` overriding `#buildMenu,#details{min-height:44px}` in src/style.css; changed to `min-height:44px`. All 19 browser cases now pass. No further defects. P2 complete; P3 not started.
 P3A adds optional v6 bank, sound and traffic state. Next P3B extend the apron east of the x=98 intersection. Preserve old flight clocks.
+P3B uses hall/terminalId with legacy Boolean A/B selectors. Next add immigration and duty-free to Crown, then gate international dispatch and Tier 4.

@@ -91,3 +91,4 @@ html.reducedMotion .incomeMarker{display:none}
 .location small #airportClass{font:inherit;color:inherit;display:inline;text-transform:uppercase}
 #roomUpgrade,#catalog button,#officeContent button{min-width:44px;min-height:44px}.buildActions{flex-wrap:wrap}
 #officeOpen,#expandOpen,#missionsOpen,#buildMenu,#details{min-width:44px;min-height:44px}
+.planHalls{grid-template-columns:repeat(3,minmax(0,1fr))}.planHalls span{overflow-wrap:anywhere}

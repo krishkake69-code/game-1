@@ -1,3 +1,4 @@
+import {layoutAt,site,terminalId,terminals,type Selection} from './terminals'
 import {strips} from './traffic'
 import {advanceTier,tiers} from './tiers'
 import {observeDeparture} from './reputation'
@@ -48,28 +49,42 @@ export interface Receipt{
 }
 export interface Entry{at:number;label:string;amount:number;receipt?:Receipt}
 export interface Airline{
+  crownStaff?:Partial<Omit<Staff,'engineer'>>
   harborStaff?:Partial<Omit<Staff,'engineer'>>
   fleet:Tail[];nextId:number;unlocked:Route[];suspended:Route[];staff:Staff;elapsed:number;delivered:number
   book:{revenue:number;expenses:number;trend:{route:Route;net:number}[];byRoute:Partial<Record<Route,number>>;recent:Entry[]}
 }
 export const localRoles=['checkin','baggage','ground'] as const
-export function terminalCrew(s:Airport,harbor:boolean){
-  const crew={...s.staff}
-  for(const role of localRoles){const b=s.harborStaff?.[role]??0;crew[role]=harbor?b:s.staff[role]-b}
-  return crew
-}
-export function dispatchCrew(s:Airport,g:Gate){
-  const harbor=stands[g].terminal==='B',crew=terminalCrew(s,harbor)
-  for(const a of s.fleet){
-    if(!a.gate||stands[a.gate].terminal===stands[g].terminal||!active(s,a))continue
-    for(const role of localRoles)crew[role]=Math.max(0,Math.min(crew[role],s.staff[role]-a.crew[role]))
+export function terminalCrew(s:Airport,id:Selection){
+  const crew={...s.staff},local=terminalId(id)
+  for(const role of localRoles){
+    const b=s.harborStaff?.[role]??0,c=s.crownStaff?.[role]??0
+    crew[role]=local==='B'?b:local==='C'?c:s.staff[role]-b-c
   }
   return crew
 }
-export function allocate(s:Airport,role:typeof localRoles[number],count:number,expected:number){
-  if(!s.infrastructure.terminalB||!localRoles.includes(role)||!Number.isInteger(count)||count<0||
-    count>s.staff[role]||expected!==(s.harborStaff?.[role]??0)||count===expected)return false
-  ;(s.harborStaff??={})[role]=count;return true
+export function dispatchCrew(s:Airport,g:Gate){
+  const crew=terminalCrew(s,site(g))
+  // A transferred roster finishes any active rotation before serving another terminal.
+  for(const role of localRoles){
+    if(!crew[role])continue
+    let a=0,b=0,c=0
+    for(const t of s.fleet){
+      if(!t.gate||site(t.gate)===site(g)||!active(s,t))continue
+      const n=t.crew[role]
+      if(site(t.gate)==='A')a=Math.max(a,n)
+      else if(site(t.gate)==='B')b=Math.max(b,n)
+      else c=Math.max(c,n)
+    }
+    crew[role]=Math.max(0,Math.min(crew[role],s.staff[role]-a-b-c))
+  }
+  return crew
+}
+export function allocate(s:Airport,role:typeof localRoles[number],count:number,expected:number,target:'B'|'C'='B'){
+  const crown=target==='C',key=crown?'crownStaff':'harborStaff'
+  if(!(crown?s.infrastructure.terminalC:s.infrastructure.terminalB)||!localRoles.includes(role)||!Number.isInteger(count)||count<0||
+    count+(s[crown?'harborStaff':'crownStaff']?.[role]??0)>s.staff[role]||expected!==(s[key]?.[role]??0)||count===expected)return false
+  ;(s[key]??={})[role]=count;return true
 }
 export function newTail(id:number,model:Model,gate:Gate|null,route:Route):Tail{
   return {id,model,gate,route,grounded:!gate,condition:100,shop:0,cycle:id===1?1:0,flights:0,profit:0,crew:baseStaff(),interval:1}
@@ -80,7 +95,7 @@ export function airline():Airline{
 export function atGate(s:Airport,g:Gate){for(const tail of s.fleet)if(tail.gate===g)return tail}
 export function gateGrade(s:Airport,g:Gate){
   if(!built(s,g))return 0
-  return Math.max(s.infrastructure.grades?.[g]??0,stands[g].terminal==='B'?(s.infrastructure.terminalB?.level??1):s.level===2&&g==='B2'&&s.pier?3:s.level)
+  return Math.max(s.infrastructure.grades?.[g]??0,s.level===2&&g==='B2'&&s.pier?3:layoutAt(s,g).level)
 }
 export function compatible(m:Model,r:Route){return routes[r].km<=models[m].range&&models[m].seats<=2*routes[r].demand}
 export function manifest(a:Tail){return Math.min(models[a.model].seats,Math.floor(routes[a.route].demand*(a.event==='demand'?1.25:1)*(a.demandPct??100)/100))}
@@ -93,9 +108,8 @@ export function logCash(s:Airport,label:string,amount:number,receipt?:Receipt){
 export function quote(s:Airport,a:Tail):Receipt{
   const model=models[a.model],route=routes[a.route],pax=manifest(a)
   const tickets=pax*(route.fare+(a.event==='charter'?12:0)),service=pax*(6+tiers[(s.tier??1)-1].serviceBonus),commercial=Math.floor(pax*4*(1+((a.demandPct??100)-100)/200))
-  const harbor=a.gate&&stands[a.gate].terminal==='B'?s.infrastructure.terminalB:undefined
   const spending=a.event==='market'?1.25:1
-  const layout=harbor??s
+  const layout=layoutAt(s,a.gate)
   const food=capacity(layout,'restaurant'),access=capacity(layout,'premium')
   const diners=food?Math.floor(pax/2):0,guests=access?Math.floor(pax/4):0
   const dining=diners*food*8,premium=guests*access*24
@@ -104,7 +118,7 @@ export function quote(s:Airport,a:Tail):Receipt{
   const facilityCosts=layout.rooms.reduce((n,r)=>n+(r?overhead(r.kind)*(r.level??1):0),0)
   const fuel=Math.ceil(route.km*model.burn/10),maintenance=model.upkeep+Math.floor((100-a.condition)*model.upkeep/100)
   const crew=a.crew,wages=96+35*(crew.checkin+crew.baggage+crew.engineer+crew.ground)
-  const airfield=strips[a.gate?clock(s,a.gate)?.strip??'main':'main'].fee,terminalOverhead=harbor?160:80
+  const airfield=strips[a.gate?clock(s,a.gate)?.strip??'main':'main'].fee,terminalOverhead=terminals[site(a.gate)].fee
   const operations=facilityCosts+airfield+terminalOverhead+(a.gate?stands[a.gate].overhead:0)+Math.max(0,pax-24)*2,fees=route.fee
   const revenue=tickets+service+commercial+cafe+lounge+dining+premium,expenses=fuel+maintenance+wages+operations+fees
   return {dining,premium,tail:a.id,route:a.route,pax,tickets,service,commercial,cafe,lounge,fuel,maintenance,wages,operations,fees,revenue,expenses,net:revenue-expenses}
@@ -171,7 +185,10 @@ export function changeStaff(s:Airport,role:Role,change:1|-1,expected:number){
   if(!Object.hasOwn(roles,role)||![-1,1].includes(change)||s.staff[role]!==expected)return false
   const total=expected+change
   if(total<0||total>3||(change>0&&s.cash<recruitment))return false
-  if(role!=='engineer'&&s.harborStaff&&(s.harborStaff[role]??0)>total)s.harborStaff[role]=total
+  if(role!=='engineer'&&total<(s.harborStaff?.[role]??0)+(s.crownStaff?.[role]??0)){
+    const assigned=s.crownStaff?.[role]?s.crownStaff:s.harborStaff!
+    assigned[role]=assigned[role]!-1
+  }
   s.staff[role]=total;logCash(s,(change>0?'Hire · ':'Dismiss · ')+roles[role],change>0?-recruitment:0)
   return true
 }

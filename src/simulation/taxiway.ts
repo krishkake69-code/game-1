@@ -16,13 +16,14 @@ export function taxiGraph(extensions:readonly ExpansionGate[]){
   if(extensions.length){
     nodes.eastSpine=[18,spineZ]
     const trunk=['eastCorner','eastSpine']
-    for(const id of [...extensions].sort()){
+    const outer:string[]=[]
+    for(const id of [...extensions].sort((a,b)=>stands[a].x-stands[b].x)){
       const {x,z,push}=stands[id],junction=id+'Junction'
       nodes[id]=[x,z];nodes[junction]=[x,spineZ];nodes[push]=[x,z+5]
-      lanes.push([junction,push,id]);trunk.push(junction)
+      lanes.push([junction,push,id]);(x>98?outer:trunk).push(junction)
     }
     nodes.soundEntry=[98,22];nodes.soundTurn=[98,19];nodes.soundJunction=[98,spineZ]
-    trunk.push('soundJunction')
+    trunk.push('soundJunction',...outer)
     lanes.push(trunk,['soundEntry','soundTurn','soundJunction'])
   }
   const links=new Map<string,Link[]>()
