@@ -95,7 +95,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       '<h3>Cash journal</h3><small>Operating totals start with the first recorded receipt. Asset purchases and grants appear in cash flow.</small>'+
       b.recent.map(e=>{
         const r=e.receipt,title=esc(e.label)+' <b>'+cash(e.amount)+'</b>'
-        return r?'<details><summary>'+title+'</summary>'+line('Tickets · '+r.pax+' passengers',cash(r.tickets))+line('Airport service',cash(r.service))+line('Commercial concessions',cash(r.commercial))+line('Café / lounge',cash(r.cafe)+' / '+cash(r.lounge))+line('Fuel / maintenance',cash(r.fuel)+' / '+cash(r.maintenance))+line('Staff / airport overhead',cash(r.wages)+' / '+cash(r.operations))+line('Route costs',cash(r.fees))+'</details>':line(esc(e.label),cash(e.amount))
+        return r?'<details><summary>'+title+'</summary>'+line('Tickets · '+r.pax+' passengers',cash(r.tickets))+line('Airport service',cash(r.service))+line('Commercial concessions',cash(r.commercial))+line('Café / lounge',cash(r.cafe)+' / '+cash(r.lounge))+(r.dining||r.premium?line('Dining / premium access',cash(r.dining??0)+' / '+cash(r.premium??0)):'')+line('Fuel / maintenance',cash(r.fuel)+' / '+cash(r.maintenance))+line('Staff / airport overhead',cash(r.wages)+' / '+cash(r.operations))+line('Route costs',cash(r.fees))+'</details>':line(esc(e.label),cash(e.amount))
       }).join('')
   }
   function staffing(){

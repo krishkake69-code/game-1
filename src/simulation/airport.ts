@@ -5,7 +5,7 @@ import {validOffline,type Offline} from './offline'
 import {built,clock,runwayLevel,foundation,stands,gateForClock,gateIds,type Gate,type Infrastructure} from './infrastructure'
 import {baseStaff,airline,atGate,commission,logCash,manifest,quote,routes,settle,serviceHangar,type Airline,type Tail} from './fleet'
 import {validAirline} from './validate'
-import {catalog,goals,roomCount,type Layout} from './concourse'
+import {validRoom,capacity,goals,roomCount,type Layout} from './concourse'
 import {boostTurnaround,freshOnboarding,grantAchievement,syncOnboarding,validOnboarding,type Onboarding} from './onboarding'
 import {freshOperations,hasGatePrep,runOperation,validOperations,type OpKind,type OperationsState} from './operations'
 import {freshMissions,validMissions,type MissionState} from './missions'
@@ -69,7 +69,17 @@ function advance(s:Airport,g:Gate){
   const a=aircraftFor(s,f);if(!a||(f.phase==='DEPARTED'&&(a.grounded||a.shop||s.suspended.includes(a.route))))return
   const limit=duration(f,a)
   if(processing(f.phase))a.processingTicks=(a.processingTicks??0)+1
-  f.ticks+=rate(s,f)
+  const work=rate(s,f)
+  const layout=stands[g].terminal==='B'?s.infrastructure.terminalB!:s
+  if(f.phase==='SERVICING'){
+    const lanes=capacity(layout,'security')
+    if(lanes)a.screening=Math.min(manifest(a)*10,(a.screening??0)+lanes)
+  }
+  if(f.phase==='BOARDING'&&work&&a.screening){
+    const screened=Math.min(Math.floor(a.screening/10),work)
+    f.ticks+=screened;a.screening-=screened*10
+  }
+  f.ticks+=work+(work&&f.phase==='DISEMBARKING'&&capacity(layout,'restroom')?1:0)
   if(f.ticks<limit)return
   // Hold at the stand or off-map until the entire movement area is clear.
   if(f.phase==='BOARDING'||f.phase==='DEPARTED'){
@@ -80,7 +90,7 @@ function advance(s:Airport,g:Gate){
     s.infrastructure.next=gateIds[(gateIds.indexOf(g)+1)%gateIds.length]
   }
   if(f.phase==='TAKEOFF')settle(s,a)
-  if(f.phase==='DEPARTED'){dispatchEvent(s,a);a.demandPct=demandPercent(s.reputation.score);a.processingTicks=0;a.holdTicks=a.arrivalHold??0;delete a.arrivalHold;a.crew=stands[g].terminal==='B'?baseStaff():{...s.staff};a.cycle=a.flights+1}
+  if(f.phase==='DEPARTED'){delete a.screening;dispatchEvent(s,a);a.demandPct=demandPercent(s.reputation.score);a.processingTicks=0;a.holdTicks=a.arrivalHold??0;delete a.arrivalHold;a.crew=stands[g].terminal==='B'?baseStaff():{...s.staff};a.cycle=a.flights+1}
   f.phase=phases[(phases.indexOf(f.phase)+1)%phases.length];f.ticks=0
 }
 export function boostGate(s:Airport,g:Gate){return boostTurnaround(s,g,duration)}
@@ -135,12 +145,12 @@ export function valid(value:unknown):value is Airport {
   if(infra.runwayOrder!==undefined&&(![2,3].includes(infra.runwayOrder)||infra.runwayOrder!==(infra.runway??1)+1))return false
   if(infra.harbor!==undefined&&(typeof infra.harbor!=='boolean'||infra.harbor&&!infra.east))return false
   const b=infra.terminalB
-  if(b!==undefined&&(!b||!infra.harbor||![1,2].includes(b.level)||typeof b.pier!=='boolean'||!Array.isArray(b.rooms)||b.rooms.length!==8||!b.rooms.every((r,i)=>r===null||((b.pier||i<4)&&r&&Object.hasOwn(catalog,r.kind)&&Number.isInteger(r.turn)&&r.turn>=0&&r.turn<4))))return false
+  if(b!==undefined&&(!b||!infra.harbor||![1,2].includes(b.level)||typeof b.pier!=='boolean'||!Array.isArray(b.rooms)||b.rooms.length!==8||!b.rooms.every((r,i)=>r===null||((b.pier||i<4)&&validRoom(r)))))return false
   if(!Object.keys(infra.stands).every(k=>((k==='A2'||k==='A3')&&infra.east)||((k==='B1'||k==='B3')&&b)))return false
   if(infra.east&&(!s.secondGate||s.level!==2))return false
   return validBase(s)&&validAirline(s)&&validFlight(s,aircraftFor(s,s))&&validFlight(s.secondary,aircraftFor(s,s.secondary))&&typeof s.secondGate==='boolean'&&
     typeof s.pier==='boolean'&&Number.isInteger(s.grants)&&s.grants>=0&&s.grants<=goals.length&&
-    Array.isArray(s.rooms)&&s.rooms.length===8&&s.rooms.every((r,i)=>r===null||((s.pier||i<4)&&r&&Object.hasOwn(catalog,r.kind)&&Number.isInteger(r.turn)&&r.turn>=0&&r.turn<4))&&
+    Array.isArray(s.rooms)&&s.rooms.length===8&&s.rooms.every((r,i)=>r===null||((s.pier||i<4)&&validRoom(r)))&&
     gateIds.every(g=>!built(s,g)||validFlight(clock(s,g),atGate(s,g)))&&
     gateIds.filter(g=>built(s,g)&&onMovementArea(clock(s,g))).length<=1
 }

@@ -31,7 +31,7 @@ export function observeDeparture(s:Airport,a:Tail,pax:number){
   const sample:Observation={gate:a.gate,condition:a.condition,hold,processing,pax,serviceTypes,
     satisfaction:satisfaction(s,a.gate).score,
     reliability:bounded(65/(1+hold/300)+.35*a.condition),
-    service:40+15*serviceTypes,
+    service:Math.min(100,40+15*serviceTypes),
     efficiency:processing?bounded(30+35*(pax*10/processing)):50}
   r.history.push(sample);if(r.history.length>12)r.history.shift()
   const target=Math.round(r.history.reduce((total,f)=>total+weighted(f),0)/r.history.length)
@@ -45,5 +45,5 @@ export function validReputation(r:Reputation,flights:number){
   return !!r&&score(r.score)&&score(r.peak)&&r.peak>=r.score&&count(r.last)&&r.last<=flights&&
     Number.isInteger(r.delta)&&Math.abs(r.delta)<=2&&Array.isArray(r.history)&&r.history.length<=12&&
     r.history.every(f=>f&&Object.hasOwn(stands,f.gate)&&(f.condition===undefined||score(f.condition))&&factorKeys.every(k=>score(f[k]))&&count(f.hold)&&count(f.processing)&&
-      count(f.pax)&&f.pax>=1&&f.pax<=320&&count(f.serviceTypes)&&f.serviceTypes<=4)
+      count(f.pax)&&f.pax>=1&&f.pax<=320&&count(f.serviceTypes)&&f.serviceTypes<=8)
 }

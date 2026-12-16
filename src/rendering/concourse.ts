@@ -18,6 +18,18 @@ function furniture(kind:Facility){
     k.box('#c47450',0,.81,-.68,3.5,1.14,.83);k.box(cream,0,1.43,-.68,3.65,.15,1)
     for(let i=0;i<7;i++)k.box(i%2?cream:orange,-1.52+i*.5,2.42,-.78,.5,.16,1.52)
     for(const x of [-1.2,1.2]){k.cyl(navy,x,1.64,-.9,.065,1.6);k.cyl(cream,x,.77,1.02,.53,.12);k.cyl(ink,x,.52,1.02,.1,.48)}
+  }else if(kind==='security'){
+    for(const x of [-1,1]){k.box(glass,x,1.2,0,.22,2.2,.7);k.box(navy,x,.7,1,.18,1,.18)}
+    k.box(navy,0,2.32,0,2.3,.28,.8);k.box(cream,0,.45,1,2,.12,.95)
+  }else if(kind==='restroom'){
+    k.box(cream,0,1.1,0,3.4,1.9,1.9)
+    for(const x of [-.9,.9])k.box(glass,x,1,.99,1.3,1.65,.08)
+  }else if(kind==='restaurant'){
+    k.box(orange,0,1,-1,3.8,1.4,.85);k.box(navy,0,2.4,-1,3.9,.3,1.3)
+    for(const x of [-1.1,1.1]){k.cyl(cream,x,.83,.8,.62,.16);k.cyl(navy,x,.53,.8,.12,.6);k.box(orange,x,.48,1.7,.7,.55,.5)}
+  }else if(kind==='premium'){
+    k.box('#b79a65',0,.32,0,4,.16,2.8);k.box(navy,-1.35,1.45,-.95,1,2.3,.3)
+    for(const x of [-.8,.85]){k.box('#886c8f',x,.7,0,1.35,.6,1);k.box('#886c8f',x,1.08,-.48,1.35,.72,.2)}
   }else{
     for(const x of [-1.1,1.1])for(const z of [-.64,.64]){
       k.box(navy,x,.52,z,1.3,.5,.77);k.box(green,x,.92,z-.31,1.32,.56,.2)
@@ -70,7 +82,7 @@ export function concourse(){
     if(s.pier&&!pier){pier=section(7);group.add(pier)}
     if(s.secondGate&&!stand){stand=westStand();group.add(stand)}
     s.rooms.forEach((room,i)=>{
-      const key=room?room.kind+room.turn:''
+      const key=room?room.kind+room.turn+(room.level??1):''
       if(key!==keys[i]){
         const wasEmpty=!keys[i]
         keys[i]=key
@@ -79,6 +91,7 @@ export function concourse(){
         if(!rooms.has(room.kind))rooms.set(room.kind,furniture(room.kind))
         const item=rooms.get(room.kind)!.clone()
         item.position.set(-8+6*Math.floor(i/2),0,i%2?-22:-28)
+        if((room.level??1)>1){const marks=new Kit();for(let n=0;n<room.level!;n++)marks.box(yellow,-1+n*.5,.42,1.9,.35,.1,.18);item.add(marks.finish())}
         item.rotation.y=-room.turn*Math.PI/2
         anim[i]=initialized&&wasEmpty&&!reducedMotion?0:1
         item.scale.setScalar(.55+.45*anim[i])

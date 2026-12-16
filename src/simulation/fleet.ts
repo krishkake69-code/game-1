@@ -3,7 +3,7 @@ import {observeDeparture} from './reputation'
 import type {EventKind} from './events'
 import {built,clock,runwayLevel,gateIds,stands,type Gate} from './infrastructure'
 import type {Airport} from './airport'
-import {roomCount} from './concourse'
+import {capacity,overhead,roomCount} from './concourse'
 import {recordContractFlight} from './missions'
 
 export const models={
@@ -31,12 +31,12 @@ export type Staff=Record<Role,number>
 export const baseStaff=():Staff=>({checkin:0,baggage:0,engineer:0,ground:0})
 export interface Tail{
   id:number;model:Model;gate:Gate|null;route:Route;grounded:boolean;condition:number;shop:number
-  demandPct?:number;holdTicks?:number;arrivalHold?:number;processingTicks?:number
+  screening?:number;demandPct?:number;holdTicks?:number;arrivalHold?:number;processingTicks?:number
   event?:EventKind
   cycle:number;flights:number;profit:number;crew:Staff;interval:1|2
 }
 export interface Receipt{
-  tail:number;route:Route;pax:number;tickets:number;service:number;commercial:number;cafe:number;lounge:number
+  dining?:number;premium?:number;tail:number;route:Route;pax:number;tickets:number;service:number;commercial:number;cafe:number;lounge:number
   fuel:number;maintenance:number;wages:number;operations:number;fees:number;revenue:number;expenses:number;net:number
 }
 export interface Entry{at:number;label:string;amount:number;receipt?:Receipt}
@@ -69,12 +69,15 @@ export function quote(s:Airport,a:Tail):Receipt{
   const harbor=a.gate&&stands[a.gate].terminal==='B'?s.infrastructure.terminalB:undefined
   const spending=a.event==='market'?1.25:1
   const cafe=Math.floor(320*pax/24*spending)*roomCount(harbor??s,'cafe'),lounge=Math.floor(440*pax/24*spending)*roomCount(harbor??s,'lounge')
+  const layout=harbor??s
+  const dining=Math.floor(pax*capacity(layout,'restaurant')*4),premium=Math.floor(pax*capacity(layout,'premium')*6)
+  const facilityCosts=layout.rooms.reduce((n,r)=>n+(r?overhead(r.kind)*(r.level??1):0),0)
   const fuel=Math.ceil(route.km*model.burn/10),maintenance=model.upkeep+Math.floor((100-a.condition)*model.upkeep/100)
   const crew=a.crew,wages=96+35*(crew.checkin+crew.baggage+crew.engineer+crew.ground)
   const airfield=24,terminalOverhead=harbor?160:80
-  const operations=airfield+terminalOverhead+(a.gate?stands[a.gate].overhead:0)+Math.max(0,pax-24)*2,fees=route.fee
-  const revenue=tickets+service+commercial+cafe+lounge,expenses=fuel+maintenance+wages+operations+fees
-  return {tail:a.id,route:a.route,pax,tickets,service,commercial,cafe,lounge,fuel,maintenance,wages,operations,fees,revenue,expenses,net:revenue-expenses}
+  const operations=facilityCosts+airfield+terminalOverhead+(a.gate?stands[a.gate].overhead:0)+Math.max(0,pax-24)*2,fees=route.fee
+  const revenue=tickets+service+commercial+cafe+lounge+dining+premium,expenses=fuel+maintenance+wages+operations+fees
+  return {dining,premium,tail:a.id,route:a.route,pax,tickets,service,commercial,cafe,lounge,fuel,maintenance,wages,operations,fees,revenue,expenses,net:revenue-expenses}
 }
 export function settle(s:Airport,a:Tail){
   if(!a.gate||clock(s,a.gate).phase!=='TAKEOFF'||a.cycle!==a.flights+1)return false

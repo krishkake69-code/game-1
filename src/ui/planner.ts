@@ -1,13 +1,13 @@
 import {built,clock,stands,gateIds} from '../simulation/infrastructure'
 import {manifest} from '../simulation/fleet'
 import {aircraftFor} from '../simulation/airport'
-import {availableBays,catalog,claim,expand,GATE_COST,goals,moveRoom,openGate,PIER_COST,place,remove,roomCount,type Facility} from '../simulation/concourse'
+import {overhead,capacity,upgradePrice,upgradeRoom,availableBays,catalog,claim,expand,GATE_COST,goals,moveRoom,openGate,PIER_COST,place,remove,roomCount,type Facility} from '../simulation/concourse'
 import {progress,settlement,type Airport} from '../simulation/airport'
 import {icon} from './icons'
 const money=(v:number)=>'$'+v.toLocaleString('en-US')
 const get=(id:string)=>document.getElementById(id)!
 const btn=(id:string)=>get(id) as HTMLButtonElement
-const palette:Record<Facility,string>={kiosk:'#489d9e',baggage:'#6e899a',cafe:'#d88456',lounge:'#8ea365'}
+const palette:Record<Facility,string>={kiosk:'#489d9e',baggage:'#6e899a',cafe:'#d88456',lounge:'#8ea365',security:'#547e97',restroom:'#80adb5',restaurant:'#bf7653',premium:'#9b83ac'}
 const kinds=Object.keys(catalog) as Facility[]
 function furnishings(ctx:CanvasRenderingContext2D,kind:Facility){
   function rect(color:string,x:number,y:number,w:number,h:number){
@@ -16,7 +16,7 @@ function furnishings(ctx:CanvasRenderingContext2D,kind:Facility){
   function disc(color:string,x:number,y:number,r:number){
     ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()
   }
-  if(kind==='kiosk'){
+  if(overhead(kind)){rect(palette[kind],-29,-17,58,34);ctx.fillStyle='#fff';ctx.font='bold 19px sans-serif';ctx.textAlign='center';ctx.fillText(catalog[kind].mark,0,7)}else if(kind==='kiosk'){
     for(const x of [-24,0,24]){
       rect('#407e7e',x-8,-13,16,23);rect('#f6f1d7',x-8,-15,16,18);rect('#254851',x-5,-12,10,6);rect('#88d2c3',x-4,-11,7,3)
       rect('#e4bd68',x-6,16,12,2)
@@ -88,12 +88,18 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
       })
       cards.forEach((b,i)=>{b.disabled=!!room;b.setAttribute('aria-pressed',String(kinds[i]===kind&&!room))})
       get('bayTitle').textContent='Bay '+String(slot+1).padStart(2,'0')+' · '+(room?catalog[room.kind].name:catalog[kind].name)
-      const roi=kind==='cafe'?` (pays back in ~${Math.ceil(catalog.cafe.cost/320)} flights)`:kind==='lounge'?` (pays back in ~${Math.ceil(catalog.lounge.cost/440)} flights)`:' (+2 pax/s)'
-      get('bayEffect').textContent=room?catalog[room.kind].effect:catalog[kind].effect+roi+' from next operation'
+      const shown=room?.kind??kind
+      const nextRooms=layout().rooms.slice()
+      nextRooms[slot]={kind:shown,turn,level:room?Math.min(3,(room.level??1)+1):1}
+      const unit=shown==='restaurant'?4:shown==='premium'?6:1
+      const unitLabel=shown==='restaurant'||shown==='premium'?' dollars per passenger':shown==='security'?' screening units/tick':' comfort units'
+      get('bayEffect').textContent=catalog[shown].effect+(overhead(shown)?' · '+capacity(layout(),shown)*unit+' → '+capacity({rooms:nextRooms},shown)*unit+unitLabel+' · $'+overhead(shown)+' overhead per level/flight':'')
+      const up=btn('roomUpgrade');up.hidden=!room||!overhead(shown)||shown==='restroom'||(room.level??1)>=3
+      if(room&&!up.hidden){up.textContent='Level '+((room.level??1)+1)+' · '+money(upgradePrice(room));up.disabled=s.cash<upgradePrice(room)}
       btn('moveBay').hidden=!room
       btn('moveBay').textContent=moving?'Cancel move':'Move'
       btn('turn').disabled=moving
-      const build=btn('construct');build.disabled=!room&&s.cash<catalog[kind].cost
+      const build=btn('construct');build.disabled=!room&&(s.cash<catalog[kind].cost||(kind==='premium'&&(s.tier??1)<2))
       build.textContent=room?(demolish?'Confirm removal':'Remove · +'+money(catalog[room.kind].cost/2)):'Build · '+money(catalog[kind].cost)
       const gate=btn('gate');gate.disabled=s.secondGate||s.flights<1||s.cash<GATE_COST
       gate.textContent=s.secondGate?'B2 operational':s.flights<1?'After first flight':'Open B2 · '+money(GATE_COST)
@@ -123,6 +129,7 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
     if(room){room.turn=(room.turn+1)%4;finish(true,'Facility rotated')}
     else{turn=(turn+1)%4;refresh(true)}
   }
+  btn('roomUpgrade').onclick=()=>{const room=layout().rooms[slot];if(room)finish(upgradeRoom(s,slot,room.level??1,harbor),'Bay upgraded')}
   btn('construct').onclick=()=>{
     moving=false
     if(layout().rooms[slot]){

@@ -5,7 +5,7 @@ const nat=(v:number)=>Number.isSafeInteger(v)&&v>=0
 const staff=(v:Staff)=>!!v&&Object.keys(roles).every(k=>nat(v[k as keyof Staff])&&v[k as keyof Staff]<=3)
 function receipt(r:Receipt){
   if(!r||!Object.hasOwn(routes,r.route)||!nat(r.tail)||!nat(r.pax)||r.pax>320)return false
-  const income=[r.tickets,r.service,r.commercial,r.cafe,r.lounge],cost=[r.fuel,r.maintenance,r.wages,r.operations,r.fees]
+  const income=[r.tickets,r.service,r.commercial,r.cafe,r.lounge,r.dining??0,r.premium??0],cost=[r.fuel,r.maintenance,r.wages,r.operations,r.fees]
   return income.every(nat)&&cost.every(nat)&&r.revenue===income.reduce((a,b)=>a+b,0)&&r.expenses===cost.reduce((a,b)=>a+b,0)&&r.net===r.revenue-r.expenses
 }
 export function validAirline(s:Airport){
@@ -18,6 +18,7 @@ export function validAirline(s:Airport){
       !Number.isSafeInteger(a.profit)||!staff(a.crew)||typeof a.grounded!=='boolean'||![1,2].includes(a.interval))return false
     if(a.demandPct!==undefined&&(!nat(a.demandPct)||a.demandPct<97||a.demandPct>112))return false
     if([a.holdTicks,a.processingTicks,a.arrivalHold].some(n=>n!==undefined&&!nat(n)))return false
+    if(a.screening!==undefined&&(!nat(a.screening)||a.screening>3200))return false
     ids.add(a.id)
     if(a.gate!==null){
       if(!gateIds.includes(a.gate)||gates.has(a.gate)||(s.infrastructure.runway??3)<models[a.model].grade||gateGrade(s,a.gate)<models[a.model].grade)return false

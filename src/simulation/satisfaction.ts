@@ -16,6 +16,7 @@ export function satisfaction(s:Airport,gate?:Gate): {score:number;summary:string
   if(arrivals!==boarding)score-=5
   score+=Math.min(15,cafes*7+lounges*8)
   score+=minCond>=70?10:minCond<40?-10:0
+  score+=Math.min(10,roomCount(layout,'restroom')*(arrivals===boarding?3:5)+roomCount(layout,'restaurant')*2+roomCount(layout,'premium')*4)
   score=Math.max(20,Math.min(100,score))
 
   const parts:string[]=[]

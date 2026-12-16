@@ -46,7 +46,7 @@ export function setupOperations(
       let summary='<strong>'+r.score+'/100 · '+status+' airport</strong><p>Last change '+(r.delta>0?'+':'')+r.delta+' · Future route demand '+demandPercent(r.score)+'%</p>'
       if(f){
         summary+='<dl>'+factorKeys.map(k=>'<div><dt>'+labels[k]+'</dt><dd>'+Math.round(r.history.reduce((n,v)=>n+v[k],0)/r.history.length)+'/100</dd></div>').join('')+'</dl>'+
-          '<p>Average of '+r.history.length+' departures. Latest at '+f.gate+': '+f.pax+' passengers, '+(f.processing/10).toFixed(1)+'s processing, '+(f.hold/10).toFixed(1)+'s clearance wait, '+(f.condition===undefined?'':f.condition+'% aircraft condition, ')+f.serviceTypes+'/4 service types.</p>'
+          '<p>Average of '+r.history.length+' departures. Latest at '+f.gate+': '+f.pax+' passengers, '+(f.processing/10).toFixed(1)+'s processing, '+(f.hold/10).toFixed(1)+'s clearance wait, '+(f.condition===undefined?'':f.condition+'% aircraft condition, ')+f.serviceTypes+' service types.</p>'
         summary+='<p>'+(f.condition!==undefined&&f.condition<65?'Schedule maintenance for this aircraft. ':'')+(f.hold>100?'Space departures using extended layovers. ': '')+
           (f.efficiency<75?'Add check-in or baggage lanes at this terminal. ': '')+
           (f.serviceTypes<4?'Fit an unused facility type to improve service variety. ':f.satisfaction<80?'Check fleet condition and balance terminal lanes. ':'Maintain service coverage and aircraft condition.')+'</p>'
