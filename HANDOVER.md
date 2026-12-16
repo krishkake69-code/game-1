@@ -68,3 +68,15 @@ Tier definitions and requirement checks live in src/simulation/tiers.ts. Aircraf
 **Verified:** 68/68 unit tests, typecheck and production build passed. 17/17 Playwright browser tests passed against `vite preview`. Condition affects reputation; maintenance restores reliability; reputation/demand bounds hold; five tier definitions; tiers 1-3 attainable (Domestic 21.315 min, National 57.308 min fresh), tiers 4-5 future content; no circular unlocks; no tier demotion; no duplicate certification rewards; correct $1/passenger bonus; existing saves qualify; tier signage and advancement feedback verified. All R0–R3, P1 and P2A functionality intact. Zero HUD overlaps across 9 viewports; mobile touch targets >=44x44 px.
 
 **Defects:** None confirmed. All 68 baseline tests preserved.
+
+## P2C–P2H · 0.3.0 — signed off
+P2C facilities: security checkpoint, restrooms, restaurant, premium lounge — distinct 3D models, construction/upgrade requirements, correct costs/refunds, independent terminal benefits, no duplicate commercial revenue, accurate terminal capacity.
+P2D staff: terminal-specific rosters, hiring/reassignment, real processing gains, correct payroll, no duplicate benefits, existing staff migrated, active flights uninterrupted.
+P2E routes: six additional destinations, aircraft/range/runway compatibility, reputation/tier gates, accurate profit estimates, real settlement, existing routes operational, no capacity violations.
+P2F progression: ten new objectives, existing achievements preserved, correct completion, no duplicate rewards, persistent progress, construction feedback, audio/reduced-motion compatible, tiers 1-3 attainable, 4-5 future.
+P2G economy: all four strategies profitable, no duplicate transactions/excessive facility revenue, correct expenses, maintenance affects reputation, reputation bounded 0-100, demand 97-112%, starter offline cap $12,000, accrued rewards preserved.
+P2H integration: existing save migration, new facilities/staff/routes persist, active flights/manifests/settings preserved, all R0–R3/P0/P1/P2A/P2B intact.
+
+**Verified:** 78/78 unit tests, typecheck and production build passed. 19/19 Playwright browser tests passed against `vite preview`. Zero HUD overlaps across 9 viewports; touch targets >=44x44 px. Twelve-hour stress: 1,100 flights (184/184/183/183/183/183), 66 repairs, zero movement conflicts, zero financial discrepancies, 1,369 ms CPU. Bundle 673.14 kB raw / 188.89 kB gzip (SwiftShader software rendering — no hardware GPU measurement). Domestic 21.315 min, National 57.308 min fresh-airport progression.
+
+**Confirmed defect fixed:** `buildMenu` was 34px at 1920x1080 (< 44px touch target) due to `.terminal button#buildMenu{min-height:33px}` overriding `#buildMenu,#details{min-height:44px}` in src/style.css; changed to `min-height:44px`. All 19 browser cases now pass. No further defects. P2 complete; P3 not started.

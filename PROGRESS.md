@@ -1,10 +1,20 @@
 # Project progress
 
-## P2H integration · 0.3.0 · browser acceptance pending
+## P2H integration · 0.3.0 · P2 signed off · 2026-12-16
 
-P2C–G committed. P2H integrates terminal-local arrival rates, upgrade previews and refunds, screening feedback, dispatch estimates, model caching, legacy checks and six-gate stress coverage. No simulation regression observed. 78/78 unit tests, typecheck and build passed. Playwright discovered 19 tests but preview failed with `listen EPERM: operation not permitted 127.0.0.1:4173`.
+P2C–H complete at 0.3.0 on `milestone-3c-infrastructure`. All checks verified; P2 sign-off complete. No defects remain; no code changes beyond the confirmed touch-target fix.
 
-**Next task** — Run `npm run build` then `npm run test:browser` with permitted loopback access. Check the nine layouts and record browser performance before P2 sign-off.
+**Completed:** Four terminal-local facilities (security checkpoint, restrooms, restaurant, premium lounge) with distinct 3D models, construction/upgrade requirements, correct costs/refunds, independent terminal benefits and no duplicate commercial revenue. Terminal-specific staff rosters with hiring/reassignment, real processing gains, correct payroll, no duplicate benefits, existing staff migration and uninterrupted active flights. Six additional destinations with aircraft/range/runway compatibility, reputation/tier gates, accurate profit estimates and real settlement. Ten new progression objectives; existing achievements preserved; tiers 1-3 attainable, 4-5 future. All four strategies profitable; no duplicate transactions or excessive facility revenue; correct staff/infrastructure expenses; maintenance affects reputation; reputation bounded 0-100; demand 97-112%; starter offline cap $12,000; accrued rewards preserved. Existing save migration; new facilities/staff/routes persist; active flights/manifests and settings preserved.
+
+**Verification:** 78/78 unit tests passed; typecheck passed; production build passed; 19/19 Playwright browser tests passed against `vite preview`. Zero HUD overlaps and 0 clipped essential controls across 9 viewports; touch targets >=44x44 px. Twelve-hour stress: 1,100 flights (184/184/183/183/183/183), 66 repairs, zero movement conflicts, zero financial discrepancies, 1,369 ms CPU (excl. rendering). Bundle 673.14 kB raw / 188.89 kB gzip (headless Chromium, SwiftShader software rendering — no hardware GPU measurement).
+
+**Confirmed defect fixed:** `buildMenu` button was 34px high at 1920x1080 (< 44px touch target) because `.terminal button#buildMenu{min-height:33px}` overrode `#buildMenu,#details{min-height:44px}` in src/style.css. Changed `min-height:33px` → `min-height:44px`. All 19 browser cases now pass. Desktop (1920x1080) and mobile (390x844) screenshots captured in /tmp/opencode.
+
+**Progression timings:** Fresh airport Domestic 21.315 min, National 57.308 min (matches BALANCE.md).
+
+**Exact next task:** None for P2. Do not start P3 or add features.
+
+**P2B status** — Signed off at 6aa9647.
 
 ## Previously verified baseline
 

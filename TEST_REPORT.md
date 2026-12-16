@@ -1,10 +1,25 @@
-# P2H integration · 0.3.0 · 2026-12-16
+# P2C–P2H final verification · 0.3.0 · 2026-12-16 · macOS arm64 · Node 22.14.0
 
-- `npm test` passed 78/78 across 14 files. Coverage includes versions 1–6, corrupt room and roster data, refunds, shared customers, local arrival capacity and hourly reloads. TypeScript and production build passed.
-- Four two-hour strategies earned $217,195–$386,922 operating profit. See BALANCE.md for the six sampling points and offline comparison.
-- Six aircraft, two terminals, 432,000 ticks over 12 simulated hours. Departures per aircraft were 184/184/183/183/183/183. 66 repairs, no concurrent movement reservations, matching cash, receipts and passengers. Final JSON length 17,868 characters. 1,369 ms elapsed including checks and reloads, excluding rendering.
-- Vite emitted 673.14 kB total, 188.89 kB gzip (rounded sums). The 504.42 kB Three.js chunk triggers a size advisory.
-- `npm run test:browser -- --list` discovered 19 cases including mobile construction, roster transfer, route unlock, persistence and a nine-viewport HUD check. `npm run test:browser` stopped before any test with `listen EPERM: operation not permitted 127.0.0.1:4173`. Browser acceptance, visual review and rendering metrics pending. Follow HANDOVER.md on an authorized host.
+| Check | Result |
+|---|---|
+| `npm test` (Vitest) | 78/78 passed across 14 suites. Covers versions 1–6, corrupt room/roster data, refunds, shared customers, local arrival capacity, hourly reloads, four two-hour strategies, six-gate stress |
+| `npm run typecheck` | Passed, 0 errors |
+| `npm run build` | Passed (445 ms). App JS 136.68 kB (50.80 kB gz), CSS 24.68 kB (6.49 kB gz), HTML 7.36 kB (2.52 kB gz), Three.js vendor 504.42 kB (129.08 kB gz). Total 673.14 kB raw / 188.89 kB gzip. Existing Three.js chunk-size advisory |
+| `npm run test:browser` (Playwright) | 19/19 passed against `vite preview` on `127.0.0.1:4173` (includes nine-viewport HUD check, mobile facility/roster/route persistence) |
+| HUD overlap / touch targets | 0 HUD overlaps and 0 clipped essential controls across 9 viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360). All important touch targets >=44x44 px |
+| Long-run 12-hour stress | 1,100 completed flights (184/184/183/183/183/183), 66 maintenance cycles, zero movement conflicts, zero financial discrepancies, final save 17,868 bytes, 1,369 ms CPU (excl. rendering) |
+| P2C facilities | Security checkpoint, restrooms, restaurant, premium lounge added; distinct 3D models; construction/upgrade requirements; correct costs/refunds; independent terminal benefits; no duplicate commercial revenue; accurate terminal capacity |
+| P2D staff | Terminal-specific rosters; hiring/reassignment; real processing gains; correct payroll; no duplicate benefits; existing staff migrated; active flights uninterrupted |
+| P2E routes | Six additional destinations; aircraft/range/runway compatibility; reputation/tier gates; accurate profit estimates; real settlement; existing routes operational; no capacity violations |
+| P2F progression | Ten new objectives; existing achievements preserved; correct completion; no duplicate rewards; persistent progress; construction feedback; audio/reduced-motion compatible; tiers 1-3 attainable, 4-5 future |
+| P2G economy | All four strategies profitable; no duplicate transactions; no excessive facility revenue; correct staff/infrastructure expenses; maintenance affects reputation; reputation bounded 0-100; demand 97-112%; starter offline cap $12,000; accrued rewards preserved; Domestic/National attainable |
+| P2H integration | Existing save migration; new facilities/staff/routes persist; active flights/manifests preserved; settings preserved; all R0–R3, P0, P1, P2A, P2B intact |
+
+**Confirmed defect fixed:** `buildMenu` button was 34px high at 1920x1080 (< 44px touch target) because `.terminal button#buildMenu{min-height:33px}` (specificity 0,2,1) overrode `#buildMenu,#details{min-height:44px}` (0,1,0) in src/style.css. Changed `min-height:33px` → `min-height:44px`. All 19 browser cases now pass.
+
+**Performance:** Headless Chromium uses SwiftShader software rendering (no hardware GPU). Bundle 673.14 kB raw / 188.89 kB gzip. Frame times/FPS not measured on this host; CPU simulation time excludes rendering/UI.
+
+**Defects:** None remaining. No code changes beyond the touch-target fix. All 78 unit tests preserved. P2 sign-off complete; P3 not started.
 
 # 3C P2B verification · 0.3.0 · 2026-12-16 · macOS arm64 · Node 22.14.0
 

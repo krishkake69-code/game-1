@@ -8,7 +8,7 @@
 .objective small,.plannerHead small,.planLegend span,#bayEffect,.bay small,.expansions small{font:700 9px/1.35 ui-monospace,Menlo,monospace;letter-spacing:1px}
 .objective span{font-size:12px;font-weight:700}.objective button{background:#28554d;color:#fff8e4;padding:7px 10px;border-radius:5px;font-size:12px}
 #switchFlight{padding:3px 6px;color:#dcebdc;background:#365d5b;border-radius:4px;font:inherit}#switchFlight:disabled{opacity:1;background:transparent}
-.terminal #details{background:transparent;padding:7px 1px 0;font-size:11px;color:#426760}.terminal #details:hover{text-decoration:underline}.terminal .termline{margin:5px 0 7px}.terminal button#buildMenu{min-height:33px}
+.terminal #details{background:transparent;padding:7px 1px 0;font-size:11px;color:#426760}.terminal #details:hover{text-decoration:underline}.terminal .termline{margin:5px 0 7px}.terminal button#buildMenu{min-height:44px}
 #planner{padding:0;border-radius:16px;width:min(760px,95vw);max-height:91dvh;overflow:auto;overscroll-behavior:contain}
 .plannerHead{display:flex;align-items:center;gap:16px;background:#193f42;color:#fff8e9;padding:18px 22px}
 .plannerHead h2{color:inherit;font-size:28px;margin:3px 0 0}.plannerHead small{color:#a9d0c2}
