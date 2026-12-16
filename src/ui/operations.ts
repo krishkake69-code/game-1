@@ -1,3 +1,4 @@
+import {terminalCrew} from '../simulation/fleet'
 import {demandPercent,factorKeys} from '../simulation/reputation'
 import {built,clock,gateIds,type Gate} from '../simulation/infrastructure'
 import {atGate,models,quote,routes} from '../simulation/fleet'
@@ -20,8 +21,8 @@ export function setupOperations(
   let last='',lastSettlement=-1
 
   function bottleneck(){
-    const arrivals=2*(s.level+roomCount(s,'baggage')+s.staff.baggage)
-    const boarding=2*(s.level+roomCount(s,'kiosk')+s.staff.checkin)
+    const arrivals=2*(s.level+roomCount(s,'baggage')+terminalCrew(s,false).baggage)
+    const boarding=2*(s.level+roomCount(s,'kiosk')+terminalCrew(s,false).checkin)
     const open=gateIds.filter(g=>built(s,g))
     const waitingMove=open.filter(g=>{
       const f=clock(s,g)
@@ -64,7 +65,7 @@ export function setupOperations(
       last=key
       const sat=satisfaction(s)
       const harbor=s.infrastructure.terminalB
-      const local=harbor?'<small>Harbor B · '+2*(harbor.level+roomCount(harbor,'baggage'))+' arrivals/s · '+2*(harbor.level+roomCount(harbor,'kiosk'))+' boarding/s · independent base crew</small>':''
+      const local=harbor?'<small>Harbor B · '+2*(harbor.level+roomCount(harbor,'baggage')+terminalCrew(s,true).baggage)+' arrivals/s · '+2*(harbor.level+roomCount(harbor,'kiosk')+terminalCrew(s,true).checkin)+' boarding/s · local roster</small>':''
       content.innerHTML=`<div class="opsBanner"><div>${bottleneck()}</div><small>Satisfaction ${sat.score}% · ${sat.summary}</small>${local}</div>`+open.map(g=>{
         const f=clock(s,g),a=atGate(s,g),op=eligibleOp(s,g)
         const pct=Math.round(100*(phases.indexOf(f.phase)+progress(s,0,f))/phases.length)

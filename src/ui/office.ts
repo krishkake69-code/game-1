@@ -1,7 +1,7 @@
 import {gateWorks,improveStand} from '../simulation/stands'
 import {runways,type RunwayLevel} from '../config/runway'
 import {built,construct,buildHarbor,harborProjects,orderRunway,runwayLevel,gateIds,stands,parcelCost,type ExpansionGate} from '../simulation/infrastructure'
-import {suspendRoute,changeStaff,repair,repairCost,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,purchase,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
+import {allocate,terminalCrew,suspendRoute,changeStaff,repair,repairCost,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,purchase,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
 import {availableBays,GATE_COST,PIER_COST,roomCount} from '../simulation/concourse'
 import {UPGRADE,type Airport} from '../simulation/airport'
 import {syncOnboarding} from '../simulation/onboarding'
@@ -99,7 +99,8 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       }).join('')
   }
   function staffing(){
-    const boarding=s.level+roomCount(s,'kiosk')+s.staff.checkin,arrivals=s.level+roomCount(s,'baggage')+s.staff.baggage
+    const crew=terminalCrew(s,false),harbor=terminalCrew(s,true)
+    const boarding=s.level+roomCount(s,'kiosk')+crew.checkin,arrivals=s.level+roomCount(s,'baggage')+crew.baggage
     const effects:Record<Role,string>={
       checkin:`Boarding: ${2*boarding} → ${2*(boarding+(s.staff.checkin<3?1:0))} pax/s`,
       baggage:`Arrivals: ${2*arrivals} → ${2*(arrivals+(s.staff.baggage<3?1:0))} pax/s`,
@@ -108,8 +109,10 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     }
     return '<p>The base crew operates every service. Additional staff cost $250 to recruit and $35 each per dispatched flight. Rosters are fixed at dispatch.</p>'+
       line('Passenger bottleneck',boarding===arrivals?'Balanced lanes':boarding<arrivals?'Boarding':'Baggage claim')+
-      line('Next flight payroll',cash(96+35*Object.values(s.staff).reduce((total,n)=>total+n,0)))+
+      line('Next flight payroll',cash(96+35*Object.values(crew).reduce((total,n)=>total+n,0)))+
       (Object.keys(roles) as Role[]).map(r=>'<article class="routeRow"><div><h3>'+roles[r]+' · '+s.staff[r]+'/3</h3><p>'+effects[r]+'</p></div><div>'+
+        (r==='engineer'?'<small>Airport-wide engineering</small>':line('A / B / unassigned',crew[r]+' / '+harbor[r]+' / 0')+
+        (s.infrastructure.terminalB?act('toB-'+r,'Move to B',crew[r]?'':'None in A')+act('toA-'+r,'Move to A',harbor[r]?'':'None in B'):''))+
         act('hire-'+r,'Hire · $250',s.staff[r]>=3?'Roster full':s.cash<recruitment?'Insufficient funds':'')+
         act('dismiss-'+r,'Dismiss',s.staff[r]===0?'Base crew retained':'')+'</div></article>').join('')
   }
@@ -226,6 +229,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(cmd==='repair'){const cost=repairCost(a);ask('Book maintenance for '+sum(a)+' at '+cash(repairCost(a))+'? The aircraft stays grounded after service.',()=>{
       result(repair(s,a.id,cost),'Maintenance booked · '+sum(a))
     })}
+    if(cmd==='toB'||cmd==='toA'){const role=arg as 'checkin'|'baggage'|'ground',n=s.harborStaff?.[role]??0;result(allocate(s,role,n+(cmd==='toB'?1:-1),n),'Roster updated for future dispatches')}
     if(cmd==='hire'||cmd==='dismiss'){
       const role=arg as Role,expected=s.staff[role],hire=cmd==='hire'
       const action=()=>result(changeStaff(s,role,hire?1:-1,expected),(hire?'Hired · ':'Dismissed · ')+roles[role])

@@ -1,3 +1,4 @@
+import {terminalCrew} from './simulation/fleet'
 import {tiers,tierRequirements} from './simulation/tiers'
 import {thresholds} from './simulation/reputation'
 import {playtest} from './platform/playtest'
@@ -139,7 +140,7 @@ function update() {
   }
   planner.refresh();refreshOffice();refreshOps();refreshMissions()
   el('offer').textContent=s.level===1?'Extend the passenger hall to add one permanent lane for arrivals and one for boarding.':'Both permanent lanes are open. Fit out concourse bays to add specialist capacity.'
-  const arrivals=2*(s.level+roomCount(s,'baggage')+s.staff.baggage),boarding=2*(s.level+roomCount(s,'kiosk')+s.staff.checkin)
+  const arrivals=2*(s.level+roomCount(s,'baggage')+terminalCrew(s,false).baggage),boarding=2*(s.level+roomCount(s,'kiosk')+terminalCrew(s,false).checkin)
   el('capacity').textContent=s.level===1?`${arrivals} → ${arrivals+2} arriving / ${boarding} → ${boarding+2} boarding per sec`:arrivals+' arriving / '+boarding+' boarding per sec'
   button('buy').disabled=s.level===2||s.cash<UPGRADE
   el('buy').textContent=s.level===2?'Terminal fully upgraded':'Expand terminal · '+money(UPGRADE)

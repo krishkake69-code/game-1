@@ -14,3 +14,13 @@ it('prices optional local services, limits upgrades and preserves express screen
   s.infrastructure.harbor=true;s.infrastructure.terminalB={level:1,pier:false,rooms:Array(8).fill(null)}
   const b=quote(s,{...s.fleet[0],gate:'B1'});expect(b.dining).toBe(0)
 })
+import {allocate,dispatchCrew,terminalCrew} from '../src/simulation/fleet'
+it('allocates one roster, honors active rotations and rejects stale transfers',()=>{
+  const s=initial();s.staff.checkin=1
+  expect(allocate(s,'checkin',1,0)).toBe(false)
+  s.infrastructure.terminalB={level:1,pier:false,rooms:Array(8).fill(null)}
+  s.fleet[0].crew.checkin=1;expect(allocate(s,'checkin',1,0)).toBe(true)
+  expect(allocate(s,'checkin',1,0)).toBe(false)
+  expect(terminalCrew(s,false).checkin).toBe(0);expect(dispatchCrew(s,'B1').checkin).toBe(0)
+  s.phase='DEPARTED';expect(dispatchCrew(s,'B1').checkin).toBe(1)
+})

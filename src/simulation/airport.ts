@@ -3,7 +3,7 @@ import {startingReputation,demandPercent,validReputation,type Reputation} from '
 import {dispatchEvent,opportunities,eventWindow,type Offer} from './events'
 import {validOffline,type Offline} from './offline'
 import {built,clock,runwayLevel,foundation,stands,gateForClock,gateIds,type Gate,type Infrastructure} from './infrastructure'
-import {baseStaff,airline,atGate,commission,logCash,manifest,quote,routes,settle,serviceHangar,type Airline,type Tail} from './fleet'
+import {dispatchCrew,airline,atGate,commission,logCash,manifest,quote,routes,settle,serviceHangar,type Airline,type Tail} from './fleet'
 import {validAirline} from './validate'
 import {validRoom,capacity,goals,roomCount,type Layout} from './concourse'
 import {boostTurnaround,freshOnboarding,grantAchievement,syncOnboarding,validOnboarding,type Onboarding} from './onboarding'
@@ -90,7 +90,7 @@ function advance(s:Airport,g:Gate){
     s.infrastructure.next=gateIds[(gateIds.indexOf(g)+1)%gateIds.length]
   }
   if(f.phase==='TAKEOFF')settle(s,a)
-  if(f.phase==='DEPARTED'){delete a.screening;dispatchEvent(s,a);a.demandPct=demandPercent(s.reputation.score);a.processingTicks=0;a.holdTicks=a.arrivalHold??0;delete a.arrivalHold;a.crew=stands[g].terminal==='B'?baseStaff():{...s.staff};a.cycle=a.flights+1}
+  if(f.phase==='DEPARTED'){delete a.screening;dispatchEvent(s,a);a.demandPct=demandPercent(s.reputation.score);a.processingTicks=0;a.holdTicks=a.arrivalHold??0;delete a.arrivalHold;a.crew=dispatchCrew(s,g);a.cycle=a.flights+1}
   f.phase=phases[(phases.indexOf(f.phase)+1)%phases.length];f.ticks=0
 }
 export function boostGate(s:Airport,g:Gate){return boostTurnaround(s,g,duration)}

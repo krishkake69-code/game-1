@@ -71,3 +71,5 @@
 **Verification:** 46 unit tests passed (`tests/operations.test.ts`, `tests/missions.test.ts` + all 40 prior tests), including a 20-minute 4-strategy economy comparison. Type checking, production build, 9/9 Playwright browser tests, and 9-viewport HUD/touch audits passed. See TEST_REPORT.md and PLAYTEST_REPORT.md.
 
 P2C implemented: four terminal-local services, express screening, operating costs, bounded upgrades and itemized sales. Targeted services test passed. Next: staff allocations.
+
+P2D implemented: terminal rosters for baggage, check-in and ground; shared engineers. Transfers honor active dispatch crew. Targeted tests passed. Next: routes.

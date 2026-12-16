@@ -11,6 +11,7 @@ function receipt(r:Receipt){
 export function validAirline(s:Airport){
   if(!nat(s.elapsed)||!nat(s.delivered)||!nat(s.nextId)||!staff(s.staff)||!Array.isArray(s.unlocked)||!s.unlocked.includes('greenfield')||
     !Array.isArray(s.suspended)||!s.suspended.every(r=>s.unlocked.includes(r))||!s.unlocked.every(r=>Object.hasOwn(routes,r))||!Array.isArray(s.fleet)||s.fleet.length>16||!s.book)return false
+  if(s.harborStaff!==undefined&&(!s.infrastructure.terminalB||!s.harborStaff||typeof s.harborStaff!=='object'||Array.isArray(s.harborStaff)||!Object.entries(s.harborStaff).every(([k,v])=>['checkin','baggage','ground'].includes(k)&&nat(v)&&v<=s.staff[k as keyof Staff])))return false
   const ids=new Set<number>(),gates=new Set<string>()
   for(const a of s.fleet){
     if(!a||!nat(a.id)||a.id<1||ids.has(a.id)||a.id>=s.nextId||!Object.hasOwn(models,a.model)||!s.unlocked.includes(a.route)||

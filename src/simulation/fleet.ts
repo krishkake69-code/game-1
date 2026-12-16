@@ -41,8 +41,28 @@ export interface Receipt{
 }
 export interface Entry{at:number;label:string;amount:number;receipt?:Receipt}
 export interface Airline{
+  harborStaff?:Partial<Omit<Staff,'engineer'>>
   fleet:Tail[];nextId:number;unlocked:Route[];suspended:Route[];staff:Staff;elapsed:number;delivered:number
   book:{revenue:number;expenses:number;trend:{route:Route;net:number}[];byRoute:Partial<Record<Route,number>>;recent:Entry[]}
+}
+export const localRoles=['checkin','baggage','ground'] as const
+export function terminalCrew(s:Airport,harbor:boolean){
+  const crew={...s.staff}
+  for(const role of localRoles){const b=s.harborStaff?.[role]??0;crew[role]=harbor?b:s.staff[role]-b}
+  return crew
+}
+export function dispatchCrew(s:Airport,g:Gate){
+  const harbor=stands[g].terminal==='B',crew=terminalCrew(s,harbor)
+  for(const a of s.fleet){
+    if(!a.gate||stands[a.gate].terminal===stands[g].terminal||!active(s,a))continue
+    for(const role of localRoles)crew[role]=Math.max(0,Math.min(crew[role],s.staff[role]-a.crew[role]))
+  }
+  return crew
+}
+export function allocate(s:Airport,role:typeof localRoles[number],count:number,expected:number){
+  if(!s.infrastructure.terminalB||!localRoles.includes(role)||!Number.isInteger(count)||count<0||
+    count>s.staff[role]||expected!==(s.harborStaff?.[role]??0)||count===expected)return false
+  ;(s.harborStaff??={})[role]=count;return true
 }
 export function newTail(id:number,model:Model,gate:Gate|null,route:Route):Tail{
   return {id,model,gate,route,grounded:!gate,condition:100,shop:0,cycle:id===1?1:0,flights:0,profit:0,crew:baseStaff(),interval:1}
@@ -130,6 +150,7 @@ export function changeStaff(s:Airport,role:Role,change:1|-1,expected:number){
   if(!Object.hasOwn(roles,role)||![-1,1].includes(change)||s.staff[role]!==expected)return false
   const total=expected+change
   if(total<0||total>3||(change>0&&s.cash<recruitment))return false
+  if(role!=='engineer'&&s.harborStaff&&(s.harborStaff[role]??0)>total)s.harborStaff[role]=total
   s.staff[role]=total;logCash(s,(change>0?'Hire · ':'Dismiss · ')+roles[role],change>0?-recruitment:0)
   return true
 }
