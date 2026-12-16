@@ -22,7 +22,7 @@ export function freshOperations(): OperationsState {
 export function eligibleOp(s:Airport,g:Gate): OpKind | null {
   if(!built(s,g))return null
   const f=clock(s,g),a=atGate(s,g)
-  if(!a)return null
+  if(!a||a.model==='titan')return null
   for(const kind of Object.keys(OP_ACTIONS) as OpKind[]){
     if((OP_ACTIONS[kind].phases as readonly Phase[]).includes(f.phase)){
       if(s.operations.used[g]?.[kind]===a.cycle)return null
@@ -45,7 +45,7 @@ export function runOperation(
 ): boolean {
   if(!built(s,g))return false
   const f=clock(s,g),a=atGate(s,g)
-  if(!a||!(OP_ACTIONS[kind].phases as readonly Phase[]).includes(f.phase))return false
+  if(!a||a.model==='titan'||!(OP_ACTIONS[kind].phases as readonly Phase[]).includes(f.phase))return false
   const gateUsed=s.operations.used[g]??(s.operations.used[g]={})
   if(gateUsed[kind]===a.cycle)return false
   gateUsed[kind]=a.cycle

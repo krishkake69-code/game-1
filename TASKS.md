@@ -9,3 +9,4 @@
 P3A local checks passed. Next implement Terminal C and six additional plots.
 P3B implemented. P3C international services and certification next.
 P3C implemented. Next P3D logistics and Tier 5.
+P3D implemented. P3E next for missions, pacing, stress, browser acceptance and version.

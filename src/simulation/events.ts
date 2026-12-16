@@ -11,7 +11,7 @@ export type EventKind=keyof typeof opportunities
 export interface Offer{kind:EventKind;window:number}
 export const eventWindow=(s:Airport)=>Math.floor(s.elapsed/1800)
 export function matchesEvent(s:Airport,a:Tail,kind:EventKind){
-  if(!a.gate||a.grounded||a.shop||s.suspended.includes(a.route))return false
+  if(a.model==='titan'||!a.gate||a.grounded||a.shop||s.suspended.includes(a.route))return false
   if(kind==='demand')return models[a.model].seats>routes[a.route].demand
   if(kind==='charter')return a.route==='greenfield'
   return layoutAt(s,a.gate).rooms.some(r=>r?.kind==='cafe'||r?.kind==='lounge')

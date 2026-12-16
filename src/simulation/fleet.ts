@@ -1,3 +1,4 @@
+import {jobs,cargoLock,cargoStand,freightRoute,type Cargo} from './logistics'
 import {overseas} from '../config/overseas'
 import {international,borderReady,borderGate,type Clearance} from './international'
 import {layoutAt,site,terminalId,terminals,type Selection} from './terminals'
@@ -15,7 +16,8 @@ export const models={
   falcon:{name:'Coastal Falcon',price:19000,seats:48,range:1600,burn:11,upkeep:140,grade:1,shape:'High-wing turboprop'},
   skyline:{name:'Skyline 100',price:65000,seats:96,range:3600,burn:20,upkeep:340,grade:2,shape:'Rear-engine T-tail'},
   horizon:{name:'Horizon 200',price:180000,seats:180,range:7200,burn:36,upkeep:580,grade:2,shape:'Swept-wing twinjet'},
-  atlas:{name:'Atlas 400',price:500000,seats:320,range:12000,burn:58,upkeep:940,grade:3,shape:'Double-deck four-engine'}
+  atlas:{name:'Atlas 400',price:500000,seats:320,range:12000,burn:58,upkeep:940,grade:3,shape:'Double-deck four-engine'},
+  titan:{name:'Titan Freighter',price:350000,seats:0,tonnes:60,range:8500,burn:46,upkeep:860,grade:3,shape:'High-wing cargo jet'}
 } as const
 export const routes={
   greenfield:{name:'Greenfield',km:200,demand:48,fare:65,fee:100,price:0,flights:0},
@@ -48,12 +50,13 @@ export interface Tail{
   cycle:number;flights:number;profit:number;crew:Staff;interval:1|2
 }
 export interface Receipt{
-  duty?:number
+  freight?:number;tonnes?:number;duty?:number
   dining?:number;premium?:number;tail:number;route:Route;pax:number;tickets:number;service:number;commercial:number;cafe:number;lounge:number
   fuel:number;maintenance:number;wages:number;operations:number;fees:number;revenue:number;expenses:number;net:number
 }
 export interface Entry{at:number;label:string;amount:number;receipt?:Receipt}
 export interface Airline{
+  cargo?:Cargo
   internationalFlights?:number
   crownStaff?:Partial<Omit<Staff,'engineer'>>
   harborStaff?:Partial<Omit<Staff,'engineer'>>
@@ -103,7 +106,7 @@ export function gateGrade(s:Airport,g:Gate){
   if(!built(s,g))return 0
   return Math.max(s.infrastructure.grades?.[g]??0,s.level===2&&g==='B2'&&s.pier?3:layoutAt(s,g).level)
 }
-export function compatible(m:Model,r:Route){return (!international(r)||models[m].grade>=overseas[r].gate)&&routes[r].km<=models[m].range&&models[m].seats<=2*routes[r].demand}
+export function compatible(m:Model,r:Route){return m==='titan'?freightRoute(r):(!international(r)||models[m].grade>=overseas[r].gate)&&routes[r].km<=models[m].range&&models[m].seats<=2*routes[r].demand}
 export function manifest(a:Tail){return Math.min(models[a.model].seats,Math.floor(routes[a.route].demand*(a.event==='demand'?1.25:1)*(a.demandPct??100)/100))}
 export function active(s:Airport,a:Tail){return a.gate!==null&&clock(s,a.gate).phase!=='DEPARTED'}
 export function logCash(s:Airport,label:string,amount:number,receipt?:Receipt){
@@ -111,8 +114,10 @@ export function logCash(s:Airport,label:string,amount:number,receipt?:Receipt){
   s.book.recent.unshift({at:s.elapsed,label,amount,...(receipt?{receipt}:{})})
   if(s.book.recent.length>40)s.book.recent.pop()
 }
+function jobsCost(s:Airport,handling:number){return handling+350*(s.cargo?.warehouse??1)}
 export function quote(s:Airport,a:Tail):Receipt{
   const model=models[a.model],route=routes[a.route],pax=manifest(a)
+  const job=a.model==='titan'&&freightRoute(a.route)?jobs[a.route]:null
   const tickets=pax*(route.fare+(a.event==='charter'?12:0)),service=pax*(6+tiers[(s.tier??1)-1].serviceBonus),commercial=Math.floor(pax*4*(1+((a.demandPct??100)-100)/200))
   const spending=a.event==='market'?1.25:1
   const layout=layoutAt(s,a.gate)
@@ -124,11 +129,11 @@ export function quote(s:Airport,a:Tail):Receipt{
   const lounge=Math.floor(440*(pax-guests)/24*spending)*roomCount(layout,'lounge')
   const facilityCosts=layout.rooms.reduce((n,r)=>n+(r?overhead(r.kind)*(r.level??1):0),0)
   const fuel=Math.ceil(route.km*model.burn/10),maintenance=model.upkeep+Math.floor((100-a.condition)*model.upkeep/100)
-  const crew=a.crew,wages=96+35*(crew.checkin+crew.baggage+crew.engineer+crew.ground)
+  const crew=a.crew,wages=96+35*((job?0:crew.checkin+crew.baggage)+crew.engineer+crew.ground)
   const airfield=strips[a.gate?clock(s,a.gate)?.strip??'main':'main'].fee,terminalOverhead=terminals[site(a.gate)].fee
-  const operations=facilityCosts+airfield+terminalOverhead+(a.gate?stands[a.gate].overhead:0)+Math.max(0,pax-24)*2,fees=route.fee
-  const revenue=tickets+service+commercial+cafe+lounge+dining+premium+duty,expenses=fuel+maintenance+wages+operations+fees
-  return {duty,dining,premium,tail:a.id,route:a.route,pax,tickets,service,commercial,cafe,lounge,fuel,maintenance,wages,operations,fees,revenue,expenses,net:revenue-expenses}
+  const operations=job?airfield+220+80+jobsCost(s,job.handling):facilityCosts+airfield+terminalOverhead+(a.gate?stands[a.gate].overhead:0)+Math.max(0,pax-24)*2,fees=route.fee
+  const revenue=(job?.payment??0)+tickets+service+commercial+cafe+lounge+dining+premium+duty,expenses=fuel+maintenance+wages+operations+fees
+  return {...(job?{tonnes:job.tonnes,freight:job.payment}:{}),duty,dining,premium,tail:a.id,route:a.route,pax,tickets,service,commercial,cafe,lounge,fuel,maintenance,wages,operations,fees,revenue,expenses,net:revenue-expenses}
 }
 export function settle(s:Airport,a:Tail){
   if(!a.gate||clock(s,a.gate).phase!=='TAKEOFF'||a.cycle!==a.flights+1)return false
@@ -137,12 +142,18 @@ export function settle(s:Airport,a:Tail){
   s.book.trend.push({route:a.route,net:r.net});if(s.book.trend.length>12)s.book.trend.shift()
   a.profit+=r.net;a.flights++;s.flights++;s.delivered+=r.pax
   if(international(a.route))s.internationalFlights=(s.internationalFlights??0)+1
-  observeDeparture(s,a,r.pax);advanceTier(s)
+  if(a.model==='titan'){
+    const cargo=s.cargo!
+    cargo.deliveries++;cargo.tonnes+=r.tonnes!;cargo.net+=r.net
+    if((a.holdTicks??0)<400)cargo.onTime++
+    s.reputation.last=s.flights;s.reputation.delta=0
+  }else observeDeparture(s,a,r.pax)
+  advanceTier(s)
   if(a.repairedAt!==undefined&&s.reputation.delta>0&&s.reputation.score>a.repairedAt){s.missions.recovered=true;delete a.repairedAt}
   recordProjects(s)
   a.condition=Math.max(0,a.condition-Math.max(1,3-a.crew.engineer))
-  logCash(s,routes[a.route].name+' · SB '+a.id,r.net,r)
-  recordContractFlight(s,a)
+  logCash(s,(r.tonnes?r.tonnes+' t freight · ':'')+routes[a.route].name+' · SB '+a.id,r.net,r)
+  if(a.model!=='titan')recordContractFlight(s,a)
   delete a.event
   return true
 }
@@ -165,6 +176,7 @@ export function unlock(s:Airport,r:Route){
   s.unlocked.push(r);logCash(s,'Route · '+routes[r].name,-routes[r].price);return true
 }
 export function purchase(s:Airport,m:Model,expectedId:number){
+  if(m==='titan'&&(!s.cargo?.warehouse||!gateIds.some(g=>cargoStand(g)&&gateGrade(s,g)===3)))return false
   if(!Object.hasOwn(models,m)||s.nextId!==expectedId||s.fleet.length>=(s.secondGate?16:15)||s.cash<models[m].price||
     !gateIds.some(g=>gateGrade(s,g)>=models[m].grade))return false
   const route=s.unlocked.find(r=>compatible(m,r));if(!route)return false
@@ -174,6 +186,7 @@ export function dispatch(s:Airport,id:number,g:Gate|null,r:Route,interval:1|2=1)
   const a=s.fleet.find(t=>t.id===id)
   if(!a||a.shop||active(s,a)||!s.unlocked.includes(r)||!compatible(a.model,r)||![1,2].includes(interval))return false
   if(g!==null){
+    if(a.model==='titan'&&cargoLock(s,a,g,r))return false
     const occupant=atGate(s,g)
     if(!gateIds.includes(g)||!borderGate(s,g,r)||runwayLevel(s)<models[a.model].grade||gateGrade(s,g)<models[a.model].grade||(occupant&&occupant!==a))return false
   }
@@ -205,12 +218,15 @@ export function changeStaff(s:Airport,role:Role,change:1|-1,expected:number){
 export function repairCost(a:Tail){
   return models[a.model].upkeep+Math.ceil((100-a.condition)*models[a.model].upkeep/25)
 }
+export function repairTicks(s:Airport,a:Tail){
+  return Math.ceil((100+2*(100-a.condition))/((1+s.staff.engineer)*(1+.25*(s.cargo?.hangar??0))))
+}
 export function repair(s:Airport,id:number,quotedCost?:number){
   const a=s.fleet.find(t=>t.id===id)
   if(!a||a.shop||a.condition===100)return false
   const cost=repairCost(a)
   if(s.cash<cost||(quotedCost!==undefined&&quotedCost!==cost))return false
-  a.shop=Math.ceil((100+2*(100-a.condition))/(1+s.staff.engineer));a.grounded=true
+  a.shop=repairTicks(s,a);a.grounded=true
   s.book.expenses+=cost;a.profit-=cost
   logCash(s,'Maintenance · SB '+a.id,-cost);return true
 }

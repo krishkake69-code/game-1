@@ -10,7 +10,7 @@ export function satisfaction(s:Airport,gate?:Gate): {score:number;summary:string
   const arrivals=2*(layout.level+roomCount(layout,'baggage')+terminalCrew(s,site(gate)).baggage)
   const boarding=2*(layout.level+roomCount(layout,'kiosk')+terminalCrew(s,site(gate)).checkin)
   const cafes=roomCount(layout,'cafe'),lounges=roomCount(layout,'lounge')
-  const activeConds=s.fleet.filter(a=>a.gate!==null&&(!gate||stands[a.gate].terminal===stands[gate].terminal)).map(a=>a.condition)
+  const activeConds=s.fleet.filter(a=>a.model!=='titan'&&a.gate!==null&&(!gate||stands[a.gate].terminal===stands[gate].terminal)).map(a=>a.condition)
   const minCond=activeConds.length?Math.min(...activeConds):100
 
   let score=55

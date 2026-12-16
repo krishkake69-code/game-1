@@ -228,3 +228,4 @@ CPU timings exclude browser rendering and UI. GPU draw calls, frame times and ph
 P3A · 83/83 Vitest, TypeScript and build passed. Sampled path clearance and 20 reloads per six-gate trial passed. Browser and rendered verification pending.
 P3B · 87 unit tests, typecheck and production build passed. Two-hour trials at 8 and 12 aircraft delivered 40–41 and 24–25 rotations per tail. Queued aircraft previously held boarding lanes, starving two of twelve. Corrected and retested. Browser discovery 21.
 P3C · 90 unit tests, typecheck and build passed. Tested all five route unlocks, loaded partial clearance, desk upgrades, manifest-specific sales and permanent certification. Browser pending.
+P3D · 93/93 unit tests, TypeScript and build passed. Geometry checks now assert five distinct passenger models and six models overall. 23 browser tests discovered.

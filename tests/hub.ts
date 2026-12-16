@@ -34,3 +34,12 @@ export function internationalHub(){
   check(place(s,0,'immigration',0,'C'))
   return s
 }
+import {fitDepot} from '../src/simulation/logistics'
+export function freightBase(){
+  const s=internationalHub()
+  buildCrown(s,'logistics')
+  for(const g of ['B4','C3','C4','C5'] as const)check(construct(s,g))
+  improveStand(s,'C4',3);improveStand(s,'C5',3)
+  check(fitDepot(s,'warehouse',0))
+  return s
+}

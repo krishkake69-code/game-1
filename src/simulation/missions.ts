@@ -4,7 +4,7 @@ import {roomCount,type Facility} from './concourse'
 import type {Airport} from './airport'
 
 export type MissionTier = 'Beginner' | 'Intermediate' | 'Advanced'
-export type MissionAction = 'concourse' | 'terminal' | 'dealership' | 'fleet' | 'routes' | 'staff' | 'expansion' | 'operations'
+export type MissionAction = 'cargo' | 'concourse' | 'terminal' | 'dealership' | 'fleet' | 'routes' | 'staff' | 'expansion' | 'operations'
 
 export interface MissionDef {
   id: string

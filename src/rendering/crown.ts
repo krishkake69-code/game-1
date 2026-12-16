@@ -45,6 +45,7 @@ function crownHall(){
 export function crownDistrict(){
   const group=new T.Group(),site=outline(96,161),freight=outline(161,192)
   group.add(site,freight)
+  let warehouse=0,hangar=0
   const made=new Set<ExpansionGate>()
   const plots=gateIds.filter((g):g is ExpansionGate=>stands[g].x>98)
   let pad=false,outer=false,hall:ReturnType<typeof concourse>|undefined,wing=false
@@ -55,6 +56,29 @@ export function crownDistrict(){
     if(!pad){group.add(platform(96,161));pad=true;site.visible=false}
     if(i.logistics&&!outer){group.add(platform(161,192));outer=true;freight.visible=false}
     for(const g of plots)if(i.stands[g]&&!made.has(g)){group.add(stand(g));made.add(g)}
+    for(const key of ['warehouse','hangar'] as const){
+      const level=s.cargo?.[key]??0,previous=key==='warehouse'?warehouse:hangar
+      if(level<=previous)continue
+      const x=key==='warehouse'?182:169,k=new Kit()
+      if(!previous){
+        k.box(cream,x,2.7,-31,11.8,5.4,11)
+        k.box(navy,x,5.5,-31,12.25,.38,11.6)
+        const doors=key==='warehouse'?3:1
+        for(let d=0;d<doors;d++){
+          const dx=x+(d-(doors-1)*.5)*3.45
+          k.box(navy,dx,2,-25.4,9/doors,4,.34)
+          for(let n=0;n<6;n++)k.box(glass,dx,.6+n*.6,-25.18,8.5/doors,.52,.15)
+          k.box(orange,dx,4.15,-25.18,9/doors,.28,.3)
+          if(doors===3)k.box('#cd9964',dx,.56,-24,1.6,1,1.3)
+        }
+        const sign=lettering(key==='warehouse'?'FREIGHT':'ENGINEERING',navy,9,.9)
+        sign.position.set(x,4.87,-25.25);group.add(sign)
+      }
+      for(let n=previous;n<level;n++)k.box('#598895',x-3+n*3,5.79,-31,2.55,.22,8)
+      group.add(k.finish())
+      if(key==='warehouse')warehouse=level
+      else hangar=level
+    }
     if(!h)return
     if(!hall){hall=concourse();hall.group.position.x=142;group.add(hall.group,crownHall())}
     hall.sync({rooms:h.rooms,pier:h.pier,secondGate:false},dt,reduced)

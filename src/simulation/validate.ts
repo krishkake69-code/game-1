@@ -1,3 +1,4 @@
+import {jobs,freightRoute} from './logistics'
 import {international,borderGate} from './international'
 import {built,clock,gateIds} from './infrastructure'
 import type {Airport} from './airport'
@@ -6,7 +7,10 @@ const nat=(v:number)=>Number.isSafeInteger(v)&&v>=0
 const staff=(v:Staff)=>!!v&&Object.keys(roles).every(k=>nat(v[k as keyof Staff])&&v[k as keyof Staff]<=3)
 function receipt(r:Receipt){
   if(!r||!Object.hasOwn(routes,r.route)||!nat(r.tail)||!nat(r.pax)||r.pax>320)return false
-  const income=[r.tickets,r.service,r.commercial,r.cafe,r.lounge,r.dining??0,r.premium??0,r.duty??0],cost=[r.fuel,r.maintenance,r.wages,r.operations,r.fees]
+  if(r.freight!==undefined||r.tonnes!==undefined){
+    if(!freightRoute(r.route)||r.pax!==0||r.freight!==jobs[r.route].payment||r.tonnes!==jobs[r.route].tonnes||r.revenue!==r.freight)return false
+  }
+  const income=[r.freight??0,r.tickets,r.service,r.commercial,r.cafe,r.lounge,r.dining??0,r.premium??0,r.duty??0],cost=[r.fuel,r.maintenance,r.wages,r.operations,r.fees]
   return income.every(nat)&&cost.every(nat)&&r.revenue===income.reduce((a,b)=>a+b,0)&&r.expenses===cost.reduce((a,b)=>a+b,0)&&r.net===r.revenue-r.expenses
 }
 export function validAirline(s:Airport){

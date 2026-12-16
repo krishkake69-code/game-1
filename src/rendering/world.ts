@@ -117,7 +117,9 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   const truckBody=new T.InstancedMesh(new T.BoxGeometry(1.15,.52,.65),new T.MeshStandardMaterial({color:'#efbc57',roughness:.8}),gateIds.length)
   const truckCab=new T.InstancedMesh(new T.BoxGeometry(.45,.42,.58),new T.MeshStandardMaterial({color:cream,roughness:.7}),gateIds.length)
   truckBody.castShadow=true;truckCab.castShadow=true;truckBody.frustumCulled=false;truckCab.frustumCulled=false
-  scene.add(truckBody,truckCab)
+  const pallets=new T.InstancedMesh(new T.BoxGeometry(1,.86,.9),new T.MeshStandardMaterial({color:'#ce8a42'}),2)
+  pallets.frustumCulled=false
+  scene.add(truckBody,truckCab,pallets)
   const crowd=new T.Group(), count=16, maxPeople=2*(count+12)
   const coat=new T.InstancedMesh(new T.BoxGeometry(.29,.52,.25),new T.MeshStandardMaterial(),maxPeople)
   const head=new T.InstancedMesh(new T.SphereGeometry(.157,7,5),new T.MeshStandardMaterial(),maxPeople)
@@ -234,7 +236,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     let plots=0
     for(let n=2;n<gateIds.length;n++)if(built(s,gateIds[n]))plots|=1<<n
     const peopleCap=opts?.maxPeople??maxPeople
-    let visible=0,trucks=0
+    let visible=0,trucks=0,loads=0
     function drawFlight(f:Flight,index:number){
       const id=gateIds[index],stand=stands[id],tail=atGate(s,id)
       const useSound=f.strip==='sound',grade=useSound?s.infrastructure.sound!:level
@@ -263,6 +265,13 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
         plane.rotation.y=f.phase==='PUSHBACK'?parkedHeading:f.phase==='TAXI_TO_RUNWAY'&&p<.2?parkedHeading-Math.PI*p/.2:-Math.atan2(tangent.z,tangent.x)
         plane.rotation.z=f.phase==='APPROACH'||f.phase==='TAKEOFF'?Math.asin(tangent.y)*.7:0
       }else{plane.position.set(stand.x,.16,stand.z);plane.rotation.set(0,parkedHeading,0)}
+      if(tail.model==='titan'){
+        if(f.phase==='BOARDING'&&opts?.showVehicles!==false){
+          const t=reduced?.5:(p*5)%1
+          pallets.setMatrixAt(loads++,truckMat.makeTranslation(stand.x+3.3-t*2,.8+t,stand.z-4+t*4))
+        }
+        return
+      }
       if(f.phase!=='BOARDING'&&f.phase!=='DISEMBARKING')return
       // One waiting figure represents two passengers. The active service bay
       // and its remaining manifest determine where the visible line forms.
@@ -301,6 +310,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     initialized=true;pulseAge=Math.min(1,pulseAge+dt)
     pulse.visible=!reduced&&pulseAge<1
     if(pulse.visible){pulse.scale.setScalar(2+6*pulseAge);pulse.material.opacity=.75*(1-pulseAge)}
+    pallets.count=loads;pallets.visible=loads>0;if(loads)pallets.instanceMatrix.needsUpdate=true
     truckBody.count=trucks;truckCab.count=trucks
     truckBody.visible=trucks>0;truckCab.visible=trucks>0
     if(trucks>0){truckBody.instanceMatrix.needsUpdate=true;truckCab.instanceMatrix.needsUpdate=true}

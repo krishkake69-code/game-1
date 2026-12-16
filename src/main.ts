@@ -1,3 +1,4 @@
+import {freightStatus} from './simulation/logistics'
 import {recordProjects} from './simulation/missions'
 import {routeRequirement,terminalCrew} from './simulation/fleet'
 import {tiers,tierRequirements} from './simulation/tiers'
@@ -59,7 +60,7 @@ function notify(message:string){
   if(level>celebratedTier){
     celebratedTier=level
     const goal=tierRequirements(s,level).find(r=>r.value<r.target)
-    message='Achievement · '+tiers[level-1].name+'! '+(level===4?'International dispatch open.':goal?'Next: '+goal.label+' '+goal.value+'/'+goal.target+'.':'')
+    message='Achievement · '+tiers[level-1].name+'! '+(level===5?'All certifications earned!':level===4?'International dispatch open.':goal?'Next: '+goal.label+' '+goal.value+'/'+goal.target+'.':'')
     audio.cue('reward')
     if(!prefs.reducedMotion)el('missionsOpen').animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:400})
   }
@@ -116,8 +117,8 @@ function update() {
   el('level').textContent='LV. '+s.level
   const current=clock(s,selectedGate)
   const tail=atGate(s,selectedGate)
-  document.querySelector('.planeinfo')!.textContent=tail?models[tail.model].name+' · '+manifest(tail)+' passengers':'Assign an aircraft in Flight office'
-  el('phase').textContent=!tail?'Stand available':current.phase==='DEPARTED'&&tail.shop?'Under maintenance':current.phase==='DEPARTED'&&tail.grounded?'Grounded':current.phase==='DEPARTED'&&s.suspended.includes(tail.route)?'Route suspended':labels[current.phase];el('bar').style.width=100*(phases.indexOf(current.phase)+progress(s,0,current))/phases.length+'%'
+  document.querySelector('.planeinfo')!.textContent=tail?models[tail.model].name+' · '+(tail.model==='titan'?'Freight':manifest(tail)+' passengers'):'Assign an aircraft in Flight office'
+  el('phase').textContent=!tail?'Stand available':current.phase==='DEPARTED'&&tail.shop?'Under maintenance':current.phase==='DEPARTED'&&tail.grounded?'Grounded':current.phase==='DEPARTED'&&s.suspended.includes(tail.route)?'Route suspended':tail.model==='titan'?freightStatus(current.phase)??labels[current.phase]:labels[current.phase];el('bar').style.width=100*(phases.indexOf(current.phase)+progress(s,0,current))/phases.length+'%'
   const outbound=phases.indexOf(current.phase)>=phases.indexOf('BOARDING'),destination=tail?routes[tail.route].name:'Unassigned'
   const leg=destination+outbound+tail?.id
   if(leg!==displayedLeg){
@@ -164,7 +165,7 @@ function start(){
     else if(action==='concourse')button('buildMenu').click()
     else if(action==='terminal')openPanel()
     else if(action==='operations')button('opsOpen').click()
-    else officeCtrl.open(action==='dealership'?'Dealership':action==='routes'?'Routes':action==='staff'?'Staff':action==='expansion'?'Expansion':'Fleet')
+    else officeCtrl.open(action==='cargo'?'Cargo':action==='dealership'?'Dealership':action==='routes'?'Routes':action==='staff'?'Staff':action==='expansion'?'Expansion':'Fleet')
   }).refresh
   let paused=false,speed=1,last=performance.now(),acc=0,frames=0,raf=0
   button('pause').onclick=()=>{
@@ -185,7 +186,7 @@ function start(){
         const settlement=s.book.recent.find(e=>e.receipt)?.amount??0
         const contract=s.missions.completedContracts.length>contracts?s.book.recent.find(e=>e.label.startsWith('Contract ·')):undefined
         const milestone=thresholds.find(n=>peak<n&&s.reputation.peak>=n)
-        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'Achievement · First Departure! ':'Flight complete · ')+'+'+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):'')+(milestone?' · Airport reputation reached '+milestone:''))
+        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'Achievement · First Departure! ':s.book.recent.find(e=>e.receipt)?.receipt?.tonnes?'Freight delivered · ':'Flight complete · ')+'+'+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):'')+(milestone?' · Airport reputation reached '+milestone:''))
         const marker=document.createElement('span');marker.className='incomeMarker';marker.textContent='+'+money(settlement)
         el('game').append(marker);window.setTimeout(()=>marker.remove(),1800)
       }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Service complete')){

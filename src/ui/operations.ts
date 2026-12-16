@@ -1,3 +1,4 @@
+import {freightStatus} from '../simulation/logistics'
 import {terminalCrew} from '../simulation/fleet'
 import {demandPercent,factorKeys} from '../simulation/reputation'
 import {built,clock,gateIds,type Gate} from '../simulation/infrastructure'
@@ -78,7 +79,7 @@ export function setupOperations(
           ?`<button data-op="${g}:${op}">${OP_ACTIONS[op].label} <small>${OP_ACTIONS[op].benefit}</small></button>`
           :(a?`<button disabled>${f.phase==='DEPARTED'?'Between flights':'Action used'}</button>`:'')
         return `<article class="opsRow" data-gate="${g}">
-          <div class="opsHead"><b>GATE ${g}</b><span>${title}</span><strong class="opsPhase">${a?labels[f.phase]:'Idle'}</strong></div>
+          <div class="opsHead"><b>GATE ${g}</b><span>${title}</span><strong class="opsPhase">${a?(a.model==='titan'?freightStatus(f.phase)??labels[f.phase]:labels[f.phase]):'Idle'}</strong></div>
           <div class="opsSub">${route}<span data-screen="${g}"></span></div>
           <div class="opsTrack"><i style="width:${pct}%"></i></div>
           <div class="opsBtns"><button data-focus="${g}">Focus 3D</button>${opBtn}</div>

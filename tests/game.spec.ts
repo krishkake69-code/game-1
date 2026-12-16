@@ -289,3 +289,19 @@ test('certifies international service and unlocks Azure Islands in the office',a
   await page.locator('[data-act=route-azure]').click();await page.locator('[data-act=yes]').click()
   await expect(page.locator('[data-act=hold-azure]')).toBeVisible()
 })
+import {freightBase} from './hub'
+test('buys a Titan and delivers a live freight contract from C4',async({page})=>{
+  test.setTimeout(150000)
+  const s=freightBase()
+  for(const a of s.fleet)a.grounded=true
+  await page.addInitScript(({k,data})=>{if(!localStorage.getItem(k))localStorage.setItem(k,data)},{k:KEY,data:JSON.stringify(s)})
+  await page.goto('/')
+  await page.locator('#speed').click();await page.locator('#officeOpen').click()
+  await page.locator('[data-tab=Dealership]').click();await page.locator('[data-act=buy-titan]').click()
+  await page.locator('[data-act=yes]').click();await page.locator('[data-tab=Cargo]').click()
+  await page.locator('[data-act=job-greenfield]').click()
+  await expect(page.locator('#officeContent')).toContainText('26 / 60 t reserved')
+  await expect(page.locator('#officeContent')).toContainText('1 contract · 26 t',{timeout:115000})
+  await page.reload()
+  expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!).cargo.deliveries,KEY)).toBeGreaterThanOrEqual(1)
+})

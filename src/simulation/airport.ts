@@ -1,3 +1,4 @@
+import {cargoWork,validLogistics} from './logistics'
 import {international,heavyCrown,clearGroup} from './international'
 import {layoutAt,validHall} from './terminals'
 import {holder,reserve,track,validTraffic} from './traffic'
@@ -48,6 +49,7 @@ export function settlement(s:Airport){
 export function aircraftFor(s:Airport,f:Flight){const g=gateForClock(s,f);return g?atGate(s,g):undefined}
 function duration(f:Flight,a?:Tail){
   if(a){
+    if(a.model==='titan'&&processing(f.phase))return cargoWork(a,f.phase)
     if(processing(f.phase))return 5*manifest(a)
     if(f.phase==='SERVICING')return 35+Math.floor((100-a.condition)/3)
     if(f.phase==='DEPARTED')return (25+Math.floor((routes[a.route].km-200)/8))*a.interval
@@ -71,10 +73,12 @@ function rate(s:Airport,f:Flight){
   if(!processing(f.phase))return f.phase==='SERVICING'?1+(crew?.ground??0)+prep+Math.max(0,(s.infrastructure.grades?.[own]??1)-1):1
   // A loaded tail waiting for pushback has already released its check-in lane.
   if(s.infrastructure.sound&&f.queued!==undefined)return 1
+  if(aircraftFor(s,f)?.model==='titan')return s.cargo?.warehouse??1
   const layout=layoutAt(s,own)
   for(const g of gateIds){
     if(!built(s,g)||g===own||stands[g].terminal!==stands[own].terminal)continue
     const other=clock(s,g)
+    if(atGate(s,g)?.model==='titan')continue
     if(s.infrastructure.sound&&other.queued!==undefined)continue
     if(other.phase===f.phase&&(other.ticks>f.ticks||(other.ticks===f.ticks&&gateIds.indexOf(g)<gateIds.indexOf(own))))return 0
   }
@@ -88,7 +92,7 @@ function advance(s:Airport,g:Gate){
   const work=rate(s,f)
   const layout=layoutAt(s,g)
   if(f.phase==='BOARDING'&&international(a.route)&&(!work||!clearGroup(a,layout,work,manifest(a))))return
-  if(f.phase==='SERVICING'){
+  if(f.phase==='SERVICING'&&a.model!=='titan'){
     const lanes=capacity(layout,'security')
     if(lanes)a.screening=Math.min(manifest(a)*10,(a.screening??0)+lanes)
   }
@@ -105,7 +109,7 @@ function advance(s:Airport,g:Gate){
   }
   if(f.phase==='TAKEOFF'){settle(s,a);delete a.clearance}
   if(f.phase==='TAKEOFF'||f.phase==='TAXI_TO_GATE')delete f.strip
-  if(f.phase==='DEPARTED'){delete a.screening;dispatchEvent(s,a);a.demandPct=demandPercent(s.reputation.score);a.processingTicks=0;a.holdTicks=a.arrivalHold??0;delete a.arrivalHold;a.crew=dispatchCrew(s,g);a.cycle=a.flights+1}
+  if(f.phase==='DEPARTED'){delete a.screening;if(a.model!=='titan')dispatchEvent(s,a);a.demandPct=demandPercent(s.reputation.score);a.processingTicks=0;a.holdTicks=a.arrivalHold??0;delete a.arrivalHold;a.crew=dispatchCrew(s,g);if(a.model==='titan')a.crew.checkin=a.crew.baggage=0;a.cycle=a.flights+1}
   f.phase=phases[(phases.indexOf(f.phase)+1)%phases.length];f.ticks=0
 }
 export function boostGate(s:Airport,g:Gate){return boostTurnaround(s,g,duration)}
@@ -150,7 +154,7 @@ function validBase(s:Airport){
 export function valid(value:unknown):value is Airport {
   if(!value||typeof value!=='object')return false
   const s=value as Airport
-  if(s.tier!==undefined&&![1,2,3,4].includes(s.tier))return false
+  if(s.tier!==undefined&&![1,2,3,4,5].includes(s.tier))return false
   if(!validReputation(s.reputation,s.flights))return false
   if(s.offer!==undefined&&(!s.offer||!Object.hasOwn(opportunities,s.offer.kind)||!Number.isSafeInteger(s.offer.window)||s.offer.window<0||s.offer.window>eventWindow(s)))return false
   const infra=s.infrastructure
@@ -166,9 +170,10 @@ export function valid(value:unknown):value is Airport {
   if(b!==undefined&&(!infra.harbor||!validHall(b,validRoom)))return false
   if(!Object.keys(infra.stands).every(k=>k!=='A1'&&k!=='B2'&&Object.hasOwn(stands,k)&&infra.east&&(stands[k as Gate].terminal!=='B'||b)&&!plotRequirement(s,k as Gate)))return false
   if((s.tier??1)>=4&&(!infra.terminalC||!infra.sound||infra.runway!==3||!heavyCrown(s)||gateIds.filter(g=>built(s,g)).length<8))return false
+  if(s.tier===5&&(!s.cargo?.deliveries||!s.cargo.hangar||!s.internationalFlights||infra.sound!==3||!gateIds.every(g=>built(s,g))))return false
   if(infra.east&&(!s.secondGate||s.level!==2))return false
   if([s,infra.terminalB].some(h=>h?.rooms&&Array.isArray(h.rooms)&&h.rooms.some(r=>r?.kind==='immigration'||r?.kind==='duty')))return false
-  return validBase(s)&&validAirline(s)&&validFlight(s,aircraftFor(s,s))&&validFlight(s.secondary,aircraftFor(s,s.secondary))&&typeof s.secondGate==='boolean'&&
+  return validBase(s)&&validAirline(s)&&validLogistics(s)&&validFlight(s,aircraftFor(s,s))&&validFlight(s.secondary,aircraftFor(s,s.secondary))&&typeof s.secondGate==='boolean'&&
     typeof s.pier==='boolean'&&Number.isInteger(s.grants)&&s.grants>=0&&s.grants<=goals.length&&
     Array.isArray(s.rooms)&&s.rooms.length===8&&s.rooms.every((r,i)=>r===null||((s.pier||i<4)&&validRoom(r)))&&
     gateIds.every(g=>!built(s,g)||validFlight(clock(s,g),atGate(s,g)))&&

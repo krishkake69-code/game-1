@@ -37,6 +37,26 @@ export class Kit {
 }
 export const navy='#164951', glass='#4f959f', cream='#fff4dc', orange='#fa7543'
 export function aircraft(livery=orange,model:Model='sparrow') {
+  if(model==='titan'){
+    const k=new Kit()
+    k.oval(cream,0,1.28,0,9.25,1.73,1.82)
+    k.box(navy,-.1,1.17,0,6.1,1.19,1.63)
+    k.oval(navy,3.28,1.65,0,1.6,.67,1.32)
+    k.box(orange,-3.25,2,0,1.55,2.5,.22,0,.4)
+    k.box(navy,-3.61,2.91,0,.91,.15,3.12)
+    for(const sign of [-1,1]){
+      k.box(cream,-.48,1.97,sign*2,1.85,.21,3.9,-sign*.22)
+      k.box(orange,-.85,2.12,sign*3.79,1.21,.35,.19)
+      k.box('#d3aa63',1.18,1.2,sign*.86,1.78,1,.12)
+      for(let n=0;n<4;n++)k.box(navy,1.18,.84+n*.22,sign*.93,1.61,.053,.06)
+      for(const d of [1.6,2.91]){
+        k.oval(orange,.23,1.45,sign*d,1.61,.75,.75)
+        k.oval(navy,.91,1.45,sign*d,.43,.56,.56)
+      }
+      for(const x of [-1.4,-.77,2.65])k.oval(navy,x,.32,sign*.58,.6,.6,.23)
+    }
+    return k.finish()
+  }
   if(model!=='sparrow')return airliner(model,livery)
   const k=new Kit()
   k.oval(cream,0,1,0,7.1,1.04,1.05)

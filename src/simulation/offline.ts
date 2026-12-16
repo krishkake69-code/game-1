@@ -15,7 +15,7 @@ export function overnightRate(s:Airport){
   if(!s.elapsed||!s.flights)return 0
   let potential=0,eligible=0
   for(const a of s.fleet){
-    if(!a.gate||a.grounded||a.shop||!a.flights||s.suspended.includes(a.route))continue
+    if(a.model==='titan'||!a.gate||a.grounded||a.shop||!a.flights||s.suspended.includes(a.route))continue
     eligible++
     const net=quote(s,{...a,event:undefined,condition:0,crew:terminalCrew(s,stands[a.gate].terminal)}).net
     potential+=Math.max(0,net)/(60*a.interval)

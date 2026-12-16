@@ -19,3 +19,4 @@ P2C–H checkpoint, restroom, restaurant and premium lounge fixtures, upgrade ma
 Sound Bank terrain, thresholds, edge lights and signs use original procedural geometry and Canvas lettering.
 Crown Terminal C, reclaimed aprons, stand extensions and lighting use original procedural models.
 Immigration kiosks and shop shelving are original instanced geometry with local Canvas symbols.
+Titan Freighter, loading pallets, warehouse and maintenance hangar are original procedural geometry and lettering.

@@ -83,3 +83,4 @@ P2H integration: existing save migration, new facilities/staff/routes persist, a
 P3A adds optional v6 bank, sound and traffic state. Next P3B extend the apron east of the x=98 intersection. Preserve old flight clocks.
 P3B uses hall/terminalId with legacy Boolean A/B selectors. Next add immigration and duty-free to Crown, then gate international dispatch and Tier 4.
 P3C · Use Crown bays for immigration and duty-free. Next integrate Titan with the existing reservations and journal, keeping freight out of passenger demand.
+P3D · C4/C5 can accept a Titan after heavy fit-out. The assigned route identifies its recurring job. Reserved inventory is derived from assignments and staged stock from phase ticks. Next P3E exercise natural progression, mixed stress, HUD and acceptance.

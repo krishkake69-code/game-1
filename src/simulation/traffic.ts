@@ -1,3 +1,4 @@
+import {advanceTier} from './tiers'
 import {atGate,logCash,models,routes,type Tail} from './fleet'
 import {built,clock,gateIds,runwayLevel,stands,type Gate} from './infrastructure'
 import type {Airport,Flight} from './airport'
@@ -81,7 +82,7 @@ export function track(s:Airport){
   if(main)t.main++
   if(sound)t.sound++
   if(main&&sound)t.parallel++
-  if(i.soundOrder&&!sound){i.sound=3;delete i.soundOrder}
+  if(i.soundOrder&&!sound){i.sound=3;delete i.soundOrder;advanceTier(s)}
 }
 export function validTraffic(s:Airport){
   const i=s.infrastructure,t=i.traffic
