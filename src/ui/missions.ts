@@ -1,7 +1,7 @@
 import {tiers,tierRequirements} from '../simulation/tiers'
 import {opportunities,acceptEvent,matchesEvent,eventWindow,type EventKind} from '../simulation/events'
 import {achievementIds,achievements} from '../simulation/achievements'
-import {acceptContract,claimMission,CONTRACTS,MISSIONS,nextMission,type MissionAction} from '../simulation/missions'
+import {missionValue,acceptContract,claimMission,CONTRACTS,MISSIONS,nextMission,type MissionAction} from '../simulation/missions'
 import type {Airport} from '../simulation/airport'
 
 const money=(n:number)=>'$'+n.toLocaleString('en-US')
@@ -20,13 +20,13 @@ export function setupMissions(
     const rec=nextMission(s)
     const hud=$('missionHud')
     if(rec){
-      const val=Math.min(rec.target,rec.value(s)),ready=val>=rec.target
+      const val=Math.min(rec.target,missionValue(s,rec)),ready=val>=rec.target
       hud.textContent=`${rec.title} · ${val.toLocaleString('en-US')}/${rec.target.toLocaleString('en-US')}`
       const claimBtn=$('missionClaim') as HTMLButtonElement
       claimBtn.hidden=!ready
       if(ready){claimBtn.textContent=`Claim +${money(rec.reward)}`;claimBtn.dataset.id=rec.id}
     }else{
-      hud.textContent='All 15 missions complete'
+      hud.textContent='All '+MISSIONS.length+' missions complete'
       ;($('missionClaim') as HTMLButtonElement).hidden=true
     }
 
@@ -55,7 +55,7 @@ export function setupMissions(
 
     const missionHtml=`<h3>Missions (${s.missions.claimed.length}/${MISSIONS.length})</h3><div class="missionList">`+MISSIONS.map(m=>{
       const claimed=s.missions.claimed.includes(m.id)
-      const val=Math.min(m.target,m.value(s)),ready=!claimed&&val>=m.target
+      const val=Math.min(m.target,missionValue(s,m)),ready=!claimed&&val>=m.target
       const btn=claimed?'<button disabled>Claimed</button>'
         :ready?`<button data-claim="${m.id}">Claim +${money(m.reward)}</button>`
         :`<button data-go="${m.action}">Go →</button>`

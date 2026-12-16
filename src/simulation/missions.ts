@@ -1,6 +1,6 @@
 import {built} from './infrastructure'
 import {logCash,manifest,type Tail} from './fleet'
-import {roomCount} from './concourse'
+import {roomCount,type Facility} from './concourse'
 import type {Airport} from './airport'
 
 export type MissionTier = 'Beginner' | 'Intermediate' | 'Advanced'
@@ -17,6 +17,26 @@ export interface MissionDef {
   value: (s: Airport) => number
 }
 
+const hasRoom=(s:Airport,kind:Facility)=>Number(roomCount(s,kind)+(s.infrastructure.terminalB?roomCount(s.infrastructure.terminalB,kind):0)>0)
+function project(id:string,title:string,description:string,action:MissionAction,reward:number,value:(s:Airport)=>number):MissionDef{
+  return {id:'p2_'+id,title,description,action,reward,value,tier:'Intermediate',target:1}
+}
+const projects=[
+  project('screen','Express departures','Install a security checkpoint','concourse',650,s=>hasRoom(s,'security')),
+  project('quality','Full service','Complete a flight with five distinct local facility types','operations',1000,s=>Number(s.reputation.history.some(h=>h.serviceTypes>=5))),
+  project('dining','Dinner service','Open an apron restaurant','concourse',800,s=>hasRoom(s,'restaurant')),
+  project('premium','Premium hospitality','Open a premium lounge','concourse',1200,s=>hasRoom(s,'premium')),
+  project('roster','Harbor shift','Assign a paid specialist to Terminal B','staff',750,s=>Number(Object.values(s.harborStaff??{}).some(n=>n>0))),
+  project('service','Beyond Seabrook','Complete a flight on one of the six new routes','routes',950,s=>Number(['pine','harbor','meadow','ironwood','emerald','northern'].some(r=>Object.hasOwn(s.book.byRoute,r)))),
+  project('repair','Back in service','Improve airport reputation on a flight by a repaired aircraft','fleet',900,s=>Number(s.missions.recovered===true)),
+  project('domestic','Domestic certificate','Earn Domestic Airport certification','expansion',1000,s=>Number((s.tier??1)>=2)),
+  project('national','National certificate','Earn National Aviation Hub certification','expansion',2000,s=>Number((s.tier??1)>=3)),
+  project('district','Two concourses','Fit out four bays in each terminal','expansion',1500,s=>Number(roomCount(s)>=4&&!!s.infrastructure.terminalB&&roomCount(s.infrastructure.terminalB)>=4))
+]
+export function recordProjects(s:Airport){
+  for(const p of projects)if(!s.missions.ready?.includes(p.id)&&p.value(s)>=p.target)(s.missions.ready??=[]).push(p.id)
+}
+export function missionValue(s:Airport,m:MissionDef){return s.missions.ready?.includes(m.id)?m.target:m.value(s)}
 export const MISSIONS: readonly MissionDef[] = [
   {id:'b_departures',tier:'Beginner',title:'Regional cadence',description:'Complete 3 departures',target:3,reward:400,action:'operations',value:s=>s.flights},
   {id:'b_passengers',tier:'Beginner',title:'Century travelers',description:'Serve 100 passengers',target:100,reward:500,action:'concourse',value:s=>s.delivered},
@@ -32,7 +52,8 @@ export const MISSIONS: readonly MissionDef[] = [
   {id:'a_stand',tier:'Advanced',title:'East apron stand',description:'Build Stand A2 or A3',target:1,reward:2800,action:'expansion',value:s=>built(s,'A2')||built(s,'A3')?1:0},
   {id:'a_four_active',tier:'Advanced',title:'Four-gate hub',description:'Assign 4 aircraft to gates',target:4,reward:4000,action:'fleet',value:s=>s.fleet.filter(a=>a.gate!==null).length},
   {id:'a_pax',tier:'Advanced',title:'Thousand flyers',description:'Serve 1,000 passengers',target:1000,reward:3500,action:'routes',value:s=>s.delivered},
-  {id:'a_profit',tier:'Advanced',title:'Aviation magnate',description:'Reach $100,000 operating profit',target:100000,reward:6000,action:'dealership',value:s=>Math.max(0,s.book.revenue-s.book.expenses)}
+  {id:'a_profit',tier:'Advanced',title:'Aviation magnate',description:'Reach $100,000 operating profit',target:100000,reward:6000,action:'dealership',value:s=>Math.max(0,s.book.revenue-s.book.expenses)},
+  ...projects
 ]
 
 export interface ContractDef {
@@ -52,6 +73,7 @@ export const CONTRACTS: readonly ContractDef[] = [
 ]
 
 export interface MissionState {
+  ready?:string[];recovered?:boolean
   claimed: string[]
   activeContract: {id: string; progress: number} | null
   completedContracts: string[]
@@ -63,7 +85,7 @@ export function freshMissions(): MissionState {
 
 export function claimMission(s:Airport,id:string): boolean {
   const def=MISSIONS.find(m=>m.id===id)
-  if(!def||s.missions.claimed.includes(id)||def.value(s)<def.target)return false
+  if(!def||s.missions.claimed.includes(id)||missionValue(s,def)<def.target)return false
   s.missions.claimed.push(id)
   logCash(s,`Mission · ${def.title}`,def.reward)
   return true
@@ -100,6 +122,8 @@ export function nextMission(s:Airport): MissionDef | undefined {
 export function validMissions(value:unknown): value is MissionState {
   if(!value||typeof value!=='object')return false
   const m=value as MissionState
+  if(m.recovered!==undefined&&typeof m.recovered!=='boolean')return false
+  if(m.ready!==undefined&&(!Array.isArray(m.ready)||m.ready.length!==new Set(m.ready).size||!m.ready.every(id=>projects.some(p=>p.id===id))))return false
   if(!Array.isArray(m.claimed)||!m.claimed.every(id=>MISSIONS.some(d=>d.id===id)))return false
   if(new Set(m.claimed).size!==m.claimed.length)return false
   if(!Array.isArray(m.completedContracts)||!m.completedContracts.every(id=>CONTRACTS.some(c=>c.id===id)))return false

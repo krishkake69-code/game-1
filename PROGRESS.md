@@ -75,3 +75,5 @@ P2C implemented: four terminal-local services, express screening, operating cost
 P2D implemented: terminal rosters for baggage, check-in and ground; shared engineers. Transfers honor active dispatch crew. Targeted tests passed. Next: routes.
 
 P2E implemented: six destinations, certification/reputation requirements, aircraft fit, cost and rotation forecasts. Route tests passed. Next: objectives.
+
+P2F implemented: ten additional missions with retained eligibility and single-claim rewards. Targeted progression tests passed. Next: economy simulations.

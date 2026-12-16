@@ -4,7 +4,7 @@ import type {EventKind} from './events'
 import {built,clock,runwayLevel,gateIds,stands,type Gate} from './infrastructure'
 import type {Airport} from './airport'
 import {capacity,overhead,roomCount} from './concourse'
-import {recordContractFlight} from './missions'
+import {recordContractFlight,recordProjects} from './missions'
 
 export const models={
   sparrow:{name:'Regional Sparrow',price:8000,seats:24,range:800,burn:8,upkeep:80,grade:1,shape:'Commuter twin'},
@@ -37,7 +37,7 @@ export type Staff=Record<Role,number>
 export const baseStaff=():Staff=>({checkin:0,baggage:0,engineer:0,ground:0})
 export interface Tail{
   id:number;model:Model;gate:Gate|null;route:Route;grounded:boolean;condition:number;shop:number
-  screening?:number;demandPct?:number;holdTicks?:number;arrivalHold?:number;processingTicks?:number
+  repairedAt?:number;screening?:number;demandPct?:number;holdTicks?:number;arrivalHold?:number;processingTicks?:number
   event?:EventKind
   cycle:number;flights:number;profit:number;crew:Staff;interval:1|2
 }
@@ -112,6 +112,8 @@ export function settle(s:Airport,a:Tail){
   s.book.trend.push({route:a.route,net:r.net});if(s.book.trend.length>12)s.book.trend.shift()
   a.profit+=r.net;a.flights++;s.flights++;s.delivered+=r.pax
   observeDeparture(s,a,r.pax);advanceTier(s)
+  if(a.repairedAt!==undefined&&s.reputation.delta>0&&s.reputation.score>a.repairedAt){s.missions.recovered=true;delete a.repairedAt}
+  recordProjects(s)
   a.condition=Math.max(0,a.condition-Math.max(1,3-a.crew.engineer))
   logCash(s,routes[a.route].name+' · SB '+a.id,r.net,r)
   recordContractFlight(s,a)
@@ -186,7 +188,7 @@ export function serviceHangar(s:Airport){
     if(a.shop===0||active(s,a))continue
     a.shop--
     if(a.shop===0){
-      a.condition=100
+      a.repairedAt=s.reputation.score;a.condition=100
       logCash(s,'Service complete · SB '+a.id,0)
     }
   }

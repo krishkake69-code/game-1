@@ -1,3 +1,4 @@
+import {recordProjects} from './simulation/missions'
 import {terminalCrew} from './simulation/fleet'
 import {tiers,tierRequirements} from './simulation/tiers'
 import {thresholds} from './simulation/reputation'
@@ -63,7 +64,7 @@ function notify(message:string){
     if(!prefs.reducedMotion)el('missionsOpen').animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:400})
   }
   el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
-function persist(){recordAchievements(s);recordSession();markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
+function persist(){recordProjects(s);recordAchievements(s);recordSession();markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
 const awayPanel=el('awayPanel') as HTMLDialogElement
 function showAway(){
   if(!s.offline?.pending)return

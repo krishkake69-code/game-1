@@ -37,3 +37,10 @@ it('opens six profitable regional and domestic services only after their require
     expect(routes[r].km).toBeGreaterThan(0)
   }
 })
+import {recordProjects,claimMission} from '../src/simulation/missions'
+import {remove} from '../src/simulation/concourse'
+it('remembers completed projects after removing a facility and pays only once',()=>{
+  const s=initial();place(s,0,'restaurant',0);recordProjects(s);remove(s,0)
+  const resumed=decode(structuredClone(s))!
+  expect(claimMission(resumed,'p2_dining')).toBe(true);expect(claimMission(resumed,'p2_dining')).toBe(false)
+})

@@ -20,6 +20,7 @@ export function validAirline(s:Airport){
     if(a.demandPct!==undefined&&(!nat(a.demandPct)||a.demandPct<97||a.demandPct>112))return false
     if([a.holdTicks,a.processingTicks,a.arrivalHold].some(n=>n!==undefined&&!nat(n)))return false
     if(a.screening!==undefined&&(!nat(a.screening)||a.screening>3200))return false
+    if(a.repairedAt!==undefined&&(!nat(a.repairedAt)||a.repairedAt>100))return false
     ids.add(a.id)
     if(a.gate!==null){
       if(!gateIds.includes(a.gate)||gates.has(a.gate)||(s.infrastructure.runway??3)<models[a.model].grade||gateGrade(s,a.gate)<models[a.model].grade)return false
