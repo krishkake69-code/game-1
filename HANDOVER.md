@@ -43,6 +43,15 @@ Infrastructure uses the original Expansion tab's purchase confirmation and save 
 
 **Defects:** None confirmed. No P1 code changes required; all 61 existing unit tests preserved. Do not add unrelated features or start 3C P2.
 
+## 3C P2A · 0.3.0 — signed off
+Local v6 saves add reputation, settlement watermark, lifetime peak and up to 12 flight observations. Existing airports receive 20 plus twice the square root of departures (rounded down, bonus capped at 25). Legacy flights keep original demand through settlement. No offline rating updates.
+
+**Verified:** 65/65 unit tests, typecheck and production build passed. 16/16 Playwright browser tests passed against `vite preview`. Reputation starts at 20, bounded 0-100, max 2 points/flight, four weighted real-data factors, demand modifier 97-112%, no duplicate updates, legacy manifests retained, save migration, no offline penalties, recovery from poor reputation. Operations HUD reputation badge verified on phone. HUD/touch covered by passing suite and prior audits.
+
+**Balance audit @250 departures:** starter 61, neglected 61, six-gate 77, efficient 94. Starter and neglected tie at 61 — calculation weakness: reputation factors ignore aircraft condition, so condition=10 neglect is consequence-free. Recommend (no change without evidence): weight reliability by fleet condition so neglected fleets score lower and recovery needs facilities + maintenance.
+
+**Defects:** None confirmed. No P2A code changes required; all 65 unit tests preserved. Do not implement P2B or new features.
+
 ## P2A reputation
 
 Local v6 saves add reputation, settlement watermark, lifetime peak and up to 12 flight observations. Existing airports receive 20 plus twice the square root of departures (rounded down, bonus capped at 25). Legacy flights keep original demand through settlement. No offline rating updates. OpenCode next: run npm run test:browser, inspect Operations → Airport reputation, and verify desktop/phone spacing.

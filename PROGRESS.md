@@ -1,8 +1,16 @@
 # Project progress
 
-**Current priority:** P2A reputation implemented. Each settled departure contributes one observation to a 12-flight window. Dispatch snapshots demand. Operations displays the rating, factor averages and latest measured reasons. 65 unit tests, typecheck and build passed. Browser verification pending.
+**Current priority:** P2A reputation complete at 0.3.0 on `milestone-3c-infrastructure`. All checks verified; P2A signed off. No defects found; no code changes required.
 
-**Exact next task:** OpenCode to run the 16 browser cases and check the Operations HUD badge on mobile and desktop.
+**Completed:** Each settled departure contributes one observation to a 12-flight window; dispatch snapshots demand; Operations displays rating, factor averages and latest reasons. Reputation starts at 20, bounded 0-100, max 2 points/flight, four weighted real-data factors, demand modifier 97-112%, no duplicate updates, no offline penalties, save migration, recovery from poor reputation.
+
+**Verification:** 65/65 unit tests passed; typecheck passed; production build passed; 16/16 Playwright browser tests passed against `vite preview`. Reputation HUD badge verified on phone. HUD/touch covered by passing suite and prior audits.
+
+**Balance audit @250 departures:** starter 61, neglected 61, six-gate 77, efficient 94. Starter and neglected tie at 61 — a calculation weakness: reputation factors ignore aircraft condition, so condition=10 neglect is consequence-free. Recommended (no change without evidence): weight reliability by fleet condition so neglected fleets score lower and recovery needs facilities + maintenance.
+
+**Exact next task:** None for P2A. Do not implement P2B or new features.
+
+**P1 checkpoint:** 9b89fb0.
 
 **Signed-off baseline:** 3C P1 complete at 0.3.0 on `milestone-3c-infrastructure`. Browser acceptance verified; P1 signed off. No defects found; no code changes required.
 

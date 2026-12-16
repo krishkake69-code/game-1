@@ -1,4 +1,27 @@
-# 3C P1 verification · 0.3.0 · 2026-12-15 · macOS arm64 · Node 22.14.0
+# 3C P2A verification · 0.3.0 · 2026-12-16 · macOS arm64 · Node 22.14.0
+
+| Check | Result |
+|---|---|
+| `npm test` (Vitest) | 65/65 passed across 11 suites. 61 baseline preserved; four new cover reputation bounds/demand, settlement persistence/reload, legacy-departure manifest retention, and the 250-departure four-strategy balance comparison |
+| `npm run typecheck` | Passed, 0 errors |
+| `npm run build` | Passed (447 ms). App JS 123.99 kB (46.36 kB gz), CSS 24.06 kB (6.35 kB gz), HTML 7.19 kB (2.47 kB gz), Three.js vendor 504.42 kB (129.08 kB gz). Existing >500 kB advisory on the Three.js chunk only |
+| `npm run test:browser` (Playwright) | 16/16 passed against `vite preview` on `127.0.0.1:4173` (includes new phone reputation HUD breakdown case) |
+| HUD overlap / touch targets | Covered by passing browser suite and prior R0–P1 audits (0 overlaps across 9 viewports; touch targets >=44x44 px); reputation badge `Rep 20/100` verified on phone |
+| Reputation starts at 20 | `startingReputation(0)` = 20; verified on fresh airport |
+| Bounded 0-100 | `bounded()` clamps score/peak/factors; `validReputation` rejects out-of-range |
+| Max 2 points/flight | `delta = sign(diff)*min(2,ceil(|diff|/10))`; 250-departure test aborts on abrupt change |
+| Four real-data factors | satisfaction, reliability, service, efficiency weighted 40/25/20/15 from live observations |
+| Demand modifier 97-112% | `demandPercent = 100+round((bounded(score)-20)*0.15)` → 97 at score 0, 112 at score 100 |
+| Existing flights retain manifests | Legacy departures keep original demand; active manifest/ticks unchanged on reload |
+| No duplicate updates | `observeDeparture` returns when `r.last>=s.flights`; settles once per flight |
+| Save migration & persistence | Old v6 saves gain `reputation:startingReputation(flights)`; malformed reputation rejected |
+| No offline penalties | Offline claim/collection leaves reputation untouched |
+| Recovery from poor reputation | Neglected airport recovers after facility upgrades + maintenance |
+| Balance audit @250 departures | starter 61, neglected 61, six-gate 77, efficient 94 (matches report) |
+| Starter vs neglected parity | Identical 61 — **calculation weakness**, not intentional: reputation factors ignore aircraft condition, so condition=10 neglect is consequence-free. Recommend (no change yet): weight reliability by fleet condition so neglect lowers reputation and recovery needs facilities + maintenance. Separate starter (good condition, bare facilities) from neglected (poor condition, bare facilities). |
+| All R0–R3 + P1 features | Intact: operations, missions, contracts, presentation, offline, achievements, runway/gate upgrades, Harbor, Terminal B, six-gate concurrency |
+
+**Defects:** None confirmed. No P2A code changes required; all 65 unit tests preserved. P2A complete; do not implement P2B or new features.
 
 | Check | Result |
 |---|---|
