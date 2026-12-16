@@ -1,3 +1,11 @@
+# P2H integration · 0.3.0 · 2026-12-16
+
+- `npm test` passed 78/78 across 14 files. Coverage includes versions 1–6, corrupt room and roster data, refunds, shared customers, local arrival capacity and hourly reloads. TypeScript and production build passed.
+- Four two-hour strategies earned $217,195–$386,922 operating profit. See BALANCE.md for the six sampling points and offline comparison.
+- Six aircraft, two terminals, 432,000 ticks over 12 simulated hours. Departures per aircraft were 184/184/183/183/183/183. 66 repairs, no concurrent movement reservations, matching cash, receipts and passengers. Final JSON length 17,868 characters. 1,369 ms elapsed including checks and reloads, excluding rendering.
+- Vite emitted 673.14 kB total, 188.89 kB gzip (rounded sums). The 504.42 kB Three.js chunk triggers a size advisory.
+- `npm run test:browser -- --list` discovered 19 cases including mobile construction, roster transfer, route unlock, persistence and a nine-viewport HUD check. `npm run test:browser` stopped before any test with `listen EPERM: operation not permitted 127.0.0.1:4173`. Browser acceptance, visual review and rendering metrics pending. Follow HANDOVER.md on an authorized host.
+
 # 3C P2B verification · 0.3.0 · 2026-12-16 · macOS arm64 · Node 22.14.0
 
 | Check | Result |

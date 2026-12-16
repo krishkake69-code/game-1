@@ -2,7 +2,7 @@ import {terminalCrew} from '../simulation/fleet'
 import {demandPercent,factorKeys} from '../simulation/reputation'
 import {built,clock,gateIds,type Gate} from '../simulation/infrastructure'
 import {atGate,models,quote,routes} from '../simulation/fleet'
-import {roomCount} from '../simulation/concourse'
+import {arrivalLanes,roomCount} from '../simulation/concourse'
 import {onMovementArea,performOp,phases,progress,type Airport,type Phase} from '../simulation/airport'
 import {eligibleOp,OP_ACTIONS} from '../simulation/operations'
 import {satisfaction} from '../simulation/satisfaction'
@@ -21,7 +21,7 @@ export function setupOperations(
   let last='',lastSettlement=-1
 
   function bottleneck(){
-    const arrivals=2*(s.level+roomCount(s,'baggage')+terminalCrew(s,false).baggage)
+    const arrivals=2*(arrivalLanes(s,terminalCrew(s,false).baggage))
     const boarding=2*(s.level+roomCount(s,'kiosk')+terminalCrew(s,false).checkin)
     const open=gateIds.filter(g=>built(s,g))
     const waitingMove=open.filter(g=>{
@@ -59,13 +59,13 @@ export function setupOperations(
     const key=open.map(g=>{
       const f=clock(s,g),a=atGate(s,g),op=eligibleOp(s,g)
       return [g,a?.id??0,a?.condition??0,f.phase,op??'-'].join(':')
-    }).join('|')+'/'+s.infrastructure.terminalB?.level+'/'+s.infrastructure.terminalB?.rooms.map(r=>r?.kind).join()+'/'+s.level+'/'+s.rooms.filter(Boolean).length+'/'+s.staff.checkin+'/'+s.staff.baggage
+    }).join('|')+'/'+s.infrastructure.terminalB?.level+'/'+s.infrastructure.terminalB?.rooms.map(r=>r?.kind).join()+'/'+s.level+'/'+s.rooms.filter(Boolean).length+'/'+s.staff.checkin+'/'+s.staff.baggage+'/'+s.harborStaff?.checkin+'/'+s.harborStaff?.baggage
 
     if(force||last!==key){
       last=key
       const sat=satisfaction(s)
       const harbor=s.infrastructure.terminalB
-      const local=harbor?'<small>Harbor B · '+2*(harbor.level+roomCount(harbor,'baggage')+terminalCrew(s,true).baggage)+' arrivals/s · '+2*(harbor.level+roomCount(harbor,'kiosk')+terminalCrew(s,true).checkin)+' boarding/s · local roster</small>':''
+      const local=harbor?'<small>Harbor B · '+2*(arrivalLanes(harbor,terminalCrew(s,true).baggage))+' arrivals/s · '+2*(harbor.level+roomCount(harbor,'kiosk')+terminalCrew(s,true).checkin)+' boarding/s · local roster</small>':''
       content.innerHTML=`<div class="opsBanner"><div>${bottleneck()}</div><small>Satisfaction ${sat.score}% · ${sat.summary}</small>${local}</div>`+open.map(g=>{
         const f=clock(s,g),a=atGate(s,g),op=eligibleOp(s,g)
         const pct=Math.round(100*(phases.indexOf(f.phase)+progress(s,0,f))/phases.length)
@@ -77,14 +77,17 @@ export function setupOperations(
           :(a?`<button disabled>${f.phase==='DEPARTED'?'Between flights':'Action used'}</button>`:'')
         return `<article class="opsRow" data-gate="${g}">
           <div class="opsHead"><b>GATE ${g}</b><span>${title}</span><strong class="opsPhase">${a?labels[f.phase]:'Idle'}</strong></div>
-          <div class="opsSub">${route}</div>
+          <div class="opsSub">${route}<span data-screen="${g}"></span></div>
           <div class="opsTrack"><i style="width:${pct}%"></i></div>
           <div class="opsBtns"><button data-focus="${g}">Focus 3D</button>${opBtn}</div>
         </article>`
       }).join('')
-    }else{
+    }
+    {
       for(const g of open){
         const f=clock(s,g),bar=content.querySelector<HTMLElement>(`.opsRow[data-gate="${g}"] .opsTrack i`)
+        const display=content.querySelector<HTMLElement>('[data-screen="'+g+'"]'),cleared=Math.floor((atGate(s,g)?.screening??0)/10)
+        if(display)display.textContent=cleared?' · '+cleared+' pre-screened':''
         if(bar)bar.style.width=Math.round(100*(phases.indexOf(f.phase)+progress(s,0,f))/phases.length)+'%'
       }
     }

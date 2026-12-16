@@ -75,7 +75,7 @@ export function concourse(){
   bridge.box(cream,-4,3.34,-16,2.05,.23,7.5);bridge.box(glass,-4,4.02,-16,1.9,1.22,7.5)
   bridge.box(navy,-4,4.7,-16,2.22,.15,7.8)
   bridge.box(cream,-4,2.27,-20.1,2.1,4,1.7);group.add(bridge.finish())
-  const rooms=new Map<Facility,T.Group>()
+  const rooms=new Map<string,T.Group>()
   const placed:(T.Group|null)[]=Array(8).fill(null), keys:string[]=Array(8).fill(''), anim:number[]=Array(8).fill(1)
   let initialized=false
   function sync(s:Pick<Airport,'rooms'|'pier'|'secondGate'>,dt=0.016,reducedMotion=false){
@@ -88,10 +88,18 @@ export function concourse(){
         keys[i]=key
         if(placed[i]){group.remove(placed[i]!);placed[i]!.traverse(obj=>{if(obj instanceof T.InstancedMesh)obj.dispose()});placed[i]=null}
         if(!room)return
-        if(!rooms.has(room.kind))rooms.set(room.kind,furniture(room.kind))
-        const item=rooms.get(room.kind)!.clone()
+        const level=room.level??1,style=room.kind+level
+        if(!rooms.has(style)){
+          const model=furniture(room.kind)
+          if(level>1){
+            const marks=new Kit()
+            for(let n=0;n<level;n++)marks.box(yellow,-1+n*.5,.42,1.9,.35,.1,.18)
+            model.add(marks.finish())
+          }
+          rooms.set(style,model)
+        }
+        const item=rooms.get(style)!.clone()
         item.position.set(-8+6*Math.floor(i/2),0,i%2?-22:-28)
-        if((room.level??1)>1){const marks=new Kit();for(let n=0;n<room.level!;n++)marks.box(yellow,-1+n*.5,.42,1.9,.35,.1,.18);item.add(marks.finish())}
         item.rotation.y=-room.turn*Math.PI/2
         anim[i]=initialized&&wasEmpty&&!reducedMotion?0:1
         item.scale.setScalar(.55+.45*anim[i])

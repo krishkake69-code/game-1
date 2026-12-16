@@ -1,7 +1,7 @@
 import {expect,it} from 'vitest'
 import {decode,initial,onMovementArea,tick,upgrade,type Airport} from '../src/simulation/airport'
 import {buildHarbor,built,clock,construct,gateIds,orderRunway} from '../src/simulation/infrastructure'
-import {place,openGate,roomCount,expand,catalog,type Facility} from '../src/simulation/concourse'
+import {place,openGate,roomCount,catalog,type Facility} from '../src/simulation/concourse'
 import {allocate,changeStaff,dispatch,purchase,quote,repair,unlock} from '../src/simulation/fleet'
 import {collectAway,markTime,returnFromBreak} from '../src/simulation/offline'
 function develop(s:Airport){
@@ -73,4 +73,43 @@ it('measures incremental commercial payback and certified airport offline credit
     }
   }
   expect(seen.size).toBe(3)
+})
+it('reconciles twelve hours of six-gate departures across reloads, rosters and repairs',()=>{
+  let s=initial();s.cash=350000;s.flights=100;s.reputation.score=s.reputation.peak=60
+  openGate(s);upgrade(s);orderRunway(s,2);while(s.infrastructure.runwayOrder)tick(s)
+  construct(s,'east');construct(s,'A2');construct(s,'A3');buildHarbor(s,'land');buildHarbor(s,'terminal')
+  construct(s,'B1');construct(s,'B3');expect(unlock(s,'ironwood')).toBe(true)
+  for(const harbor of [false,true]){
+    for(const [i,kind] of (['security','restaurant','restroom','premium'] as const).entries())expect(place(s,i,kind,0,harbor)).toBe(true)
+  }
+  for(const g of ['A2','A3','B1','B3'] as const){
+    const id=s.nextId;expect(purchase(s,'falcon',id)).toBe(true);expect(dispatch(s,id,g,'ironwood')).toBe(true)
+  }
+  changeStaff(s,'checkin',1,0);allocate(s,'checkin',1,0)
+  let gross=s.book.revenue,expenses=s.book.expenses,repairs=0,pax=s.delivered,departures=s.flights
+  const balance=s.cash,start=performance.now(),initialNet=gross-expenses
+  for(let n=1;n<=432000;n++){
+    const before=s.flights;tick(s)
+    if(gateIds.filter(g=>onMovementArea(clock(s,g))).length>1)throw Error('Conflicting runway use')
+    if(s.flights!==before){
+      const r=s.book.recent.find(e=>e.receipt)!.receipt!
+      expect(r.pax).toBeGreaterThan(0);expect(r.pax).toBeLessThanOrEqual(48)
+      gross+=r.revenue;expenses+=r.expenses;pax+=r.pax;departures++
+    }
+    if(n%10===0)for(const a of s.fleet){
+      if(a.condition<55&&!a.shop){
+        const cash=s.cash;expect(repair(s,a.id)).toBe(true);expenses+=cash-s.cash;repairs++
+      }
+      if(a.grounded&&!a.shop)a.grounded=false
+    }
+    if(n%36000===0){
+      expect(s.cash).toBe(balance+gross-expenses-initialNet)
+      s=decode(JSON.parse(JSON.stringify(s)))!;expect(s).toBeTruthy()
+      expect(s.book.recent.length).toBeLessThanOrEqual(40);expect(s.reputation.history.length).toBeLessThanOrEqual(12)
+    }
+  }
+  expect(s.book.revenue).toBe(gross);expect(s.book.expenses).toBe(expenses);expect(s.flights).toBe(departures);expect(s.delivered).toBe(pax)
+  const rotations=s.fleet.map(a=>a.flights)
+  expect(Math.min(...rotations)).toBeGreaterThan(100)
+  console.info('P2 stress',{rotations,repairs,ms:Math.round(performance.now()-start),bytes:JSON.stringify(s).length})
 })

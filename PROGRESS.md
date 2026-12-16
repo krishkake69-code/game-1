@@ -1,6 +1,14 @@
 # Project progress
 
-**Current priority:** P2B complete at v0.3.0 on `milestone-3c-infrastructure`. All checks verified; P2B signed off. No defects found; no code changes required.
+## P2H integration · 0.3.0 · browser acceptance pending
+
+P2C–G committed. P2H integrates terminal-local arrival rates, upgrade previews and refunds, screening feedback, dispatch estimates, model caching, legacy checks and six-gate stress coverage. No simulation regression observed. 78/78 unit tests, typecheck and build passed. Playwright discovered 19 tests but preview failed with `listen EPERM: operation not permitted 127.0.0.1:4173`.
+
+**Next task** — Run `npm run build` then `npm run test:browser` with permitted loopback access. Check the nine layouts and record browser performance before P2 sign-off.
+
+## Previously verified baseline
+
+P2B complete at v0.3.0 on `milestone-3c-infrastructure`. All checks verified; P2B signed off. No defects found; no code changes required.
 
 **Completed:** Aircraft condition factors into reliability; maintenance restores condition/reliability. Five airport tiers defined (Regional/Domestic/National/International/Global); tiers 1-3 attainable, tiers 4-5 future content. Certifications add $1/passenger per tier to subsequent service receipts. Tiers are permanent with no demotion; legacy v6 saves qualify at load. Roadmap links incomplete requirements to management screens.
 
@@ -8,7 +16,7 @@
 
 **Progression timings:** Fresh airport Domestic 21.315 min, National 57.308 min (matches report).
 
-**Exact next task:** None for P2B. Do not start P2C or add features.
+**P2B status** — Signed off at 6aa9647.
 
 **Previous checkpoint:** P2A reputation complete at 0.3.0 on `milestone-3c-infrastructure`. All checks verified; P2A signed off. No defects found; no code changes required.
 
@@ -78,4 +86,4 @@ P2E implemented: six destinations, certification/reputation requirements, aircra
 
 P2F implemented: ten additional missions with retained eligibility and single-claim rewards. Targeted progression tests passed. Next: economy simulations.
 
-P2G implemented: four self-funded 120-minute simulations, 24 measurement rows, ROI and offline trials recorded in BALANCE.md. Adjusted developed offline ceilings after measuring $475,262 National accrual. Next: P2H integration and stress acceptance.
+P2G implemented: four self-funded 120-minute simulations, 24 measurement rows, ROI and offline trials recorded in BALANCE.md. Adjusted developed offline ceilings after measuring $475,262 National accrual. P2H stress passed with 1,100 departures and 66 maintenance cycles.

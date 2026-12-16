@@ -14,3 +14,5 @@ Version 0.2 adds original Canvas furniture illustrations, procedural gate and co
 Version 0.3 adds four original procedural aircraft assemblies and updates the founding Sparrow. Dealership portraits render those same models locally. The finance chart is native HTML/CSS.
 
 The 3C P0 east apron outline, coastline, reclaimed turf, foundations, taxi markings, planting and gate structures are original procedural geometry. The expansion site diagram uses local HTML and CSS.
+
+P2C–H checkpoint, restroom, restaurant and premium lounge fixtures, upgrade marks and planner icons are original procedural Three.js and Canvas artwork.

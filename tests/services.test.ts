@@ -1,6 +1,6 @@
 import {expect,it} from 'vitest'
 import {decode,initial,tick} from '../src/simulation/airport'
-import {place,upgradeRoom} from '../src/simulation/concourse'
+import {arrivalLanes,place,upgradeRoom} from '../src/simulation/concourse'
 import {quote} from '../src/simulation/fleet'
 it('prices optional local services, limits upgrades and preserves express screening',()=>{
   const s=initial();s.cash=50000
@@ -43,4 +43,34 @@ it('remembers completed projects after removing a facility and pays only once',(
   const s=initial();place(s,0,'restaurant',0);recordProjects(s);remove(s,0)
   const resumed=decode(structuredClone(s))!
   expect(claimMission(resumed,'p2_dining')).toBe(true);expect(claimMission(resumed,'p2_dining')).toBe(false)
+})
+it('loads supported generations with legacy facilities and staff intact',()=>{
+  for(const version of [1,2,3,4,5,6]){
+    const s=initial();s.cash=12345;s.staff.baggage=1;s.rooms[0]={kind:'baggage',turn:2}
+    const next=decode({...s,version})!
+    expect(next.cash).toBe(12345)
+    if(version>=2)expect(next.rooms[0]).toEqual({kind:'baggage',turn:2})
+    if(version>=3)expect(terminalCrew(next,false).baggage).toBe(1)
+    expect(next.harborStaff).toBeUndefined()
+  }
+  expect(decode({...initial(),rooms:[{kind:'premium',level:4,turn:0},...Array(7).fill(null)]})).toBeNull()
+  expect(decode({...initial(),harborStaff:{checkin:1}})).toBeNull()
+})
+it('shares customers between competing venues and refunds half of invested capital once',()=>{
+  const s=initial();s.cash=50000;s.tier=2
+  place(s,0,'cafe',0);place(s,1,'lounge',0);place(s,2,'restaurant',0);place(s,3,'premium',0)
+  const q=quote(s,s.fleet[0])
+  expect([q.cafe,q.lounge,q.dining,q.premium]).toEqual([160,330,384,576])
+  upgradeRoom(s,3,1);const before=s.cash;remove(s,3);expect(s.cash-before).toBe(9000)
+  expect(remove(s,3)).toBe(false)
+})
+
+it('counts the first restroom once in both arrival forecasts and active processing',()=>{
+  const s=initial();s.phase='DISEMBARKING';s.ticks=0
+  expect(arrivalLanes(s,0)).toBe(1)
+  for(const bay of [0,1]){
+    expect(place(s,bay,'restroom',0)).toBe(true)
+    expect(arrivalLanes(s,0)).toBe(2)
+    const before=s.ticks;tick(s);expect(s.ticks-before).toBe(2)
+  }
 })

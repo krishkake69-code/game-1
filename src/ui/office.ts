@@ -3,7 +3,7 @@ import {gateWorks,improveStand} from '../simulation/stands'
 import {runways,type RunwayLevel} from '../config/runway'
 import {built,construct,buildHarbor,harborProjects,orderRunway,runwayLevel,gateIds,stands,parcelCost,type ExpansionGate} from '../simulation/infrastructure'
 import {routeRequirement,allocate,terminalCrew,suspendRoute,changeStaff,repair,repairCost,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,purchase,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
-import {availableBays,GATE_COST,PIER_COST,roomCount} from '../simulation/concourse'
+import {availableBays,GATE_COST,PIER_COST,arrivalLanes,roomCount} from '../simulation/concourse'
 import {estimatedRotation,UPGRADE,type Airport} from '../simulation/airport'
 import {syncOnboarding} from '../simulation/onboarding'
 
@@ -55,7 +55,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     return ''
   }
   function dealer(){const base=models[selected().model];return '<div class="officeCards">'+(Object.keys(models) as Model[]).map(m=>{
-    const p=models[m],lock=reason(m),bestRoute=s.unlocked.filter(r=>compatible(m,r)).map(r=>quote(s,{...selected(),model:m,route:r,crew:s.staff}).net).sort((a,b)=>b-a)[0]
+    const p=models[m],lock=reason(m),bestRoute=s.unlocked.filter(r=>compatible(m,r)).map(r=>quote(s,{...selected(),model:m,route:r,crew:terminalCrew(s,!!selected().gate&&stands[selected().gate!].terminal==='B')}).net).sort((a,b)=>b-a)[0]
     return '<article><img src="'+portrait(m)+'" alt="'+p.shape+'"><section><small>'+p.shape+'</small><h3>'+p.name+'</h3>'+
       line('Seats / range',(p.seats===base.seats?String(p.seats):base.seats+' → '+p.seats)+' / '+p.range.toLocaleString()+' km')+
       line('Est. best net',bestRoute!==undefined?cash(bestRoute)+' / flight':'Unlock compatible route')+
@@ -83,10 +83,11 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
         const v=routes[r],owned=s.unlocked.includes(r),can=compatible(a.model,r),lock=routeRequirement(s,r)
         const tail={...a,event:undefined,route:r,crew:terminalCrew(s,!!a.gate&&stands[a.gate].terminal==='B'),demandPct:demandPercent(s.reputation.score)}
         const q=quote(s,tail),recent=s.book.recent.find(e=>e.receipt?.route===r)
+        const terms='tier' in v?'Tier '+v.tier+' · reputation '+v.rep+' · runway '+v.runway+' · '+v.flights+' departures':'Requires '+v.flights+' departures'
         const aircraft=(Object.keys(models) as Model[]).filter(m=>compatible(m,r)).map(m=>models[m].name).join(', ')
 
         return '<article class="routeRow"><div><h3>'+v.name+'</h3><small>'+v.km.toLocaleString()+' km · '+v.demand+' travelers · '+cash(v.fare)+' fare</small><p>'+
-          (can?q.pax+' pax · '+cash(q.revenue)+' gross − '+cash(q.expenses)+' expenses = '+cash(q.net)+' estimated net · ~'+estimatedRotation(s,tail)+'s before traffic holds':'Outside this aircraft’s range or capacity class')+'</p><small>'+aircraft+' · Latest net: '+(recent?cash(recent.amount):'No recent flight')+'</small></div><div>'+
+          (can?q.pax+' pax · '+cash(q.revenue)+' gross − '+cash(q.expenses)+' expenses = '+cash(q.net)+' estimated net · ~'+estimatedRotation(s,tail)+'s before traffic holds':'Outside this aircraft’s range or capacity class')+'</p><small>'+terms+'<br>'+aircraft+' · Latest net: '+(recent?cash(recent.amount):'No recent flight')+'</small></div><div>'+
           (owned?act('viewFleet','Manage assignment')+act('hold-'+r,s.suspended.includes(r)?'Resume route':'Suspend route'):act('route-'+r,'Unlock · '+cash(v.price),lock))+(owned?'':esc(lock))+'</div></article>'
       }).join('')
   }
@@ -105,16 +106,17 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   }
   function staffing(){
     const crew=terminalCrew(s,false),harbor=terminalCrew(s,true)
-    const boarding=s.level+roomCount(s,'kiosk')+crew.checkin,arrivals=s.level+roomCount(s,'baggage')+crew.baggage
+    const boarding=s.level+roomCount(s,'kiosk')+crew.checkin,arrivals=arrivalLanes(s,crew.baggage)
     const effects:Record<Role,string>={
       checkin:`Boarding: ${2*boarding} → ${2*(boarding+(s.staff.checkin<3?1:0))} pax/s`,
       baggage:`Arrivals: ${2*arrivals} → ${2*(arrivals+(s.staff.baggage<3?1:0))} pax/s`,
       engineer:`Wear: ${Math.max(1,3-s.staff.engineer)} → ${Math.max(1,2-s.staff.engineer)} pts/flight · Shop ×${1+s.staff.engineer}`,
-      ground:`Service: ${(3.5/(1+s.staff.ground)).toFixed(1)}s → ${(3.5/(1+Math.min(3,s.staff.ground+1))).toFixed(1)}s`
+      ground:`Service: ${(3.5/(1+crew.ground)).toFixed(1)}s → ${(3.5/(1+Math.min(3,crew.ground+1))).toFixed(1)}s`
     }
     return '<p>The base crew operates every service. Additional staff cost $250 to recruit and $35 each per dispatched flight. Rosters are fixed at dispatch.</p>'+
       line('Passenger bottleneck',boarding===arrivals?'Balanced lanes':boarding<arrivals?'Boarding':'Baggage claim')+
       line('Next flight payroll',cash(96+35*Object.values(crew).reduce((total,n)=>total+n,0)))+
+      (s.infrastructure.terminalB?line('Harbor payroll / dispatch',cash(96+35*Object.values(harbor).reduce((a,b)=>a+b,0))):'')+
       (Object.keys(roles) as Role[]).map(r=>'<article class="routeRow"><div><h3>'+roles[r]+' · '+s.staff[r]+'/3</h3><p>'+effects[r]+'</p></div><div>'+
         (r==='engineer'?'<small>Airport-wide engineering</small>':line('A / B / unassigned',crew[r]+' / '+harbor[r]+' / 0')+
         (s.infrastructure.terminalB?act('toB-'+r,'Move to B',crew[r]?'':'None in A')+act('toA-'+r,'Move to A',harbor[r]?'':'None in B'):''))+
@@ -170,7 +172,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       (s.infrastructure.harbor?'Connected':project('land','Reclaim harbor',s.infrastructure.east?'':'Requires east apron'))+act('inspectHarbor','Preview harbor site')
     if(category==='Terminals'){
       body+='<h3>Harbor · Terminal B</h3>'
-      if(h)body+=line('Terminal level',String(h.level))+line('Arrivals / boarding per second',2*(h.level+roomCount(h,'baggage'))+' / '+2*(h.level+roomCount(h,'kiosk')))+line('Terminal overhead','$160 per departure')+
+      if(h)body+=line('Terminal level',String(h.level))+line('Arrivals / boarding per second',2*(arrivalLanes(h,terminalCrew(s,true).baggage))+' / '+2*(h.level+roomCount(h,'kiosk')+terminalCrew(s,true).checkin))+line('Terminal overhead','$160 per departure')+
         (h.level===1?line('Extension','+2 passengers/s in each direction')+project('hall','Expand B'):'Hall expanded')+act('harborBays','Manage harbor bays')
       else body+=line('New capacity','Four bays and two independent passenger services')+project('terminal','Build Terminal B',s.infrastructure.harbor?'':'Reclaim harbor district first')+act('inspectHarbor','Preview harbor site')
     }

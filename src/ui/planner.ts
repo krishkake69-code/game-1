@@ -1,7 +1,7 @@
 import {built,clock,stands,gateIds} from '../simulation/infrastructure'
 import {manifest} from '../simulation/fleet'
 import {aircraftFor} from '../simulation/airport'
-import {overhead,capacity,upgradePrice,upgradeRoom,availableBays,catalog,claim,expand,GATE_COST,goals,moveRoom,openGate,PIER_COST,place,remove,roomCount,type Facility} from '../simulation/concourse'
+import {refund,overhead,capacity,upgradePrice,upgradeRoom,availableBays,catalog,claim,expand,GATE_COST,goals,moveRoom,openGate,PIER_COST,place,remove,roomCount,type Facility} from '../simulation/concourse'
 import {progress,settlement,type Airport} from '../simulation/airport'
 import {icon} from './icons'
 const money=(v:number)=>'$'+v.toLocaleString('en-US')
@@ -93,14 +93,15 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
       nextRooms[slot]={kind:shown,turn,level:room?Math.min(3,(room.level??1)+1):1}
       const unit=shown==='restaurant'?4:shown==='premium'?6:1
       const unitLabel=shown==='restaurant'||shown==='premium'?' dollars per passenger':shown==='security'?' screening units/tick':' comfort units'
-      get('bayEffect').textContent=catalog[shown].effect+(overhead(shown)?' · '+capacity(layout(),shown)*unit+' → '+capacity({rooms:nextRooms},shown)*unit+unitLabel+' · $'+overhead(shown)+' overhead per level/flight':'')
+      get('bayEffect').textContent=shown==='restroom'?'Restrooms · first unit adds 2 arrivals/s · $24 per flight':catalog[shown].effect+(overhead(shown)?' · '+capacity(layout(),shown)*unit+' → '+capacity({rooms:nextRooms},shown)*unit+unitLabel+' · $'+overhead(shown)+' overhead per level/flight':'')
+      if(!room&&(shown==='cafe'||shown==='lounge'))get('bayEffect').textContent+=' · ~'+(shown==='cafe'?8:7)+' full 24-seat flights to pay back on its own'
       const up=btn('roomUpgrade');up.hidden=!room||!overhead(shown)||shown==='restroom'||(room.level??1)>=3
       if(room&&!up.hidden){up.textContent='Level '+((room.level??1)+1)+' · '+money(upgradePrice(room));up.disabled=s.cash<upgradePrice(room)}
       btn('moveBay').hidden=!room
       btn('moveBay').textContent=moving?'Cancel move':'Move'
       btn('turn').disabled=moving
       const build=btn('construct');build.disabled=!room&&(s.cash<catalog[kind].cost||(kind==='premium'&&(s.tier??1)<2))
-      build.textContent=room?(demolish?'Confirm removal':'Remove · +'+money(catalog[room.kind].cost/2)):'Build · '+money(catalog[kind].cost)
+      build.textContent=room?(demolish?'Confirm removal':'Remove · +'+money(refund(room))):'Build · '+money(catalog[kind].cost)
       const gate=btn('gate');gate.disabled=s.secondGate||s.flights<1||s.cash<GATE_COST
       gate.textContent=s.secondGate?'B2 operational':s.flights<1?'After first flight':'Open B2 · '+money(GATE_COST)
       const pier=btn('pier');pier.disabled=layout().pier||roomCount(layout())<2||s.cash<PIER_COST

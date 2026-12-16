@@ -5,7 +5,7 @@ import {validOffline,type Offline} from './offline'
 import {built,clock,runwayLevel,foundation,stands,gateForClock,gateIds,type Gate,type Infrastructure} from './infrastructure'
 import {dispatchCrew,airline,atGate,commission,logCash,manifest,quote,routes,settle,serviceHangar,type Airline,type Tail} from './fleet'
 import {validAirline} from './validate'
-import {validRoom,capacity,goals,roomCount,type Layout} from './concourse'
+import {validRoom,arrivalLanes,capacity,goals,roomCount,type Layout} from './concourse'
 import {boostTurnaround,freshOnboarding,grantAchievement,syncOnboarding,validOnboarding,type Onboarding} from './onboarding'
 import {freshOperations,hasGatePrep,runOperation,validOperations,type OpKind,type OperationsState} from './operations'
 import {freshMissions,validMissions,type MissionState} from './missions'
@@ -57,7 +57,7 @@ export function estimatedRotation(s:Airport,a:Tail){
   for(const phase of phases){
     let speed=1
     if(phase==='BOARDING')speed=layout.level+roomCount(layout,'kiosk')+a.crew.checkin
-    if(phase==='DISEMBARKING')speed=layout.level+roomCount(layout,'baggage')+a.crew.baggage+Number(capacity(layout,'restroom')>0)
+    if(phase==='DISEMBARKING')speed=arrivalLanes(layout,a.crew.baggage)
     if(phase==='SERVICING')speed+=a.crew.ground
     total+=Math.ceil(duration({phase,ticks:0},a)/speed)
   }
@@ -72,7 +72,7 @@ function rate(s:Airport,f:Flight){
     const other=clock(s,g)
     if(other.phase===f.phase&&(other.ticks>f.ticks||(other.ticks===f.ticks&&gateIds.indexOf(g)<gateIds.indexOf(own))))return 0
   }
-  return layout.level+roomCount(layout,f.phase==='BOARDING'?'kiosk':'baggage')+(f.phase==='BOARDING'?crew?.checkin??0:crew?.baggage??0)+(f.phase==='DISEMBARKING'?prep:0)
+  return f.phase==='BOARDING'?layout.level+roomCount(layout,'kiosk')+(crew?.checkin??0):arrivalLanes(layout,crew?.baggage??0)+prep
 }
 export function onMovementArea(f:Flight){
   return f.phase==='APPROACH'||f.phase==='LANDING'||f.phase==='TAXI_TO_GATE'||f.phase==='PUSHBACK'||f.phase==='TAXI_TO_RUNWAY'||f.phase==='TAKEOFF'
@@ -92,7 +92,7 @@ function advance(s:Airport,g:Gate){
     const screened=Math.min(Math.floor(a.screening/10),work)
     f.ticks+=screened;a.screening-=screened*10
   }
-  f.ticks+=work+(work&&f.phase==='DISEMBARKING'&&capacity(layout,'restroom')?1:0)
+  f.ticks+=work
   if(f.ticks<limit)return
   // Hold at the stand or off-map until the entire movement area is clear.
   if(f.phase==='BOARDING'||f.phase==='DEPARTED'){

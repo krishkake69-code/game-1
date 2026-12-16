@@ -1,4 +1,10 @@
-# Handover · Retention R2 (v0.3.0)
+# Handover · P2H (v0.3.0)
+
+P2C–G are local commits 32eed16, da3f01e, 6411e5b, 3f74d6b, f2bfaa2. Optional v6 fields preserve older saves. Each terminal owns its bays and paid roster, with engineering shared. Dispatch snapshots retain crew in transit. The first restroom adds one arrival lane. Security pre-screens groups during servicing. Six new routes and ten projects use the existing office and missions. See BALANCE.md for measured returns and offline ceilings.
+
+**OpenCode QA next** — On a host permitted to bind 127.0.0.1:4173 run `npm run build` and `npm run test:browser`. Preview failed here with `listen EPERM: operation not permitted 127.0.0.1:4173` before any case ran. 78 unit tests and typecheck passed. Review Concourse Works, Flight Office, Operations, Infrastructure and Roadmap on the nine viewports in tests/game.spec.ts. Confirm HUD clearance, keyboard focus, touch targets ≥44×44 and disabled states. Record frame timing, FPS and draw calls for starter and six-gate saves. Resolve any failures before P2 sign-off.
+
+## Earlier checkpoints
 
 ## R1 baseline
 - **Branch:** `milestone-3c-infrastructure`
@@ -61,4 +67,4 @@ Tier definitions and requirement checks live in src/simulation/tiers.ts. Aircraf
 
 **Verified:** 68/68 unit tests, typecheck and production build passed. 17/17 Playwright browser tests passed against `vite preview`. Condition affects reputation; maintenance restores reliability; reputation/demand bounds hold; five tier definitions; tiers 1-3 attainable (Domestic 21.315 min, National 57.308 min fresh), tiers 4-5 future content; no circular unlocks; no tier demotion; no duplicate certification rewards; correct $1/passenger bonus; existing saves qualify; tier signage and advancement feedback verified. All R0–R3, P1 and P2A functionality intact. Zero HUD overlaps across 9 viewports; mobile touch targets >=44x44 px.
 
-**Defects:** None confirmed. No P2B code changes required; all 68 unit tests preserved. Do not start P2C or add features.
+**Defects:** None confirmed. All 68 baseline tests preserved.

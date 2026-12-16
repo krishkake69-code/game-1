@@ -213,3 +213,37 @@ test('shows certifications and navigates from the mobile roadmap to runway works
   await roadmap.locator('[data-tier-action=Runways]').click()
   await expect(page.locator('#officeContent')).toContainText('Runway 09 / 27')
 })
+
+import {buildHarbor} from '../src/simulation/infrastructure'
+test('fits and upgrades security, transfers a specialist and opens Pine Valley',async({page})=>{
+  const s=initial();s.cash=150000;s.flights=2;upgrade(s);openGate(s);construct(s,'east')
+  buildHarbor(s,'land');buildHarbor(s,'terminal');s.staff.checkin=1
+  await page.addInitScript(({k,data})=>{if(!localStorage.getItem(k))localStorage.setItem(k,data)},{k:KEY,data:JSON.stringify(s)})
+  await page.setViewportSize({width:390,height:844});await page.goto('/')
+  await page.locator('#buildMenu').click();await page.getByRole('button',{name:/Security checkpoint.*4,500/}).click()
+  await page.locator('#construct').click();await page.locator('#roomUpgrade').click()
+  await page.locator('#closePlanner').click();await page.locator('#officeOpen').click()
+  await page.locator('[data-tab=Staff]').click();await page.locator('[data-act=toB-checkin]').click()
+  await page.locator('[data-tab=Routes]').click();await page.locator('[data-act=route-pine]').click()
+  await page.getByRole('button',{name:'Confirm',exact:true}).click();await page.reload()
+  const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),KEY)
+  expect(saved.rooms[0]).toEqual({kind:'security',turn:0,level:2});expect(saved.harborStaff.checkin).toBe(1)
+  expect(saved.unlocked).toContain('pine')
+})
+test('keeps primary HUD actions clear across nine viewport sizes',async({page})=>{
+  await page.goto('/')
+  for(const [width,height] of [[1920,1080],[1440,900],[1366,768],[1280,720],[390,844],[360,800],[412,915],[844,390],[800,360]]){
+    await page.setViewportSize({width,height})
+    const issues=await page.evaluate(()=>{
+      const controls=['officeOpen','expandOpen','opsOpen','missionsOpen','buildMenu','details'].map(id=>document.getElementById(id)!)
+      const boxes=controls.map(el=>el.getBoundingClientRect()),issues:string[]=[]
+      controls.forEach((el,i)=>{
+        const r=boxes[i],hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
+        if(!el.contains(hit)||r.width<44||r.height<44)issues.push(el.id+' target')
+        for(let j=0;j<i;j++){const b=boxes[j];if(r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top)issues.push(el.id+' overlaps '+controls[j].id)}
+      })
+      return issues
+    })
+    expect(issues,width+'x'+height).toEqual([])
+  }
+})

@@ -1,5 +1,5 @@
 import {recordProjects} from './simulation/missions'
-import {terminalCrew} from './simulation/fleet'
+import {routeRequirement,terminalCrew} from './simulation/fleet'
 import {tiers,tierRequirements} from './simulation/tiers'
 import {thresholds} from './simulation/reputation'
 import {playtest} from './platform/playtest'
@@ -11,7 +11,7 @@ import {built,clock,gateIds,parcelCost,stands,type Gate} from './simulation/infr
 import {atGate,compatible,gateGrade,manifest,models,routes} from './simulation/fleet'
 import './style.css'
 import {office} from './ui/office'
-import {roomCount} from './simulation/concourse'
+import {arrivalLanes,roomCount} from './simulation/concourse'
 import {setupPlanner} from './ui/planner'
 import {createWorld} from './rendering/world'
 import {load,save} from './platform/save'
@@ -101,7 +101,7 @@ const guideCopy=[
 function officeAffordable(){
   const maxGrade=Math.max(...gateIds.map(g=>gateGrade(s,g)))
   const canPlane=(Object.keys(models) as (keyof typeof models)[]).some(m=>m!=='sparrow'&&models[m].grade<=maxGrade&&s.cash>=models[m].price&&s.unlocked.some(r=>compatible(m,r)))
-  const canRoute=(Object.keys(routes) as (keyof typeof routes)[]).some(r=>!s.unlocked.includes(r)&&s.flights>=routes[r].flights&&s.cash>=routes[r].price)
+  const canRoute=(Object.keys(routes) as (keyof typeof routes)[]).some(r=>!s.unlocked.includes(r)&&!routeRequirement(s,r))
   return canPlane||canRoute
 }
 function expandAffordable(){
@@ -141,7 +141,7 @@ function update() {
   }
   planner.refresh();refreshOffice();refreshOps();refreshMissions()
   el('offer').textContent=s.level===1?'Extend the passenger hall to add one permanent lane for arrivals and one for boarding.':'Both permanent lanes are open. Fit out concourse bays to add specialist capacity.'
-  const arrivals=2*(s.level+roomCount(s,'baggage')+terminalCrew(s,false).baggage),boarding=2*(s.level+roomCount(s,'kiosk')+terminalCrew(s,false).checkin)
+  const arrivals=2*(arrivalLanes(s,terminalCrew(s,false).baggage)),boarding=2*(s.level+roomCount(s,'kiosk')+terminalCrew(s,false).checkin)
   el('capacity').textContent=s.level===1?`${arrivals} → ${arrivals+2} arriving / ${boarding} → ${boarding+2} boarding per sec`:arrivals+' arriving / '+boarding+' boarding per sec'
   button('buy').disabled=s.level===2||s.cash<UPGRADE
   el('buy').textContent=s.level===2?'Terminal fully upgraded':'Expand terminal · '+money(UPGRADE)

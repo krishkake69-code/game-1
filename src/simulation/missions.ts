@@ -116,7 +116,7 @@ export function recordContractFlight(s:Airport,a:Tail): number {
 }
 
 export function nextMission(s:Airport): MissionDef | undefined {
-  return MISSIONS.find(m=>!s.missions.claimed.includes(m.id))
+  return projects.find(m=>s.missions.ready?.includes(m.id)&&!s.missions.claimed.includes(m.id))??MISSIONS.find(m=>!s.missions.claimed.includes(m.id))
 }
 
 export function validMissions(value:unknown): value is MissionState {

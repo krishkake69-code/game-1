@@ -24,7 +24,14 @@ export function capacity(layout:Pick<Layout,'rooms'>,kind:Facility){
   for(const r of layout.rooms)if(r?.kind===kind)units+=r.level??1
   return Math.min(8,units===0?0:units===1?4:units===2?6:units+4)
 }
+export function arrivalLanes(layout:Pick<Layout,'rooms'> & {level:number},baggage:number){
+  return layout.level+roomCount(layout,'baggage')+baggage+Number(roomCount(layout,'restroom')>0)
+}
 export function upgradePrice(room:Room){return Math.round(catalog[room.kind].cost*(room.level??1)/2)}
+export function refund(room:Room){
+  const level=room.level??1,cost=catalog[room.kind].cost
+  return Math.floor((cost+cost*level*(level-1)/4)/2)
+}
 export function upgradeRoom(s:Airport,slot:number,expected:number,harbor=false){
   const room=(harbor?s.infrastructure.terminalB:s)?.rooms[slot]
   if(!room||!overhead(room.kind)||room.kind==='restroom'||expected!==(room.level??1)||expected>=3||s.cash<upgradePrice(room))return false
@@ -52,7 +59,7 @@ export function moveRoom(s:Pick<Layout,'rooms'|'pier'>,from:number,to:number){
 export function remove(s:Airport,slot:number,terminalB=false){
   const layout=terminalB?s.infrastructure.terminalB:s;if(!layout)return false
   const room=layout.rooms[slot];if(!room)return false
-  logCash(s,'Bay refund',Math.floor(catalog[room.kind].cost/2));layout.rooms[slot]=null;return true
+  logCash(s,'Bay refund',refund(room));layout.rooms[slot]=null;return true
 }
 export function expand(s:Airport,terminalB=false){
   const layout=terminalB?s.infrastructure.terminalB:s
