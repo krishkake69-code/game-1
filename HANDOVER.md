@@ -93,3 +93,13 @@ P3E integration: all five tiers attainable, twelve facility types functional, v0
 **Verified:** 101/101 unit tests, typecheck and production build passed. 24/24 Playwright browser tests passed against `vite preview`. Zero HUD overlaps across 9 viewports; touch targets >=44x44 px. Long-run stress: 10,288 departures, 312,192 passengers, 73,034 tonnes, 636 maintenance cycles, zero conflicts/discrepancies, 47.60 s CPU. Bundle 707,371 bytes raw / 200,678 gzip (SwiftShader software rendering — no hardware GPU measurement). Economy: Domestic ≈30 min, National ≈60 min, International ≈240 min, Global ≈480 min fresh-airport certification; all six strategies profitable, no deadlocks.
 
 **Confirmed defect fixed:** `tests/game.spec.ts` expected the retired title "Master four-gate operations"; P3 renamed it "Apron Chief". Corrected the stale assertion (same Long-term roadmap check, strength preserved). No test deleted or weakened. All 101 unit tests preserved. P3 complete; do not begin another milestone.
+
+## F1 Hardware Performance & Release-Readiness Audit · 0.4.0
+- `npm run build`, `npm run typecheck`, `npm test` (101/101), `npm run test:browser` (24/24) all passed.
+- Build: 707,371 bytes raw / 200,678 gzip; Three.js vendor chunk 504.42 kB gzip (advisory).
+- **No hardware GPU available:** all rendering is SwiftShader software rendering via headless Chromium. No hardware GPU FPS, frame times, or draw calls measured or fabricated.
+- Software-rendered measurements: starter 101 draw calls / 37,404 triangles / 46 ms at mobile, 142 ms at 1080p (~7 FPS); developed 261 draw calls / 59,526 triangles / 160 ms (~6 FPS); maximum 113 draw calls / 74,464 triangles / 110 ms (~9 FPS). Memory stable 10–13 MB JS heap. Load ~530–640 ms.
+- Graphics presets (Low/Medium/High) control pixel ratio, crowd count, shadows; verified functional.
+- Zero HUD overlaps across 9 viewports; touch targets ≥44×44 px. Screenshots in /tmp/opencode.
+- Manual Chrome profiling instructions recorded in TEST_REPORT.md (DevTools Performance panel + `?profile` mode on hardware host).
+- No confirmed defects. No source code changes. No gameplay balance changes. No ads or SDK. P3 complete; release-ready pending hardware profiling on a physical device.

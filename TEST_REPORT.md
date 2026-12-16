@@ -25,6 +25,61 @@ The final 2,592,000 ticks took 47.60 s (0.0184 ms/tick including checks, hourly 
 
 **Defects:** One confirmed stale test assertion fixed (title rename). No code changes beyond the test assertion correction. All 101 unit tests preserved. P3A–E verified; P3 sign-off complete. Do not begin another milestone.
 
+# F1 Hardware Performance & Release-Readiness Audit · 0.4.0 · 2026-12-16 · macOS arm64 · Node 22.14.0
+
+## Build
+- `npm run build`: passed (476 ms). HTML 7.44 kB (2.55 kB gz), CSS 25.91 kB (6.70 kB gz), JS 169.60 kB (62.35 kB gz), Three.js vendor 504.42 kB (129.08 kB gz). Total 707,371 bytes raw / 200,678 gzip. Vite flags the >500 kB Three.js chunk (advisory only).
+
+## Regression (all preserved)
+- `npm test`: 101/101 passed across 20 suites.
+- `npm run typecheck`: passed, 0 errors.
+- `npm run test:browser`: 24/24 passed against `vite preview`.
+
+## Hardware acceleration
+- This sandbox runs headless Chromium with `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`. **All rendering is SwiftShader software rendering; no hardware GPU is available.** No hardware GPU FPS, frame times, or draw-call measurements can be fabricated or inferred. See manual profiling instructions below.
+
+## Performance measurements (SwiftShader software rendering — NOT hardware GPU)
+
+| Scenario | Preset | Resolution | Draw Calls | Triangles | Geometries | Frame ms | FPS | Load ms | Heap MB |
+|----------|--------|------------|------------|-----------|------------|----------|-----|---------|---------|
+| Starter | Low | 390×844 | 101 | 37,404 | 167 | 46.1 | 21.7 | 529 | 13 |
+| Starter | Medium | 1920×1080 | 101 | 37,404 | 167 | 142.2 | 7.0 | 533 | 11 |
+| Starter | High | 1920×1080 | 101 | 37,404 | 167 | 144.0 | 6.9 | 628 | 11 |
+| Developed | Medium | 1920×1080 | 261 | 59,526 | 264 | 159.8 | 6.3 | 592 | 13 |
+| Maximum (12 aircraft) | High | 1920×1080 | 113 | 74,464 | 115 | 109.9 | 9.1 | 618 | 10 |
+
+- All measurements via `?profile` mode: `renderer.info.render.calls/triangles`, 60-frame `requestAnimationFrame` sample, `performance.memory`.
+- Graphics presets (Low/Medium/High) control pixel ratio (1.0/1.35/1.75), max crowd (16/32/56), and shadow map on/off. Starter draw calls/triangles identical across presets because minimal geometry; frame time dominated by 1080p software fill rate.
+- Developed airport: more draw calls (261) from additional aircraft/infrastructure; more geometries (264).
+- Maximum airport: high triangle count (74,464) but fewer draw calls (113) due to instanced geometry batches.
+- Memory: stable at 10–13 MB JS heap across all scenarios; no growth concern.
+- Load time: ~530–640 ms (build assets + simulation init).
+- Simulation CPU (excludes rendering/UI): 47.60 s for 2,592,000 ticks (72 h), 0.0184 ms/tick.
+
+## Rendering bottlenecks (software rendering)
+1. **1080p software fill rate** dominates frame time (140–160 ms at desktop resolution).
+2. **Shadow maps** (2048×2048 PCFSoft) enabled on Medium/High; Low disables them.
+3. **Three.js vendor chunk** (504.42 kB gzip) is the largest asset; code-splitting is an option but not required.
+4. No hardware GPU available to measure real GPU frame times, draw calls, or memory.
+
+## Responsive QA
+- Zero HUD overlaps and zero clipped essential controls across all nine viewports (1920×1080, 1440×900, 1366×768, 1280×720, 390×844, 360×800, 412×915, 844×390, 800×360).
+- Touch targets ≥44×44 px.
+- Screenshots of starter/developed/expanded airports at desktop (1920×1080) and mobile (390×844) captured in /tmp/opencode.
+- Reduced motion and audio/graphics settings verified via prior P2–P3 browser tests.
+
+## Manual Chrome profiling instructions (when hardware GPU is available)
+1. Run `npm run build && npm run preview -- --port 4173`.
+2. Open `http://localhost:4173/?profile` in Chrome with hardware acceleration enabled (`chrome://gpu` confirms WebGL).
+3. Open DevTools → Performance panel, record 30 seconds of gameplay.
+4. Capture `canvas#world` dataset attributes (`data-draw-calls`, `data-triangles`, `data-geometries`) each frame.
+5. Test Low/Medium/High graphics presets via Manage terminal → Sound & display.
+6. Test starter, developed, and maximum saves; record FPS, frame times, GPU memory, and draw calls.
+7. Compare against software-rendered baseline above.
+
+## Defects
+- No confirmed performance defects. All 101 unit tests and 24 browser tests preserved. No source code changes. No gameplay balance changes. No advertisements or SDK integration.
+
 # P2C–P2H final verification · 0.3.0 · 2026-12-16 · macOS arm64 · Node 22.14.0
 
 ### Twelve aircraft, three terminals and two runways
