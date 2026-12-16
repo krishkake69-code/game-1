@@ -40,11 +40,16 @@ export function aircraft(livery=orange,model:Model='sparrow') {
   if(model!=='sparrow')return airliner(model,livery)
   const k=new Kit()
   k.oval(cream,0,1,0,7.1,1.04,1.05)
+  k.box(livery,-.1,1.02,0,4.8,.12,1.04)
   k.oval(navy,2.35,1.3,0,1.6,.52,.94)
+  k.oval('#fff8d0',3.45,.88,0,.22,.16,.18)
   for(const sign of [-1,1]){
     k.box(cream,-.35,.95,sign*1.9,1.48,.16,3.4,-sign*.19)
     k.box(livery,-.66,.97,sign*3.47,1.18,.18,.43,-sign*.19)
+    k.box(livery,-.82,1.14,sign*3.64,.24,.32,.14,-sign*.19)
+    k.oval(sign<0?'#e54b4b':'#49c46b',-.84,1.28,sign*3.65,.16,.14,.16)
     k.oval(navy,.28,.79,sign*1.55,1.9,.56,.56)
+    k.box(navy,.28,.79,sign*1.55,.12,.58,.58)
     k.box(livery,-2.82,1.14,sign*.75,.79,.14,1.45,-sign*.24)
     for(let i=0;i<7;i++){
       const x=-1.5+i*.47,z=.52*Math.sqrt(.9-(x/3.55)**2)
@@ -63,14 +68,19 @@ function airliner(model:Exclude<Model,'sparrow'>,paint:string){
   const length=prop?7.4:rear?8.1:jumbo?9.3:8.8, girth=prop?.97:rear?1.15:jumbo?1.62:1.38
   const wingHeight=prop?1.55:1.02,span=prop?3.2:jumbo?3.95:3.55
   k.oval(cream,0,1.18,0,length,girth,girth)
+  k.box(paint,0,1.16,0,length*.72,.12,girth*.99)
   k.oval(navy,length*.34,1.44,0,1.42,.47,girth*.79)
+  k.oval('#fff8d0',length*.47,.95,0,.24,.18,.2)
   if(jumbo)k.oval(cream,1.25,1.68,0,4.36,1.04,1.22)
   for(const sign of [-1,1]){
     const sweep=prop?.055:rear?.23:.34
     k.box(cream,-.5,wingHeight,sign*span*.52,prop?1.03:1.68,.18,span,-sign*sweep)
     k.box(paint,-.5-span*sweep*.48,wingHeight+.09,sign*span,.75,prop?.14:.46,.17)
+    if(!prop)k.box(paint,-.68-span*sweep*.48,wingHeight+.34,sign*(span+.04),.34,.44,.12,-sign*sweep)
+    k.oval(sign<0?'#e54b4b':'#49c46b',-.68-span*sweep*.48,wingHeight+.52,sign*(span+.04),.16,.14,.16)
     const engineZ=rear?.76:1.58,engineX=rear?-2.24:.45
     k.oval(paint,engineX,wingHeight-.23,sign*engineZ,prop?1.32:1.85,.6,.64)
+    if(!prop)k.oval('#263638',engineX+.72,wingHeight-.23,sign*engineZ,.46,.46,.52)
     if(prop){
       k.box(navy,1.16,1.33,sign*engineZ,.09,1.45,.13)
       k.box(navy,1.16,1.33,sign*engineZ,.09,.13,1.45)

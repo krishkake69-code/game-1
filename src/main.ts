@@ -1,12 +1,23 @@
-import {built,clock,gateIds,type Gate} from './simulation/infrastructure'
-import {atGate,models,routes,manifest} from './simulation/fleet'
+import {tiers,tierRequirements} from './simulation/tiers'
+import {thresholds} from './simulation/reputation'
+import {playtest} from './platform/playtest'
+import {collectAway,markTime,returnFromBreak} from './simulation/offline'
+import {recordAchievements} from './simulation/achievements'
+import {readPreferences,storePreferences,presets,type Quality} from './platform/preferences'
+import {soundscape} from './platform/sound'
+import {built,clock,gateIds,parcelCost,stands,type Gate} from './simulation/infrastructure'
+import {atGate,compatible,gateGrade,manifest,models,routes} from './simulation/fleet'
 import './style.css'
 import {office} from './ui/office'
 import {roomCount} from './simulation/concourse'
 import {setupPlanner} from './ui/planner'
 import {createWorld} from './rendering/world'
 import {load,save} from './platform/save'
-import {TICK,UPGRADE,phases,progress,tick,upgrade,passengers,type Phase} from './simulation/airport'
+import {boostGate,performOp,TICK,UPGRADE,phases,progress,tick,upgrade,passengers,type Phase} from './simulation/airport'
+import {claimOnboarding,ONBOARDING_REWARDS,replayOnboarding,skipOnboarding,syncOnboarding} from './simulation/onboarding'
+import {eligibleOp,OP_ACTIONS} from './simulation/operations'
+import {setupOperations} from './ui/operations'
+import {setupMissions} from './ui/missions'
 import {icon} from './ui/icons'
 
 const el=(id:string)=>document.getElementById(id)!
@@ -15,15 +26,90 @@ const money=(n:number)=>'$'+n.toLocaleString('en-US')
 const labels:Record<Phase,string>={APPROACH:'Final approach',LANDING:'Landing roll',TAXI_TO_GATE:'Taxiing to gate',PARKED:'At gate',DISEMBARKING:'Arrivals processing',SERVICING:'Ground service',BOARDING:'Boarding',PUSHBACK:'Pushback',TAXI_TO_RUNWAY:'Taxiing to runway',TAKEOFF:'Taking off',DEPARTED:'Flight complete'}
 for(const node of document.querySelectorAll<HTMLElement>('[data-icon]'))node.innerHTML=icon(node.dataset.icon!)
 const s=load(),panel=el('panel') as HTMLDialogElement
+const prefs=readPreferences(matchMedia('(prefers-reduced-motion: reduce)').matches)
+const audio=soundscape(prefs)
+const input=(id:string)=>el(id) as HTMLInputElement
+const quality=el('quality') as HTMLSelectElement
+quality.value=prefs.quality
+input('volume').value=String(prefs.volume);input('audioEnabled').checked=!prefs.muted
+input('reduceMotion').checked=prefs.reducedMotion;input('dayCycle').checked=prefs.dayCycle
+document.documentElement.classList.toggle('reducedMotion',prefs.reducedMotion)
+el('preferences').addEventListener('input',()=>{
+  prefs.quality=quality.value as Quality;prefs.volume=input('volume').valueAsNumber;prefs.muted=!input('audioEnabled').checked
+  prefs.reducedMotion=input('reduceMotion').checked;prefs.dayCycle=input('dayCycle').checked
+  document.documentElement.classList.toggle('reducedMotion',prefs.reducedMotion)
+  audio.unlock();audio.mix();storePreferences(prefs)
+})
+document.addEventListener('pointerdown',audio.unlock);document.addEventListener('keydown',audio.unlock)
+const recordSession=playtest(s)
+let lastTransaction=s.book.recent[0]
+function transactionSound(){
+  const entry=s.book.recent[0]
+  if(entry&&entry!==lastTransaction){
+    lastTransaction=entry
+    if(entry.amount!==0)audio.cue(entry.amount>0?'reward':'build')
+  }
+}
 let noticeTimer=0
-function notify(message:string){el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
-function persist(){if(!save(s))notify('Storage unavailable. Progress is held in this tab.')}
-let focusConcourse=()=>{}
-const planner=setupPlanner(s,message=>{persist();update();notify(message)},()=>focusConcourse())
-let refreshOffice=()=>{}
+let celebratedTier=s.tier??1
+function notify(message:string){
+  const level=s.tier??1
+  if(level>celebratedTier){
+    celebratedTier=level
+    const goal=tierRequirements(s,level).find(r=>r.value<r.target)
+    message='Achievement · '+tiers[level-1].name+'! '+(tiers[level].future?'National certification complete.':goal?'Next: '+goal.label+' '+goal.value+'/'+goal.target+'.':'')
+    audio.cue('reward')
+    if(!prefs.reducedMotion)el('missionsOpen').animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:400})
+  }
+  el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
+function persist(){recordAchievements(s);recordSession();markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
+const awayPanel=el('awayPanel') as HTMLDialogElement
+function showAway(){
+  if(!s.offline?.pending)return
+  const {seconds,pending}=s.offline
+  const length=(n:number)=>Math.floor(n/3600)+'h '+Math.floor(n%3600/60)+'m'
+  el('awaySummary').textContent=length(s.offline.away??seconds)+' away · '+length(seconds)+' credited · Up to 50% of sustainable profit, limited by operating fleet · '+money(pending)
+  if(!awayPanel.open)awayPanel.showModal()
+}
+function resumeAirport(){
+  returnFromBreak(s,Date.now());persist();button('awayOpen').hidden=!s.offline?.pending
+  if(s.offline?.pending)showAway()
+}
+button('awayOpen').onclick=showAway
+button('awayClaim').onclick=()=>{
+  const previous={...s.offline!},cash=s.cash,recent=s.book.recent.slice()
+  const amount=collectAway(s)
+  if(!amount)return
+  if(!save(s)){s.cash=cash;s.offline=previous;s.book.recent=recent;el('awaySummary').textContent='Could not save collection. Reload before retrying.';return}
+  transactionSound();awayPanel.close();button('awayOpen').hidden=true;update();notify('Offline earnings collected · '+money(amount))
+}
+let focusConcourse: (harbor:boolean)=>void=()=>{}
+const planner=setupPlanner(s,message=>{persist();update();notify(message)},harbor=>focusConcourse(harbor))
+let refreshOffice=()=>{},refreshOps=()=>{},refreshMissions=()=>{}
 let selectedGate:Gate='A1',displayedLeg=''
 button('switchFlight').onclick=()=>{const open=gateIds.filter(g=>built(s,g));selectedGate=open[(open.indexOf(selectedGate)+1)%open.length];update()}
+const guideCopy=[
+  'Watch SB 001 arrive at Gate A1. Tap 2× or wait for it to park.',
+  'SB 001 is at Gate A1. Tap Boost service or open Manage terminal.',
+  'Clear for takeoff! Collect your first flight earnings on departure.',
+  'Open Build concourse and fit out any bay to boost your airport.',
+  'Open Manage terminal and expand to Level 2 to double capacity.',
+  'Open Gate B2 in Build concourse or explore Flight office.'
+]
+function officeAffordable(){
+  const maxGrade=Math.max(...gateIds.map(g=>gateGrade(s,g)))
+  const canPlane=(Object.keys(models) as (keyof typeof models)[]).some(m=>m!=='sparrow'&&models[m].grade<=maxGrade&&s.cash>=models[m].price&&s.unlocked.some(r=>compatible(m,r)))
+  const canRoute=(Object.keys(routes) as (keyof typeof routes)[]).some(r=>!s.unlocked.includes(r)&&s.flights>=routes[r].flights&&s.cash>=routes[r].price)
+  return canPlane||canRoute
+}
+function expandAffordable(){
+  if(!s.infrastructure.east)return s.level===2&&s.secondGate&&s.cash>=parcelCost
+  return (['A2','A3'] as const).some(g=>!built(s,g)&&s.cash>=stands[g].cost)
+}
 function update() {
+  const tier=s.tier??1
+  el('tierHud').textContent='T'+tier;el('airportClass').textContent=tiers[tier-1].name
+
   el('cash').textContent=money(s.cash);el('flights').textContent=String(s.flights);el('passengers').textContent=String(passengers(s))
   el('level').textContent='LV. '+s.level
   const current=clock(s,selectedGate)
@@ -36,26 +122,53 @@ function update() {
     document.querySelector('.route')!.innerHTML=(outbound?'Seabrook':destination)+' <i>'+icon('plane')+'</i> '+(outbound?destination:'Seabrook')
     document.querySelector('.code')!.textContent=tail?'SB '+String(tail.id).padStart(3,'0'):'—';displayedLeg=leg
   }
+  const op=eligibleOp(s,selectedGate)
+  button('boost').hidden=!op
+  if(op){button('boost').textContent=OP_ACTIONS[op].label;button('boost').title=OP_ACTIONS[op].benefit}
   button('switchFlight').disabled=!s.secondGate;button('switchFlight').textContent=('GATE '+selectedGate)+(s.secondGate?' ⇄':'')
-  planner.refresh();refreshOffice()
+  el('officeOpen').dataset.badge=String(officeAffordable())
+  el('expandOpen').dataset.badge=String(expandAffordable())
+  const ob=s.onboarding,pendingTotal=ob.pending.reduce((sum,step)=>sum+(ONBOARDING_REWARDS[step]?.amount??0),0)
+  el('guide').hidden=ob.done&&!pendingTotal
+  if(!el('guide').hidden){
+    el('guideStep').textContent=ob.done?'ONBOARDING COMPLETE':'GUIDE '+(ob.step+1)+'/6'
+    el('guideText').textContent=ob.done?'Claim your remaining onboarding bonus.':guideCopy[ob.step]??''
+    button('guideSkip').hidden=ob.done
+    button('guideClaim').hidden=!pendingTotal
+    if(pendingTotal)button('guideClaim').textContent='Claim +'+money(pendingTotal)
+  }
+  planner.refresh();refreshOffice();refreshOps();refreshMissions()
   el('offer').textContent=s.level===1?'Extend the passenger hall to add one permanent lane for arrivals and one for boarding.':'Both permanent lanes are open. Fit out concourse bays to add specialist capacity.'
   const arrivals=2*(s.level+roomCount(s,'baggage')+s.staff.baggage),boarding=2*(s.level+roomCount(s,'kiosk')+s.staff.checkin)
-  el('capacity').textContent=arrivals+' arriving / '+boarding+' boarding per sec'
+  el('capacity').textContent=s.level===1?`${arrivals} → ${arrivals+2} arriving / ${boarding} → ${boarding+2} boarding per sec`:arrivals+' arriving / '+boarding+' boarding per sec'
   button('buy').disabled=s.level===2||s.cash<UPGRADE
   el('buy').textContent=s.level===2?'Terminal fully upgraded':'Expand terminal · '+money(UPGRADE)
 }
-function openPanel(){update();if(!panel.open)panel.showModal()}
+function openPanel(){syncOnboarding(s,'inspect');update();if(!panel.open)panel.showModal()}
 button('details').onclick=openPanel;button('close').onclick=()=>panel.close()
+button('boost').onclick=()=>{const op=eligibleOp(s,selectedGate);if(op&&performOp(s,selectedGate,op)){persist();update();notify(`${OP_ACTIONS[op].label} · ${OP_ACTIONS[op].benefit}`)}}
+button('guideSkip').onclick=()=>{skipOnboarding(s);persist();update()}
+button('guideReplay').onclick=()=>{replayOnboarding(s);persist();update();notify('Airport guide restarted')}
+button('guideClaim').onclick=()=>{const total=claimOnboarding(s);if(total){persist();update();notify('Guide reward · +'+money(total))}}
 button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notify('Passenger hall expanded · Capacity doubled')}}
 function start(){
-  const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay)
+  const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay,(category,g)=>officeCtrl.inspect(category,g))
   focusConcourse=world.focusConcourse
-  refreshOffice=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast)
+  const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true))
+  refreshOffice=officeCtrl.refresh
+  refreshOps=setupOperations(s,labels,message=>{persist();update();notify(message)},world.focusGate).refresh
+  refreshMissions=setupMissions(s,message=>{persist();update();notify(message)},action=>{
+    if(action==='Runways'||action==='Gates'||action==='Terminals')officeCtrl.inspect(action)
+    else if(action==='concourse')button('buildMenu').click()
+    else if(action==='terminal')openPanel()
+    else if(action==='operations')button('opsOpen').click()
+    else officeCtrl.open(action==='dealership'?'Dealership':action==='routes'?'Routes':action==='staff'?'Staff':action==='expansion'?'Expansion':'Fleet')
+  }).refresh
   let paused=false,speed=1,last=performance.now(),acc=0,frames=0,raf=0
   button('pause').onclick=()=>{
     paused=!paused;const btn=button('pause')
     btn.innerHTML=icon(paused?'play':'pause');btn.ariaLabel=btn.title=paused?'Resume simulation':'Pause simulation'
-    last=performance.now()
+    audio.active(!paused&&!document.hidden);last=performance.now()
   }
   button('speed').onclick=()=>{speed=speed===1?2:1;el('speed').textContent=speed+'×'}
   button('plus').onclick=()=>world.zoom(1.2);button('minus').onclick=()=>world.zoom(1/1.2)
@@ -65,25 +178,30 @@ function start(){
     if(!paused)acc+=delta*speed
     let changed=false
     while(acc>=TICK){
-      const before=s.flights,previousEntry=s.book.recent[0],previousCash=s.cash;tick(s);acc-=TICK;frames++;changed=true
+      const peak=s.reputation.peak,runwayOrder=s.infrastructure.runwayOrder,before=s.flights,hadFirst=s.onboarding.achievements.includes('first_departure'),previousEntry=s.book.recent[0],contracts=s.missions.completedContracts.length;tick(s);acc-=TICK;frames++;changed=true
       if(s.flights!==before){
-        persist();notify('Flight complete · +'+money(s.cash-previousCash))
-        const marker=document.createElement('span');marker.className='incomeMarker';marker.textContent='+'+money(s.cash-previousCash)
+        const settlement=s.book.recent.find(e=>e.receipt)?.amount??0
+        const contract=s.missions.completedContracts.length>contracts?s.book.recent.find(e=>e.label.startsWith('Contract ·')):undefined
+        const milestone=thresholds.find(n=>peak<n&&s.reputation.peak>=n)
+        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'Achievement · First Departure! ':'Flight complete · ')+'+'+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):'')+(milestone?' · Airport reputation reached '+milestone:''))
+        const marker=document.createElement('span');marker.className='incomeMarker';marker.textContent='+'+money(settlement)
         el('game').append(marker);window.setTimeout(()=>marker.remove(),1800)
       }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Service complete')){
         persist();notify(s.book.recent[0].label+' · Ready to resume')
       }
+      else if(runwayOrder&&!s.infrastructure.runwayOrder){persist();notify('Runway 09 / 27 · Level '+runwayOrder+' now operational')}
       else if(frames%50===0)persist()
     }
-    if(changed)update()
-    world.draw(s,acc/TICK);raf=requestAnimationFrame(frame)
+    if(changed){update();audio.thrust(gateIds.some(g=>built(s,g)&&['TAKEOFF','APPROACH'].includes(clock(s,g).phase)))}
+
+    world.draw(s,acc/TICK,{...presets[prefs.quality],reducedMotion:prefs.reducedMotion,dayPhase:prefs.dayCycle&&!prefs.reducedMotion?(s.elapsed%6000)/6000:0});raf=requestAnimationFrame(frame)
   }
   document.addEventListener('visibilitychange',()=>{
-    cancelAnimationFrame(raf);if(document.hidden)persist();else{last=performance.now();raf=requestAnimationFrame(frame)}
+    audio.active(!paused&&!document.hidden);cancelAnimationFrame(raf);if(document.hidden)persist();else{resumeAirport();last=performance.now();raf=requestAnimationFrame(frame)}
   })
-  window.addEventListener('pagehide',persist)
+  window.addEventListener('pagehide',()=>{if(!document.hidden)persist()})
   update();raf=requestAnimationFrame(frame)
 }
-try{start()}catch(error){
+try{start();resumeAirport()}catch(error){
   console.error(error);el('fatal').hidden=false;el('fatal').textContent='Seabrook needs WebGL 2 to render. Enable hardware acceleration and reload the game.'
 }

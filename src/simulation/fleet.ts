@@ -1,6 +1,10 @@
-import {built,clock,gateIds,stands,type Gate} from './infrastructure'
+import {advanceTier,tiers} from './tiers'
+import {observeDeparture} from './reputation'
+import type {EventKind} from './events'
+import {built,clock,runwayLevel,gateIds,stands,type Gate} from './infrastructure'
 import type {Airport} from './airport'
 import {roomCount} from './concourse'
+import {recordContractFlight} from './missions'
 
 export const models={
   sparrow:{name:'Regional Sparrow',price:8000,seats:24,range:800,burn:8,upkeep:80,grade:1,shape:'Commuter twin'},
@@ -27,6 +31,8 @@ export type Staff=Record<Role,number>
 export const baseStaff=():Staff=>({checkin:0,baggage:0,engineer:0,ground:0})
 export interface Tail{
   id:number;model:Model;gate:Gate|null;route:Route;grounded:boolean;condition:number;shop:number
+  demandPct?:number;holdTicks?:number;arrivalHold?:number;processingTicks?:number
+  event?:EventKind
   cycle:number;flights:number;profit:number;crew:Staff;interval:1|2
 }
 export interface Receipt{
@@ -42,15 +48,15 @@ export function newTail(id:number,model:Model,gate:Gate|null,route:Route):Tail{
   return {id,model,gate,route,grounded:!gate,condition:100,shop:0,cycle:id===1?1:0,flights:0,profit:0,crew:baseStaff(),interval:1}
 }
 export function airline():Airline{
-  return {fleet:[newTail(1,'sparrow','A1','greenfield')],nextId:2,unlocked:['greenfield'],suspended:[],staff:baseStaff(),elapsed:0,delivered:0,book:{revenue:0,expenses:0,trend:[],byRoute:{},recent:[]}}
+  return {fleet:[{...newTail(1,'sparrow','A1','greenfield'),demandPct:100}],nextId:2,unlocked:['greenfield'],suspended:[],staff:baseStaff(),elapsed:0,delivered:0,book:{revenue:0,expenses:0,trend:[],byRoute:{},recent:[]}}
 }
 export function atGate(s:Airport,g:Gate){for(const tail of s.fleet)if(tail.gate===g)return tail}
 export function gateGrade(s:Airport,g:Gate){
   if(!built(s,g))return 0
-  return s.level===2&&g==='B2'&&s.pier?3:s.level
+  return Math.max(s.infrastructure.grades?.[g]??0,stands[g].terminal==='B'?(s.infrastructure.terminalB?.level??1):s.level===2&&g==='B2'&&s.pier?3:s.level)
 }
 export function compatible(m:Model,r:Route){return routes[r].km<=models[m].range&&models[m].seats<=2*routes[r].demand}
-export function manifest(a:Tail){return Math.min(models[a.model].seats,routes[a.route].demand)}
+export function manifest(a:Tail){return Math.min(models[a.model].seats,Math.floor(routes[a.route].demand*(a.event==='demand'?1.25:1)*(a.demandPct??100)/100))}
 export function active(s:Airport,a:Tail){return a.gate!==null&&clock(s,a.gate).phase!=='DEPARTED'}
 export function logCash(s:Airport,label:string,amount:number,receipt?:Receipt){
   s.cash+=amount
@@ -59,11 +65,14 @@ export function logCash(s:Airport,label:string,amount:number,receipt?:Receipt){
 }
 export function quote(s:Airport,a:Tail):Receipt{
   const model=models[a.model],route=routes[a.route],pax=manifest(a)
-  const tickets=pax*route.fare,service=pax*6,commercial=pax*4
-  const cafe=Math.floor(320*pax/24)*roomCount(s,'cafe'),lounge=Math.floor(440*pax/24)*roomCount(s,'lounge')
+  const tickets=pax*(route.fare+(a.event==='charter'?12:0)),service=pax*(6+tiers[(s.tier??1)-1].serviceBonus),commercial=Math.floor(pax*4*(1+((a.demandPct??100)-100)/200))
+  const harbor=a.gate&&stands[a.gate].terminal==='B'?s.infrastructure.terminalB:undefined
+  const spending=a.event==='market'?1.25:1
+  const cafe=Math.floor(320*pax/24*spending)*roomCount(harbor??s,'cafe'),lounge=Math.floor(440*pax/24*spending)*roomCount(harbor??s,'lounge')
   const fuel=Math.ceil(route.km*model.burn/10),maintenance=model.upkeep+Math.floor((100-a.condition)*model.upkeep/100)
   const crew=a.crew,wages=96+35*(crew.checkin+crew.baggage+crew.engineer+crew.ground)
-  const operations=104+(a.gate?stands[a.gate].overhead:0)+Math.max(0,pax-24)*2,fees=route.fee
+  const airfield=24,terminalOverhead=harbor?160:80
+  const operations=airfield+terminalOverhead+(a.gate?stands[a.gate].overhead:0)+Math.max(0,pax-24)*2,fees=route.fee
   const revenue=tickets+service+commercial+cafe+lounge,expenses=fuel+maintenance+wages+operations+fees
   return {tail:a.id,route:a.route,pax,tickets,service,commercial,cafe,lounge,fuel,maintenance,wages,operations,fees,revenue,expenses,net:revenue-expenses}
 }
@@ -73,8 +82,12 @@ export function settle(s:Airport,a:Tail){
   s.book.revenue+=r.revenue;s.book.expenses+=r.expenses;s.book.byRoute[a.route]=(s.book.byRoute[a.route]??0)+r.net
   s.book.trend.push({route:a.route,net:r.net});if(s.book.trend.length>12)s.book.trend.shift()
   a.profit+=r.net;a.flights++;s.flights++;s.delivered+=r.pax
+  observeDeparture(s,a,r.pax);advanceTier(s)
   a.condition=Math.max(0,a.condition-Math.max(1,3-a.crew.engineer))
-  logCash(s,routes[a.route].name+' · SB '+a.id,r.net,r);return true
+  logCash(s,routes[a.route].name+' · SB '+a.id,r.net,r)
+  recordContractFlight(s,a)
+  delete a.event
+  return true
 }
 export function commission(s:Airport){
   if(!s.unlocked.includes('lakeside'))s.unlocked.push('lakeside')
@@ -95,7 +108,7 @@ export function dispatch(s:Airport,id:number,g:Gate|null,r:Route,interval:1|2=1)
   if(!a||a.shop||active(s,a)||!s.unlocked.includes(r)||!compatible(a.model,r)||![1,2].includes(interval))return false
   if(g!==null){
     const occupant=atGate(s,g)
-    if(!gateIds.includes(g)||gateGrade(s,g)<models[a.model].grade||(occupant&&occupant!==a))return false
+    if(!gateIds.includes(g)||runwayLevel(s)<models[a.model].grade||gateGrade(s,g)<models[a.model].grade||(occupant&&occupant!==a))return false
   }
   if(a.gate)clock(s,a.gate).ticks=0
   a.gate=g;a.route=r;a.grounded=!g;a.interval=interval

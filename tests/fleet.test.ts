@@ -1,3 +1,4 @@
+import {orderRunway,runwayLevel} from '../src/simulation/infrastructure'
 import {describe,it,expect} from 'vitest'
 import {initial,restore,tick,valid} from '../src/simulation/airport'
 import {openGate} from '../src/simulation/concourse'
@@ -32,7 +33,8 @@ describe('fleet ownership and accounting',()=>{
   })
   it('upgrades a v2 two-gate save without inventing historical profit',()=>{
     const old={version:2,level:2,cash:6170,flights:15,phase:'BOARDING',ticks:57,rooms:Array(8).fill(null),pier:true,secondGate:true,secondary:{phase:'LANDING',ticks:30},grants:2}
-    const s=restore(old);expect(s).toMatchObject({...old,version:4,delivered:360})
+    const s=restore(old);expect(s).toMatchObject({...old,version:6,delivered:360})
+    expect(s.onboarding.done).toBe(true)
     expect(s.fleet.length).toBe(2);expect(s.book.revenue).toBe(0);expect(valid(s)).toBe(true)
     for(const bad of [null,{...s,fleet:[null]},{...s,book:{}},{...s,staff:{}},{...s,unlocked:[]}])expect(restore(bad)).toEqual(initial())
   })
@@ -102,6 +104,7 @@ describe('deterministic progression playthrough',()=>{
       if(stage===ladder.length){if(s.fleet.find(a=>a.id===deploy)!.flights>=4)break;continue}
       const [m,r]=ladder[stage]
       if(!s.unlocked.includes(r)){unlock(s,r);continue}
+      if(runwayLevel(s)<models[m].grade){orderRunway(s,models[m].grade);continue}
       const plane=s.fleet.find(a=>a.model===m)
       if(!plane){purchase(s,m,s.nextId);continue}
       const old=atGate(s,'B2')

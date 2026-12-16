@@ -1,0 +1,24 @@
+import type {Airport} from './airport'
+import {built,gateIds,runwayLevel} from './infrastructure'
+export const tiers=[
+  {name:'Regional Airfield',rep:0,flights:0,gates:1,terminals:1,runway:1,serviceBonus:0,future:''},
+  {name:'Domestic Airport',rep:25,flights:30,gates:2,terminals:1,runway:2,serviceBonus:1,future:''},
+  {name:'National Aviation Hub',rep:45,flights:85,gates:4,terminals:2,runway:2,serviceBonus:2,future:''},
+  {name:'International Airport',rep:70,flights:100,gates:0,terminals:0,runway:0,serviceBonus:0,future:'International infrastructure'},
+  {name:'Global Mega Airport',rep:90,flights:250,gates:0,terminals:0,runway:0,serviceBonus:0,future:'Multiple runways and advanced infrastructure'}
+] as const
+export function tierRequirements(s:Airport,index:number){
+  const d=tiers[index]
+  return [
+    {label:'Reputation',value:s.reputation.score,target:d.rep,action:'operations'},
+    {label:'Departures',value:s.flights,target:d.flights,action:'fleet'},
+    {label:'Operational gates',value:gateIds.filter(g=>built(s,g)).length,target:d.gates,action:'Gates'},
+    {label:'Terminals',value:1+Number(!!s.infrastructure.terminalB),target:d.terminals,action:'Terminals'},
+    {label:'Runway grade',value:runwayLevel(s),target:d.runway,action:'Runways'}
+  ].filter(row=>row.target>0)
+}
+export function advanceTier(s:Airport){
+  let level=s.tier??1
+  while(level<tiers.length&&!tiers[level].future&&tierRequirements(s,level).every(r=>r.value>=r.target))level++
+  s.tier=level
+}

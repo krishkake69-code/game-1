@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {lettering} from './island'
+import {concourse} from './concourse'
 import {Kit,navy,cream,glass} from './models'
 import {stands,type ExpansionGate} from '../simulation/infrastructure'
 import type {Airport} from '../simulation/airport'
@@ -36,12 +38,48 @@ function stand(id:ExpansionGate){
 export function eastApron(){
   const group=new T.Group(),line=new T.BufferGeometry().setFromPoints(coast.map(([x,z])=>new T.Vector3(x,-1.04,z)))
   const outline=new T.LineLoop(line,new T.LineDashedMaterial({color:'#a9d7cb',dashSize:1,gapSize:.8}));outline.computeLineDistances();group.add(outline)
+  const edge=[[57,-2],[63,-4],[63,-26],[68,-38],[88,-39],[94,-35],[96,-27],[94,0],[84,3],[62,2]]
+  const plotLine=new T.BufferGeometry().setFromPoints(edge.map(([x,z])=>new T.Vector3(x,-1.01,z)))
+  const harborPlot=new T.LineLoop(plotLine,outline.material)
+  harborPlot.computeLineDistances();group.add(harborPlot);harborPlot.visible=false
+  let harbor=false,hall:ReturnType<typeof concourse>|undefined,annex:T.Group|undefined
   let owned=false
   const built=new Set<string>()
-  function sync(s:Airport){
+  function sync(s:Airport,dt=.016,reduced=false){
     if(!s.infrastructure.east)return
+    harborPlot.visible=!s.infrastructure.harbor
     if(!owned){group.add(reclaimedLand());outline.visible=false;owned=true}
-    for(const id of ['A2','A3'] as const)if(s.infrastructure.stands[id]&&!built.has(id)){group.add(stand(id));built.add(id)}
+    if(s.infrastructure.harbor&&!harbor){
+      const k=new Kit()
+      const shape=new T.Shape()
+      edge.forEach(([x,z],i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));shape.closePath()
+      const rock=new T.ExtrudeGeometry(shape,{depth:1.13,bevelEnabled:false});rock.rotateX(-Math.PI/2)
+      const shore=new T.Mesh(rock,new T.MeshStandardMaterial({color:'#b9a589'}));shore.position.y=-1.16;group.add(shore)
+      const sod=new T.ShapeGeometry(shape);sod.rotateX(-Math.PI/2)
+      const grass=new T.Mesh(sod,new T.MeshStandardMaterial({color:'#91b67f'}));grass.receiveShadow=true;group.add(grass)
+      for(const [x,z] of [[65,-13],[92,-9],[92,-22],[68,-33]]){
+        k.cyl('#8f7458',x,.55,z,.14,1.2);k.cyl('#588d72',x,1.5,z,.8,1.9,7,.15)
+      }
+      k.box('#869394',73,.09,-3.7,36,.12,4.5);k.box('#ffda81',72,.17,-3.7,34,.025,.14)
+      k.box('#657879',75,.10,-31.8,39,.1,2)
+      for(let x=58;x<94;x+=3)k.box(cream,x,.17,-31.8,1,.02,.1)
+      group.add(k.finish());harbor=true
+    }
+    const b=s.infrastructure.terminalB
+    if(b){
+      if(!hall){
+        hall=concourse();hall.group.position.x=80;group.add(hall.group)
+        const k=new Kit();k.box(cream,77,1.5,-35,22,3,4.4);k.box(glass,77,1.55,-32.74,21,2,.12)
+        k.box(navy,77,3.1,-35,22.7,.28,4.9)
+        for(let x=67;x<89;x+=2)k.box(cream,x,1.55,-32.62,.12,2.5,.16)
+        group.add(k.finish())
+        const sign=lettering('HARBOR  ·  TERMINAL B','#fff4dc',10,1.1)
+        sign.position.set(77,2,-32.49);group.add(sign)
+      }
+      hall.sync({rooms:b.rooms,pier:b.pier,secondGate:false},dt,reduced)
+      if(b.level===2&&!annex){const k=new Kit();k.box(cream,90,1.6,-35,4,3.2,4.4);k.box(glass,90,1.6,-32.74,3.7,2,.13);k.box(navy,90,3.25,-35,4.4,.25,4.9);annex=k.finish();group.add(annex)}
+    }
+    for(const id of ['A2','A3','B1','B3'] as const)if(s.infrastructure.stands[id]&&!built.has(id)){group.add(stand(id));built.add(id)}
   }
   return {group,sync}
 }

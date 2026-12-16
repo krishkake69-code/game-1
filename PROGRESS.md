@@ -1,17 +1,71 @@
 # Project progress
 
-**Current priority:** Milestone 3C P0 implemented and browser-verified on milestone-3c-infrastructure (QA bug-fix checkpoint). Package version stays at 0.3.0 until full milestone completion.
+**Current priority:** P2B complete at v0.3.0 on `milestone-3c-infrastructure`. All checks verified; P2B signed off. No defects found; no code changes required.
 
-**Baseline:** Verified clean main and GitHub main at 825924c. Five models, six routes, two gates, eight facility bays, one runway, four staff roles and schema v3 were present. All 30 prior tests passed.
+**Completed:** Aircraft condition factors into reliability; maintenance restores condition/reliability. Five airport tiers defined (Regional/Domestic/National/International/Global); tiers 1-3 attainable, tiers 4-5 future content. Certifications add $1/passenger per tier to subsequent service receipts. Tiers are permanent with no demotion; legacy v6 saves qualify at load. Roadmap links incomplete requirements to management screens.
 
-**Completed:** Buy the east apron and two individually priced stands, assign separate aircraft, inspect the new coastline and cycle through four flight cards. Weighted taxi routing, shared movement exclusion, rotating admission, dynamic aircraft views, expanded camera bounds, incremental stand expenses and v4 save validation are connected to normal gameplay. Legacy A1/B2 positions, original B2 package and backup saves are preserved.
+**Verification:** 68/68 unit tests passed; typecheck passed; production build passed; 17/17 Playwright browser tests passed against `vite preview`. Tier HUD `T1` and mobile certification/roadmap navigation verified. HUD/touch covered by passing suite and prior audits.
 
-**Decisions:** Keep one conservative reservation covering the runway and connected taxiways. Keep one terminal for P0. Preserve existing clock fields behind the stand registry so in-flight v3 saves resume without remapping. Purchased districts and aircraft models are created as needed.
+**Progression timings:** Fresh airport Domestic 21.315 min, National 57.308 min (matches report).
 
-**Verification:** 37 unit tests passed. Type checking, production build (with `three` split into a vendor chunk), and all 6 Playwright browser smoke cases passed against `vite preview`. Mobile touch targets (`>=44x44` px), landscape HUD clearance (`844x390`, `800x360`), and `office.ts` journal refresh key were verified. See TEST_REPORT.md and HANDOVER.md.
+**Exact next task:** None for P2B. Do not start P2C or add features.
 
-**Known limitations:** Hardware GPU frame rates and physical touch-device ergonomics remain unverified (browser tests ran in headless Chromium with SwiftShader). Only Terminal A, the original runway, four gates and the eight existing bays operate in this checkpoint.
+**Previous checkpoint:** P2A reputation complete at 0.3.0 on `milestone-3c-infrastructure`. All checks verified; P2A signed off. No defects found; no code changes required.
 
-**Remaining:** P1 multi-terminal processing, construction and runway extension; P2 reputation, tiers, facilities, staffing allocation and progression; P3 second runway, twelve gates and cargo.
+**Previous checkpoint:** P2A reputation complete at 0.3.0 on `milestone-3c-infrastructure`. All checks verified; P2A signed off. No defects found; no code changes required.
 
-**Exact next task:** Start 3C P1 by giving a purchasable second terminal its own processing queue and verifying that passengers at separate terminals advance independently.
+**Completed:** Each settled departure contributes one observation to a 12-flight window; dispatch snapshots demand; Operations displays rating, factor averages and latest reasons. Reputation starts at 20, bounded 0-100, max 2 points/flight, four weighted real-data factors, demand modifier 97-112%, no duplicate updates, no offline penalties, save migration, recovery from poor reputation.
+
+**Verification:** 65/65 unit tests passed; typecheck passed; production build passed; 16/16 Playwright browser tests passed against `vite preview`. Reputation HUD badge verified on phone. HUD/touch covered by passing suite and prior audits.
+
+**Balance audit @250 departures:** starter 61, neglected 61, six-gate 77, efficient 94. Starter and neglected tie at 61 — a calculation weakness: reputation factors ignore aircraft condition, so condition=10 neglect is consequence-free. Recommended (no change without evidence): weight reliability by fleet condition so neglected fleets score lower and recovery needs facilities + maintenance.
+
+**Exact next task:** None for P2A. Do not implement P2B or new features.
+
+**P1 checkpoint:** 9b89fb0.
+
+**Signed-off baseline:** 3C P1 complete at 0.3.0 on `milestone-3c-infrastructure`. Browser acceptance verified; P1 signed off. No defects found; no code changes required.
+
+**Completed:** Infrastructure inspection, three runway/stand grades, safe runway construction, Harbor reclamation, leveled Terminal B, four-to-eight local bays and six functional gates. Updated geometry, camera focus, operations panel and overnight balance.
+
+**Decisions:** Retain the exclusive movement lock. A1/B2/A2/A3 stay at Terminal A. B1/B3 use Harbor's independent lanes and base crew. Paid specialist staff stay with A. Optional v6 fields preserve existing airport, finance and retention state; existing assigned aircraft establish legacy runway clearance.
+
+**Verification:** 61/61 unit tests passed; typecheck passed; production build passed; 15/15 Playwright browser tests passed against `vite preview`. Zero HUD overlaps across 9 viewports; mobile touch targets >=44x44 px. Runway/gate upgrades, Harbor/Territory B, six-gate concurrency, offline $12,000 starter cap, accrued-reward preservation, migration, and all R0–R3 functionality verified. Before/after upgrade screenshots at desktop (1920x1080) and mobile (390x844) captured.
+
+**P1 checkpoint:** 9b89fb0.
+
+**Signed-off baseline:** R3A–C complete at 0.3.0 on `milestone-3c-infrastructure`. Browser acceptance verified; R3 signed off. No defects found; no code changes required.
+
+**Signed-off baseline:** R3A–C complete at 0.3.0 on `milestone-3c-infrastructure`. Browser acceptance verified; R3 signed off. No defects found; no code changes required.
+
+**Completed:** Twenty new title achievements join First Departure in the Missions roadmap (21 total, Short/Medium/Long). Offline collection uses 50% of sustainable operating profit, capped at eight hours, with invalid-clock and duplicate-claim guards. Optional charter, festival and commercial events affect qualifying dispatched flights. Local playtest history retains 24 sessions.
+
+**Verification:** 54/54 unit tests passed; typecheck passed; production build passed; 13/13 Playwright browser tests passed against `vite preview`. Zero HUD overlaps across 9 viewports; mobile touch targets >=44x44 px. Achievements persistence, no-duplicate rewards, offline earning/cap/claim, invalid clock handling, save migration, charter/demand events, bounded analytics, and all prior R0–R2 functionality verified. Desktop (1920x1080) and mobile (390x844) screenshots captured.
+
+**Economy audit:** Offline claims at 1/2/4/8 hours ≈ $29,600 / $59,200 / $118,400 / $236,828; an 8-hour claim is ~23× starting capital and can skip major early milestones. Rate is bounded by historical net profit/sec, halved, and 8-hour capped. Recommended (no economy change yet): pace the welcome-back lump sum or gate large milestone unlocks behind active play; revisit the 8-hour cap for new airports.
+
+**R3 checkpoint:** 8d65923.
+
+**R2 checkpoint:** Signed off at 3ca1fe3.
+
+**Previous priority:** Retention R2 presentation complete on `milestone-3c-infrastructure` at 0.3.0. Browser acceptance verified; R2 signed off. No defects found; no code changes required.
+
+**Completed:** Five detailed airframes, runway and taxiway markings, upgraded hall, channel markers, phase-driven service trucks, bay construction animation, smooth camera focus, separate flight and contract payouts in departure feedback. Sound & display under Manage terminal controls procedural audio, volume, three graphics presets, reduced motion and daylight cycle.
+
+**Decision:** Store presentation preferences separately from v6 airport progress. Effects observe simulation state and ledger entries.
+
+**Checks:** 48/48 unit tests passed; typecheck passed; production build passed; 11/11 Playwright browser tests passed. Zero HUD overlaps across 9 viewports; mobile touch targets >=44x44 px. Audio, graphics presets, reduced motion, day/night cycle, construction animations, camera transitions, settings persistence and existing save compatibility all verified. Desktop (1920x1080) and mobile (390x844) screenshots captured.
+
+**R2 checkpoint:** Signed off at 3ca1fe3.
+
+**Previous R1 checkpoint:** Retention R1 (R1A Active Operations, R1B Missions & Contracts, R1C Strategy & Balancing) implemented and verified on milestone-3c-infrastructure. Package version stays at 0.3.0.
+
+**Previous R1 checkpoint:** Retention R1 (R1A Active Operations, R1B Missions & Contracts, R1C Strategy & Balancing) implemented and verified on milestone-3c-infrastructure. Package version stays at 0.3.0.
+
+**Baseline:** Verified Retention R0 (`b934d47`) with 40 unit tests, 7 browser tests, and v5 saves.
+
+**Completed:** Phase-linked active operations (`Prepare gate`, `Expedite baggage`, `Coordinate crew`, `Prioritize boarding`) with per-cycle anti-exploit persistence; Live Operations panel (`#opsPanel`) with bottleneck banner, 3D gate camera focus, and passenger satisfaction (`satisfaction.ts`); 15-mission tiered system (Beginner/Intermediate/Advanced) + 4 optional flight contracts (`missions.ts`) with idempotent rewards; Dealership/Staff/Concourse upgrade comparisons; and v6 save schema with v1–v5 migration.
+
+**Decisions:** Keep all active operations optional so idle players still progress normally; cap active contracts at 1 simultaneous contract; keep existing Development Grants intact alongside the 15-mission catalog.
+
+**Verification:** 46 unit tests passed (`tests/operations.test.ts`, `tests/missions.test.ts` + all 40 prior tests), including a 20-minute 4-strategy economy comparison. Type checking, production build, 9/9 Playwright browser tests, and 9-viewport HUD/touch audits passed. See TEST_REPORT.md and PLAYTEST_REPORT.md.

@@ -1,3 +1,134 @@
+# 3C P2B verification · 0.3.0 · 2026-12-16 · macOS arm64 · Node 22.14.0
+
+| Check | Result |
+|---|---|
+| `npm test` (Vitest) | 68/68 passed across 12 suites. 65 baseline P2A preserved; three new cover condition/reliability, tier qualification/persistence/certification bonus, and self-funded fresh-airport tier progression |
+| `npm run typecheck` | Passed, 0 errors |
+| `npm run build` | Passed (445 ms). App JS 127.31 kB (47.52 kB gz), CSS 24.48 kB (6.45 kB gz), HTML 7.31 kB (2.51 kB gz), Three.js vendor 504.42 kB (129.08 kB gz). Existing >500 kB advisory on the Three.js chunk only |
+| `npm run test:browser` (Playwright) | 17/17 passed against `vite preview` on `127.0.0.1:4173` (includes new mobile certification/roadmap case) |
+| HUD overlap / touch targets | Covered by passing suite and prior R0–P2A audits (0 overlaps across 9 viewports; touch targets >=44x44 px); tier HUD `T1` verified on phone |
+| Aircraft condition affects reputation | Reliability includes `.35*a.condition`; worn fleet scores lower than healthy fleet |
+| Maintenance restores reliability | Repair restores condition to 100 and raises post-repair reliability above worn |
+| Reputation bounds and demand limits | Bounded 0-100; demandPercent 97-112%; max 2 points/flight |
+| Five airport tier definitions | Regional/Domestic/National/International/Global; International & Global flagged future |
+| Tiers 1-3 attainable | Domestic (rep 25, flights 30, gates 2, runway 2) and National (rep 45, flights 85, gates 4, terminals 2, runway 2) reachable |
+| Tiers 4-5 future content | `future` set; advanceTier skips future tiers |
+| No circular unlock dependencies | advanceTier monotonic, requirements reference built gates/terminals/runway only |
+| No tier demotion | tier only advances; stored highest earned; max(score=0) test keeps tier 3 |
+| No duplicate certification rewards | advanceTier advances once per qualification; benefits credited on subsequent flights only |
+| Correct $1/passenger certification bonus | `quote.service` = 8*24 at tier 3 ($1/passenger × service bonus 2) |
+| Existing saves qualify correctly | Legacy v6 (no tier) evaluated at load and earns tier 3; decode preserves tier |
+| Tier signage and advancement feedback | HUD shows `T1`; roadmap lists tier names + `· Future`; roadmap action links to Runways works |
+| All R0–R3, P1 and P2A functionality | Intact: reputation, offline, achievements, missions/contracts, presentation, operations, runway/gate upgrades, Harbor, Terminal B, six-gate concurrency |
+| Progression timings | Fresh airport Domestic 21.315 min, National 57.308 min (matches report) |
+
+**Defects:** None confirmed. No P2B code changes required; all 68 unit tests preserved. P2B complete; do not start P2C.
+
+# 3C P2A verification · 0.3.0 · 2026-12-16 · macOS arm64 · Node 22.14.0
+
+| Check | Result |
+|---|---|
+| `npm test` (Vitest) | 65/65 passed across 11 suites. 61 baseline preserved; four new cover reputation bounds/demand, settlement persistence/reload, legacy-departure manifest retention, and the 250-departure four-strategy balance comparison |
+| `npm run typecheck` | Passed, 0 errors |
+| `npm run build` | Passed (447 ms). App JS 123.99 kB (46.36 kB gz), CSS 24.06 kB (6.35 kB gz), HTML 7.19 kB (2.47 kB gz), Three.js vendor 504.42 kB (129.08 kB gz). Existing >500 kB advisory on the Three.js chunk only |
+| `npm run test:browser` (Playwright) | 16/16 passed against `vite preview` on `127.0.0.1:4173` (includes new phone reputation HUD breakdown case) |
+| HUD overlap / touch targets | Covered by passing browser suite and prior R0–P1 audits (0 overlaps across 9 viewports; touch targets >=44x44 px); reputation badge `Rep 20/100` verified on phone |
+| Reputation starts at 20 | `startingReputation(0)` = 20; verified on fresh airport |
+| Bounded 0-100 | `bounded()` clamps score/peak/factors; `validReputation` rejects out-of-range |
+| Max 2 points/flight | `delta = sign(diff)*min(2,ceil(|diff|/10))`; 250-departure test aborts on abrupt change |
+| Four real-data factors | satisfaction, reliability, service, efficiency weighted 40/25/20/15 from live observations |
+| Demand modifier 97-112% | `demandPercent = 100+round((bounded(score)-20)*0.15)` → 97 at score 0, 112 at score 100 |
+| Existing flights retain manifests | Legacy departures keep original demand; active manifest/ticks unchanged on reload |
+| No duplicate updates | `observeDeparture` returns when `r.last>=s.flights`; settles once per flight |
+| Save migration & persistence | Old v6 saves gain `reputation:startingReputation(flights)`; malformed reputation rejected |
+| No offline penalties | Offline claim/collection leaves reputation untouched |
+| Recovery from poor reputation | Neglected airport recovers after facility upgrades + maintenance |
+| Balance audit @250 departures | starter 61, neglected 61, six-gate 77, efficient 94 (matches report) |
+| Starter vs neglected parity | Identical 61 — **calculation weakness**, not intentional: reputation factors ignore aircraft condition, so condition=10 neglect is consequence-free. Recommend (no change yet): weight reliability by fleet condition so neglect lowers reputation and recovery needs facilities + maintenance. Separate starter (good condition, bare facilities) from neglected (poor condition, bare facilities). |
+| All R0–R3 + P1 features | Intact: operations, missions, contracts, presentation, offline, achievements, runway/gate upgrades, Harbor, Terminal B, six-gate concurrency |
+
+**Defects:** None confirmed. No P2A code changes required; all 65 unit tests preserved. P2A complete; do not implement P2B or new features.
+
+| Check | Result |
+|---|---|
+| `npm test` (Vitest) | 61/61 passed across 10 suites. 54 baseline R0–R3 tests preserved; seven new cover runway/stand upgrades, six-gate concurrency, offline starter cap, migration, and self-funded expansion |
+| `npm run typecheck` | Passed, 0 errors |
+| `npm run build` | Passed (445 ms). App JS 120.03 kB (44.71 kB gz), CSS 23.65 kB (6.26 kB gz), HTML 7.05 kB (2.43 kB gz), Three.js vendor 504.42 kB (129.08 kB gz). Existing >500 kB advisory on the Three.js chunk only |
+| `npm run test:browser` (Playwright) | 15/15 passed against `vite preview` on `127.0.0.1:4173` (includes two new Harbor infrastructure desktop/mobile cases) |
+| HUD overlap audit | 0 HUD overlaps across 9 viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360) |
+| Mobile touch targets | 0 buttons below 44x44 px on 390x844; construct/turn targets >=44x44 px |
+| Runway upgrade levels | 3 paid levels (orderRunway); prepaid queued orders apply at first safe tick before new traffic admitted |
+| Gate upgrade levels | 3 paid levels per stand (improveStand); grade persisted in v6 save and restored via decode |
+| Visible runway extensions | movementPaths thresholds move after clearance (LANDING path -35 → 16 at level 2) |
+| Aircraft compatibility | Heavy aircraft cannot dispatch on short runway; gate grade/model restrictions enforced; spawn/movement clearance sampled |
+| Safe construction during flights | Exclusive movement lock retained; no conflicting movement reservation across six-gate 12h soak |
+| Direct 3D infrastructure selection | world.onSite category picking (Gates/Land/Runways/Terminals) and Focus 3D gate focus |
+| Harbor land purchase | buildHarbor('land') requires east apron; unlocks Terminal B site; $16,000 |
+| Terminal B construction | buildHarbor('terminal') after land; independent concourse, room array, passenger queue; $22,000 |
+| Independent terminal queues | Terminal A and B process concurrently with isolated clocks and local café receipts |
+| Six operational aircraft gates | A1/A2/A3 + B1/B3 + east stands; six-gate 12h soak 184/183/183/183/183/183 departures, no starvation |
+| Aircraft visual clearance | movement paths sampled against parked aircraft envelopes at all runway levels |
+| No scheduling conflicts/starvation | 432,000 ticks with hourly reloads, max one aircraft on movement area, min per-gate flights >100 |
+| Correct infrastructure expenses | upgrade charges applied once per stand/runway level; duplicate purchase rejected |
+| Starter offline reward cap | $12,000 (fleetCeiling) at 8 hours for a fresh airport |
+| Preservation of accrued rewards | previously accrued offline credit ($236,828) preserved and collectable once; duplicate collect returns 0 |
+| Existing save migration | v6 saves accept optional fields; legacy heavy-aircraft mid-landing migration restores runway level 3; malformed data recovered |
+| All R0–R3 functionality | achievements, offline, missions/contracts, presentation, operations, four-gate and two-gate soaks intact |
+| Screenshots | before/after runway/gate/terminal upgrades at desktop (1920x1080) and mobile (390x844); 9-viewport HUD set in /tmp/opencode/p1 |
+
+**Defects:** None confirmed. No P1 code changes required; all 61 existing unit tests preserved. P1 complete; do not start 3C P2.
+
+# R3 verification · 0.3.0 · 2026-12-15 · macOS arm64 · Node 22.14.0
+
+| Check | Result |
+|---|---|
+| `npm test` (Vitest) | 54/54 passed across 9 suites. 48 baseline R0–R2 tests preserved; six new cover offline earning/capping/claim, invalid clocks, stale-tab writes, migration, retained titles, and charter/demand events |
+| `npm run typecheck` | Passed, 0 errors |
+| `npm run build` | Passed (432 ms). App JS 106.44 kB (40.09 kB gz), CSS 22.48 kB (5.97 kB gz), HTML 7.02 kB (2.41 kB gz), Three.js vendor 503.47 kB (128.80 kB gz). Existing >500 kB advisory on the Three.js chunk only |
+| `npm run test:browser` (Playwright) | 13/13 passed against `vite preview` on `127.0.0.1:4173` (includes new roadmap/charter persistence and offline-claim-across-reload cases) |
+| HUD overlap audit | 0 HUD overlaps across 9 viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360). No clipped elements |
+| Mobile touch targets | 0 buttons below 44x44 px on 390x844; settings/offline/roadmap targets >=44x44 px |
+| Achievements | 21 titles (First Departure + 20 new) across Short/Medium/Long horizons; recorded once into `onboarding.achievements`, persisted in v6 save; duplicate awards blocked by membership check |
+| Duplicate reward prevention | `recordAchievements` skips already-earned ids; `collectAway` zeroes `pending` after claim so offline credit pays once |
+| Offline earnings | `overnightRate` = 0.5 × min(10k/sec potential, sustainable net/sec). Capped at MAX_AWAY=8h; ≥1 minute away required. One hour of starter operation = $59,207 profit (~$16.45/sec net) → offline ~$8.22/sec credited |
+| Offline claim by away time | 1h ≈ $29,600 · 2h ≈ $59,200 · 4h ≈ $118,400 · 8h = $236,828 (matches report) |
+| Eight-hour cap | MAX_AWAY enforced in `validOffline` and `returnFromBreak` seconds clamp |
+| Invalid clock/timestamp | `markTime`/`returnFromBreak` reject unsafe or out-of-range `now`; `validOffline` rejects bad anchor/seconds/pending |
+| Existing save migration | Old v6 saves establish offline anchor on first load/persist; malformed offline object recovered by deleting the field |
+| Charter & demand events | One event per 3 simulated minutes; charter needs greenfield route, demand needs spare seats vs route demand, market needs café/lounge; terms kept through settlement, idempotent per window |
+| Local analytics | `seabrook.playtest.v1` stores aggregate counters for the last 24 local visits; no network delivery |
+| Existing R0–R2 functionality | All prior operations, missions, contracts, satisfaction, presentation, four-gate soak (138/137/137/137, 246 ms) and two-gate 24h soak (1,519 departures, 453 ms) intact |
+| Screenshots | Desktop (1920x1080) and mobile (390x844) captured in /tmp/opencode |
+
+**Economy audit finding:** Offline earnings let a returning player skip major early milestones. An 8-hour claim ($236,828) is ~23× starting capital ($10,000) and covers terminal expansion ($10,000), east-apron reclaim ($12,000), A2 build ($7,500) and a Regional Sparrow ($8,000) in one lump sum. Even 1 hour (~$29,600) funds several milestones at once. Rate is already bounded by the player's own historical net profit/sec, halved, and capped at 8 hours, so a brand-new player earns $0 until they operate sustainably. Recommended (no economy change yet): pace the welcome-back lump sum or gate the largest milestone unlocks behind active play sessions so offline cash alone cannot bypass progression; revisit the 8-hour cap for new airports if data shows skipping.
+
+**Defects:** None confirmed. No R3 code changes required; all 54 existing unit tests preserved. R3 complete; do not start 3C P1.
+
+# Retention R2 verification · 0.3.0 · 2026-12-15 · macOS arm64 · Node 22.14.0
+
+| Check | Result |
+|---|---|
+| `npm test` (Vitest) | 48/48 passed across 8 suites (798 ms). Includes preference persistence, construction-effect idempotence, four-gate six-hour soak (138/137/137/137 rotations, 260 ms, 13,302-byte save), 24-hour two-gate soak (1,519 departures, 482 ms), and all original 46 tests |
+| `npm run typecheck` | Passed, 0 errors |
+| `npm run build` | Passed (431 ms). App JS 98.44 kB (37.34 kB gz), CSS 22.04 kB (5.86 kB gz), HTML 6.66 kB (2.30 kB gz), Three.js vendor 503.47 kB (128.80 kB gz). Default >500 kB advisory on the Three.js chunk only |
+| `npm run test:browser` (Playwright) | 11/11 passed against `vite preview` on `127.0.0.1:4173` |
+| HUD overlap audit | 0 HUD overlaps across 9 viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360). No clipped elements |
+| Mobile touch targets | 0 buttons below 44x44 px on 390x844 (settings checkboxes/selects `#quality`,`#volume`,`#audioEnabled`,`#reduceMotion`,`#dayCycle` all >=44x44 px) |
+| Audio playback & mute | Sound & display preferences (Manage terminal) persist across reload; `#audioEnabled` checked/mute state round-trips |
+| Graphics presets | `#quality` Low/Medium/High selectable and persists; Low disables dynamic shadows and caps crowd rendering |
+| Reduced motion | `#reduceMotion` persists; `html.reducedMotion` class applied on reload |
+| Day/night cycle | `#dayCycle` persists and drives daylight in the render loop |
+| Construction animations | Committed bay animates once to full size; saved bays load at full size (presentation unit test) |
+| Camera transitions | Rotate/reset camera and `Focus 3D` gate focus operate without console errors |
+| Settings persistence | Presentation preferences (`seabrook.presentation.v1`) stored independently of v6 airport saves; survive reload |
+| Existing save compatibility | v1–v5 migrations intact; reload preserves terminal level, cash, fitted bays and in-progress flights |
+| Profiling (CPU, excludes render/UI) | Starting airport: deterministic 100 ms tick; four-gate six-hour soak 260 ms, 549 rotations; two-gate 24-hour soak 482 ms, 1,519 departures. GPU frame times and draw calls require physical-device DevTools measurement |
+| Screenshots | Desktop (1920x1080) and mobile (390x844) captured in /tmp/opencode |
+
+**Defects:** None confirmed. No R2 code changes required; all 48 existing unit tests preserved.
+
+No features added; R3 not started.
+
 # Milestone 3B verification
 
 2026-12-15 · Apple Silicon macOS · Node 22.14.0
@@ -29,6 +160,27 @@ Coverage includes purchases and sales, affordability, idempotent receipt posting
 | `npm run test:browser` | 6/6 Playwright smoke tests passed (`1.7 m`) against `vite preview` (`127.0.0.1:4173`) |
 | HUD & touch audit | 0 clipped elements and 0 HUD overlaps across `1920x1080`, `1440x900`, `1366x768`, `1280x720`, `390x844`, `360x800`, `412x915`, `844x390`, `800x360`. 0 buttons below `44x44 px` on `390x844` |
 
+## Retention R0 Checkpoint · 2026-12-15
+
+| Check | Observed result |
+|---|---|
+| `npm test` | 40/40 passed across 5 suites (`710 ms`, including `tests/onboarding.test.ts`) |
+| `npm run typecheck` | Passed (`0` errors) |
+| `npm run build` | Passed (`429 ms`). App JS `78.75 kB` (`30.66 kB` gz), CSS `18.98 kB` (`5.31 kB` gz), HTML `5.34 kB` (`1.96 kB` gz), `three` vendor chunk `503.22 kB` (`128.71 kB` gz) |
+| `npm run test:browser` | 7/7 Playwright smoke tests passed against `vite preview` |
+| R0 HUD & touch audit | 0 clipped elements and 0 HUD overlaps across all 9 desktop/mobile viewports; `#guideSkip`, `#guideClaim`, `#boost`, `#expandOpen` all `>= 44x44 px` on `390x844` |
+
+## Retention R1 Checkpoint (R1A/R1B/R1C) · 2026-12-15
+
+| Check | Observed result |
+|---|---|
+| `npm test` | 46/46 passed across 7 suites (`761 ms`, including `tests/operations.test.ts` and `tests/missions.test.ts`) |
+| 20-min 4-strategy sim | `staff`: `$24,234` (22 flights), `commercial`: `$32,038` (16 flights), `fleet`: `$34,692` (25 flights), `route`: `$29,603` (15 flights) |
+| `npm run typecheck` | Passed (`0` errors) |
+| `npm run build` | Passed (`435 ms`). App JS `92.12 kB` (`34.96 kB` gz), CSS `21.39 kB` (`5.71 kB` gz), HTML `6.19 kB` (`2.11 kB` gz), `three` vendor chunk `503.22 kB` (`128.71 kB` gz) |
+| `npm run test:browser` | 9/9 Playwright smoke tests passed against `vite preview` |
+| R1 HUD & touch audit | 0 clipped elements and 0 HUD overlaps across all 9 desktop/mobile viewports (`1920x1080` to `800x360`); 0 touch targets `< 44x44 px` on `390x844` |
+
 ## 3C P0 checkpoint · 2026-12-15
 
 | Check | Observed result |
@@ -42,3 +194,11 @@ Coverage includes purchases and sales, affordability, idempotent receipt posting
 | Playwright | All six smoke cases discovered. Execution stopped before launch with `listen EPERM: operation not permitted 127.0.0.1:4173`. A direct Chromium attempt reported Mach-port registration `Permission denied (1100)` |
 
 CPU timings exclude browser rendering and UI. GPU draw calls, frame times and physical touch behavior remain unmeasured. Run `npm run build && npm run test:browser` from the checkout on a browser-capable host. The mobile expansion case seeds a developed regional airport, cancels a purchase, buys land and a stand, assigns a Falcon, reloads and waits for its first receipt.
+
+## P2A reputation
+
+65/65 unit tests passed, including migration, duplicate settlement, offline invariance, demand bounds, recovery and four 250-flight playthroughs. Typecheck and production build passed. Bundle approximately 184.2 kB gzip. Browser preview failed before launch: `listen EPERM: operation not permitted 127.0.0.1:4173`. The 15 previous browser cases and one new phone reputation case await execution. HUD overlap and touch behavior remain unverified.
+
+## P2B certifications
+
+68/68 unit tests passed, including the 65 baseline cases. Coverage includes repair recovery, condition at settlement, no offline penalty, migration, idempotent evaluation, no demotion, locked future tiers, real receipt benefits and self-funded progression. Typecheck and production build passed (185.56 kB gzip). Playwright preview failed before launch: `listen EPERM: operation not permitted 127.0.0.1:4173`. The 16 baseline cases plus a new phone roadmap/shortcut case await execution. HUD overlap and signage have not been visually verified for P2B.

@@ -49,11 +49,12 @@ describe('east apron construction',()=>{
     for(let i=0;i<1800;i++)tick(s)
     expect(s.book.recent.some(e=>e.receipt)).toBe(true)
     expect(s.fleet.some(a=>a.condition<100)).toBe(true)
-    const {infrastructure:_,...rest}=JSON.parse(JSON.stringify(s))
+    const {infrastructure:_,onboarding:__,operations:___,...rest}=JSON.parse(JSON.stringify(s))
     const v3={...rest,version:3},migrated=decode(v3)!
-    const {infrastructure,version,...after}=migrated
+    const {infrastructure,onboarding,operations,version,...after}=migrated
     const {version:oldVersion,...before}=v3
-    expect(oldVersion).toBe(3);expect(version).toBe(4);expect(after).toEqual(before)
+    expect(oldVersion).toBe(3);expect(version).toBe(6);expect(after).toEqual(before)
+    expect(onboarding.done).toBe(true)
     expect(infrastructure.stands).toEqual({})
     expect(decode({...v3,fleet:[{...s.fleet[0],gate:'A2'}]})).toBeNull()
   })
@@ -103,8 +104,8 @@ it('keeps aircraft envelopes clear of every other parked stand along each moveme
   // Conservative horizontal rectangles enclose even the largest supported model.
   const length=4.8,wing=4.15
   const pos=new Vector3(),heading=new Vector3()
-  for(const id of gateIds){
-    const paths=movementPaths(id,['A2','A3'])
+  for(const level of [1,2,3] as const)for(const id of gateIds){
+    const paths=movementPaths(id,['A2','A3','B1','B3'],level)
     for(const [phase,path] of paths)for(let step=0;step<=100;step++){
       const t=step/100
       path.getPointAt(t,pos);path.getTangentAt(t,heading)

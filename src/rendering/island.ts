@@ -10,7 +10,7 @@ function island(group:T.Group,scale:number,y:number,h:number,color:string) {
   const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color,flatShading:true}))
   mesh.position.y=y;mesh.receiveShadow=true;group.add(mesh)
 }
-function lettering(text:string,color:string,w:number,h:number) {
+export function lettering(text:string,color:string,w:number,h:number) {
   const c=document.createElement('canvas');c.width=768;c.height=128
   const ctx=c.getContext('2d')!
   ctx.fillStyle=color;ctx.font='bold 96px Helvetica, Arial';ctx.textAlign='center';ctx.textBaseline='middle'
@@ -22,6 +22,12 @@ export function airfield() {
   const group=new T.Group(), k=new Kit(), eastVerge=new Kit()
   island(group,1.13,-1.15,.13,'#80c8be');island(group,1.065,-1.07,.58,'#e6d4a9')
   island(group,1.015,-.52,.47,'#b8a381');island(group,1,-.08,.08,turf)
+  // Channel markers on the seaward side of the strip.
+  for(const [x,z] of [[-24,18],[8,20],[32,16]]){
+    k.cyl(orange,x,-.87,z,.46,.52,8,.65)
+    k.cyl(cream,x,-.43,z,.16,.45,8)
+    k.cyl(orange,x,-.15,z,.19,.18,8)
+  }
   let seed=431
   function random(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
   function tree(x:number,z:number,s:number,kit=k) {
@@ -48,15 +54,23 @@ export function airfield() {
     for(let x=-30;x<=30;x+=3){k.cyl('#d2ad4e',x,.16,z+(z-5)*.16,.105,.27,6);k.cyl('#fff8ca',x,.315,z+(z-5)*.16,.12,.07,6)}
   }
   for(let x=-22;x<=22;x+=4) k.box(cream,x,.15,5,1.8,.025,.14)
+  for(const sx of [-21,-17,17,21])for(const sz of [3.55,6.45])k.box(cream,sx,.15,sz,2.2,.02,.32)
+  const ends:T.Group[]=[]
   for(const sign of [-1,1]) {
-    for(let z=3.2;z<7;z+=.52) k.box(cream,sign*28.4,.16,z,2.6,.024,.24)
+    const end=new T.Group(),marks=new Kit()
+    for(let z=3.2;z<7;z+=.52) marks.box(cream,sign*28.4,.16,z,2.6,.024,.24)
     const number=lettering(sign===1?'27':'09','#fff6dc',2.55,1.75)
-    number.rotation.order='YXZ';number.rotation.y=sign*Math.PI/2;number.rotation.x=-Math.PI/2;number.position.set(sign*25.3,.16,5);group.add(number)
+    number.rotation.order='YXZ';number.rotation.y=sign*Math.PI/2;number.rotation.x=-Math.PI/2;number.position.set(sign*25.3,.16,5);end.add(number);end.add(marks.finish());ends.push(end);group.add(end)
   }
   k.box(taxi,16,.09,.5,3.8,.1,8);k.box(taxi,5,.09,-3.8,25.8,.1,4.85)
   k.box('#a3b0a9',-3,.065,-5,17,.09,7.4)
   k.box(paint,16,.16,.65,.13,.015,8.7);k.box(paint,8,.16,-3.7,16,.015,.13)
+  k.box(paint,16,.16,1.85,3.2,.02,.15);k.box('#303c3c',16,.16,2.05,3.2,.02,.1)
+  k.box(paint,0,.16,-3.7,1.6,.02,.16);k.box(paint,-.75,.16,-3.7,.16,.02,1.6)
+  for(const tz of [-1,1,3])for(const tx of [14.1,17.9])k.cyl('#64b5f6',tx,.2,tz,.09,.18,6)
   for(let x=-9;x<5;x+=1)k.box(cream,x,.17,-1.88,.57,.02,.08)
+  for(let x=-22;x<=20;x+=2.5)k.cyl('#6a7b7a',x,.35,-16.8,.05,.65,5)
+  k.box('#8b9a98',-1,.52,-16.8,42,.04,.04)
   // Glass curtain wall, modular roof, landside canopy, integrated gate.
   k.box(cream,-4,1.35,-10.3,14,2.7,5.1)
   k.box(glass,-4,1.4,-7.72,13.6,2.07,.14)
@@ -112,8 +126,35 @@ export function airfield() {
   }
   group.add(k.finish())
   const extra=new Kit()
-  extra.box(cream,4.5,1.25,-9.9,3,2.5,4.4);extra.box(glass,4.5,1.3,-7.66,2.6,1.7,.11);extra.box(navy,4.5,2.6,-9.9,3.4,.3,4.8)
+  extra.box(cream,5.2,1.45,-9.9,4.4,2.9,4.8);extra.box(glass,5.2,1.5,-7.46,3.8,1.9,.13);extra.box(navy,5.2,3.0,-9.9,4.8,.34,5.2)
+  extra.box(cream,5.2,3.34,-10.2,3.2,.36,2.8);extra.box('#7b9eac',5.2,3.55,-10.2,2.2,.18,1.8)
+  extra.box(cream,1.6,2.4,-7.1,2.2,1.1,1.1);extra.box(glass,1.6,2.45,-6.52,1.8,.65,.1)
   const annex=extra.finish();group.add(annex)
   const verge=eastVerge.finish();group.add(verge)
-  return {group,annex,verge}
+  let length=0
+  function extendRunway(target:number){
+    if(target<=length)return
+    const paving=new Kit(),delta=target-length
+    for(const [i,sign] of [-1,1].entries()){
+      const x=sign*(30.8+length+delta/2)
+      paving.box('#b8a381',x,-.53,5,delta,1.1,6.5)
+      paving.box(asphalt,x,.09,5,delta,.09,5.5)
+      for(const z of [2.53,7.47]){
+        paving.box(cream,x,.15,z,delta,.018,.09)
+        for(let j=2;j<=delta;j+=3)paving.cyl('#fff1a0',sign*(30+length+j),.25,z,.12,.25,6)
+      }
+      for(let j=1;j<delta;j+=4)paving.box(cream,sign*(24+length+j),.15,5,1.8,.025,.14)
+      ends[i].position.x=sign*target
+    }
+    length=target;group.add(paving.finish())
+  }
+  let signLevel=1
+  function setAirportClass(level:number,name:string){
+    if(signLevel===level)return
+    const texture=sign.material.map!,canvas=texture.image as HTMLCanvasElement,ctx=canvas.getContext('2d')!
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    ctx.fillText('SEABROOK · '+name.toUpperCase(),384,69,740)
+    texture.needsUpdate=true;signLevel=level
+  }
+  return {group,annex,verge,extendRunway,setAirportClass}
 }

@@ -56,7 +56,7 @@ test('hires a crew member on a phone and shows the dispatch payroll',async({page
   await expect(page.locator('#officeCash')).toHaveText('$9,750')
 })
 
-import {initial,upgrade} from '../src/simulation/airport'
+import {initial,upgrade,tick} from '../src/simulation/airport'
 import {openGate} from '../src/simulation/concourse'
 import {purchase} from '../src/simulation/fleet'
 import {KEY} from '../src/platform/save'
@@ -79,4 +79,137 @@ test('reclaims land, opens A2, assigns a hangared aircraft and settles a new-gat
   await expect.poll(async()=>page.evaluate(key=>{
     const s=JSON.parse(localStorage.getItem(key)!);return s.fleet.find((a:{gate:string})=>a.gate==='A2')?.flights??0
   },KEY),{timeout:150000}).toBeGreaterThan(0)
+})
+test('supports onboarding skip, replay, expand shortcut and persistent guide state',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/')
+  await expect(page.locator('#guide')).toBeVisible()
+  await page.getByRole('button',{name:'Skip'}).click()
+  await expect(page.locator('#guide')).toBeHidden()
+  await page.reload()
+  await expect(page.locator('#guide')).toBeHidden()
+  await page.getByRole('button',{name:'Replay tutorial'}).click()
+  await expect(page.locator('#guide')).toBeVisible()
+  await page.getByRole('button',{name:/Expand/}).click()
+  await expect(page.locator('#office')).toBeVisible()
+  await expect(page.locator('#officeContent')).toContainText('East apron')
+})
+test('opens live operations panel, triggers gate prep and focuses 3D camera',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/')
+  await page.getByRole('button',{name:'Operations'}).click()
+  await expect(page.locator('#opsPanel')).toBeVisible()
+  await expect(page.locator('#opsContent')).toContainText('GATE A1')
+  await page.locator('#opsContent button[data-op]').click()
+  await expect(page.locator('#opsContent')).toContainText('Action used')
+  await page.locator('#opsContent button[data-focus="A1"]').click()
+  await expect(page.locator('#opsPanel')).toBeHidden()
+})
+test('opens missions and contracts modal and accepts a flight contract',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/')
+  await page.getByRole('button',{name:'Missions'}).click()
+  await expect(page.locator('#missionsPanel')).toBeVisible()
+  await page.locator('#missionsContent button[data-contract="shuttle_greenfield"]').click()
+  await expect(page.locator('#missionsContent')).toContainText('Active · 0/3')
+})
+
+test('restores terminal sound and display controls on mobile',async({page})=>{
+  await page.setViewportSize({width:390,height:844});await page.goto('/')
+  async function settings(){
+    await page.getByRole('button',{name:'Manage terminal'}).click()
+    await page.locator('#preferences summary').click()
+  }
+  await settings()
+  await page.getByLabel('Airport audio').check();await page.getByLabel('Graphics').selectOption('Low')
+  await page.getByLabel('Reduced motion').check()
+  await page.reload();await settings()
+  await expect(page.getByLabel('Airport audio')).toBeChecked()
+  await expect(page.getByLabel('Graphics')).toHaveValue('Low')
+  await expect(page.locator('html')).toHaveClass(/reducedMotion/)
+})
+
+import {construct} from '../src/simulation/infrastructure'
+import {dispatch} from '../src/simulation/fleet'
+import {place,expand} from '../src/simulation/concourse'
+test('renders four operating gates and eight fitted bays with reachable phone settings',async({page})=>{
+  const seed=initial();seed.cash=150000;seed.flights=1;upgrade(seed);openGate(seed)
+  for(let i=0;i<8;i++){
+    if(i===4)expect(expand(seed)).toBe(true)
+    expect(place(seed,i,i%2?'cafe':'baggage',i%4)).toBe(true)
+  }
+  expect(construct(seed,'east')).toBe(true)
+  for(const g of ['A2','A3'] as const){
+    expect(construct(seed,g)).toBe(true)
+    const id=seed.nextId;expect(purchase(seed,'sparrow',id)).toBe(true);expect(dispatch(seed,id,g,'greenfield')).toBe(true)
+  }
+  await page.addInitScript(({key,data})=>localStorage.setItem(key,data),{key:KEY,data:JSON.stringify(seed)})
+  await page.setViewportSize({width:390,height:844});await page.goto('/')
+  await expect(page.locator('#level')).toHaveText('LV. 2')
+  for(const gate of ['B2','A2','A3']){
+    await page.locator('#switchFlight').click();await expect(page.locator('#switchFlight')).toContainText(gate)
+  }
+  await page.locator('#details').click();await page.locator('#preferences summary').click()
+  for(const id of ['quality','volume','audioEnabled','reduceMotion','dayCycle']){
+    const box=await page.locator('#'+id).boundingBox()
+    expect(box?.height).toBeGreaterThanOrEqual(44);expect(box?.width).toBeGreaterThanOrEqual(44)
+  }
+})
+
+test('books a local charter and restores the regional roadmap on mobile',async({page})=>{
+  await page.setViewportSize({width:390,height:844});await page.goto('/')
+  await page.locator('#missionsOpen').click();await page.locator('#roadmap summary').click()
+  await expect(page.locator('#titles')).toContainText('Master four-gate operations')
+  await page.locator('[data-event=charter]').click()
+  await page.reload();await page.locator('#missionsOpen').click()
+  await expect(page.locator('[data-event=charter]')).toHaveText('Booked')
+})
+test('collects one offline receipt across reloads',async({page})=>{
+  const s=initial();for(let i=0;i<6000;i++)tick(s)
+  s.offline={anchor:Date.now()-3600000,seconds:0,pending:0}
+  await page.addInitScript(({k,data})=>{if(!localStorage.getItem(k))localStorage.setItem(k,data)},{k:KEY,data:JSON.stringify(s)})
+  await page.goto('/');await expect(page.locator('#awaySummary')).toContainText('50%')
+  await page.locator('#awayClaim').click();await page.reload()
+  await expect(page.locator('#awayPanel')).toBeHidden()
+  const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),KEY)
+  expect(saved.book.recent.filter((e:{label:string})=>e.label==='Offline operations')).toHaveLength(1)
+})
+
+for(const width of [390,1280])test('builds Harbor infrastructure and restores its concourse at width '+width,async({page})=>{
+  const s=initial();s.cash=150000;s.flights=1;upgrade(s);openGate(s);construct(s,'east')
+  await page.addInitScript(({k,data})=>{if(!localStorage.getItem(k))localStorage.setItem(k,data)},{k:KEY,data:JSON.stringify(s)})
+  await page.setViewportSize({width,height:844});await page.goto('/')
+  const button=(name:string)=>page.getByRole('button',{name,exact:true})
+  async function purchase(label:string){await button(label).click();await button('Confirm').click()}
+  await page.locator('#expandOpen').click();await purchase('Reclaim harbor · $16,000')
+  await button('Terminals').click();await purchase('Build Terminal B · $22,000')
+  await button('Gates').click();await button('B1').click();await purchase('Build B1 · $11,500')
+  await purchase('Upgrade · $5,200')
+  await button('Runways').click();await purchase('Extend · $14,000')
+  await button('Facilities').click();await button('Manage harbor bays').click()
+  await page.locator('#construct').click()
+  await page.reload();await page.locator('#expandOpen').click();await button('Facilities').click();await button('Manage harbor bays').click()
+  await expect(page.locator('#planner h2')).toContainText('Harbor')
+  await expect(page.locator('#bayTitle')).toContainText('Check-in desks')
+  for(const id of ['construct','turn']){
+    const box=await page.locator('#'+id).boundingBox();expect(box?.height).toBeGreaterThanOrEqual(44)
+  }
+})
+
+test('opens the reputation breakdown from the phone HUD',async({page})=>{
+  await page.setViewportSize({width:390,height:844});await page.goto('/')
+  await expect(page.locator('#repBadge')).toHaveText('Rep 20/100')
+  await page.locator('#opsOpen').click();await page.locator('#repDetails summary').click()
+  await expect(page.locator('#repReport')).toContainText('Future route demand 100%')
+})
+
+test('shows certifications and navigates from the mobile roadmap to runway works',async({page})=>{
+  await page.setViewportSize({width:390,height:844});await page.goto('/')
+  await expect(page.locator('#tierHud')).toHaveText('T1')
+  await page.locator('#missionsOpen').click();await page.locator('#roadmap summary').click()
+  const roadmap=page.locator('#tierRoadmap')
+  await expect(roadmap).toContainText('Domestic Airport')
+  await expect(roadmap).toContainText('Global Mega Airport · Future')
+  await roadmap.locator('[data-tier-action=Runways]').click()
+  await expect(page.locator('#officeContent')).toContainText('Runway 09 / 27')
 })

@@ -41,3 +41,25 @@ The Falcon cost $22,000 in the first run of the same strategy and entered servic
 | A3 | $9,000 | Purchased apron; one empty standard stand |
 
 The $28,500 total buys land and stands. Aircraft purchases are separate. Each east-stand departure adds $48 to the existing operating-expenses line. Legacy stands retain their prior overhead. Current prerequisites bridge the development build to the future tier system. Four-stand stress results use a funded fixture; they do not establish the time an unaided player takes to fund expansion.
+
+## Retention R0–R1 · Bonuses, Missions & Contracts
+
+- Claimable one-time guide rewards total **$850** across four milestones (`+$150` first service action, `+$250` First Departure achievement, `+$200` first facility built, `+$250` terminal expanded).
+- Active gate operations (`Prepare gate`, `Expedite baggage`, `Coordinate crew`, `Prioritize boarding`) are capped at once per flight cycle per gate.
+- 15 tiered missions pay `$350–$6,000` once each; 4 optional contracts pay `$550–$1,100` (max 1 active).
+- 20-minute 4-strategy simulation (`12,000` ticks): Staff `$24,234` (22 flights), Commercial `$32,038` (16 flights), Fleet `$34,692` (25 flights), Route/Falcon `$29,603` (15 flights).
+
+## 3C P1
+Commercial/heavy runway extensions cost $14,000/$48,000 and add seven world units per end each. Stand retrofits cost $5,200/$15,000. Harbor land costs $16,000 after the east apron, its terminal $22,000, and B1/B3 $11,500/$13,500. Terminal B contributes $160 overhead per flight versus $80 at A, plus the shared $24 airfield charge and applicable stand charge. A self-funded strategy using only the first two shuttles opened B at 24m30s and B1 at 29m44s simulated time.
+
+Eight-hour starter comparison from one simulated operating hour ($59,207 net): previous 50% returned $236,828; 50% first hour then 10% returned $71,048; flat 5% returned $23,682. Selected an eligible-fleet ceiling: $1,500/$6,000/$20,000 per hour for 1/2/3 active proven tails, existing sustainable rate for four or more. Starter eight-hour payout $12,000. Splitting a break does not raise its hourly rate. The new rule applies to future accruals; existing pending cash remains collectible in full.
+
+## P2A reputation
+
+Weights 40/25/20/15 for satisfaction/reliability/service/efficiency. Scores at 10/40/100/250 departures: starter 40/61/61/61, maintained regional 40/92/94/94, neglected regional 40/61/61/61, developed six-gate 40/77/77/77. All four strategies earned positive operating profit. Unmaintained starter aircraft eventually reach the same worn condition as the neglected fleet. Improving the neglected airport raised its score. Demand ranges from 97% to 112%, neutral at 20, capped by seats.
+
+## P2B certifications
+
+Reliability now weights measured runway clearance performance 65% and the operating aircraft’s pre-wear condition 35%. The four original reputation weights and demand bounds are preserved. In the same 250-departure strategies, old → new scores: starter 61 → 52, neglected 61 → 46, maintained regional 94 → 91, six gates 77 → 76. Both unmanaged fleets eventually reach zero condition; extra clearance waits distinguish the congested airport. All strategies remained profitable. Maintenance alone improved measured reliability in a same-aircraft trial.
+
+The proposed 10/40 departure requirements reached Domestic/National in 8.2/33.4 simulated minutes on the tested self-funded strategy. Using 30/85 departures yielded 21.3/57.3 minutes with the same prices and purchases. Both certifications require commercial runway or better; reputation thresholds are 25/45. National requires four built gates and both terminals. Base service charges rise from $6 to $7 to $8 per passenger. The starter eight-hour offline limit remains $12,000.

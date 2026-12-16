@@ -64,21 +64,32 @@ export function concourse(){
   bridge.box(navy,-4,4.7,-16,2.22,.15,7.8)
   bridge.box(cream,-4,2.27,-20.1,2.1,4,1.7);group.add(bridge.finish())
   const rooms=new Map<Facility,T.Group>()
-  const placed:(T.Group|null)[]=Array(8).fill(null), keys:string[]=Array(8).fill('')
-  function sync(s:Airport){
+  const placed:(T.Group|null)[]=Array(8).fill(null), keys:string[]=Array(8).fill(''), anim:number[]=Array(8).fill(1)
+  let initialized=false
+  function sync(s:Pick<Airport,'rooms'|'pier'|'secondGate'>,dt=0.016,reducedMotion=false){
     if(s.pier&&!pier){pier=section(7);group.add(pier)}
     if(s.secondGate&&!stand){stand=westStand();group.add(stand)}
     s.rooms.forEach((room,i)=>{
       const key=room?room.kind+room.turn:''
-      if(key===keys[i])return
-      keys[i]=key
-      if(placed[i]){group.remove(placed[i]!);placed[i]!.traverse(obj=>{if(obj instanceof T.InstancedMesh)obj.dispose()});placed[i]=null}
-      if(!room)return
-      if(!rooms.has(room.kind))rooms.set(room.kind,furniture(room.kind))
-      const item=rooms.get(room.kind)!.clone()
-      item.position.set(-8+6*Math.floor(i/2),0,i%2?-22:-28)
-      item.rotation.y=-room.turn*Math.PI/2;group.add(item);placed[i]=item
+      if(key!==keys[i]){
+        const wasEmpty=!keys[i]
+        keys[i]=key
+        if(placed[i]){group.remove(placed[i]!);placed[i]!.traverse(obj=>{if(obj instanceof T.InstancedMesh)obj.dispose()});placed[i]=null}
+        if(!room)return
+        if(!rooms.has(room.kind))rooms.set(room.kind,furniture(room.kind))
+        const item=rooms.get(room.kind)!.clone()
+        item.position.set(-8+6*Math.floor(i/2),0,i%2?-22:-28)
+        item.rotation.y=-room.turn*Math.PI/2
+        anim[i]=initialized&&wasEmpty&&!reducedMotion?0:1
+        item.scale.setScalar(.55+.45*anim[i])
+        group.add(item);placed[i]=item
+      }else if(placed[i]&&anim[i]<1){
+        anim[i]=reducedMotion?1:Math.min(1,anim[i]+dt*2.4)
+        const ease=1-(1-anim[i])**3
+        placed[i]!.scale.setScalar(0.55+0.45*ease)
+      }
     })
+    initialized=true
   }
   return {group,sync}
 }

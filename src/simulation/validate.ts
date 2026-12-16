@@ -16,9 +16,11 @@ export function validAirline(s:Airport){
     if(!a||!nat(a.id)||a.id<1||ids.has(a.id)||a.id>=s.nextId||!Object.hasOwn(models,a.model)||!s.unlocked.includes(a.route)||
       !compatible(a.model,a.route)||!nat(a.condition)||a.condition>100||!nat(a.shop)||a.shop>300||!nat(a.flights)||!nat(a.cycle)||(a.cycle!==a.flights&&a.cycle!==a.flights+1)||
       !Number.isSafeInteger(a.profit)||!staff(a.crew)||typeof a.grounded!=='boolean'||![1,2].includes(a.interval))return false
+    if(a.demandPct!==undefined&&(!nat(a.demandPct)||a.demandPct<97||a.demandPct>112))return false
+    if([a.holdTicks,a.processingTicks,a.arrivalHold].some(n=>n!==undefined&&!nat(n)))return false
     ids.add(a.id)
     if(a.gate!==null){
-      if(!gateIds.includes(a.gate)||gates.has(a.gate)||gateGrade(s,a.gate)<models[a.model].grade)return false
+      if(!gateIds.includes(a.gate)||gates.has(a.gate)||(s.infrastructure.runway??3)<models[a.model].grade||gateGrade(s,a.gate)<models[a.model].grade)return false
       gates.add(a.gate)
     }else if(!a.grounded)return false
   }
