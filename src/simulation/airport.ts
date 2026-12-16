@@ -61,39 +61,40 @@ export function estimatedRotation(s:Airport,a:Tail){
   let total=international(a.route)?Math.ceil(manifest(a)*10/Math.max(1,Math.min(4*(layout.level+roomCount(layout,'kiosk')+a.crew.checkin),6+capacity(layout,'security'),capacity(layout,'immigration')))):0
   for(const phase of phases){
     let speed=1
-    if(phase==='BOARDING')speed=layout.level+roomCount(layout,'kiosk')+a.crew.checkin
-    if(phase==='DISEMBARKING')speed=arrivalLanes(layout,a.crew.baggage)
-    if(phase==='SERVICING')speed+=a.crew.ground
+    if(a.model==='titan'&&processing(phase))speed=s.cargo?.warehouse??1
+    else if(phase==='BOARDING')speed=layout.level+roomCount(layout,'kiosk')+a.crew.checkin
+    else if(phase==='DISEMBARKING')speed=arrivalLanes(layout,a.crew.baggage)
+    if(phase==='SERVICING')speed+=a.crew.ground+Math.max(0,(a.gate?s.infrastructure.grades?.[a.gate]??1:1)-1)
     total+=Math.ceil(duration({phase,ticks:0},a)/speed)
   }
   return Math.round(total*TICK)
 }
-function rate(s:Airport,f:Flight){
-  const own=gateForClock(s,f)!,crew=aircraftFor(s,f)?.crew,prep=hasGatePrep(s,own)?1:0
+function rate(s:Airport,f:Flight,own:Gate,a?:Tail){
+  if(!processing(f.phase)&&f.phase!=='SERVICING')return 1
+  const crew=a?.crew,prep=hasGatePrep(s,own)?1:0
   if(!processing(f.phase))return f.phase==='SERVICING'?1+(crew?.ground??0)+prep+Math.max(0,(s.infrastructure.grades?.[own]??1)-1):1
   // A loaded tail waiting for pushback has already released its check-in lane.
   if(s.infrastructure.sound&&f.queued!==undefined)return 1
-  if(aircraftFor(s,f)?.model==='titan')return s.cargo?.warehouse??1
+  if(a?.model==='titan')return s.cargo?.warehouse??1
   const layout=layoutAt(s,own)
   for(const g of gateIds){
     if(!built(s,g)||g===own||stands[g].terminal!==stands[own].terminal)continue
     const other=clock(s,g)
-    if(atGate(s,g)?.model==='titan')continue
+    if(other.phase!==f.phase||atGate(s,g)?.model==='titan')continue
     if(s.infrastructure.sound&&other.queued!==undefined)continue
-    if(other.phase===f.phase&&(other.ticks>f.ticks||(other.ticks===f.ticks&&gateIds.indexOf(g)<gateIds.indexOf(own))))return 0
+    if(other.ticks>f.ticks||(other.ticks===f.ticks&&gateIds.indexOf(g)<gateIds.indexOf(own)))return 0
   }
   return f.phase==='BOARDING'?layout.level+roomCount(layout,'kiosk')+(crew?.checkin??0):arrivalLanes(layout,crew?.baggage??0)+prep
 }
 function advance(s:Airport,g:Gate){
   const f=clock(s,g)
-  const a=aircraftFor(s,f);if(!a||(f.phase==='DEPARTED'&&(a.grounded||a.shop||s.suspended.includes(a.route))))return
+  const a=atGate(s,g);if(!a||(f.phase==='DEPARTED'&&(a.grounded||a.shop||s.suspended.includes(a.route))))return
   const limit=duration(f,a)
   if(processing(f.phase))a.processingTicks=(a.processingTicks??0)+1
-  const work=rate(s,f)
-  const layout=layoutAt(s,g)
-  if(f.phase==='BOARDING'&&international(a.route)&&(!work||!clearGroup(a,layout,work,manifest(a))))return
+  const work=rate(s,f,g,a)
+  if(f.phase==='BOARDING'&&international(a.route)&&(!work||!clearGroup(a,layoutAt(s,g),work,manifest(a))))return
   if(f.phase==='SERVICING'&&a.model!=='titan'){
-    const lanes=capacity(layout,'security')
+    const lanes=capacity(layoutAt(s,g),'security')
     if(lanes)a.screening=Math.min(manifest(a)*10,(a.screening??0)+lanes)
   }
   if(f.phase==='BOARDING'&&work&&a.screening){
@@ -127,7 +128,8 @@ export function tick(s:Airport){
   syncOnboarding(s)
 }
 export function progress(s:Airport,interpolation=0,f:Flight=s){
-  return Math.min(1,(f.ticks+interpolation*rate(s,f))/duration(f,aircraftFor(s,f)))
+  const g=gateForClock(s,f)!,a=atGate(s,g)
+  return Math.min(1,(f.ticks+interpolation*rate(s,f,g,a))/duration(f,a))
 }
 export function upgrade(s: Airport) {
   if (s.level !== 1 || s.cash < UPGRADE) return false
@@ -165,6 +167,7 @@ export function valid(value:unknown):value is Airport {
   if(infra.harbor!==undefined&&(typeof infra.harbor!=='boolean'||infra.harbor&&!infra.east))return false
   if(infra.crown!==undefined&&(infra.crown!==true||!infra.sound))return false
   if(infra.terminalC!==undefined&&(!infra.crown||!validHall(infra.terminalC,validRoom)))return false
+  if(infra.terminalC?.rooms.some(r=>r?.kind==='duty')&&(s.tier??1)<4)return false
   if(infra.logistics!==undefined&&(infra.logistics!==true||!infra.terminalC))return false
   const b=infra.terminalB
   if(b!==undefined&&(!infra.harbor||!validHall(b,validRoom)))return false

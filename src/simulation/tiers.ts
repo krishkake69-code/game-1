@@ -6,7 +6,7 @@ export const tiers=[
   {name:'Domestic Airport',rep:25,flights:30,gates:2,terminals:1,runway:2,serviceBonus:1,future:''},
   {name:'National Aviation Hub',rep:45,flights:85,gates:4,terminals:2,runway:2,serviceBonus:2,future:''},
   {name:'International Airport',rep:70,flights:100,gates:8,terminals:3,runway:3,serviceBonus:3,future:'Crown immigration and heavy stand'},
-  {name:'Global Mega Airport',rep:90,flights:250,gates:12,terminals:3,runway:3,serviceBonus:4,future:'international service and cargo operations'}
+  {name:'Global Mega Airport',rep:83,flights:250,gates:12,terminals:3,runway:3,serviceBonus:4,future:'international service and cargo operations'}
 ] as const
 export function tierRequirements(s:Airport,index:number){
   const d=tiers[index]
@@ -26,7 +26,7 @@ export function tierRequirements(s:Airport,index:number){
     ...(index===3?[
       {label:'Parallel runway',value:Number(!!s.infrastructure.sound),target:1,action:'Runways'},
       {label:'Heavy Crown gate',value:Number(heavyCrown(s)),target:1,action:'Gates'},
-      {label:'Immigration desks',value:Number(borderReady(s)),target:1,action:'Terminals'}
+      {label:'Immigration desks',value:Number(borderReady(s)),target:1,action:'Crown'}
     ]:[]),
     {label:'Runway grade',value:runwayLevel(s),target:d.runway,action:'Runways'}
   ].filter(row=>row.target>0)

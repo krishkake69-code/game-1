@@ -1,10 +1,10 @@
-import {built} from './infrastructure'
+import {built,gateIds} from './infrastructure'
 import {logCash,manifest,type Tail} from './fleet'
 import {roomCount,type Facility} from './concourse'
 import type {Airport} from './airport'
 
 export type MissionTier = 'Beginner' | 'Intermediate' | 'Advanced'
-export type MissionAction = 'cargo' | 'concourse' | 'terminal' | 'dealership' | 'fleet' | 'routes' | 'staff' | 'expansion' | 'operations'
+export type MissionAction = 'Crown' | 'Gates' | 'Runways' | 'Terminals' | 'cargo' | 'concourse' | 'terminal' | 'dealership' | 'fleet' | 'routes' | 'staff' | 'expansion' | 'operations'
 
 export interface MissionDef {
   id: string
@@ -21,6 +21,10 @@ const hasRoom=(s:Airport,kind:Facility)=>Number(roomCount(s,kind)+(s.infrastruct
 function project(id:string,title:string,description:string,action:MissionAction,reward:number,value:(s:Airport)=>number):MissionDef{
   return {id:'p2_'+id,title,description,action,reward,value,tier:'Intermediate',target:1}
 }
+function hubGoal(id:string,title:string,description:string,action:MissionAction,reward:number,value:(s:Airport)=>number,target=1):MissionDef{
+  return {id:'p3_'+id,title,description,action,reward,value,tier:'Advanced',target}
+}
+const standCount=(s:Airport)=>gateIds.filter(g=>built(s,g)).length
 const projects=[
   project('screen','Express departures','Install a security checkpoint','concourse',650,s=>hasRoom(s,'security')),
   project('quality','Full service','Complete a flight with five distinct local facility types','operations',1000,s=>Number(s.reputation.history.some(h=>h.serviceTypes>=5))),
@@ -31,7 +35,20 @@ const projects=[
   project('repair','Back in service','Improve airport reputation on a flight by a repaired aircraft','fleet',900,s=>Number(s.missions.recovered===true)),
   project('domestic','Domestic certificate','Earn Domestic Airport certification','expansion',1000,s=>Number((s.tier??1)>=2)),
   project('national','National certificate','Earn National Aviation Hub certification','expansion',2000,s=>Number((s.tier??1)>=3)),
-  project('district','Two concourses','Fit out four bays in each terminal','expansion',1500,s=>Number(roomCount(s)>=4&&!!s.infrastructure.terminalB&&roomCount(s.infrastructure.terminalB)>=4))
+  project('district','Two concourses','Fit out four bays in each terminal','expansion',1500,s=>Number(roomCount(s)>=4&&!!s.infrastructure.terminalB&&roomCount(s.infrastructure.terminalB)>=4)),
+  hubGoal('strip','Sound Bank','Open the parallel runway','Runways',5000,s=>Number(!!s.infrastructure.sound)),
+  hubGoal('parallel','In tandem','Run simultaneous movements on both runways','fleet',2500,s=>Number(!!s.infrastructure.traffic?.parallel)),
+  hubGoal('crown','The third hall','Build Crown Terminal C','Terminals',3500,s=>Number(!!s.infrastructure.terminalC)),
+  hubGoal('eight','Apron network','Open eight gates','Gates',3500,standCount,8),
+  hubGoal('border','Passport control','Install Crown immigration desks','Crown',2000,s=>hasRoom(s,'immigration')),
+  hubGoal('intl','Across the sea','Earn International Airport certification','expansion',6000,s=>Number((s.tier??1)>=4)),
+  hubGoal('first','First crossing','Complete an international flight','routes',4000,s=>s.internationalFlights??0),
+  hubGoal('boutique','Travel retail','Open a duty-free boutique','Crown',2500,s=>hasRoom(s,'duty')),
+  hubGoal('titan','Heavy lift','Buy a Titan Freighter','dealership',7000,s=>Number(s.fleet.some(a=>a.model==='titan'))),
+  hubGoal('shipment','Special delivery','Dispatch a loaded Titan and complete its first delivery','cargo',4500,s=>s.cargo?.deliveries??0),
+  hubGoal('shop','Engineering base','Build the maintenance hangar','cargo',3000,s=>Number(!!s.cargo?.hangar)),
+  hubGoal('twelve','Full apron','Open all twelve gates','Gates',5000,standCount,12),
+  hubGoal('global','Global operator','Earn Global Mega Airport certification','expansion',10000,s=>Number(s.tier===5))
 ]
 export function recordProjects(s:Airport){
   for(const p of projects)if(!s.missions.ready?.includes(p.id)&&p.value(s)>=p.target)(s.missions.ready??=[]).push(p.id)

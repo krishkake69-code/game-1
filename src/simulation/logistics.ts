@@ -68,7 +68,7 @@ export function inventory(s:Airport){
 }
 export function validLogistics(s:Airport){
   const c=s.cargo
-  if(c!==undefined&&(!c||!s.infrastructure.logistics||(s.tier??1)<4||
+  if(c!==undefined&&(!c||!c.warehouse&&c.deliveries>0||!s.infrastructure.logistics||(s.tier??1)<4||
     ![c.warehouse,c.hangar].every(n=>Number.isInteger(n)&&n>=0&&n<=3)||
     ![c.deliveries,c.tonnes,c.onTime].every(n=>Number.isSafeInteger(n)&&n>=0)||
     c.deliveries>s.flights||c.onTime>c.deliveries||c.tonnes>60*c.deliveries||c.tonnes<26*c.deliveries||!Number.isSafeInteger(c.net)))return false

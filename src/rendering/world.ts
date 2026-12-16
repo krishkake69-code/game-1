@@ -68,6 +68,7 @@ export function movementPaths(id:Gate,extensions:readonly ExpansionGate[]=[],lev
 }
 const clamp=T.MathUtils.clamp
 export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(index:number,harbor?:Selection)=>void,onSite:(category:'Gates'|'Land'|'Runways'|'Terminals',g?:Gate)=>void) {
+  const profile=new URLSearchParams(location.search).has('profile')
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -85,6 +86,14 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   const sound=soundBank();scene.add(sound.group)
   let previewSound=false,hasBank=false
   const district=eastApron();scene.add(district.group)
+  // Keep at most one path set per runway per gate. A new layout replaces it on demand.
+  const curves=new Map<number,{key:number;paths:ReturnType<typeof movementPaths>}>()
+  function pathsFor(s:Airport,id:Gate,index:number,key:number,grade:RunwayLevel,useSound:boolean){
+    const slot=index*2+Number(useSound),old=curves.get(slot)
+    if(old?.key===key)return old.paths
+    const paths=movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[],grade,useSound)
+    curves.set(slot,{key,paths});return paths
+  }
   const aircraftViews=new Map<Gate,{plane:T.Group;model:Model;topology:number;paths:ReturnType<typeof movementPaths>}>()
   // One completion pulse is shared by all construction sites.
   const pulse=new T.Mesh(new T.RingGeometry(.92,1,32),new T.MeshBasicMaterial({color:'#ffe5a4',transparent:true,depthWrite:false}))
@@ -248,11 +257,11 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       }
       if(!view||view.model!==tail.model){
         if(view){scene.remove(view.plane);disposeAircraft(view.plane)}
-        view={plane:aircraft([orange,'#599ec6','#699c74','#bf7357'][index%4],tail.model),model:tail.model,topology,paths:movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[],grade,useSound)}
+        view={plane:aircraft([orange,'#599ec6','#699c74','#bf7357'][index%4],tail.model),model:tail.model,topology,paths:pathsFor(s,id,index,topology,grade,useSound)}
         aircraftViews.set(id,view);scene.add(view.plane)
       }
       if(Math.floor(view.topology/4096)!==Math.floor(topology/4096)||(index>=2&&view.topology!==topology&&!onMovementArea(f))){
-        view.paths=movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[],grade,useSound)
+        view.paths=pathsFor(s,id,index,topology,grade,useSound)
         view.topology=topology
       }
       const {plane}=view,p=progress(s,alpha,f),path=view.paths.get(f.phase)
@@ -326,6 +335,11 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     correction.set(clamp(controls.target.x,-runwayEnd,crownLand||previewCrown?192:hasBank||previewSound?162:ownsHarbor||previewHarbor?95:(ownsEast||previewEast)?60:26)-controls.target.x,-controls.target.y,clamp(controls.target.z,previewCrown||crownLand?-43:ownsHarbor?-39:-32,hasBank||previewSound?33:15)-controls.target.z)
     controls.target.add(correction);camera.position.add(correction)
     renderer.render(scene,camera)
+    if(profile){
+      canvas.dataset.drawCalls=String(renderer.info.render.calls)
+      canvas.dataset.triangles=String(renderer.info.render.triangles)
+      canvas.dataset.geometries=String(renderer.info.memory.geometries)
+    }
   }
   return {draw,zoom,rotate,reset,focusConcourse,
     focusCrown(){previewCrown=true;focus(145,-18,22,58,72,.7)},

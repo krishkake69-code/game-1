@@ -1,3 +1,21 @@
+# P3E · Airport Billionaire 0.4.0 · internal RC
+
+- Final `npm test` passed 101/101 across 20 suites in 74.53 s. Resource contention previously caused wall-clock and Vitest worker communication timeouts. Test files now run sequentially, long runs yield at hourly boundaries and the scheduler avoids repeated lookups. No simulation steps, assertions or timeout limits removed.
+- `npm run typecheck` and `npm run build` passed. HTML, CSS and JS total 707,371 bytes, 200,678 bytes individually gzipped. Vite flags the 504.42 kB Three.js chunk. Geometry budget test observed at most 4,884 triangles and two batches per airframe.
+- [48 economy observations](P3_BALANCE.csv) matched the final rerun. Six fresh-save strategies reached Tier 5 with no grants or offline income. All 43 compatible quotes were positive at maximum wear and staffing.
+- Save tests cover generations 1–6, legacy single-runway movement, overlapping reservation rejection, retained clearance, inventory, certifications, claim guards and mixed-fleet hourly recovery.
+- Playwright discovered 24 cases (19 baseline and five P3). `npm run test:browser` started zero cases. Vite preview returned `listen EPERM: operation not permitted 127.0.0.1:4173`. OpenCode should follow HANDOVER.md to run browser acceptance, review visual clearance and inspect all nine layouts. GPU frame times, FPS, live draw calls, mobile performance and player retention remain unverified.
+
+### Twelve aircraft, three terminals and two runways
+
+| Hours | Departures | Passengers | Tonnes | Deliveries | Repairs | Peak save bytes |
+|---:|---:|---:|---:|---:|---:|---:|
+|12|1,808|54,720|12,722|293|106|20,862|
+|24|3,547|107,496|25,058|577|218|20,865|
+|72|10,288|312,192|73,034|1,681|636|20,981|
+
+The final 2,592,000 ticks took 47.60 s (0.0184 ms/tick including checks, hourly yields and reloads, excluding rendering). Each tail completed 733–896 flights. No conflicting reservations, receipt discrepancies, negative cash, or stock overflow were detected. Sampled path clearance passed separately. Rendered collision clearance still requires inspection.
+
 # P2C–P2H final verification · 0.3.0 · 2026-12-16 · macOS arm64 · Node 22.14.0
 
 | Check | Result |

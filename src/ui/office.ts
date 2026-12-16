@@ -110,12 +110,12 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       }).join('')
   }
   function network(){
-    const a=selected()
+    const a=selected().model==='titan'?s.fleet.find(t=>t.model!=='titan')!:selected()
     return '<p>Forecast for '+sum(a)+' · '+models[a.model].name+'. Assign an unlocked route from Fleet.</p>'+
       (Object.keys(routes) as Route[]).map(r=>{
         const v=routes[r],owned=s.unlocked.includes(r),can=compatible(a.model,r),lock=routeRequirement(s,r)
-        const tail={...a,event:undefined,route:r,crew:terminalCrew(s,site(a.gate)),demandPct:demandPercent(s.reputation.score)}
-        const q=quote(s,tail),recent=s.book.recent.find(e=>e.receipt?.route===r)
+        const tail={...a,gate:international(r)?gateIds.find(g=>stands[g].terminal==='C'&&gateGrade(s,g)>=models[a.model].grade)??'C1':a.gate,event:undefined,route:r,crew:terminalCrew(s,international(r)?'C':site(a.gate)),demandPct:demandPercent(s.reputation.score)}
+        const q=quote(s,tail),recent=s.book.recent.find(e=>e.receipt?.route===r&&!e.receipt.tonnes)
         const terms='tier' in v?'Tier '+v.tier+' · reputation '+v.rep+' · runway '+v.runway+' · '+v.flights+' departures':'Requires '+v.flights+' departures'
         const aircraft=(Object.keys(models) as Model[]).filter(m=>m!=='titan'&&compatible(m,r)).map(m=>models[m].name).join(', ')
 
@@ -178,7 +178,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       act('viewCrown','View Crown site')+works('crown')+works('terminal')+
       (h?line('Arrivals / boarding per second',2*arrivalLanes(h,terminalCrew(s,'C').baggage)+' / '+2*(h.level+roomCount(h,'kiosk')+terminalCrew(s,'C').checkin))+
         works('hall')+act('crownBays','Manage Crown bays')+works('logistics'):'')+
-      '<p>Crown apron · B4 and C1–3. Logistics district · C4–5. Purchase stands separately.</p>'+act('category-Gates','Inspect stands')
+      '<p>Crown apron · B4 and C1–3. Logistics district · C4–5. Purchase stands separately.</p>'+act('freightGates','Inspect stands')
   }
   function traffic(id:Strip){
     const g=holder(s,id),stats=s.infrastructure.traffic,level=id==='main'?runwayLevel(s):s.infrastructure.sound
@@ -273,10 +273,12 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(minute)minute.textContent=cash(s.elapsed?Math.round((s.book.revenue-s.book.expenses)*600/s.elapsed):0)
     if(!force&&last===key)return
     const keepSchedule=!force&&tab==='Fleet'&&content.querySelector('fieldset:not(:disabled)')
+    const focused=!force&&content.contains(document.activeElement)?(document.activeElement as HTMLElement).dataset.act:undefined
     const draft=keepSchedule?Array.from(content.querySelectorAll('select'),select=>[select.id,select.value]):[]
     last=key
     nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)))
     content.innerHTML=tab==='Cargo'?cargoPanel():tab==='Fleet'?fleet():tab==='Dealership'?dealer():tab==='Routes'?network():tab==='Staff'?staffing():tab==='Expansion'?expansion():finance()
+    if(focused)content.querySelector<HTMLElement>('[data-act="'+focused+'"]')?.focus({preventScroll:true})
     for(const [name,value] of draft){
       const select=$(name) as HTMLSelectElement|null
       if(select&&Array.from(select.options).some(option=>option.value===value&&!option.disabled))select.value=value
@@ -285,6 +287,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   content.onclick=e=>{
     const b=(e.target as HTMLElement).closest('button');if(!b||b.disabled||commit)return
     const [cmd,arg]=b.dataset.act!.split('-'),a=selected()
+    if(cmd==='freightGates'){category='Gates';refresh(true)}
     if(cmd==='cargoTab')switchTab('Cargo')
     if(cmd==='freighter')switchTab('Dealership')
     if(cmd==='freightRoutes')switchTab('Routes')

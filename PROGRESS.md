@@ -1,5 +1,13 @@
 # Project progress
 
+## P3E · 0.4.0 internal release candidate
+
+P3A–D implemented in f362470, f8847df, f8850e8 and 52db955. P3E adds 13 missions, an attainable five-tier roadmap, adaptive graphics, profiling and regression coverage. Tier 5 now requires 83 reputation after six fresh-save trials. Three halls and twelve gates share two corridor reservations. International processing and freight contracts use existing flight clocks and receipt settlement.
+
+101 unit tests, type checking and production build passed. A 72-hour simulation completed 10,288 departures with hourly reloads and financial reconciliation. Save schema v6 uses optional fields. The final serial test run passed after worker contention caused earlier timeouts. The production build totals 200,678 bytes gzip. Preview failed with `listen EPERM: operation not permitted 127.0.0.1:4173`. All 24 browser cases, visual clearance, responsive acceptance and rendering performance remain pending.
+
+**Next task** — Follow HANDOVER.md in an authorized loopback environment. Resolve browser failures and record nine-viewport results before QA sign-off.
+
 ## P2H integration · 0.3.0 · P2 signed off · 2026-12-16
 
 P2C–H complete at 0.3.0 on `milestone-3c-infrastructure`. All checks verified; P2 sign-off complete. No defects remain; no code changes beyond the confirmed touch-target fix.
@@ -12,7 +20,7 @@ P2C–H complete at 0.3.0 on `milestone-3c-infrastructure`. All checks verified;
 
 **Progression timings:** Fresh airport Domestic 21.315 min, National 57.308 min (matches BALANCE.md).
 
-**Exact next task:** None for P2. Do not start P3 or add features.
+P2 signed off at a58d606.
 
 **P2B status** — Signed off at 6aa9647.
 
@@ -97,7 +105,7 @@ P2E implemented: six destinations, certification/reputation requirements, aircra
 P2F implemented: ten additional missions with retained eligibility and single-claim rewards. Targeted progression tests passed. Next: economy simulations.
 
 P2G implemented: four self-funded 120-minute simulations, 24 measurement rows, ROI and offline trials recorded in BALANCE.md. Adjusted developed offline ceilings after measuring $475,262 National accrual. P2H stress passed with 1,100 departures and 66 maintenance cycles.
-P3A implemented. Sound Bank supports parallel movements, independent clearance, heavy upgrades and live utilization. 83 tests and build passed. P3B next.
+P3A implemented. Sound Bank supports parallel movements, independent clearance, heavy upgrades and live utilization. 83 tests and build passed. P3B extended the corridor to Crown.
 P3B implemented. Terminal C, shared hall and roster lookups, B4 and C1–5, apron and logistics plots, local queues, camera focus and procedural buildings. Fixed dual-runway starvation by releasing the boarding lane during pushback holds.
 P3C added five overseas destinations, terminal-local border clearance and duty-free receipts, and attainable Tier 4. Flight clearance uses bounded aggregate counters, preserved through reload.
 P3D implemented. Titan Freighter, five recurring real dispatches, three warehouse and hangar grades, contract receipts, freight loading and Tier 5. 93 tests and production build passed.

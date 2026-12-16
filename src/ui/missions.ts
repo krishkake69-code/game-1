@@ -64,11 +64,14 @@ export function setupMissions(
 
     const level=s.tier??1,next=tiers[level]
     const rows=tierRequirements(s,level)
-    $('tierRoadmap').innerHTML='<h3>Tier '+level+' · '+tiers[level-1].name+'</h3><p>Service charges: $'+(6+tiers[level-1].serviceBonus)+' per passenger.</p>'+(next?'<h4>Next · '+next.name+'</h4>':'<h4>Global certification complete · keep optimizing your airport.</h4>')+
+    const goal=rows.find(r=>r.value<r.target)
+    const advice=goal?'Next · '+goal.label+' '+goal.value+' / '+goal.target:''
+    const benefits=['','Premium lounge and domestic routes','Crown expansion and Sound Bank','Overseas routes, duty-free and logistics','Highest permanent service fee']
+    $('tierRoadmap').innerHTML='<h3>Tier '+level+' · '+tiers[level-1].name+'</h3><p>Service charges: $'+(6+tiers[level-1].serviceBonus)+' per passenger.</p>'+(next?'<h4>Next · '+next.name+'</h4><p>'+advice+' · '+benefits[level]+'</p>':'<h4>Global certification complete · keep optimizing your airport.</h4>')+
       (!next?'':rows.map(r=>'<div class="tierGoal"><span>'+r.label+'</span><progress aria-label="'+r.label+'" value="'+Math.min(r.value,r.target)+'" max="'+r.target+'"></progress><b>'+Math.min(r.value,r.target)+'/'+r.target+'</b>'+(r.value>=r.target?' ✓':' <button data-tier-action="'+r.action+'">Manage</button>')+'</div>').join('')+'<p>Advancement adds $1 in service charges per passenger.</p>')+
       (level<4?'<p><b>Global Mega Airport · Future goal</b> · Tier 5 requires international service, twelve gates and cargo deliveries.</p>':'')
     $('titles').innerHTML=['Short','Medium','Long'].map((h,i)=>
-      `<h3>${h}-term · ${['Establish regional service','Develop the concourse and network','Master four-gate operations'][i]}</h3>`+
+      `<h3>${h}-term · ${['Establish regional service','Develop the concourse and network','Build an international network'][i]}</h3>`+
       achievementIds.filter(id=>achievements[id].horizon===h).map(id=>{
         const a=achievements[id],earned=s.onboarding.achievements.includes(id)
         return `<p><strong>${a.title}</strong> · ${earned?'Earned':a.value(s).toLocaleString()+'/'+a.target.toLocaleString()}<br>${a.detail}</p>`

@@ -121,3 +121,20 @@ Matched six-Sparrow trials over 120 simulated minutes without repairs or claims 
 P3B · Releasing boarding lanes during parallel pushback holds improved the six-gate 120-minute result to 360 departures and $436,594 profit. Crown costs $32k land, $56k terminal and $18k hall. Logistics land costs $38k.
 P3C · Crown immigration costs $25,000. Duty-free costs $35,000 and pays $20 per eligible passenger at level one. Both carry dispatch overhead. Tier 4 adds $1/passenger.
 P3D · Warehouse reserves 60/90/120 t and incurs $350/level per cargo rotation. Hangar adds 25% repair speed per grade. Cargo contributes no offline potential, passenger receipts or reputation points.
+
+## P3E · 480 simulated minutes from $10,000
+
+[P3_BALANCE.csv](P3_BALANCE.csv) records eight snapshots per strategy from tests/empire.test.ts. All six runs self-funded construction, repairs and roster changes without grants, mission claims or offline income. They share a basic progression path. Staff hires early, commercial fills bays first, fleet buys a Falcon for Silver Coast, infrastructure builds the strips and plots directly, international adds a Meridian City Horizon and cargo prioritizes a Titan. Investment excludes fleet, hiring and route purchases. Maintenance includes workshop bills and per-flight upkeep. Gate utilization samples assignments every two simulated seconds. Movement utilization counts the full reserved corridor since parallel operations opened, or since tracking began on single-runway saves.
+
+| Strategy | Domestic min | National min | International min | Global min | 8h credit samples, T1–5 |
+|---|---:|---:|---:|---:|---|
+| Staff | 20.46 | 56.05 | 180.33 | 250.55 | 48000/48000/48000/96000/120000 |
+| Commercial | 23.24 | 59.51 | 129.03 | 192.39 | 12000/48000/96000/96000/120000 |
+| Fleet | 21.51 | 57.44 | 122.93 | 177.71 | 48000/48000/96000/96000/120000 |
+| Infrastructure | 21.33 | 57.6 | 156.5 | 222.62 | 48000/48000/96000/96000/120000 |
+| International | 21.33 | 57.6 | 156.5 | 217.59 | 48000/48000/96000/96000/144000 |
+| Cargo | 21.33 | 57.6 | 156.5 | 269.9 | 48000/48000/96000/96000/120000 |
+
+The first run left all six at Tier 4 after 480 minutes with ratings 83–85. Lowering Global eligibility from 90 to 83 preserved the existing reputation model and made every strategy viable. Global can arrive earlier than the provisional 240-minute target. No added waiting or inflated prices. The mixed strategy using an extra international aircraft generated the most operating profit. The 43-pair full-staff maximum-wear quote sweep bottomed at $760. These are deterministic scenarios, not player retention measurements.
+
+Offline snapshots use a cloned airport at five minutes and each promotion. The single-aircraft cap stays $12,000. Two eligible aircraft can earn $48,000. Cargo earns no offline credit of its own and no contract progresses. The largest measured Tier 5 sample ($144,000) was below the Titan purchase price.

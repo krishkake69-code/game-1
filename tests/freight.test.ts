@@ -51,3 +51,20 @@ it('certifies a functioning mixed fleet and keeps Tier 5 through a reputation dr
   advanceTier(s);expect(s.tier).toBe(5)
   s.reputation.score=45;expect(decode(structuredClone(s))?.tier).toBe(5)
 })
+import {recordProjects,claimMission,MISSIONS} from '../src/simulation/missions'
+import {markTime,returnFromBreak,collectAway} from '../src/simulation/offline'
+it('recognizes hub projects once and never dispatches contracts during breaks',()=>{
+  const s=freightBase(),id=s.nextId
+  purchase(s,'titan',id);dispatch(s,id,'C4','greenfield')
+  for(let n=0;n<3000;n++)tick(s)
+  recordProjects(s)
+  expect(MISSIONS.filter(m=>m.id.startsWith('p3_'))).toHaveLength(13)
+  expect(claimMission(s,'p3_titan')).toBe(true)
+  markTime(s,4000)
+  const copy=decode(structuredClone(s))!
+  returnFromBreak(copy,4000+86400000)
+  expect(copy.cargo).toEqual(s.cargo);expect(copy.missions).toEqual(s.missions)
+  expect(claimMission(copy,'p3_titan')).toBe(false)
+  expect(collectAway(copy)).toBeGreaterThan(0)
+  expect(collectAway(decode(structuredClone(copy))!)).toBe(0)
+})

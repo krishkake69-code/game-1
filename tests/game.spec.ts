@@ -305,3 +305,52 @@ test('buys a Titan and delivers a live freight contract from C4',async({page})=>
   await page.reload()
   expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!).cargo.deliveries,KEY)).toBeGreaterThanOrEqual(1)
 })
+
+import {fitDepot} from '../src/simulation/logistics'
+import {unlock} from '../src/simulation/fleet'
+test('profiles a developed airport and checks management panels across nine viewports',async({page})=>{
+  test.setTimeout(180000)
+  const s=freightBase()
+  fitDepot(s,'hangar',0);fundSound(s,'heavy')
+  place(s,1,'duty',0,'C');unlock(s,'azure')
+  for(const g of ['B4','C1','C2','C3','C4','C5'] as const){
+    const id=s.nextId
+    expect(purchase(s,g==='C1'?'skyline':g==='C4'?'titan':'sparrow',id)).toBe(true)
+    expect(dispatch(s,id,g,g==='C1'?'azure':'greenfield')).toBe(true)
+  }
+  for(let n=0;n<1200;n++)tick(s)
+  const errors:string[]=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.addInitScript(({k,data})=>localStorage.setItem(k,data),{k:KEY,data:JSON.stringify(s)})
+  await page.goto('/?profile')
+  await page.locator('#reset').click()
+  await page.waitForFunction(()=>Number(document.querySelector('canvas#world')?.getAttribute('data-draw-calls'))>0)
+  const sample=await page.evaluate(async()=>{
+    const canvas=document.querySelector<HTMLCanvasElement>('#world')!
+    const start=performance.now()
+    for(let n=0;n<30;n++)await new Promise(requestAnimationFrame)
+    const ms=(performance.now()-start)/30
+    return {...canvas.dataset,ms,fps:1000/ms}
+  })
+  console.info('Chromium software rendering sample',sample)
+  await page.locator('#officeOpen').click()
+  for(const [width,height] of [[1920,1080],[1440,900],[1366,768],[1280,720],[390,844],[360,800],[412,915],[844,390],[800,360]]){
+    await page.setViewportSize({width,height})
+    for(const tab of ['Expansion','Cargo','Staff','Routes','Fleet','Dealership']){
+      await page.locator('[data-tab="'+tab+'"]').click()
+      const issues=await page.locator('#office').evaluate(panel=>{
+        const bad:string[]=[]
+        if(panel.scrollWidth>panel.clientWidth+1)bad.push('horizontal overflow')
+        panel.querySelectorAll('button,select').forEach(control=>{
+          const b=control.getBoundingClientRect()
+          if(b.width&&(b.width<44||b.height<44))bad.push(control.textContent??control.id)
+        })
+        return bad
+      })
+      expect(issues,width+' × '+height+' '+tab).toEqual([])
+    }
+  }
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#office')).toBeHidden()
+  expect(errors).toEqual([])
+})

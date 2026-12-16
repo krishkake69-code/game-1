@@ -92,3 +92,24 @@ html.reducedMotion .incomeMarker{display:none}
 #roomUpgrade,#catalog button,#officeContent button{min-width:44px;min-height:44px}.buildActions{flex-wrap:wrap}
 #officeOpen,#expandOpen,#missionsOpen,#buildMenu,#details{min-width:44px;min-height:44px}
 .planHalls{grid-template-columns:repeat(3,minmax(0,1fr))}.planHalls span{overflow-wrap:anywhere}
+#officeContent .routeRow>div,#officeContent .officeLine>*{min-width:0;overflow-wrap:anywhere}
+#officeContent button,#officeConfirm button,.opsBtns button,.buildActions button,#officeContent select,#missionsContent button{min-height:44px;min-width:44px}
+#officeContent .routeRow>div+div{flex-shrink:0;max-width:45%}
+#officeContent button:disabled{cursor:not-allowed}
+#officeContent .routeRow>div+div button{max-width:100%;white-space:normal}
+@media(max-width:520px){
+  #catalog{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #catalog .planCard b{font-size:12px}
+  #catalog .planCard small{font-size:11px}
+  #officeConfirm{flex-wrap:wrap}
+  #officeConfirm>b{flex:1 0 100%}
+  #officeContent .officeLine{font-size:12px}
+  #officeContent .routeRow{flex-wrap:wrap}
+  #officeContent .routeRow>div+div{max-width:100%;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .tierGoal{flex-wrap:wrap;padding-block:3px}
+}
+#officeClose,#opsClose,#missionsClose,#closePlanner{min-width:44px;min-height:44px;flex-shrink:0}
+#officeNav{flex-wrap:wrap}
+#officeContent fieldset{min-width:0}
+#officeContent select{max-width:100%}
+#officeContent .officeCards button{overflow-wrap:anywhere}

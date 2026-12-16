@@ -31,7 +31,7 @@ export function validAirline(s:Airport){
     if(a.screening!==undefined&&(!nat(a.screening)||a.screening>3200))return false
     if(a.repairedAt!==undefined&&(!nat(a.repairedAt)||a.repairedAt>100))return false
     const q=a.clearance
-    if(q!==undefined&&(!q||!international(a.route)||!a.gate||![q.admitted,q.screened,q.checked].every(nat)||
+    if(q!==undefined&&(!q||!a.gate||!gateIds.includes(a.gate)||!built(s,a.gate)||!['BOARDING','PUSHBACK','TAXI_TO_RUNWAY','TAKEOFF'].includes(clock(s,a.gate)?.phase)||!international(a.route)||!a.gate||![q.admitted,q.screened,q.checked].every(nat)||
       q.admitted>q.screened||q.screened>q.checked||q.checked>manifest(a)*10))return false
     ids.add(a.id)
     if(a.gate!==null){

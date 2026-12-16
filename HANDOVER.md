@@ -1,10 +1,12 @@
-# Handover · P2H (v0.3.0)
+# Handover · P3E · 0.4.0 internal RC
 
-P2C–G are local commits 32eed16, da3f01e, 6411e5b, 3f74d6b, f2bfaa2. Optional v6 fields preserve older saves. Each terminal owns its bays and paid roster, with engineering shared. Dispatch snapshots retain crew in transit. The first restroom adds one arrival lane. Security pre-screens groups during servicing. Six new routes and ten projects use the existing office and missions. See BALANCE.md for measured returns and offline ceilings.
+Work on milestone-3c-infrastructure. P2 signed off at a58d606. All P3 code is local. No push, merge or release. All 101 unit checks, TypeScript and the bundle pass. See P3_BALANCE.csv for actual pacing.
 
-**OpenCode QA next** — On a host permitted to bind 127.0.0.1:4173 run `npm run build` and `npm run test:browser`. Preview failed here with `listen EPERM: operation not permitted 127.0.0.1:4173` before any case ran. 78 unit tests and typecheck passed. Review Concourse Works, Flight Office, Operations, Infrastructure and Roadmap on the nine viewports in tests/game.spec.ts. Confirm HUD clearance, keyboard focus, touch targets ≥44×44 and disabled states. Record frame timing, FPS and draw calls for starter and six-gate saves. Resolve any failures before P2 sign-off.
+## OpenCode QA next
 
-## Earlier checkpoints
+1. On a permitted host, run `npm run build` then `npm run test:browser`. This sandbox rejected the Vite bind with `listen EPERM: operation not permitted 127.0.0.1:4173`. Discovery found 24 cases. No P3 browser case ran here.
+2. Inspect the nine sizes in tests/game.spec.ts with a fresh save and a fully developed mixed fleet. Check keyboard navigation, touch, disabled requirements, dialog scrolling, HUD separation and ≥44 px controls. Inspect simultaneous takeoffs and turns, bridge and wing clearance, site previews, staff transfers, passport queues and cargo loading. Reload mid-rotation.
+3. The developed-airport browser test prints a 30-frame software sample using `?profile`. Inspect the world canvas data attributes for calls, triangles and geometries. Measure a physical phone separately. Record results in TEST_REPORT.md, resolve failures and rerun before signing off.
 
 ## R1 baseline
 - **Branch:** `milestone-3c-infrastructure`
@@ -80,7 +82,3 @@ P2H integration: existing save migration, new facilities/staff/routes persist, a
 **Verified:** 78/78 unit tests, typecheck and production build passed. 19/19 Playwright browser tests passed against `vite preview`. Zero HUD overlaps across 9 viewports; touch targets >=44x44 px. Twelve-hour stress: 1,100 flights (184/184/183/183/183/183), 66 repairs, zero movement conflicts, zero financial discrepancies, 1,369 ms CPU. Bundle 673.14 kB raw / 188.89 kB gzip (SwiftShader software rendering — no hardware GPU measurement). Domestic 21.315 min, National 57.308 min fresh-airport progression.
 
 **Confirmed defect fixed:** `buildMenu` was 34px at 1920x1080 (< 44px touch target) due to `.terminal button#buildMenu{min-height:33px}` overriding `#buildMenu,#details{min-height:44px}` in src/style.css; changed to `min-height:44px`. All 19 browser cases now pass. No further defects. P2 complete; P3 not started.
-P3A adds optional v6 bank, sound and traffic state. Next P3B extend the apron east of the x=98 intersection. Preserve old flight clocks.
-P3B uses hall/terminalId with legacy Boolean A/B selectors. Next add immigration and duty-free to Crown, then gate international dispatch and Tier 4.
-P3C · Use Crown bays for immigration and duty-free. Next integrate Titan with the existing reservations and journal, keeping freight out of passenger demand.
-P3D · C4/C5 can accept a Titan after heavy fit-out. The assigned route identifies its recurring job. Reserved inventory is derived from assignments and staged stock from phase ticks. Next P3E exercise natural progression, mixed stress, HUD and acceptance.

@@ -1,4 +1,5 @@
 export const presets={
+  Auto:{ratio:1.35,maxPeople:32,shadows:true,showVehicles:true},
   Low:{ratio:1,maxPeople:16,shadows:false,showVehicles:true},
   Medium:{ratio:1.35,maxPeople:32,shadows:true,showVehicles:true},
   High:{ratio:1.75,maxPeople:56,shadows:true,showVehicles:true}

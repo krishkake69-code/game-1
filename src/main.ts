@@ -161,7 +161,9 @@ function start(){
   refreshOffice=officeCtrl.refresh
   refreshOps=setupOperations(s,labels,message=>{persist();update();notify(message)},world.focusGate).refresh
   refreshMissions=setupMissions(s,message=>{persist();update();notify(message)},action=>{
-    if(action==='Runways'||action==='Gates'||action==='Terminals')officeCtrl.inspect(action)
+    if(action==='Crown'&&s.infrastructure.terminalC)planner.selectBay(0,'C')
+    else if(action==='Crown')officeCtrl.inspect('Terminals')
+    else if(action==='Runways'||action==='Gates'||action==='Terminals')officeCtrl.inspect(action)
     else if(action==='concourse')button('buildMenu').click()
     else if(action==='terminal')openPanel()
     else if(action==='operations')button('opsOpen').click()
@@ -176,6 +178,8 @@ function start(){
   button('speed').onclick=()=>{speed=speed===1?2:1;el('speed').textContent=speed+'×'}
   button('plus').onclick=()=>world.zoom(1.2);button('minus').onclick=()=>world.zoom(1/1.2)
   button('rotate').onclick=()=>world.rotate(1);button('reset').onclick=world.reset
+  let slowFrames=0,fastFrames=0,adaptiveLow=false
+  const graphics={...presets.Medium,reducedMotion:false,dayPhase:0}
   function frame(now:number){
     const delta=Math.max(0,Math.min(.5,(now-last)/1000));last=now
     if(!paused)acc+=delta*speed
@@ -183,10 +187,11 @@ function start(){
     while(acc>=TICK){
       const peak=s.reputation.peak,soundOrder=s.infrastructure.soundOrder,runwayOrder=s.infrastructure.runwayOrder,before=s.flights,hadFirst=s.onboarding.achievements.includes('first_departure'),previousEntry=s.book.recent[0],contracts=s.missions.completedContracts.length;tick(s);acc-=TICK;frames++;changed=true
       if(s.flights!==before){
-        const settlement=s.book.recent.find(e=>e.receipt)?.amount??0
+        const receipts=s.book.recent.filter(e=>e.at===s.elapsed&&e.receipt)
+        const settlement=receipts.reduce((total,e)=>total+e.amount,0)
         const contract=s.missions.completedContracts.length>contracts?s.book.recent.find(e=>e.label.startsWith('Contract ·')):undefined
         const milestone=thresholds.find(n=>peak<n&&s.reputation.peak>=n)
-        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'Achievement · First Departure! ':s.book.recent.find(e=>e.receipt)?.receipt?.tonnes?'Freight delivered · ':'Flight complete · ')+'+'+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):'')+(milestone?' · Airport reputation reached '+milestone:''))
+        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'Achievement · First Departure! ':receipts.length>1?'Parallel departures · ':receipts[0]?.receipt?.tonnes?'Freight delivered · ':'Flight complete · ')+'+'+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):'')+(milestone?' · Airport reputation reached '+milestone:''))
         const marker=document.createElement('span');marker.className='incomeMarker';marker.textContent='+'+money(settlement)
         el('game').append(marker);window.setTimeout(()=>marker.remove(),1800)
       }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Service complete')){
@@ -198,7 +203,16 @@ function start(){
     }
     if(changed){update();audio.thrust(gateIds.some(g=>built(s,g)&&['TAKEOFF','APPROACH'].includes(clock(s,g).phase)))}
 
-    world.draw(s,acc/TICK,{...presets[prefs.quality],reducedMotion:prefs.reducedMotion,dayPhase:prefs.dayCycle&&!prefs.reducedMotion?(s.elapsed%6000)/6000:0});raf=requestAnimationFrame(frame)
+    if(prefs.quality==='Auto'){
+      slowFrames=delta>.04?slowFrames+1:0
+      fastFrames=delta<.022?fastFrames+1:0
+      if(slowFrames>40)adaptiveLow=true
+      if(fastFrames>300)adaptiveLow=false
+    }
+    Object.assign(graphics,prefs.quality==='Auto'&&adaptiveLow?presets.Low:presets[prefs.quality])
+    graphics.reducedMotion=prefs.reducedMotion
+    graphics.dayPhase=prefs.dayCycle&&!prefs.reducedMotion?(s.elapsed%6000)/6000:0
+    world.draw(s,acc/TICK,graphics);raf=requestAnimationFrame(frame)
   }
   document.addEventListener('visibilitychange',()=>{
     audio.active(!paused&&!document.hidden);cancelAnimationFrame(raf);if(document.hidden)persist();else{resumeAirport();last=performance.now();raf=requestAnimationFrame(frame)}

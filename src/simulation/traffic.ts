@@ -77,7 +77,15 @@ export function reserve(s:Airport,g:Gate,a:Tail){
 }
 export function track(s:Airport){
   const i=s.infrastructure,t=i.traffic??={age:0,main:0,sound:0,parallel:0}
-  const main=holder(s,'main'),sound=i.sound&&holder(s,'sound')
+  let main=false,sound=false
+  for(const g of gateIds){
+    if(!built(s,g))continue
+    const f=clock(s,g)
+    if(!onMovementArea(f))continue
+    if(f.strip)sound=true
+    else main=true
+    if(!i.sound||main&&sound)break
+  }
   t.age++
   if(main)t.main++
   if(sound)t.sound++
