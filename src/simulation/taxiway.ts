@@ -21,7 +21,9 @@ export function taxiGraph(extensions:readonly ExpansionGate[]){
       nodes[id]=[x,z];nodes[junction]=[x,spineZ];nodes[push]=[x,z+5]
       lanes.push([junction,push,id]);trunk.push(junction)
     }
-    lanes.push(trunk)
+    nodes.soundEntry=[98,22];nodes.soundTurn=[98,19];nodes.soundJunction=[98,spineZ]
+    trunk.push('soundJunction')
+    lanes.push(trunk,['soundEntry','soundTurn','soundJunction'])
   }
   const links=new Map<string,Link[]>()
   for(const lane of lanes)for(let i=1;i<lane.length;i++){

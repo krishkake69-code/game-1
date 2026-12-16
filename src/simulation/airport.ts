@@ -1,3 +1,5 @@
+import {holder,reserve,track,validTraffic} from './traffic'
+export {onMovementArea} from './traffic'
 import {advanceTier} from './tiers'
 import {startingReputation,demandPercent,validReputation,type Reputation} from './reputation'
 import {dispatchEvent,opportunities,eventWindow,type Offer} from './events'
@@ -15,7 +17,7 @@ export const TICK = 0.1
 export const UPGRADE = 3500
 export const CAPACITY = 24
 export const PAYOUT = 1260
-export interface Flight {phase:Phase;ticks:number}
+export interface Flight {strip?:"sound";queued?:number;phase:Phase;ticks:number}
 export interface Airport extends Flight,Layout,Airline {
   offer?:Offer
   offline?:Offline
@@ -74,9 +76,6 @@ function rate(s:Airport,f:Flight){
   }
   return f.phase==='BOARDING'?layout.level+roomCount(layout,'kiosk')+(crew?.checkin??0):arrivalLanes(layout,crew?.baggage??0)+prep
 }
-export function onMovementArea(f:Flight){
-  return f.phase==='APPROACH'||f.phase==='LANDING'||f.phase==='TAXI_TO_GATE'||f.phase==='PUSHBACK'||f.phase==='TAXI_TO_RUNWAY'||f.phase==='TAKEOFF'
-}
 function advance(s:Airport,g:Gate){
   const f=clock(s,g)
   const a=aircraftFor(s,f);if(!a||(f.phase==='DEPARTED'&&(a.grounded||a.shop||s.suspended.includes(a.route))))return
@@ -94,23 +93,21 @@ function advance(s:Airport,g:Gate){
   }
   f.ticks+=work
   if(f.ticks<limit)return
-  // Hold at the stand or off-map until the entire movement area is clear.
-  if(f.phase==='BOARDING'||f.phase==='DEPARTED'){
-    if(s.infrastructure.runwayOrder){if(f.phase==='BOARDING')a.holdTicks=(a.holdTicks??0)+1;else a.arrivalHold=(a.arrivalHold??0)+1;f.ticks=limit-1;return}
-    for(const id of gateIds){
-      if(id!==g&&built(s,id)&&onMovementArea(clock(s,id))){if(f.phase==='BOARDING')a.holdTicks=(a.holdTicks??0)+1;else a.arrivalHold=(a.arrivalHold??0)+1;f.ticks=limit-1;return}
-    }
-    s.infrastructure.next=gateIds[(gateIds.indexOf(g)+1)%gateIds.length]
+  if((f.phase==='BOARDING'||f.phase==='DEPARTED')&&!reserve(s,g,a)){
+    if(f.phase==='BOARDING')a.holdTicks=(a.holdTicks??0)+1
+    else a.arrivalHold=(a.arrivalHold??0)+1
+    f.ticks=limit-1;return
   }
   if(f.phase==='TAKEOFF')settle(s,a)
+  if(f.phase==='TAKEOFF'||f.phase==='TAXI_TO_GATE')delete f.strip
   if(f.phase==='DEPARTED'){delete a.screening;dispatchEvent(s,a);a.demandPct=demandPercent(s.reputation.score);a.processingTicks=0;a.holdTicks=a.arrivalHold??0;delete a.arrivalHold;a.crew=dispatchCrew(s,g);a.cycle=a.flights+1}
   f.phase=phases[(phases.indexOf(f.phase)+1)%phases.length];f.ticks=0
 }
 export function boostGate(s:Airport,g:Gate){return boostTurnaround(s,g,duration)}
 export function performOp(s:Airport,g:Gate,kind:OpKind){return runOperation(s,g,kind,duration)}
 export function tick(s:Airport){
-  s.elapsed++;serviceHangar(s)
-  if(s.infrastructure.runwayOrder&&!gateIds.some(g=>built(s,g)&&onMovementArea(clock(s,g)))){
+  s.elapsed++;serviceHangar(s);track(s)
+  if(s.infrastructure.runwayOrder&&!holder(s,'main')){
     s.infrastructure.runway=s.infrastructure.runwayOrder;delete s.infrastructure.runwayOrder;advanceTier(s)
   }
   const start=gateIds.indexOf(s.infrastructure.next)
@@ -165,7 +162,7 @@ export function valid(value:unknown):value is Airport {
     typeof s.pier==='boolean'&&Number.isInteger(s.grants)&&s.grants>=0&&s.grants<=goals.length&&
     Array.isArray(s.rooms)&&s.rooms.length===8&&s.rooms.every((r,i)=>r===null||((s.pier||i<4)&&validRoom(r)))&&
     gateIds.every(g=>!built(s,g)||validFlight(clock(s,g),atGate(s,g)))&&
-    gateIds.filter(g=>built(s,g)&&onMovementArea(clock(s,g))).length<=1
+    validTraffic(s)
 }
 function withOnboarding(candidate:Record<string,unknown>):Airport|null{
   const flights=Number(candidate.flights??0),grants=Number(candidate.grants??0),level=Number(candidate.level??1)

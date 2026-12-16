@@ -1,3 +1,4 @@
+import {soundBank} from './sound'
 import {tiers} from '../simulation/tiers'
 import {runways,type RunwayLevel} from '../config/runway'
 import {built,clock,gateIds,stands,type Gate,type ExpansionGate} from '../simulation/infrastructure'
@@ -32,15 +33,21 @@ const westTracks:Partial<Record<Phase,Point[]>>={
 function splines(routes:typeof tracks){
   return new Map<string,T.Curve<T.Vector3>>(Object.entries(routes).map(([phase,points])=>[phase,new T.CatmullRomCurve3(points!.map(p=>new T.Vector3(...p)),false,'centripetal')]))
 }
-export function movementPaths(id:Gate,extensions:readonly ExpansionGate[]=[],level:RunwayLevel=1){
+export function movementPaths(id:Gate,extensions:readonly ExpansionGate[]=[],level:RunwayLevel=1,sound=false){
   const base=id==='B2'?westTracks:tracks,shift=(id==='B2'?1:-1)*runways[level].extension
   const revised={...base}
   for(const phase of ['APPROACH','LANDING','TAKEOFF'] as const){
     revised[phase]=base[phase]!.map(([x,y,z],i,all):Point=>[x+shift*(phase==='LANDING'?1-i:phase==='TAKEOFF'?i/(all.length-1):1),y,z])
   }
   if(id==='A1'||id==='B2')return splines(revised)
-  const gate=stands[id]
-  const inbound=taxiRoute(gate.runway,id,extensions),outbound=taxiRoute(gate.push,gate.runway,extensions)
+  const gate=stands[id],entry=sound?'soundEntry':gate.runway
+  if(sound){
+    const end=level===3?151:144
+    revised.APPROACH=[[end+21,6,22],[end+10,3,22],[end,.16,22]]
+    revised.LANDING=[[end,.16,22],[98,.16,22]]
+    revised.TAKEOFF=[[98,.16,22],[130,.16,22],[end,1,22],[end+22,9,22]]
+  }
+  const inbound=taxiRoute(entry,id,extensions),outbound=taxiRoute(gate.push,entry,extensions)
   const paths=splines({...revised,TAXI_TO_GATE:inbound,TAXI_TO_RUNWAY:outbound,PUSHBACK:[[gate.x,.16,gate.z],outbound[0]]})
   // Limit corner rounding to the painted lane, including on long straight sections.
   for(const [phase,points] of [['TAXI_TO_GATE',inbound],['TAXI_TO_RUNWAY',outbound]] as const){
@@ -70,6 +77,8 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.035;sun.shadow.bias=-.0002;scene.add(sun)
   const {group,annex,verge,extendRunway,setAirportClass}=airfield();scene.add(group)
   const hall=concourse();scene.add(hall.group)
+  const sound=soundBank();scene.add(sound.group)
+  let previewSound=false,hasBank=false
   const district=eastApron();scene.add(district.group)
   const aircraftViews=new Map<Gate,{plane:T.Group;model:Model;topology:number;paths:ReturnType<typeof movementPaths>}>()
   // One completion pulse is shared by all construction sites.
@@ -127,8 +136,8 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   }
   function reset(){
     focusing=false
-    previewHarbor=false;previewEast=false;controls.target.set(ownsHarbor?28:ownsEast?14:0,0,-6);camera.position.copy(controls.target).add(new T.Vector3(30,52,74))
-    camera.zoom=ownsHarbor?.65:ownsEast?.76:1;camera.updateProjectionMatrix();controls.update()
+    previewSound=false;previewHarbor=false;previewEast=false;controls.target.set(hasBank?57:ownsHarbor?28:ownsEast?14:0,0,-6);camera.position.copy(controls.target).add(new T.Vector3(30,52,74))
+    camera.zoom=hasBank?.38:ownsHarbor?.65:ownsEast?.76:1;camera.updateProjectionMatrix();controls.update()
   }
   function resize() {
     const a=canvas.clientWidth/canvas.clientHeight
@@ -174,6 +183,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     else if(floorHit){
       const id=gateIds.find(g=>Math.abs(hit.x-stands[g].x)<4.7&&Math.abs(hit.z-stands[g].z)<3.5)
       if(id)onSite('Gates',id)
+      else if((hasBank||previewSound||hasHarborHall)&&Math.abs(hit.z-22)<7&&Math.abs(hit.x-110)<51)onSite('Runways')
       else if(Math.abs(hit.z-5)<2.7&&Math.abs(hit.x)<runwayEnd)onSite('Runways')
       else if(hit.x>30&&hit.x<(ownsHarbor?96:64)&&hit.z>=-24&&hit.z<2)onSite('Land')
     }
@@ -205,11 +215,16 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     if(hallLevel!==lastHall){announceSite(77,-35);lastHall=hallLevel}
     if(!ownsHarbor&&s.infrastructure.harbor)announceSite(77,-10)
     extendRunway(runways[level].extension);runwayEnd=31+runways[level].extension
-    const topology=level*16+(s.infrastructure.stands.A2?1:0)+(s.infrastructure.stands.A3?2:0)+(s.infrastructure.stands.B1?4:0)+(s.infrastructure.stands.B3?8:0)
+    hasBank=!!s.infrastructure.bank
+    if(sound.sync(s.infrastructure,previewSound))announceSite(110,22)
+    controls.minZoom=hasBank||previewSound?.32:.65
+    const plots=(s.infrastructure.stands.A2?1:0)+(s.infrastructure.stands.A3?2:0)+(s.infrastructure.stands.B1?4:0)+(s.infrastructure.stands.B3?8:0)
     const peopleCap=opts?.maxPeople??maxPeople
     let visible=0,trucks=0
     function drawFlight(f:Flight,index:number){
       const id=gateIds[index],stand=stands[id],tail=atGate(s,id)
+      const useSound=f.strip==='sound',grade=useSound?s.infrastructure.sound!:level
+      const topology=(grade+(useSound?4:0))*16+plots
       let view=aircraftViews.get(id)
       if(!tail){
         if(view){scene.remove(view.plane);disposeAircraft(view.plane);aircraftViews.delete(id)}
@@ -217,11 +232,11 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       }
       if(!view||view.model!==tail.model){
         if(view){scene.remove(view.plane);disposeAircraft(view.plane)}
-        view={plane:aircraft([orange,'#599ec6','#699c74','#bf7357'][index%4],tail.model),model:tail.model,topology,paths:movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[],level)}
+        view={plane:aircraft([orange,'#599ec6','#699c74','#bf7357'][index%4],tail.model),model:tail.model,topology,paths:movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[],grade,useSound)}
         aircraftViews.set(id,view);scene.add(view.plane)
       }
-      if(Math.floor(view.topology/16)!==level||(index>=2&&view.topology!==topology&&!onMovementArea(f))){
-        view.paths=movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[],level)
+      if(Math.floor(view.topology/16)!==Math.floor(topology/16)||(index>=2&&view.topology!==topology&&!onMovementArea(f))){
+        view.paths=movementPaths(id,Object.keys(s.infrastructure.stands) as ExpansionGate[],grade,useSound)
         view.topology=topology
       }
       const {plane}=view,p=progress(s,alpha,f),path=view.paths.get(f.phase)
@@ -284,11 +299,12 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       camera.zoom+=(focusZoom-camera.zoom)*blend;camera.updateProjectionMatrix();focusing=!end
     }
     controls.update()
-    correction.set(clamp(controls.target.x,-runwayEnd,ownsHarbor||previewHarbor?95:(ownsEast||previewEast)?60:26)-controls.target.x,-controls.target.y,clamp(controls.target.z,ownsHarbor?-39:-32,15)-controls.target.z)
+    correction.set(clamp(controls.target.x,-runwayEnd,hasBank||previewSound?162:ownsHarbor||previewHarbor?95:(ownsEast||previewEast)?60:26)-controls.target.x,-controls.target.y,clamp(controls.target.z,ownsHarbor?-39:-32,hasBank||previewSound?33:15)-controls.target.z)
     controls.target.add(correction);camera.position.add(correction)
     renderer.render(scene,camera)
   }
   return {draw,zoom,rotate,reset,focusConcourse,
+    focusSound(){previewSound=true;focus(110,22,15,60,72,.68)},
     focusHarbor(){previewHarbor=true;focus(77,-17,30,52,74,1.4)},
     focusGate(g:Gate){const st=stands[g];if(st.parcel==='east')previewEast=true;focus(st.x,st.z,24,44,58,1.55)},
     focusEast(){previewEast=true;focus(46,-10,30,52,74,1.5)},portrait:portraits(renderer)}

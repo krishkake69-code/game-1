@@ -16,3 +16,4 @@ Version 0.3 adds four original procedural aircraft assemblies and updates the fo
 The 3C P0 east apron outline, coastline, reclaimed turf, foundations, taxi markings, planting and gate structures are original procedural geometry. The expansion site diagram uses local HTML and CSS.
 
 P2C–H checkpoint, restroom, restaurant and premium lounge fixtures, upgrade marks and planner icons are original procedural Three.js and Canvas artwork.
+Sound Bank terrain, thresholds, edge lights and signs use original procedural geometry and Canvas lettering.

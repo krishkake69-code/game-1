@@ -24,3 +24,6 @@ The scheduler rotates the first gate considered after a movement grant. A moving
 - `simulation/satisfaction.ts` computes passenger satisfaction (`20–100%`) and bottleneck explanations from live terminal/fleet state.
 - `simulation/airport.ts` advances `version` to `6` and migrates `v1`–`v5` saves cleanly.
 - `ui/operations.ts` and `ui/missions.ts` render `#opsPanel` (with `world.focusGate(g)`) and `#missionsPanel`.
+
+## P3A
+A movement phase holds the entire runway and taxi corridor through parking or departure. Flight.strip defaults to the original runway. Sound Bank uses the right-hand trunk entry at x=98. The two reservations may coexist only for disjoint swept corridors. Old queued requests drain crossings. No partial acquisition. The v6 decoder validates conflicting owners and bounded utilization counters. Runway works drain only that strip.

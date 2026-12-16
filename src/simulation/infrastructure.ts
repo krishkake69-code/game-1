@@ -8,6 +8,10 @@ import {taxiRoute} from './taxiway'
 import {stands,gateIds,parcelCost,type Gate,type ExpansionGate} from '../config/airfield'
 export {stands,gateIds,parcelCost,type Gate,type ExpansionGate} from '../config/airfield'
 export interface Infrastructure{
+  bank?:true
+  sound?:2|3
+  soundOrder?:true
+  traffic?:import('./traffic').Traffic
   runway?:RunwayLevel
   runwayOrder?:RunwayLevel
   harbor?:boolean

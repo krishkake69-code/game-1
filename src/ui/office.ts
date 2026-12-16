@@ -1,7 +1,8 @@
+import {strips,holder,eligible,fundSound,soundWorks,requirement,type Project,type Strip} from '../simulation/traffic'
 import {demandPercent} from '../simulation/reputation'
 import {gateWorks,improveStand} from '../simulation/stands'
 import {runways,type RunwayLevel} from '../config/runway'
-import {built,construct,buildHarbor,harborProjects,orderRunway,runwayLevel,gateIds,stands,parcelCost,type ExpansionGate} from '../simulation/infrastructure'
+import {clock,built,construct,buildHarbor,harborProjects,orderRunway,runwayLevel,gateIds,stands,parcelCost,type ExpansionGate} from '../simulation/infrastructure'
 import {routeRequirement,allocate,terminalCrew,suspendRoute,changeStaff,repair,repairCost,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,purchase,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
 import {availableBays,GATE_COST,PIER_COST,arrivalLanes,roomCount} from '../simulation/concourse'
 import {estimatedRotation,UPGRADE,type Airport} from '../simulation/airport'
@@ -18,7 +19,7 @@ type Tab=typeof tabs[number]
 const line=(label:string,value:string)=>'<div class="officeLine"><span>'+label+'</span><b>'+value+'</b></div>'
 const act=(id:string,label:string,reason='')=>'<button data-act="'+id+'" '+(reason?'disabled title="'+esc(reason)+'"':'')+'>'+label+'</button>'
 const sum=(a:Tail)=>'SB '+String(a.id).padStart(3,'0')
-export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>string,focusEast:()=>void,focusGate:(gate:Gate)=>void,focusHarbor:()=>void,harborBays:()=>void){
+export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>string,focusEast:()=>void,focusGate:(gate:Gate)=>void,focusHarbor:()=>void,harborBays:()=>void,focusSound:()=>void){
   const $=(id:string)=>document.getElementById(id)!
   const panel=$('office') as HTMLDialogElement,content=$('officeContent'),confirm=$('officeConfirm')
   let tab:Tab='Fleet',id=1,last='',commit:(()=>void)|null=null
@@ -133,20 +134,42 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     return '<div class="apronMap" aria-label="East apron site plan"><span>Terminal A</span><i></i>'+(['A2','A3'] as const).map(g=>'<b class="'+(built(s,g)?'ready':owned&&s.cash>=stands[g].cost?'available':'locked')+'">'+g+'</b>').join('')+'</div>'+
       '<article class="routeRow"><div><h3>East apron</h3><small>Coastal reclamation · Two stand plots</small><p>Connect the east runway exit to the new apron. Buy and assign aircraft separately.</p></div><div>'+act('build-east','Reclaim · '+cash(parcelCost),landLock)+esc(landLock)+'</div></article>'+plots+act('inspectEast','View site in 3D')
   }
+  function traffic(id:Strip){
+    const g=holder(s,id),stats=s.infrastructure.traffic,level=id==='main'?runwayLevel(s):s.infrastructure.sound
+    if(!level)return ''
+    const queue=s.fleet.filter(a=>a.gate&&clock(s,a.gate).queued!==undefined&&eligible(s,a.gate,a,id)&&
+      (active(s,a)||(!a.grounded&&!a.shop&&!s.suspended.includes(a.route)))).map(a=>a.gate)
+    const fit=Object.values(models).filter(m=>m.grade<=level).map(m=>m.name)
+    return line('In use',g?sum(atGate(s,g)!)+' · '+g:'Clear')+line('Eligible queue',queue.join(', ')||'Empty')+
+      line('Movement utilization',stats?.age?Math.round(100*stats[id]/stats.age)+(s.infrastructure.sound?'% since parallel opening':'% since tracking'):'Measuring')+
+      line('Airfield fee per departure',cash(strips[id].fee))+'<p>'+fit.join(' · ')+'</p>'
+  }
+  function soundPanel(){
+    const i=s.infrastructure
+    const project:Project=!i.bank?'bank':!i.sound?'pave':'heavy'
+    const name={bank:'Reclaim Sound Bank',pave:'Build parallel runway',heavy:'Extend to heavy'}[project]
+    const lock=requirement(s,project)
+    return '<h3>Sound Bank · '+strips.sound.name+'</h3>'+line('East–west · parallel',i.sound?runways[i.sound].name:i.bank?'Land ready':'Planned')+
+      '<div class="stripPreview" aria-label="East–west runway beside Harbor"></div><p>Up to two movements at once on separate paths. Connects the east apron and Harbor. Heavy grade adds Atlas 400.</p>'+
+      traffic('sound')+act('viewSound','View site')+
+      (i.sound===3?'':i.soundOrder?' Awaiting clearance':act('sound-'+project,name+' · '+cash(soundWorks[project]),lock)+
+      '<p>'+((s.tier??1)>=3?'✓':'○')+' National hub · '+(i.terminalB?'✓':'○')+' Terminal B · '+(i.bank?'✓':'○')+' Land · '+esc(lock)+'</p>')
+  }
   function expansion(){
     const menu='<nav class="infraCategories" aria-label="Infrastructure categories">'+categories.map(c=>
       '<button data-act="category-'+c+'" aria-pressed="'+(category===c)+'">'+c+'</button>').join('')+'</nav>'
     let body=''
-    if(category==='Land')body=land()
+    if(category==='Land')body=land()+soundPanel()
     if(category==='Runways')body='<h3>Runway 09 / 27</h3>'+line('Movement capacity','One aircraft at a time')+line('Connected stands',String(gateIds.filter(g=>built(s,g)).length))
     if(category==='Runways'){
       const level=runwayLevel(s),next=level<3?(level+1) as RunwayLevel:null
-      body+=line('Level '+level,runways[level].name)
+      body+=line('Level '+level,runways[level].name)+traffic('main')
       if(next){
         const plan=runways[next],lock=s.infrastructure.runwayOrder?'Awaiting movement clearance':s.cash<plan.price?'Insufficient capital':''
         body+=line('Length (world units)',(62+2*runways[level].extension)+' → '+(62+2*plan.extension))+line('Operational benefit',plan.service)+
           '<div class="stripPreview" aria-label="Both thresholds extend by seven units"></div>'+act('runway-'+next,'Extend · '+cash(plan.price),lock)+' '+esc(lock)
       }
+      body+=soundPanel()
     }
     if(category==='Terminals')body='<h3>Terminal A · Level '+s.level+'</h3>'+line('Permanent lanes per service',s.level===1?'1 → 2':'2')+line('Terminal share of existing overhead','$80 per departure')+line('Extension',s.level===1?cash(UPGRADE):'Complete')+act('hall','Inspect passenger hall')
     if(category==='Facilities')body='<h3>Terminal A concourse</h3>'+line('Occupied bays',roomCount(s)+' / '+availableBays(s))+line('East pier',s.pier?'Open':'4 → 8 bays · '+cash(PIER_COST))+(!s.pier?'<p>Fit out two bays to extend the pier.</p>':'')+act('bays','Plan facility placement')
@@ -189,7 +212,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   function refresh(force=false){
     if(!panel.open)return
     $('officeCash').textContent=cash(s.cash)
-    const a=selected(),top=s.book.recent[0],key=[tab,runwayLevel(s),s.infrastructure.runwayOrder,id,s.cash,s.flights,s.level,s.pier,s.secondGate,s.nextId,s.unlocked.length,s.fleet.length,a.grounded,a.shop>0,active(s,a),a.gate,a.route,a.interval,s.book.recent.length,top?.at??-1,top?.label??''].join('/')
+    const a=selected(),top=s.book.recent[0],key=[tab,s.infrastructure.sound,category==='Runways'&&tab==='Expansion'?Math.floor(s.elapsed/20):0,runwayLevel(s),s.infrastructure.runwayOrder,id,s.cash,s.flights,s.level,s.pier,s.secondGate,s.nextId,s.unlocked.length,s.fleet.length,a.grounded,a.shop>0,active(s,a),a.gate,a.route,a.interval,s.book.recent.length,top?.at??-1,top?.label??''].join('/')
     const shopTime=$('shopSeconds')
     if(shopTime)shopTime.textContent=String(Math.ceil(a.shop/10))
     const minute=$('perMinute')
@@ -209,6 +232,11 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const b=(e.target as HTMLElement).closest('button');if(!b||b.disabled||commit)return
     const [cmd,arg]=b.dataset.act!.split('-'),a=selected()
     if(cmd==='improve'){const g=arg as Gate,n=gateGrade(s,g)+1;ask('Fit out '+g+' for '+cash(gateWorks[n].cost)+'?',()=>result(improveStand(s,g,n),'Stand '+g+' upgraded'))}
+    if(cmd==='viewSound'){panel.close();focusSound()}
+    if(cmd==='sound'){
+      const p=arg as Project
+      ask('Fund Sound Bank · '+p+' for '+cash(soundWorks[p])+'?',()=>result(fundSound(s,p),p==='heavy'?'Extension queued':p==='pave'?'Runway 09R / 27L open':'Sound Bank reclaimed'))
+    }
     if(cmd==='runway'){const n=Number(arg) as RunwayLevel;ask('Extend to '+runways[n].name+' for '+cash(runways[n].price)+' after movement clears?',()=>result(orderRunway(s,n),'Runway works funded'))}
     if(cmd==='harbor'){const p=arg as keyof typeof harborProjects;ask('Fund harbor '+p+' for '+cash(harborProjects[p])+'?',()=>result(buildHarbor(s,p),'Harbor '+p+' complete'))}
     if(cmd==='harborBays'){panel.close();harborBays()}

@@ -1,3 +1,4 @@
+import {strips} from './traffic'
 import {advanceTier,tiers} from './tiers'
 import {observeDeparture} from './reputation'
 import type {EventKind} from './events'
@@ -103,7 +104,7 @@ export function quote(s:Airport,a:Tail):Receipt{
   const facilityCosts=layout.rooms.reduce((n,r)=>n+(r?overhead(r.kind)*(r.level??1):0),0)
   const fuel=Math.ceil(route.km*model.burn/10),maintenance=model.upkeep+Math.floor((100-a.condition)*model.upkeep/100)
   const crew=a.crew,wages=96+35*(crew.checkin+crew.baggage+crew.engineer+crew.ground)
-  const airfield=24,terminalOverhead=harbor?160:80
+  const airfield=strips[a.gate?clock(s,a.gate)?.strip??'main':'main'].fee,terminalOverhead=harbor?160:80
   const operations=facilityCosts+airfield+terminalOverhead+(a.gate?stands[a.gate].overhead:0)+Math.max(0,pax-24)*2,fees=route.fee
   const revenue=tickets+service+commercial+cafe+lounge+dining+premium,expenses=fuel+maintenance+wages+operations+fees
   return {dining,premium,tail:a.id,route:a.route,pax,tickets,service,commercial,cafe,lounge,fuel,maintenance,wages,operations,fees,revenue,expenses,net:revenue-expenses}
@@ -153,7 +154,7 @@ export function dispatch(s:Airport,id:number,g:Gate|null,r:Route,interval:1|2=1)
     const occupant=atGate(s,g)
     if(!gateIds.includes(g)||runwayLevel(s)<models[a.model].grade||gateGrade(s,g)<models[a.model].grade||(occupant&&occupant!==a))return false
   }
-  if(a.gate)clock(s,a.gate).ticks=0
+  if(a.gate){clock(s,a.gate).ticks=0;delete clock(s,a.gate).queued}
   a.gate=g;a.route=r;a.grounded=!g;a.interval=interval
   if(g){const f=clock(s,g);f.phase='DEPARTED';f.ticks=0}
   return true
@@ -161,7 +162,7 @@ export function dispatch(s:Airport,id:number,g:Gate|null,r:Route,interval:1|2=1)
 export function sell(s:Airport,id:number){
   const a=s.fleet.find(t=>t.id===id)
   if(!a||a.id===1||!a.grounded||a.shop||active(s,a))return false
-  if(a.gate)clock(s,a.gate).ticks=0
+  if(a.gate){clock(s,a.gate).ticks=0;delete clock(s,a.gate).queued}
   s.fleet.splice(s.fleet.indexOf(a),1);logCash(s,'Sale · '+models[a.model].name,Math.floor(models[a.model].price*.55));return true
 }
 

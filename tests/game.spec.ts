@@ -247,3 +247,18 @@ test('keeps primary HUD actions clear across nine viewport sizes',async({page})=
     expect(issues,width+'x'+height).toEqual([])
   }
 })
+
+test('cancels, funds and restores the parallel strip on mobile',async({page})=>{
+  const s=initial();s.cash=350000;s.flights=90;s.reputation.score=s.reputation.peak=60
+  upgrade(s);openGate(s);construct(s,'east');buildHarbor(s,'land');buildHarbor(s,'terminal')
+  s.infrastructure.runway=2;construct(s,'A2');construct(s,'B1')
+  await page.addInitScript(({k,data})=>{if(!localStorage.getItem(k))localStorage.setItem(k,data)},{k:KEY,data:JSON.stringify(s)})
+  await page.setViewportSize({width:390,height:844});await page.goto('/')
+  const click=(act:string)=>page.locator('[data-act="'+act+'"]').click()
+  await page.locator('#expandOpen').click();await click('category-Runways')
+  await click('sound-bank');await click('cancel');await click('sound-bank');await click('yes')
+  await click('sound-pave');await click('yes')
+  await page.reload();await page.locator('#expandOpen').click();await click('category-Runways')
+  await expect(page.locator('#officeContent')).toContainText('Commercial runway')
+  expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!).infrastructure.sound,KEY)).toBe(2)
+})
