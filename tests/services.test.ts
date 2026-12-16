@@ -24,3 +24,16 @@ it('allocates one roster, honors active rotations and rejects stale transfers',(
   expect(terminalCrew(s,false).checkin).toBe(0);expect(dispatchCrew(s,'B1').checkin).toBe(0)
   s.phase='DEPARTED';expect(dispatchCrew(s,'B1').checkin).toBe(1)
 })
+import {unlock,compatible,routes,models,type Route,type Model} from '../src/simulation/fleet'
+it('opens six profitable regional and domestic services only after their requirements',()=>{
+  const s=initial();s.cash=100000;s.flights=60
+  expect(unlock(s,'meadow')).toBe(false);expect(unlock(s,'pine')).toBe(true);expect(unlock(s,'pine')).toBe(false)
+  s.tier=3;s.infrastructure.runway=2;s.reputation.score=60
+  for(const r of ['pine','harbor','meadow','ironwood','emerald','northern'] as Route[]){
+    if(r!=='pine')expect(unlock(s,r)).toBe(true)
+    const options=(Object.keys(models) as Model[]).filter(m=>compatible(m,r))
+    expect(options.length).toBeGreaterThan(0)
+    for(const model of options){const q=quote(s,{...s.fleet[0],model,route:r,condition:0});expect(q.net).toBeGreaterThan(0);expect(q.pax).toBeLessThanOrEqual(models[model].seats)}
+    expect(routes[r].km).toBeGreaterThan(0)
+  }
+})

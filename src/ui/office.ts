@@ -1,9 +1,10 @@
+import {demandPercent} from '../simulation/reputation'
 import {gateWorks,improveStand} from '../simulation/stands'
 import {runways,type RunwayLevel} from '../config/runway'
 import {built,construct,buildHarbor,harborProjects,orderRunway,runwayLevel,gateIds,stands,parcelCost,type ExpansionGate} from '../simulation/infrastructure'
-import {allocate,terminalCrew,suspendRoute,changeStaff,repair,repairCost,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,purchase,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
+import {routeRequirement,allocate,terminalCrew,suspendRoute,changeStaff,repair,repairCost,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,purchase,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
 import {availableBays,GATE_COST,PIER_COST,roomCount} from '../simulation/concourse'
-import {UPGRADE,type Airport} from '../simulation/airport'
+import {estimatedRotation,UPGRADE,type Airport} from '../simulation/airport'
 import {syncOnboarding} from '../simulation/onboarding'
 
 const cash=(n:number)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
@@ -79,9 +80,13 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const a=selected()
     return '<p>Forecast for '+sum(a)+' · '+models[a.model].name+'. Assign an unlocked route from Fleet.</p>'+
       (Object.keys(routes) as Route[]).map(r=>{
-        const v=routes[r],owned=s.unlocked.includes(r),can=compatible(a.model,r),lock=s.flights<v.flights?'Requires '+v.flights+' completed flights':s.cash<v.price?'Insufficient funds':''
+        const v=routes[r],owned=s.unlocked.includes(r),can=compatible(a.model,r),lock=routeRequirement(s,r)
+        const tail={...a,event:undefined,route:r,crew:terminalCrew(s,!!a.gate&&stands[a.gate].terminal==='B'),demandPct:demandPercent(s.reputation.score)}
+        const q=quote(s,tail),recent=s.book.recent.find(e=>e.receipt?.route===r)
+        const aircraft=(Object.keys(models) as Model[]).filter(m=>compatible(m,r)).map(m=>models[m].name).join(', ')
+
         return '<article class="routeRow"><div><h3>'+v.name+'</h3><small>'+v.km.toLocaleString()+' km · '+v.demand+' travelers · '+cash(v.fare)+' fare</small><p>'+
-          (can?cash(quote(s,{...a,crew:s.staff,route:r}).net)+' forecast net / flight':'Outside this aircraft’s range or capacity class')+'</p></div><div>'+
+          (can?q.pax+' pax · '+cash(q.revenue)+' gross − '+cash(q.expenses)+' expenses = '+cash(q.net)+' estimated net · ~'+estimatedRotation(s,tail)+'s before traffic holds':'Outside this aircraft’s range or capacity class')+'</p><small>'+aircraft+' · Latest net: '+(recent?cash(recent.amount):'No recent flight')+'</small></div><div>'+
           (owned?act('viewFleet','Manage assignment')+act('hold-'+r,s.suspended.includes(r)?'Resume route':'Suspend route'):act('route-'+r,'Unlock · '+cash(v.price),lock))+(owned?'':esc(lock))+'</div></article>'
       }).join('')
   }

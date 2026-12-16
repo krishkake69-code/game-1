@@ -19,7 +19,13 @@ export const routes={
   coast:{name:'Silver Coast',km:1150,demand:112,fare:132,fee:280,price:3600,flights:3},
   metro:{name:'Metro City',km:2850,demand:160,fare:235,fee:600,price:11000,flights:7},
   aurora:{name:'Aurora Island',km:6100,demand:220,fare:395,fee:1200,price:28000,flights:14},
-  meridian:{name:'Grand Meridian',km:9600,demand:340,fare:570,fee:2300,price:60000,flights:24}
+  meridian:{name:'Grand Meridian',km:9600,demand:340,fare:570,fee:2300,price:60000,flights:24},
+  pine:{name:'Pine Valley',km:420,demand:32,fare:81,fee:105,price:1100,flights:1,tier:1,rep:20,runway:1},
+  harbor:{name:'Harbor Point',km:680,demand:48,fare:89,fee:155,price:2100,flights:2,tier:1,rep:24,runway:1},
+  meadow:{name:'Meadowfield',km:1050,demand:65,fare:119,fee:205,price:4300,flights:10,tier:2,rep:30,runway:2},
+  ironwood:{name:'Ironwood City',km:1450,demand:90,fare:142,fee:340,price:7200,flights:15,tier:2,rep:38,runway:2},
+  emerald:{name:'Emerald Coast',km:2200,demand:125,fare:183,fee:430,price:11500,flights:35,tier:3,rep:45,runway:2},
+  northern:{name:'Northern Capital',km:3100,demand:175,fare:234,fee:620,price:17500,flights:48,tier:3,rep:52,runway:2}
 } as const
 export type Model=keyof typeof models
 export type Route=keyof typeof routes
@@ -116,8 +122,17 @@ export function commission(s:Airport){
   if(!s.unlocked.includes('lakeside'))s.unlocked.push('lakeside')
   s.fleet.push(newTail(s.nextId++,'sparrow','B2','lakeside'))
 }
+export function routeRequirement(s:Airport,r:Route){
+  const v=routes[r]
+  if('tier' in v){
+    if((s.tier??1)<v.tier)return 'Requires '+tiers[v.tier-1].name
+    if(s.reputation.score<v.rep)return 'Requires reputation '+v.rep
+    if(runwayLevel(s)<v.runway)return 'Requires runway grade '+v.runway
+  }
+  return s.flights<v.flights?'Requires '+v.flights+' departures':s.cash<v.price?'Insufficient capital':''
+}
 export function unlock(s:Airport,r:Route){
-  if(!Object.hasOwn(routes,r)||s.unlocked.includes(r)||s.flights<routes[r].flights||s.cash<routes[r].price)return false
+  if(!Object.hasOwn(routes,r)||s.unlocked.includes(r)||routeRequirement(s,r)||s.flights<routes[r].flights||s.cash<routes[r].price)return false
   s.unlocked.push(r);logCash(s,'Route · '+routes[r].name,-routes[r].price);return true
 }
 export function purchase(s:Airport,m:Model,expectedId:number){

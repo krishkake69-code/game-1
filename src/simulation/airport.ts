@@ -50,6 +50,19 @@ function duration(f:Flight,a?:Tail){
   }
   return times[f.phase]
 }
+export function estimatedRotation(s:Airport,a:Tail){
+  const b=a.gate&&stands[a.gate].terminal==='B'?s.infrastructure.terminalB:undefined
+  const layout=b??s
+  let total=0
+  for(const phase of phases){
+    let speed=1
+    if(phase==='BOARDING')speed=layout.level+roomCount(layout,'kiosk')+a.crew.checkin
+    if(phase==='DISEMBARKING')speed=layout.level+roomCount(layout,'baggage')+a.crew.baggage+Number(capacity(layout,'restroom')>0)
+    if(phase==='SERVICING')speed+=a.crew.ground
+    total+=Math.ceil(duration({phase,ticks:0},a)/speed)
+  }
+  return Math.round(total*TICK)
+}
 function rate(s:Airport,f:Flight){
   const own=gateForClock(s,f)!,crew=aircraftFor(s,f)?.crew,prep=hasGatePrep(s,own)?1:0
   if(!processing(f.phase))return f.phase==='SERVICING'?1+(crew?.ground??0)+prep+Math.max(0,(s.infrastructure.grades?.[own]??1)-1):1
