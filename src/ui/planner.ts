@@ -1,3 +1,4 @@
+import {international} from '../simulation/international'
 import {hall,terminalId,type Selection} from '../simulation/terminals'
 import {built,clock,stands,gateIds} from '../simulation/infrastructure'
 import {manifest} from '../simulation/fleet'
@@ -8,7 +9,7 @@ import {icon} from './icons'
 const money=(v:number)=>'$'+v.toLocaleString('en-US')
 const get=(id:string)=>document.getElementById(id)!
 const btn=(id:string)=>get(id) as HTMLButtonElement
-const palette:Record<Facility,string>={kiosk:'#489d9e',baggage:'#6e899a',cafe:'#d88456',lounge:'#8ea365',security:'#547e97',restroom:'#80adb5',restaurant:'#bf7653',premium:'#9b83ac'}
+const palette:Record<Facility,string>={kiosk:'#489d9e',baggage:'#6e899a',cafe:'#d88456',lounge:'#8ea365',security:'#547e97',restroom:'#80adb5',restaurant:'#bf7653',premium:'#9b83ac',immigration:'#247656',duty:'#c68a27'}
 const kinds=Object.keys(catalog) as Facility[]
 function furnishings(ctx:CanvasRenderingContext2D,kind:Facility){
   function rect(color:string,x:number,y:number,w:number,h:number){
@@ -92,8 +93,8 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
       const shown=room?.kind??kind
       const nextRooms=layout().rooms.slice()
       nextRooms[slot]={kind:shown,turn,level:room?Math.min(3,(room.level??1)+1):1}
-      const unit=shown==='restaurant'?4:shown==='premium'?6:1
-      const unitLabel=shown==='restaurant'||shown==='premium'?' dollars per passenger':shown==='security'?' screening units/tick':' comfort units'
+      const unit=shown==='immigration'?1:shown==='duty'?5:shown==='restaurant'?4:shown==='premium'?6:1
+      const unitLabel=shown==='immigration'?' passport checks/s':shown==='duty'?' dollars per overseas passenger':shown==='restaurant'||shown==='premium'?' dollars per passenger':shown==='security'?' screening units/tick':' comfort units'
       get('bayEffect').textContent=shown==='restroom'?'Restrooms · first unit adds 2 arrivals/s · $24 per flight':catalog[shown].effect+(overhead(shown)?' · '+capacity(layout(),shown)*unit+' → '+capacity({rooms:nextRooms},shown)*unit+unitLabel+' · $'+overhead(shown)+' overhead per level/flight':'')
       if(!room&&(shown==='cafe'||shown==='lounge'))get('bayEffect').textContent+=' · ~'+(shown==='cafe'?8:7)+' full 24-seat flights to pay back on its own'
       const up=btn('roomUpgrade');up.hidden=!room||!overhead(shown)||shown==='restroom'||(room.level??1)>=3
@@ -101,7 +102,10 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
       btn('moveBay').hidden=!room
       btn('moveBay').textContent=moving?'Cancel move':'Move'
       btn('turn').disabled=moving
-      const build=btn('construct');build.disabled=!room&&(s.cash<catalog[kind].cost||(kind==='premium'&&(s.tier??1)<2))
+      const lock=(shown==='immigration'||shown==='duty')&&harbor!=='C'?'Crown terminal only':shown==='duty'&&(s.tier??1)<4?'Requires Tier 4':shown==='premium'&&(s.tier??1)<2?'Requires Tier 2':''
+      const protect=room?.kind==='immigration'&&roomCount(layout(),'immigration')===1&&s.fleet.some(a=>a.gate&&international(a.route))
+      if(lock||protect)get('bayEffect').textContent=lock||'Reassign overseas flights before removing the last desk.'
+      const build=btn('construct');build.disabled=protect||(!room&&(s.cash<catalog[kind].cost||!!lock))
       build.textContent=room?(demolish?'Confirm removal':'Remove · +'+money(refund(room))):'Build · '+money(catalog[kind].cost)
       const gate=btn('gate');gate.disabled=s.secondGate||s.flights<1||s.cash<GATE_COST
       gate.textContent=s.secondGate?'B2 operational':s.flights<1?'After first flight':'Open B2 · '+money(GATE_COST)

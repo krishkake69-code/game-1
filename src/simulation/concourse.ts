@@ -1,3 +1,4 @@
+import {international} from './international'
 import {hall,type Selection} from './terminals'
 import {advanceTier} from './tiers'
 import {commission,logCash} from './fleet'
@@ -11,6 +12,8 @@ export const catalog = {
   security:{name:'Security checkpoint',cost:4500,effect:'Express screening before boarding',mark:'SC'},
   restroom:{name:'Restrooms',cost:2000,effect:'Passenger comfort and faster arrivals',mark:'WC'},
   restaurant:{name:'Apron restaurant',cost:6500,effect:'Dining sales per departing passenger',mark:'DR'},
+  immigration:{name:'Immigration desks',cost:25000,effect:'Crown only · enables overseas travel',mark:'ID'},
+  duty:{name:'Duty-free boutique',cost:35000,effect:'Crown · International certification',mark:'DF'},
   premium:{name:'Premium lounge',cost:12000,effect:'Premium access · Domestic certification',mark:'PL'}
 } as const
 export type Facility=keyof typeof catalog
@@ -18,7 +21,7 @@ export interface Room {kind:Facility;turn:number;level?:number}
 export interface Layout {
   cash:number; flights:number; rooms:(Room|null)[]; pier:boolean; secondGate:boolean; grants:number
 }
-export const facilityOps={security:42,restroom:24,restaurant:88,premium:140} as const
+export const facilityOps={immigration:175,duty:250,security:42,restroom:24,restaurant:88,premium:140} as const
 export function overhead(kind:Facility){return Object.hasOwn(facilityOps,kind)?facilityOps[kind as keyof typeof facilityOps]:0}
 export function capacity(layout:Pick<Layout,'rooms'>,kind:Facility){
   let units=0
@@ -48,9 +51,10 @@ export function availableBays(s:Pick<Layout,'pier'>){return s.pier?8:4}
 export function place(s:Airport,slot:number,kind:Facility,turn:number,terminalB:Selection=false){
   const layout=hall(s,terminalB)
   if(!layout)return false
+  if((kind==='immigration'||kind==='duty')&&(layout!==s.infrastructure.terminalC||(s.tier??1)<(kind==='duty'?4:3)))return false
   if(!Number.isInteger(slot)||slot<0||slot>=availableBays(layout)||layout.rooms[slot]||!Object.hasOwn(catalog,kind)||
     !Number.isInteger(turn)||turn<0||turn>3||(kind==='premium'&&(s.tier??1)<2)||s.cash<catalog[kind].cost)return false
-  layout.rooms[slot]={kind,turn};logCash(s,catalog[kind].name,-catalog[kind].cost);syncOnboarding(s);return true
+  layout.rooms[slot]={kind,turn};logCash(s,catalog[kind].name,-catalog[kind].cost);syncOnboarding(s);advanceTier(s);return true
 }
 export function moveRoom(s:Pick<Layout,'rooms'|'pier'>,from:number,to:number){
   const room=s.rooms[from]
@@ -60,6 +64,7 @@ export function moveRoom(s:Pick<Layout,'rooms'|'pier'>,from:number,to:number){
 export function remove(s:Airport,slot:number,terminalB:Selection=false){
   const layout=hall(s,terminalB);if(!layout)return false
   const room=layout.rooms[slot];if(!room)return false
+  if(room.kind==='immigration'&&roomCount(layout,'immigration')===1&&s.fleet.some(a=>a.gate&&international(a.route)))return false
   logCash(s,'Bay refund',refund(room));layout.rooms[slot]=null;return true
 }
 export function expand(s:Airport,terminalB:Selection=false){

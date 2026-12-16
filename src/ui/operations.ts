@@ -89,7 +89,8 @@ export function setupOperations(
       for(const g of open){
         const f=clock(s,g),bar=content.querySelector<HTMLElement>(`.opsRow[data-gate="${g}"] .opsTrack i`)
         const display=content.querySelector<HTMLElement>('[data-screen="'+g+'"]'),cleared=Math.floor((atGate(s,g)?.screening??0)/10)
-        if(display)display.textContent=cleared?' · '+cleared+' pre-screened':''
+        const border=atGate(s,g)?.clearance
+        if(display)display.textContent=border?' · Check-in '+Math.floor(border.checked/10)+' · Security '+Math.floor(border.screened/10)+' · Immigration '+Math.floor(border.admitted/10):cleared?' · '+cleared+' pre-screened':''
         if(bar)bar.style.width=Math.round(100*(phases.indexOf(f.phase)+progress(s,0,f))/phases.length)+'%'
       }
     }

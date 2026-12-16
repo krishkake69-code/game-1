@@ -1,3 +1,4 @@
+import {international,overseas} from '../simulation/international'
 import {site} from '../simulation/terminals'
 import {crownWorks,crownRequirement,buildCrown,plotRequirement,type CrownProject} from '../simulation/infrastructure'
 import {strips,holder,eligible,fundSound,soundWorks,requirement,type Project,type Strip} from '../simulation/traffic'
@@ -74,7 +75,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       (runwayLevel(s)<models[a.model].grade?'<p>Dispatch requires '+runways[models[a.model].grade].name+'.</p>':'')+'<fieldset '+(locked?'disabled':'')+'><legend>Dispatch assignment</legend><label>Gate<select id="assignGate">'+
       ['Hangar',...gateIds.filter(g=>built(s,g))].map(g=>'<option '+((a.gate??'Hangar')===g?'selected ':'')+(g!=='Hangar'&&(runwayLevel(s)<models[a.model].grade||gateGrade(s,g as Gate)<models[a.model].grade||!!atGate(s,g as Gate)&&atGate(s,g as Gate)!==a)?'disabled':'')+'>'+g+'</option>').join('')+'</select></label>'+
       '<label>Route<select id="assignRoute">'+s.unlocked.filter(r=>compatible(a.model,r)).map(r=>'<option value="'+r+'" '+(a.route===r?'selected':'')+'>'+routes[r].name+'</option>').join('')+'</select></label>'+
-      '<label>Frequency<select id="interval"><option value="1">Normal</option><option value="2" '+(a.interval===2?'selected':'')+'>Extended layover</option></select></label>'+act('assign','Apply schedule')+'</fieldset>'+
+      '<label>Frequency<select id="interval"><option value="1">Normal</option><option value="2" '+(a.interval===2?'selected':'')+'>Extended layover</option></select></label>'+act('assign','Apply schedule')+'</fieldset>'+(s.unlocked.some(international)?'<p>International dispatch requires a Crown gate and immigration desks.</p>':'')+
       (a.id===1?'<p>The founding Sparrow stays with Seabrook. It can always return to service.</p>':'')+(busy?'<p>Ground this aircraft to hold it after its current flight. Move the previous occupant to the hangar to free a gate.</p>':'')+
       '<div class="officeButtons">'+act('ground',a.grounded?'Resume flying':'Ground aircraft',!a.gate?'Assign a gate first':a.shop?(busy?'Service on return':'In maintenance'):'')+
       act('repair','Service · '+cash(repairCost(a)),a.condition===100?'Aircraft at full condition':a.shop?'Service already booked':s.cash<repairCost(a)?'Insufficient funds':'')+act('sell','Sell · '+cash(Math.floor(models[a.model].price*.55)),a.id===1?'Founding aircraft':!a.grounded||locked?'Ground and finish the current flight':'')+'</div>'
@@ -89,9 +90,9 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
         const terms='tier' in v?'Tier '+v.tier+' · reputation '+v.rep+' · runway '+v.runway+' · '+v.flights+' departures':'Requires '+v.flights+' departures'
         const aircraft=(Object.keys(models) as Model[]).filter(m=>compatible(m,r)).map(m=>models[m].name).join(', ')
 
-        return '<article class="routeRow"><div><h3>'+v.name+'</h3><small>'+v.km.toLocaleString()+' km · '+v.demand+' travelers · '+cash(v.fare)+' fare</small><p>'+
+        return '<article class="routeRow"><div><h3>'+v.name+'</h3><small>'+(international(r)?'International · Crown immigration · Gate '+overseas[r].gate+' · ':'Domestic · ')+v.km.toLocaleString()+' km · '+v.demand+' travelers · '+cash(v.fare)+' fare</small><p>'+
           (can?q.pax+' pax · '+cash(q.revenue)+' gross − '+cash(q.expenses)+' expenses = '+cash(q.net)+' estimated net · ~'+estimatedRotation(s,tail)+'s before traffic holds':'Outside this aircraft’s range or capacity class')+'</p><small>'+terms+'<br>'+aircraft+' · Latest net: '+(recent?cash(recent.amount):'No recent flight')+'</small></div><div>'+
-          (owned?act('viewFleet','Manage assignment')+act('hold-'+r,s.suspended.includes(r)?'Resume route':'Suspend route'):act('route-'+r,'Unlock · '+cash(v.price),lock))+(owned?'':esc(lock))+'</div></article>'
+          (international(r)?act('intlWorks','Crown requirements'):'')+(owned?act('viewFleet','Manage assignment')+act('hold-'+r,s.suspended.includes(r)?'Resume route':'Suspend route'):act('route-'+r,'Unlock · '+cash(v.price),lock))+(owned?'':esc(lock))+'</div></article>'
       }).join('')
   }
   function finance(){
@@ -104,7 +105,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       '<h3>Cash journal</h3><small>Operating totals start with the first recorded receipt. Asset purchases and grants appear in cash flow.</small>'+
       b.recent.map(e=>{
         const r=e.receipt,title=esc(e.label)+' <b>'+cash(e.amount)+'</b>'
-        return r?'<details><summary>'+title+'</summary>'+line('Tickets · '+r.pax+' passengers',cash(r.tickets))+line('Airport service',cash(r.service))+line('Commercial concessions',cash(r.commercial))+line('Café / lounge',cash(r.cafe)+' / '+cash(r.lounge))+(r.dining||r.premium?line('Dining / premium access',cash(r.dining??0)+' / '+cash(r.premium??0)):'')+line('Fuel / maintenance',cash(r.fuel)+' / '+cash(r.maintenance))+line('Staff / airport overhead',cash(r.wages)+' / '+cash(r.operations))+line('Route costs',cash(r.fees))+'</details>':line(esc(e.label),cash(e.amount))
+        return r?'<details><summary>'+title+'</summary>'+line('Tickets · '+r.pax+' passengers',cash(r.tickets))+line('Airport service',cash(r.service))+line('Commercial concessions',cash(r.commercial))+line('Café / lounge',cash(r.cafe)+' / '+cash(r.lounge))+(r.dining||r.premium?line('Dining / premium access',cash(r.dining??0)+' / '+cash(r.premium??0)):'')+(r.duty?line('Duty-free',cash(r.duty)):'')+line('Fuel / maintenance',cash(r.fuel)+' / '+cash(r.maintenance))+line('Staff / airport overhead',cash(r.wages)+' / '+cash(r.operations))+line('Route costs',cash(r.fees))+'</details>':line(esc(e.label),cash(e.amount))
       }).join('')
   }
   function staffing(){
@@ -265,6 +266,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       const r=arg as 'checkin'|'baggage'|'ground',n=s.crownStaff?.[r]??0
       result(allocate(s,r,n+(cmd==='toC'?1:-1),n,'C'),'Crown roster updated for future dispatches')
     }
+    if(cmd==='intlWorks'){category='Terminals';switchTab('Expansion')}
     if(cmd==='viewSound'){panel.close();focusSound()}
     if(cmd==='sound'){
       const p=arg as Project

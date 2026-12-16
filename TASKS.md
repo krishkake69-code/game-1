@@ -8,3 +8,4 @@
 6. **M5 Launch:** Official CrazyGames SDK verification, platform saves, approved optional ads, and release materials.
 P3A local checks passed. Next implement Terminal C and six additional plots.
 P3B implemented. P3C international services and certification next.
+P3C implemented. Next P3D logistics and Tier 5.

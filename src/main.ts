@@ -59,7 +59,7 @@ function notify(message:string){
   if(level>celebratedTier){
     celebratedTier=level
     const goal=tierRequirements(s,level).find(r=>r.value<r.target)
-    message='Achievement · '+tiers[level-1].name+'! '+(tiers[level].future?'National certification complete.':goal?'Next: '+goal.label+' '+goal.value+'/'+goal.target+'.':'')
+    message='Achievement · '+tiers[level-1].name+'! '+(level===4?'International dispatch open.':goal?'Next: '+goal.label+' '+goal.value+'/'+goal.target+'.':'')
     audio.cue('reward')
     if(!prefs.reducedMotion)el('missionsOpen').animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:400})
   }

@@ -1,7 +1,8 @@
+import {international} from './international'
 import {site,layoutAt} from './terminals'
 import {terminalCrew} from './fleet'
 import {stands,type Gate} from '../config/airfield'
-import {roomCount} from './concourse'
+import {capacity,roomCount} from './concourse'
 import type {Airport} from './airport'
 
 export function satisfaction(s:Airport,gate?:Gate): {score:number;summary:string} {
@@ -18,6 +19,7 @@ export function satisfaction(s:Airport,gate?:Gate): {score:number;summary:string
   score+=Math.min(15,cafes*7+lounges*8)
   score+=minCond>=70?10:minCond<40?-10:0
   score+=Math.min(10,roomCount(layout,'restroom')*(arrivals===boarding?3:5)+roomCount(layout,'restaurant')*2+roomCount(layout,'premium')*4)
+  if(gate&&s.fleet.some(a=>a.gate===gate&&international(a.route)))score+=Math.min(6,capacity(layout,'immigration')-3+roomCount(layout,'duty')*2)
   score=Math.max(20,Math.min(100,score))
 
   const parts:string[]=[]

@@ -1,3 +1,4 @@
+import {international,heavyCrown,clearGroup} from './international'
 import {layoutAt,validHall} from './terminals'
 import {holder,reserve,track,validTraffic} from './traffic'
 export {onMovementArea} from './traffic'
@@ -55,7 +56,7 @@ function duration(f:Flight,a?:Tail){
 }
 export function estimatedRotation(s:Airport,a:Tail){
   const layout=layoutAt(s,a.gate)
-  let total=0
+  let total=international(a.route)?Math.ceil(manifest(a)*10/Math.max(1,Math.min(4*(layout.level+roomCount(layout,'kiosk')+a.crew.checkin),6+capacity(layout,'security'),capacity(layout,'immigration')))):0
   for(const phase of phases){
     let speed=1
     if(phase==='BOARDING')speed=layout.level+roomCount(layout,'kiosk')+a.crew.checkin
@@ -86,6 +87,7 @@ function advance(s:Airport,g:Gate){
   if(processing(f.phase))a.processingTicks=(a.processingTicks??0)+1
   const work=rate(s,f)
   const layout=layoutAt(s,g)
+  if(f.phase==='BOARDING'&&international(a.route)&&(!work||!clearGroup(a,layout,work,manifest(a))))return
   if(f.phase==='SERVICING'){
     const lanes=capacity(layout,'security')
     if(lanes)a.screening=Math.min(manifest(a)*10,(a.screening??0)+lanes)
@@ -101,7 +103,7 @@ function advance(s:Airport,g:Gate){
     else a.arrivalHold=(a.arrivalHold??0)+1
     f.ticks=limit-1;return
   }
-  if(f.phase==='TAKEOFF')settle(s,a)
+  if(f.phase==='TAKEOFF'){settle(s,a);delete a.clearance}
   if(f.phase==='TAKEOFF'||f.phase==='TAXI_TO_GATE')delete f.strip
   if(f.phase==='DEPARTED'){delete a.screening;dispatchEvent(s,a);a.demandPct=demandPercent(s.reputation.score);a.processingTicks=0;a.holdTicks=a.arrivalHold??0;delete a.arrivalHold;a.crew=dispatchCrew(s,g);a.cycle=a.flights+1}
   f.phase=phases[(phases.indexOf(f.phase)+1)%phases.length];f.ticks=0
@@ -148,7 +150,7 @@ function validBase(s:Airport){
 export function valid(value:unknown):value is Airport {
   if(!value||typeof value!=='object')return false
   const s=value as Airport
-  if(s.tier!==undefined&&![1,2,3].includes(s.tier))return false
+  if(s.tier!==undefined&&![1,2,3,4].includes(s.tier))return false
   if(!validReputation(s.reputation,s.flights))return false
   if(s.offer!==undefined&&(!s.offer||!Object.hasOwn(opportunities,s.offer.kind)||!Number.isSafeInteger(s.offer.window)||s.offer.window<0||s.offer.window>eventWindow(s)))return false
   const infra=s.infrastructure
@@ -163,7 +165,9 @@ export function valid(value:unknown):value is Airport {
   const b=infra.terminalB
   if(b!==undefined&&(!infra.harbor||!validHall(b,validRoom)))return false
   if(!Object.keys(infra.stands).every(k=>k!=='A1'&&k!=='B2'&&Object.hasOwn(stands,k)&&infra.east&&(stands[k as Gate].terminal!=='B'||b)&&!plotRequirement(s,k as Gate)))return false
+  if((s.tier??1)>=4&&(!infra.terminalC||!infra.sound||infra.runway!==3||!heavyCrown(s)||gateIds.filter(g=>built(s,g)).length<8))return false
   if(infra.east&&(!s.secondGate||s.level!==2))return false
+  if([s,infra.terminalB].some(h=>h?.rooms&&Array.isArray(h.rooms)&&h.rooms.some(r=>r?.kind==='immigration'||r?.kind==='duty')))return false
   return validBase(s)&&validAirline(s)&&validFlight(s,aircraftFor(s,s))&&validFlight(s.secondary,aircraftFor(s,s.secondary))&&typeof s.secondGate==='boolean'&&
     typeof s.pier==='boolean'&&Number.isInteger(s.grants)&&s.grants>=0&&s.grants<=goals.length&&
     Array.isArray(s.rooms)&&s.rooms.length===8&&s.rooms.every((r,i)=>r===null||((s.pier||i<4)&&validRoom(r)))&&

@@ -15,3 +15,22 @@ export function hub(){
   }
   return s
 }
+import {fundSound} from '../src/simulation/traffic'
+import {buildCrown} from '../src/simulation/infrastructure'
+import {improveStand} from '../src/simulation/stands'
+import {place} from '../src/simulation/concourse'
+export function port(){
+  const s=hub();s.cash=2000000
+  fundSound(s,'bank');fundSound(s,'pave')
+  buildCrown(s,'crown');buildCrown(s,'terminal');buildCrown(s,'hall')
+  construct(s,'C1');construct(s,'C2')
+  orderRunway(s,3);while(s.infrastructure.runwayOrder)tick(s)
+  improveStand(s,'C1',3)
+  s.reputation.score=s.reputation.peak=85
+  return s
+}
+export function internationalHub(){
+  const s=port()
+  check(place(s,0,'immigration',0,'C'))
+  return s
+}

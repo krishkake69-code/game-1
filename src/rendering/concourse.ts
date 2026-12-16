@@ -27,6 +27,16 @@ function furniture(kind:Facility){
   }else if(kind==='restaurant'){
     k.box(orange,0,1,-1,3.8,1.4,.85);k.box(navy,0,2.4,-1,3.9,.3,1.3)
     for(const x of [-1.1,1.1]){k.cyl(cream,x,.83,.8,.62,.16);k.cyl(navy,x,.53,.8,.12,.6);k.box(orange,x,.48,1.7,.7,.55,.5)}
+  }else if(kind==='immigration'){
+    for(const x of [-1,1]){
+      k.box(navy,x,.92,0,1.55,1.24,.95);k.box(glass,x,1.92,0,1.45,.8,.09)
+      k.box(cream,x,2.44,0,1.65,.2,.65);k.box(green,x,2.48,.36,.52,.16,.06)
+      k.box(yellow,x,.34,1.2,.82,.09,.12)
+    }
+  }else if(kind==='duty'){
+    k.box(navy,0,1.25,-1,4,2,.6)
+    for(const y of [.73,1.5])for(let n=0;n<7;n++)k.cyl(n%2?orange:cream,-1.5+n*.5,y,-.58,.14,.55)
+    k.box(yellow,0,2.42,-1,4,.32,1.15);k.box(glass,0,.8,.91,3,.9,.83)
   }else if(kind==='premium'){
     k.box('#b79a65',0,.32,0,4,.16,2.8);k.box(navy,-1.35,1.45,-.95,1,2.3,.3)
     for(const x of [-.8,.85]){k.box('#886c8f',x,.7,0,1.35,.6,1);k.box('#886c8f',x,1.08,-.48,1.35,.72,.2)}

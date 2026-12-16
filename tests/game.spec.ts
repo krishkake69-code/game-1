@@ -276,3 +276,16 @@ test('builds Crown and a separate C1 stand, then opens the third concourse',asyn
   await click('category-Facilities');await click('crownBays')
   await expect(page.locator('#planner h2')).toContainText('Crown')
 })
+import {port} from './hub'
+test('certifies international service and unlocks Azure Islands in the office',async({page})=>{
+  const s=port()
+  await page.addInitScript(({k,data})=>{if(!localStorage.getItem(k))localStorage.setItem(k,data)},{k:KEY,data:JSON.stringify(s)})
+  await page.goto('/')
+  await page.locator('#expandOpen').click();await page.locator('[data-act=category-Facilities]').click()
+  await page.locator('[data-act=crownBays]').click();await page.getByRole('button',{name:/Immigration desks.*25,000/}).click()
+  await page.locator('#construct').click();await page.locator('#closePlanner').click()
+  await expect(page.locator('#tierHud')).toHaveText('T4')
+  await page.locator('#officeOpen').click();await page.locator('[data-tab=Routes]').click()
+  await page.locator('[data-act=route-azure]').click();await page.locator('[data-act=yes]').click()
+  await expect(page.locator('[data-act=hold-azure]')).toBeVisible()
+})

@@ -1,3 +1,5 @@
+import {overseas} from '../config/overseas'
+import {international,borderReady,borderGate,type Clearance} from './international'
 import {layoutAt,site,terminalId,terminals,type Selection} from './terminals'
 import {strips} from './traffic'
 import {advanceTier,tiers} from './tiers'
@@ -27,7 +29,8 @@ export const routes={
   meadow:{name:'Meadowfield',km:1050,demand:65,fare:119,fee:205,price:4300,flights:10,tier:2,rep:30,runway:2},
   ironwood:{name:'Ironwood City',km:1450,demand:90,fare:142,fee:340,price:7200,flights:15,tier:2,rep:38,runway:2},
   emerald:{name:'Emerald Coast',km:2200,demand:125,fare:183,fee:430,price:11500,flights:35,tier:3,rep:45,runway:2},
-  northern:{name:'Northern Capital',km:3100,demand:175,fare:234,fee:620,price:17500,flights:48,tier:3,rep:52,runway:2}
+  northern:{name:'Northern Capital',km:3100,demand:175,fare:234,fee:620,price:17500,flights:48,tier:3,rep:52,runway:2},
+  ...overseas
 } as const
 export type Model=keyof typeof models
 export type Route=keyof typeof routes
@@ -38,17 +41,20 @@ export type Role=keyof typeof roles
 export type Staff=Record<Role,number>
 export const baseStaff=():Staff=>({checkin:0,baggage:0,engineer:0,ground:0})
 export interface Tail{
+  clearance?:Clearance
   id:number;model:Model;gate:Gate|null;route:Route;grounded:boolean;condition:number;shop:number
   repairedAt?:number;screening?:number;demandPct?:number;holdTicks?:number;arrivalHold?:number;processingTicks?:number
   event?:EventKind
   cycle:number;flights:number;profit:number;crew:Staff;interval:1|2
 }
 export interface Receipt{
+  duty?:number
   dining?:number;premium?:number;tail:number;route:Route;pax:number;tickets:number;service:number;commercial:number;cafe:number;lounge:number
   fuel:number;maintenance:number;wages:number;operations:number;fees:number;revenue:number;expenses:number;net:number
 }
 export interface Entry{at:number;label:string;amount:number;receipt?:Receipt}
 export interface Airline{
+  internationalFlights?:number
   crownStaff?:Partial<Omit<Staff,'engineer'>>
   harborStaff?:Partial<Omit<Staff,'engineer'>>
   fleet:Tail[];nextId:number;unlocked:Route[];suspended:Route[];staff:Staff;elapsed:number;delivered:number
@@ -97,7 +103,7 @@ export function gateGrade(s:Airport,g:Gate){
   if(!built(s,g))return 0
   return Math.max(s.infrastructure.grades?.[g]??0,s.level===2&&g==='B2'&&s.pier?3:layoutAt(s,g).level)
 }
-export function compatible(m:Model,r:Route){return routes[r].km<=models[m].range&&models[m].seats<=2*routes[r].demand}
+export function compatible(m:Model,r:Route){return (!international(r)||models[m].grade>=overseas[r].gate)&&routes[r].km<=models[m].range&&models[m].seats<=2*routes[r].demand}
 export function manifest(a:Tail){return Math.min(models[a.model].seats,Math.floor(routes[a.route].demand*(a.event==='demand'?1.25:1)*(a.demandPct??100)/100))}
 export function active(s:Airport,a:Tail){return a.gate!==null&&clock(s,a.gate).phase!=='DEPARTED'}
 export function logCash(s:Airport,label:string,amount:number,receipt?:Receipt){
@@ -110,6 +116,7 @@ export function quote(s:Airport,a:Tail):Receipt{
   const tickets=pax*(route.fare+(a.event==='charter'?12:0)),service=pax*(6+tiers[(s.tier??1)-1].serviceBonus),commercial=Math.floor(pax*4*(1+((a.demandPct??100)-100)/200))
   const spending=a.event==='market'?1.25:1
   const layout=layoutAt(s,a.gate)
+  const duty=international(a.route)&&site(a.gate)==='C'?pax*capacity(layout,'duty')*5:0
   const food=capacity(layout,'restaurant'),access=capacity(layout,'premium')
   const diners=food?Math.floor(pax/2):0,guests=access?Math.floor(pax/4):0
   const dining=diners*food*8,premium=guests*access*24
@@ -120,8 +127,8 @@ export function quote(s:Airport,a:Tail):Receipt{
   const crew=a.crew,wages=96+35*(crew.checkin+crew.baggage+crew.engineer+crew.ground)
   const airfield=strips[a.gate?clock(s,a.gate)?.strip??'main':'main'].fee,terminalOverhead=terminals[site(a.gate)].fee
   const operations=facilityCosts+airfield+terminalOverhead+(a.gate?stands[a.gate].overhead:0)+Math.max(0,pax-24)*2,fees=route.fee
-  const revenue=tickets+service+commercial+cafe+lounge+dining+premium,expenses=fuel+maintenance+wages+operations+fees
-  return {dining,premium,tail:a.id,route:a.route,pax,tickets,service,commercial,cafe,lounge,fuel,maintenance,wages,operations,fees,revenue,expenses,net:revenue-expenses}
+  const revenue=tickets+service+commercial+cafe+lounge+dining+premium+duty,expenses=fuel+maintenance+wages+operations+fees
+  return {duty,dining,premium,tail:a.id,route:a.route,pax,tickets,service,commercial,cafe,lounge,fuel,maintenance,wages,operations,fees,revenue,expenses,net:revenue-expenses}
 }
 export function settle(s:Airport,a:Tail){
   if(!a.gate||clock(s,a.gate).phase!=='TAKEOFF'||a.cycle!==a.flights+1)return false
@@ -129,6 +136,7 @@ export function settle(s:Airport,a:Tail){
   s.book.revenue+=r.revenue;s.book.expenses+=r.expenses;s.book.byRoute[a.route]=(s.book.byRoute[a.route]??0)+r.net
   s.book.trend.push({route:a.route,net:r.net});if(s.book.trend.length>12)s.book.trend.shift()
   a.profit+=r.net;a.flights++;s.flights++;s.delivered+=r.pax
+  if(international(a.route))s.internationalFlights=(s.internationalFlights??0)+1
   observeDeparture(s,a,r.pax);advanceTier(s)
   if(a.repairedAt!==undefined&&s.reputation.delta>0&&s.reputation.score>a.repairedAt){s.missions.recovered=true;delete a.repairedAt}
   recordProjects(s)
@@ -146,6 +154,7 @@ export function routeRequirement(s:Airport,r:Route){
   const v=routes[r]
   if('tier' in v){
     if((s.tier??1)<v.tier)return 'Requires '+tiers[v.tier-1].name
+    if(international(r)&&!borderReady(s))return 'Requires Crown immigration'
     if(s.reputation.score<v.rep)return 'Requires reputation '+v.rep
     if(runwayLevel(s)<v.runway)return 'Requires runway grade '+v.runway
   }
@@ -166,9 +175,10 @@ export function dispatch(s:Airport,id:number,g:Gate|null,r:Route,interval:1|2=1)
   if(!a||a.shop||active(s,a)||!s.unlocked.includes(r)||!compatible(a.model,r)||![1,2].includes(interval))return false
   if(g!==null){
     const occupant=atGate(s,g)
-    if(!gateIds.includes(g)||runwayLevel(s)<models[a.model].grade||gateGrade(s,g)<models[a.model].grade||(occupant&&occupant!==a))return false
+    if(!gateIds.includes(g)||!borderGate(s,g,r)||runwayLevel(s)<models[a.model].grade||gateGrade(s,g)<models[a.model].grade||(occupant&&occupant!==a))return false
   }
   if(a.gate){clock(s,a.gate).ticks=0;delete clock(s,a.gate).queued}
+  delete a.clearance;delete a.screening
   a.gate=g;a.route=r;a.grounded=!g;a.interval=interval
   if(g){const f=clock(s,g);f.phase='DEPARTED';f.ticks=0}
   return true
