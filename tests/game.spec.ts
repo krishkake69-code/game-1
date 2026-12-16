@@ -195,3 +195,10 @@ for(const width of [390,1280])test('builds Harbor infrastructure and restores it
     const box=await page.locator('#'+id).boundingBox();expect(box?.height).toBeGreaterThanOrEqual(44)
   }
 })
+
+test('opens the reputation breakdown from the phone HUD',async({page})=>{
+  await page.setViewportSize({width:390,height:844});await page.goto('/')
+  await expect(page.locator('#repBadge')).toHaveText('Rep 20/100')
+  await page.locator('#opsOpen').click();await page.locator('#repDetails summary').click()
+  await expect(page.locator('#repReport')).toContainText('Future route demand 100%')
+})

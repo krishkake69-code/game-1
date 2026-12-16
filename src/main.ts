@@ -1,3 +1,4 @@
+import {thresholds} from './simulation/reputation'
 import {playtest} from './platform/playtest'
 import {collectAway,markTime,returnFromBreak} from './simulation/offline'
 import {recordAchievements} from './simulation/achievements'
@@ -162,11 +163,12 @@ function start(){
     if(!paused)acc+=delta*speed
     let changed=false
     while(acc>=TICK){
-      const runwayOrder=s.infrastructure.runwayOrder,before=s.flights,hadFirst=s.onboarding.achievements.includes('first_departure'),previousEntry=s.book.recent[0],contracts=s.missions.completedContracts.length;tick(s);acc-=TICK;frames++;changed=true
+      const peak=s.reputation.peak,runwayOrder=s.infrastructure.runwayOrder,before=s.flights,hadFirst=s.onboarding.achievements.includes('first_departure'),previousEntry=s.book.recent[0],contracts=s.missions.completedContracts.length;tick(s);acc-=TICK;frames++;changed=true
       if(s.flights!==before){
         const settlement=s.book.recent.find(e=>e.receipt)?.amount??0
         const contract=s.missions.completedContracts.length>contracts?s.book.recent.find(e=>e.label.startsWith('Contract ·')):undefined
-        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'Achievement · First Departure! ':'Flight complete · ')+'+'+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):''))
+        const milestone=thresholds.find(n=>peak<n&&s.reputation.peak>=n)
+        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'Achievement · First Departure! ':'Flight complete · ')+'+'+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):'')+(milestone?' · Airport reputation reached '+milestone:''))
         const marker=document.createElement('span');marker.className='incomeMarker';marker.textContent='+'+money(settlement)
         el('game').append(marker);window.setTimeout(()=>marker.remove(),1800)
       }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Service complete')){

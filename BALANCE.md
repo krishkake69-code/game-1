@@ -53,3 +53,7 @@ The $28,500 total buys land and stands. Aircraft purchases are separate. Each ea
 Commercial/heavy runway extensions cost $14,000/$48,000 and add seven world units per end each. Stand retrofits cost $5,200/$15,000. Harbor land costs $16,000 after the east apron, its terminal $22,000, and B1/B3 $11,500/$13,500. Terminal B contributes $160 overhead per flight versus $80 at A, plus the shared $24 airfield charge and applicable stand charge. A self-funded strategy using only the first two shuttles opened B at 24m30s and B1 at 29m44s simulated time.
 
 Eight-hour starter comparison from one simulated operating hour ($59,207 net): previous 50% returned $236,828; 50% first hour then 10% returned $71,048; flat 5% returned $23,682. Selected an eligible-fleet ceiling: $1,500/$6,000/$20,000 per hour for 1/2/3 active proven tails, existing sustainable rate for four or more. Starter eight-hour payout $12,000. Splitting a break does not raise its hourly rate. The new rule applies to future accruals; existing pending cash remains collectible in full.
+
+## P2A reputation
+
+Weights 40/25/20/15 for satisfaction/reliability/service/efficiency. Scores at 10/40/100/250 departures: starter 40/61/61/61, maintained regional 40/92/94/94, neglected regional 40/61/61/61, developed six-gate 40/77/77/77. All four strategies earned positive operating profit. Unmaintained starter aircraft eventually reach the same worn condition as the neglected fleet. Improving the neglected airport raised its score. Demand ranges from 97% to 112%, neutral at 20, capped by seats.

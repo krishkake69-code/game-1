@@ -1,3 +1,4 @@
+import {startingReputation,demandPercent,validReputation,type Reputation} from './reputation'
 import {dispatchEvent,opportunities,eventWindow,type Offer} from './events'
 import {validOffline,type Offline} from './offline'
 import {built,clock,runwayLevel,foundation,stands,gateForClock,gateIds,type Gate,type Infrastructure} from './infrastructure'
@@ -17,6 +18,7 @@ export interface Flight {phase:Phase;ticks:number}
 export interface Airport extends Flight,Layout,Airline {
   offer?:Offer
   offline?:Offline
+  reputation:Reputation
   version: 6
   infrastructure:Infrastructure
   onboarding:Onboarding
@@ -30,7 +32,7 @@ export interface Airport extends Flight,Layout,Airline {
   ticks: number
 }
 export function initial(): Airport {
-  return {...airline(),version:6,infrastructure:foundation(),onboarding:freshOnboarding(),operations:freshOperations(),missions:freshMissions(),rooms:Array(8).fill(null),pier:false,secondGate:false,grants:0,secondary:{phase:'DEPARTED',ticks:0},level:1,cash:10000,flights:0,phase:'APPROACH',ticks:0}
+  return {...airline(),reputation:startingReputation(0),version:6,infrastructure:foundation(),onboarding:freshOnboarding(),operations:freshOperations(),missions:freshMissions(),rooms:Array(8).fill(null),pier:false,secondGate:false,grants:0,secondary:{phase:'DEPARTED',ticks:0},level:1,cash:10000,flights:0,phase:'APPROACH',ticks:0}
 }
 const times: Record<Phase,number> = {APPROACH:55,LANDING:60,TAXI_TO_GATE:90,PARKED:14,DISEMBARKING:120,SERVICING:35,BOARDING:120,PUSHBACK:25,TAXI_TO_RUNWAY:80,TAKEOFF:80,DEPARTED:25}
 export function processing(phase: Phase) { return phase === 'BOARDING' || phase === 'DISEMBARKING' }
@@ -64,18 +66,19 @@ function advance(s:Airport,g:Gate){
   const f=clock(s,g)
   const a=aircraftFor(s,f);if(!a||(f.phase==='DEPARTED'&&(a.grounded||a.shop||s.suspended.includes(a.route))))return
   const limit=duration(f,a)
+  if(processing(f.phase))a.processingTicks=(a.processingTicks??0)+1
   f.ticks+=rate(s,f)
   if(f.ticks<limit)return
   // Hold at the stand or off-map until the entire movement area is clear.
   if(f.phase==='BOARDING'||f.phase==='DEPARTED'){
-    if(s.infrastructure.runwayOrder){f.ticks=limit-1;return}
+    if(s.infrastructure.runwayOrder){if(f.phase==='BOARDING')a.holdTicks=(a.holdTicks??0)+1;f.ticks=limit-1;return}
     for(const id of gateIds){
-      if(id!==g&&built(s,id)&&onMovementArea(clock(s,id))){f.ticks=limit-1;return}
+      if(id!==g&&built(s,id)&&onMovementArea(clock(s,id))){if(f.phase==='BOARDING')a.holdTicks=(a.holdTicks??0)+1;f.ticks=limit-1;return}
     }
     s.infrastructure.next=gateIds[(gateIds.indexOf(g)+1)%gateIds.length]
   }
   if(f.phase==='TAKEOFF')settle(s,a)
-  if(f.phase==='DEPARTED'){dispatchEvent(s,a);a.crew=stands[g].terminal==='B'?baseStaff():{...s.staff};a.cycle=a.flights+1}
+  if(f.phase==='DEPARTED'){dispatchEvent(s,a);a.demandPct=demandPercent(s.reputation.score);a.processingTicks=0;a.holdTicks=0;a.crew=stands[g].terminal==='B'?baseStaff():{...s.staff};a.cycle=a.flights+1}
   f.phase=phases[(phases.indexOf(f.phase)+1)%phases.length];f.ticks=0
 }
 export function boostGate(s:Airport,g:Gate){return boostTurnaround(s,g,duration)}
@@ -120,6 +123,7 @@ function validBase(s:Airport){
 export function valid(value:unknown):value is Airport {
   if(!value||typeof value!=='object')return false
   const s=value as Airport
+  if(!validReputation(s.reputation,s.flights))return false
   if(s.offer!==undefined&&(!s.offer||!Object.hasOwn(opportunities,s.offer.kind)||!Number.isSafeInteger(s.offer.window)||s.offer.window<0||s.offer.window>eventWindow(s)))return false
   const infra=s.infrastructure
   if((s.offline!==undefined&&!validOffline(s.offline))||s.version!==6||!validOnboarding(s.onboarding)||!validOperations(s.operations)||!validMissions(s.missions)||!infra||typeof infra.east!=='boolean'||!gateIds.includes(infra.next)||!infra.stands||typeof infra.stands!=='object'||Array.isArray(infra.stands))return false
@@ -141,7 +145,7 @@ function withOnboarding(candidate:Record<string,unknown>):Airport|null{
   const flights=Number(candidate.flights??0),grants=Number(candidate.grants??0),level=Number(candidate.level??1)
   const secondGate=Boolean(candidate.secondGate),rooms=Array.isArray(candidate.rooms)?candidate.rooms:[]
   const progressed=flights>0||grants>0||level>1||secondGate||rooms.some(Boolean)
-  const upgraded={...candidate,version:6,onboarding:candidate.version===5?candidate.onboarding:freshOnboarding(progressed),operations:freshOperations(),missions:freshMissions()} as Airport
+  const upgraded={...candidate,reputation:candidate.reputation??startingReputation(flights),version:6,onboarding:candidate.version===5?candidate.onboarding:freshOnboarding(progressed),operations:freshOperations(),missions:freshMissions()} as Airport
   if(flights>0)grantAchievement(upgraded,'first_departure')
   if(!valid(upgraded))return null
   upgraded.infrastructure.runway??=runwayLevel(upgraded);return upgraded
@@ -150,6 +154,9 @@ export function decode(value:unknown):Airport|null{
   if(value&&typeof value==='object'&&'offline' in value&&!validOffline(value.offline as Offline)){
     const recovered={...value};delete recovered.offline
     return decode(recovered)
+  }
+  if(value&&typeof value==='object'&&'version' in value&&value.version===6&&!('reputation' in value)&&'flights' in value&&typeof value.flights==='number'){
+    value={...value,reputation:startingReputation(value.flights)}
   }
   if(valid(value)){value.infrastructure.runway??=runwayLevel(value);return value}
   if(value&&typeof value==='object'&&'version' in value&&(value.version===4||value.version===5)){
@@ -167,9 +174,11 @@ export function decode(value:unknown):Airport|null{
     if(old.secondGate)commission(migrated)
   }
   for(const a of migrated.fleet){
+    delete a.demandPct
     a.cycle=(a.gate==='A1'?migrated.phase:migrated.secondary?.phase)==='DEPARTED'?0:1
   }
   const progressed=migrated.flights>0||migrated.grants>0||migrated.level>1||migrated.secondGate||migrated.rooms.some(Boolean)
+  migrated.reputation=startingReputation(migrated.flights)
   migrated.onboarding=freshOnboarding(progressed)
   if(migrated.flights>0)grantAchievement(migrated,'first_departure')
   return valid(migrated)?migrated:null

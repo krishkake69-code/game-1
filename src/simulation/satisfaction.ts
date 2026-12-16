@@ -1,11 +1,14 @@
+import {stands,type Gate} from '../config/airfield'
 import {roomCount} from './concourse'
 import type {Airport} from './airport'
 
-export function satisfaction(s:Airport): {score:number;summary:string} {
-  const arrivals=2*(s.level+roomCount(s,'baggage')+s.staff.baggage)
-  const boarding=2*(s.level+roomCount(s,'kiosk')+s.staff.checkin)
-  const cafes=roomCount(s,'cafe'),lounges=roomCount(s,'lounge')
-  const activeConds=s.fleet.filter(a=>a.gate!==null).map(a=>a.condition)
+export function satisfaction(s:Airport,gate?:Gate): {score:number;summary:string} {
+  const b=gate&&stands[gate].terminal==='B'?s.infrastructure.terminalB:undefined
+  const layout=b??s
+  const arrivals=2*(layout.level+roomCount(layout,'baggage')+(b?0:s.staff.baggage))
+  const boarding=2*(layout.level+roomCount(layout,'kiosk')+(b?0:s.staff.checkin))
+  const cafes=roomCount(layout,'cafe'),lounges=roomCount(layout,'lounge')
+  const activeConds=s.fleet.filter(a=>a.gate!==null&&(!gate||stands[a.gate].terminal===stands[gate].terminal)).map(a=>a.condition)
   const minCond=activeConds.length?Math.min(...activeConds):100
 
   let score=55

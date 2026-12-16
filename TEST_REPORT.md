@@ -145,3 +145,7 @@ Coverage includes purchases and sales, affordability, idempotent receipt posting
 | Playwright | All six smoke cases discovered. Execution stopped before launch with `listen EPERM: operation not permitted 127.0.0.1:4173`. A direct Chromium attempt reported Mach-port registration `Permission denied (1100)` |
 
 CPU timings exclude browser rendering and UI. GPU draw calls, frame times and physical touch behavior remain unmeasured. Run `npm run build && npm run test:browser` from the checkout on a browser-capable host. The mobile expansion case seeds a developed regional airport, cancels a purchase, buys land and a stand, assigns a Falcon, reloads and waits for its first receipt.
+
+## P2A reputation
+
+65/65 unit tests passed, including migration, duplicate settlement, offline invariance, demand bounds, recovery and four 250-flight playthroughs. Typecheck and production build passed. Bundle approximately 184.2 kB gzip. Browser preview failed before launch: `listen EPERM: operation not permitted 127.0.0.1:4173`. The 15 previous browser cases and one new phone reputation case await execution. HUD overlap and touch behavior remain unverified.

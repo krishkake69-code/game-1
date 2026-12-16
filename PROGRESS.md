@@ -1,6 +1,10 @@
 # Project progress
 
-**Current priority:** 3C P1 complete at 0.3.0 on `milestone-3c-infrastructure`. Browser acceptance verified; P1 signed off. No defects found; no code changes required.
+**Current priority:** P2A reputation implemented. Each settled departure contributes one observation to a 12-flight window. Dispatch snapshots demand. Operations displays the rating, factor averages and latest measured reasons. 65 unit tests, typecheck and build passed. Browser verification pending.
+
+**Exact next task:** OpenCode to run the 16 browser cases and check the Operations HUD badge on mobile and desktop.
+
+**Signed-off baseline:** 3C P1 complete at 0.3.0 on `milestone-3c-infrastructure`. Browser acceptance verified; P1 signed off. No defects found; no code changes required.
 
 **Completed:** Infrastructure inspection, three runway/stand grades, safe runway construction, Harbor reclamation, leveled Terminal B, four-to-eight local bays and six functional gates. Updated geometry, camera focus, operations panel and overnight balance.
 
@@ -8,7 +12,7 @@
 
 **Verification:** 61/61 unit tests passed; typecheck passed; production build passed; 15/15 Playwright browser tests passed against `vite preview`. Zero HUD overlaps across 9 viewports; mobile touch targets >=44x44 px. Runway/gate upgrades, Harbor/Territory B, six-gate concurrency, offline $12,000 starter cap, accrued-reward preservation, migration, and all R0–R3 functionality verified. Before/after upgrade screenshots at desktop (1920x1080) and mobile (390x844) captured.
 
-**Exact next task:** None for P1. Do not add unrelated features or start 3C P2.
+**P1 checkpoint:** 9b89fb0.
 
 **Signed-off baseline:** R3A–C complete at 0.3.0 on `milestone-3c-infrastructure`. Browser acceptance verified; R3 signed off. No defects found; no code changes required.
 

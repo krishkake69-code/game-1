@@ -1,3 +1,4 @@
+import {demandPercent,factorKeys} from '../simulation/reputation'
 import {built,clock,gateIds,type Gate} from '../simulation/infrastructure'
 import {atGate,models,quote,routes} from '../simulation/fleet'
 import {roomCount} from '../simulation/concourse'
@@ -16,7 +17,7 @@ export function setupOperations(
   const $= (id:string)=>document.getElementById(id)!
   const panel=$('opsPanel') as HTMLDialogElement
   const content=$('opsContent')
-  let last=''
+  let last='',lastSettlement=-1
 
   function bottleneck(){
     const arrivals=2*(s.level+roomCount(s,'baggage')+s.staff.baggage)
@@ -35,6 +36,23 @@ export function setupOperations(
   }
 
   function refresh(force=false){
+    const r=s.reputation
+    if(lastSettlement!==r.last||force){
+      lastSettlement=r.last
+      $('repBadge').textContent='Rep '+r.score+'/100'
+      const status=r.score>=90?'Distinguished':r.score>=70?'Established':r.score>=45?'Trusted':r.score>=25?'Developing':'Emerging'
+      const labels={satisfaction:'Passenger satisfaction',reliability:'Departure reliability',service:'Service quality',efficiency:'Processing efficiency'}
+      const f=r.history.at(-1)
+      let summary='<strong>'+r.score+'/100 · '+status+' airport</strong><p>Last change '+(r.delta>0?'+':'')+r.delta+' · Future route demand '+demandPercent(r.score)+'%</p>'
+      if(f){
+        summary+='<dl>'+factorKeys.map(k=>'<div><dt>'+labels[k]+'</dt><dd>'+Math.round(r.history.reduce((n,v)=>n+v[k],0)/r.history.length)+'/100</dd></div>').join('')+'</dl>'+
+          '<p>Average of '+r.history.length+' departures. Latest at '+f.gate+': '+f.pax+' passengers, '+(f.processing/10).toFixed(1)+'s processing, '+(f.hold/10).toFixed(1)+'s waiting for departure clearance, '+f.serviceTypes+'/4 service types.</p>'
+        summary+='<p>'+(f.hold>100?'Space departures using extended layovers. ': '')+
+          (f.efficiency<75?'Add check-in or baggage lanes at this terminal. ': '')+
+          (f.serviceTypes<4?'Fit an unused facility type to improve service variety. ':f.satisfaction<80?'Check fleet condition and balance terminal lanes. ':'Maintain service coverage and aircraft condition.')+'</p>'
+      }else summary+='<p>'+ (r.last?'Starting assessment based on '+r.last+' prior departures. ':'')+'Factor measurements begin with the first full rotation under this rating system.</p>'
+      $('repReport').innerHTML=summary
+    }
     if(!panel.open)return
     const open=gateIds.filter(g=>built(s,g))
     const key=open.map(g=>{

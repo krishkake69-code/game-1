@@ -42,3 +42,7 @@ Infrastructure uses the original Expansion tab's purchase confirmation and save 
 **Verified:** 61/61 unit tests, typecheck and production build passed. 15/15 Playwright browser tests passed against `vite preview`. Zero HUD overlaps across 9 viewports; mobile touch targets >=44x44 px. Three runway and three gate upgrade levels, visible runway extensions, aircraft compatibility, safe construction during active flights, direct 3D infrastructure selection, Harbor land purchase, Terminal B construction, independent terminal queues, six operational gates, visual clearance, no scheduling conflicts/starvation, correct expenses, $12,000 starter offline cap, preservation of accrued offline rewards, save migration, and all R0–R3 functionality verified. Before/after upgrade screenshots at desktop (1920x1080) and mobile (390x844) captured.
 
 **Defects:** None confirmed. No P1 code changes required; all 61 existing unit tests preserved. Do not add unrelated features or start 3C P2.
+
+## P2A reputation
+
+Local v6 saves add reputation, settlement watermark, lifetime peak and up to 12 flight observations. Existing airports receive 20 plus twice the square root of departures (rounded down, bonus capped at 25). Legacy flights keep original demand through settlement. No offline rating updates. OpenCode next: run npm run test:browser, inspect Operations → Airport reputation, and verify desktop/phone spacing.
