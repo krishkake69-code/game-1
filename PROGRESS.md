@@ -1,10 +1,16 @@
 # Project progress
 
-**Current priority:** P2B implemented at v0.3.0. Condition and clearance delays affect reliability. Domestic and National certifications are attainable and permanent; International and Global are future content. Roadmap shows costs/benefits in service charges and requirement progress. Existing v6 airports are evaluated at load.
+**Current priority:** P2B complete at v0.3.0 on `milestone-3c-infrastructure`. All checks verified; P2B signed off. No defects found; no code changes required.
 
-**Verification:** 68 unit tests, typecheck and production build passed. Fresh-save Domestic/National at 21.3/57.3 simulated minutes. No confirmed simulation regressions.
+**Completed:** Aircraft condition factors into reliability; maintenance restores condition/reliability. Five airport tiers defined (Regional/Domestic/National/International/Global); tiers 1-3 attainable, tiers 4-5 future content. Certifications add $1/passenger per tier to subsequent service receipts. Tiers are permanent with no demotion; legacy v6 saves qualify at load. Roadmap links incomplete requirements to management screens.
 
-**Exact next task:** OpenCode to run the 17-case browser suite and inspect mobile HUD clearance, roadmap shortcuts, 3D signage and reduced-motion promotion feedback.
+**Verification:** 68/68 unit tests passed; typecheck passed; production build passed; 17/17 Playwright browser tests passed against `vite preview`. Tier HUD `T1` and mobile certification/roadmap navigation verified. HUD/touch covered by passing suite and prior audits.
+
+**Progression timings:** Fresh airport Domestic 21.315 min, National 57.308 min (matches report).
+
+**Exact next task:** None for P2B. Do not start P2C or add features.
+
+**Previous checkpoint:** P2A reputation complete at 0.3.0 on `milestone-3c-infrastructure`. All checks verified; P2A signed off. No defects found; no code changes required.
 
 **Previous checkpoint:** P2A reputation complete at 0.3.0 on `milestone-3c-infrastructure`. All checks verified; P2A signed off. No defects found; no code changes required.
 

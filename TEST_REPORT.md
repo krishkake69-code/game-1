@@ -1,3 +1,29 @@
+# 3C P2B verification · 0.3.0 · 2026-12-16 · macOS arm64 · Node 22.14.0
+
+| Check | Result |
+|---|---|
+| `npm test` (Vitest) | 68/68 passed across 12 suites. 65 baseline P2A preserved; three new cover condition/reliability, tier qualification/persistence/certification bonus, and self-funded fresh-airport tier progression |
+| `npm run typecheck` | Passed, 0 errors |
+| `npm run build` | Passed (445 ms). App JS 127.31 kB (47.52 kB gz), CSS 24.48 kB (6.45 kB gz), HTML 7.31 kB (2.51 kB gz), Three.js vendor 504.42 kB (129.08 kB gz). Existing >500 kB advisory on the Three.js chunk only |
+| `npm run test:browser` (Playwright) | 17/17 passed against `vite preview` on `127.0.0.1:4173` (includes new mobile certification/roadmap case) |
+| HUD overlap / touch targets | Covered by passing suite and prior R0–P2A audits (0 overlaps across 9 viewports; touch targets >=44x44 px); tier HUD `T1` verified on phone |
+| Aircraft condition affects reputation | Reliability includes `.35*a.condition`; worn fleet scores lower than healthy fleet |
+| Maintenance restores reliability | Repair restores condition to 100 and raises post-repair reliability above worn |
+| Reputation bounds and demand limits | Bounded 0-100; demandPercent 97-112%; max 2 points/flight |
+| Five airport tier definitions | Regional/Domestic/National/International/Global; International & Global flagged future |
+| Tiers 1-3 attainable | Domestic (rep 25, flights 30, gates 2, runway 2) and National (rep 45, flights 85, gates 4, terminals 2, runway 2) reachable |
+| Tiers 4-5 future content | `future` set; advanceTier skips future tiers |
+| No circular unlock dependencies | advanceTier monotonic, requirements reference built gates/terminals/runway only |
+| No tier demotion | tier only advances; stored highest earned; max(score=0) test keeps tier 3 |
+| No duplicate certification rewards | advanceTier advances once per qualification; benefits credited on subsequent flights only |
+| Correct $1/passenger certification bonus | `quote.service` = 8*24 at tier 3 ($1/passenger × service bonus 2) |
+| Existing saves qualify correctly | Legacy v6 (no tier) evaluated at load and earns tier 3; decode preserves tier |
+| Tier signage and advancement feedback | HUD shows `T1`; roadmap lists tier names + `· Future`; roadmap action links to Runways works |
+| All R0–R3, P1 and P2A functionality | Intact: reputation, offline, achievements, missions/contracts, presentation, operations, runway/gate upgrades, Harbor, Terminal B, six-gate concurrency |
+| Progression timings | Fresh airport Domestic 21.315 min, National 57.308 min (matches report) |
+
+**Defects:** None confirmed. No P2B code changes required; all 68 unit tests preserved. P2B complete; do not start P2C.
+
 # 3C P2A verification · 0.3.0 · 2026-12-16 · macOS arm64 · Node 22.14.0
 
 | Check | Result |
