@@ -148,5 +148,13 @@ export function airfield() {
     }
     length=target;group.add(paving.finish())
   }
-  return {group,annex,verge,extendRunway}
+  let signLevel=1
+  function setAirportClass(level:number,name:string){
+    if(signLevel===level)return
+    const texture=sign.material.map!,canvas=texture.image as HTMLCanvasElement,ctx=canvas.getContext('2d')!
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    ctx.fillText('SEABROOK · '+name.toUpperCase(),384,69,740)
+    texture.needsUpdate=true;signLevel=level
+  }
+  return {group,annex,verge,extendRunway,setAirportClass}
 }

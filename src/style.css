@@ -86,3 +86,6 @@ html.reducedMotion .incomeMarker{display:none}
 #construct,#turn,#officeNav button{min-height:44px;min-width:44px}
 #opsOpen{min-width:44px;min-height:44px;padding-block:4px;line-height:16px}#repBadge{display:block;font-size:10px;line-height:12px;color:#38675b}
 #repDetails{margin:0 14px}#repDetails summary{cursor:pointer;align-content:center;min-height:44px}#repReport{font-size:13px;line-height:1.45}#repReport dl div{display:flex;justify-content:space-between;border-bottom:1px solid #ccd8cc}#repReport dd{font-weight:700}
+#tierRoadmap{padding:0 10px;max-height:32dvh;overflow:auto;background:#f4f4e7}#tierRoadmap p{font-size:.85rem}
+.tierGoal{display:flex;align-items:center;gap:6px;min-height:30px;font-size:13px}.tierGoal progress{flex:1;min-width:20px;max-width:100px;accent-color:#326957}.tierGoal button{min-width:44px;min-height:44px}
+.location small #airportClass{font:inherit;color:inherit;display:inline;text-transform:uppercase}

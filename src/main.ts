@@ -1,3 +1,4 @@
+import {tiers,tierRequirements} from './simulation/tiers'
 import {thresholds} from './simulation/reputation'
 import {playtest} from './platform/playtest'
 import {collectAway,markTime,returnFromBreak} from './simulation/offline'
@@ -50,7 +51,17 @@ function transactionSound(){
   }
 }
 let noticeTimer=0
-function notify(message:string){el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
+let celebratedTier=s.tier??1
+function notify(message:string){
+  const level=s.tier??1
+  if(level>celebratedTier){
+    celebratedTier=level
+    const goal=tierRequirements(s,level).find(r=>r.value<r.target)
+    message='Achievement · '+tiers[level-1].name+'! '+(tiers[level].future?'National certification complete.':goal?'Next: '+goal.label+' '+goal.value+'/'+goal.target+'.':'')
+    audio.cue('reward')
+    if(!prefs.reducedMotion)el('missionsOpen').animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:400})
+  }
+  el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
 function persist(){recordAchievements(s);recordSession();markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
 const awayPanel=el('awayPanel') as HTMLDialogElement
 function showAway(){
@@ -96,6 +107,9 @@ function expandAffordable(){
   return (['A2','A3'] as const).some(g=>!built(s,g)&&s.cash>=stands[g].cost)
 }
 function update() {
+  const tier=s.tier??1
+  el('tierHud').textContent='T'+tier;el('airportClass').textContent=tiers[tier-1].name
+
   el('cash').textContent=money(s.cash);el('flights').textContent=String(s.flights);el('passengers').textContent=String(passengers(s))
   el('level').textContent='LV. '+s.level
   const current=clock(s,selectedGate)
@@ -144,7 +158,8 @@ function start(){
   refreshOffice=officeCtrl.refresh
   refreshOps=setupOperations(s,labels,message=>{persist();update();notify(message)},world.focusGate).refresh
   refreshMissions=setupMissions(s,message=>{persist();update();notify(message)},action=>{
-    if(action==='concourse')button('buildMenu').click()
+    if(action==='Runways'||action==='Gates'||action==='Terminals')officeCtrl.inspect(action)
+    else if(action==='concourse')button('buildMenu').click()
     else if(action==='terminal')openPanel()
     else if(action==='operations')button('opsOpen').click()
     else officeCtrl.open(action==='dealership'?'Dealership':action==='routes'?'Routes':action==='staff'?'Staff':action==='expansion'?'Expansion':'Fleet')

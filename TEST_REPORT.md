@@ -172,3 +172,7 @@ CPU timings exclude browser rendering and UI. GPU draw calls, frame times and ph
 ## P2A reputation
 
 65/65 unit tests passed, including migration, duplicate settlement, offline invariance, demand bounds, recovery and four 250-flight playthroughs. Typecheck and production build passed. Bundle approximately 184.2 kB gzip. Browser preview failed before launch: `listen EPERM: operation not permitted 127.0.0.1:4173`. The 15 previous browser cases and one new phone reputation case await execution. HUD overlap and touch behavior remain unverified.
+
+## P2B certifications
+
+68/68 unit tests passed, including the 65 baseline cases. Coverage includes repair recovery, condition at settlement, no offline penalty, migration, idempotent evaluation, no demotion, locked future tiers, real receipt benefits and self-funded progression. Typecheck and production build passed (185.56 kB gzip). Playwright preview failed before launch: `listen EPERM: operation not permitted 127.0.0.1:4173`. The 16 baseline cases plus a new phone roadmap/shortcut case await execution. HUD overlap and signage have not been visually verified for P2B.

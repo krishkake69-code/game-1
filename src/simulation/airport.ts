@@ -1,3 +1,4 @@
+import {advanceTier} from './tiers'
 import {startingReputation,demandPercent,validReputation,type Reputation} from './reputation'
 import {dispatchEvent,opportunities,eventWindow,type Offer} from './events'
 import {validOffline,type Offline} from './offline'
@@ -18,6 +19,7 @@ export interface Flight {phase:Phase;ticks:number}
 export interface Airport extends Flight,Layout,Airline {
   offer?:Offer
   offline?:Offline
+  tier?:number
   reputation:Reputation
   version: 6
   infrastructure:Infrastructure
@@ -32,7 +34,7 @@ export interface Airport extends Flight,Layout,Airline {
   ticks: number
 }
 export function initial(): Airport {
-  return {...airline(),reputation:startingReputation(0),version:6,infrastructure:foundation(),onboarding:freshOnboarding(),operations:freshOperations(),missions:freshMissions(),rooms:Array(8).fill(null),pier:false,secondGate:false,grants:0,secondary:{phase:'DEPARTED',ticks:0},level:1,cash:10000,flights:0,phase:'APPROACH',ticks:0}
+  return {...airline(),tier:1,reputation:startingReputation(0),version:6,infrastructure:foundation(),onboarding:freshOnboarding(),operations:freshOperations(),missions:freshMissions(),rooms:Array(8).fill(null),pier:false,secondGate:false,grants:0,secondary:{phase:'DEPARTED',ticks:0},level:1,cash:10000,flights:0,phase:'APPROACH',ticks:0}
 }
 const times: Record<Phase,number> = {APPROACH:55,LANDING:60,TAXI_TO_GATE:90,PARKED:14,DISEMBARKING:120,SERVICING:35,BOARDING:120,PUSHBACK:25,TAXI_TO_RUNWAY:80,TAKEOFF:80,DEPARTED:25}
 export function processing(phase: Phase) { return phase === 'BOARDING' || phase === 'DISEMBARKING' }
@@ -71,14 +73,14 @@ function advance(s:Airport,g:Gate){
   if(f.ticks<limit)return
   // Hold at the stand or off-map until the entire movement area is clear.
   if(f.phase==='BOARDING'||f.phase==='DEPARTED'){
-    if(s.infrastructure.runwayOrder){if(f.phase==='BOARDING')a.holdTicks=(a.holdTicks??0)+1;f.ticks=limit-1;return}
+    if(s.infrastructure.runwayOrder){if(f.phase==='BOARDING')a.holdTicks=(a.holdTicks??0)+1;else a.arrivalHold=(a.arrivalHold??0)+1;f.ticks=limit-1;return}
     for(const id of gateIds){
-      if(id!==g&&built(s,id)&&onMovementArea(clock(s,id))){if(f.phase==='BOARDING')a.holdTicks=(a.holdTicks??0)+1;f.ticks=limit-1;return}
+      if(id!==g&&built(s,id)&&onMovementArea(clock(s,id))){if(f.phase==='BOARDING')a.holdTicks=(a.holdTicks??0)+1;else a.arrivalHold=(a.arrivalHold??0)+1;f.ticks=limit-1;return}
     }
     s.infrastructure.next=gateIds[(gateIds.indexOf(g)+1)%gateIds.length]
   }
   if(f.phase==='TAKEOFF')settle(s,a)
-  if(f.phase==='DEPARTED'){dispatchEvent(s,a);a.demandPct=demandPercent(s.reputation.score);a.processingTicks=0;a.holdTicks=0;a.crew=stands[g].terminal==='B'?baseStaff():{...s.staff};a.cycle=a.flights+1}
+  if(f.phase==='DEPARTED'){dispatchEvent(s,a);a.demandPct=demandPercent(s.reputation.score);a.processingTicks=0;a.holdTicks=a.arrivalHold??0;delete a.arrivalHold;a.crew=stands[g].terminal==='B'?baseStaff():{...s.staff};a.cycle=a.flights+1}
   f.phase=phases[(phases.indexOf(f.phase)+1)%phases.length];f.ticks=0
 }
 export function boostGate(s:Airport,g:Gate){return boostTurnaround(s,g,duration)}
@@ -86,7 +88,7 @@ export function performOp(s:Airport,g:Gate,kind:OpKind){return runOperation(s,g,
 export function tick(s:Airport){
   s.elapsed++;serviceHangar(s)
   if(s.infrastructure.runwayOrder&&!gateIds.some(g=>built(s,g)&&onMovementArea(clock(s,g)))){
-    s.infrastructure.runway=s.infrastructure.runwayOrder;delete s.infrastructure.runwayOrder
+    s.infrastructure.runway=s.infrastructure.runwayOrder;delete s.infrastructure.runwayOrder;advanceTier(s)
   }
   const start=gateIds.indexOf(s.infrastructure.next)
   for(let i=0;i<gateIds.length;i++){
@@ -123,6 +125,7 @@ function validBase(s:Airport){
 export function valid(value:unknown):value is Airport {
   if(!value||typeof value!=='object')return false
   const s=value as Airport
+  if(s.tier!==undefined&&![1,2,3].includes(s.tier))return false
   if(!validReputation(s.reputation,s.flights))return false
   if(s.offer!==undefined&&(!s.offer||!Object.hasOwn(opportunities,s.offer.kind)||!Number.isSafeInteger(s.offer.window)||s.offer.window<0||s.offer.window>eventWindow(s)))return false
   const infra=s.infrastructure
@@ -148,7 +151,7 @@ function withOnboarding(candidate:Record<string,unknown>):Airport|null{
   const upgraded={...candidate,reputation:candidate.reputation??startingReputation(flights),version:6,onboarding:candidate.version===5?candidate.onboarding:freshOnboarding(progressed),operations:freshOperations(),missions:freshMissions()} as Airport
   if(flights>0)grantAchievement(upgraded,'first_departure')
   if(!valid(upgraded))return null
-  upgraded.infrastructure.runway??=runwayLevel(upgraded);return upgraded
+  upgraded.infrastructure.runway??=runwayLevel(upgraded);advanceTier(upgraded);return upgraded
 }
 export function decode(value:unknown):Airport|null{
   if(value&&typeof value==='object'&&'offline' in value&&!validOffline(value.offline as Offline)){
@@ -158,7 +161,7 @@ export function decode(value:unknown):Airport|null{
   if(value&&typeof value==='object'&&'version' in value&&value.version===6&&!('reputation' in value)&&'flights' in value&&typeof value.flights==='number'){
     value={...value,reputation:startingReputation(value.flights)}
   }
-  if(valid(value)){value.infrastructure.runway??=runwayLevel(value);return value}
+  if(valid(value)){value.infrastructure.runway??=runwayLevel(value);advanceTier(value);return value}
   if(value&&typeof value==='object'&&'version' in value&&(value.version===4||value.version===5)){
     return withOnboarding(value as Record<string,unknown>)
   }
@@ -181,7 +184,8 @@ export function decode(value:unknown):Airport|null{
   migrated.reputation=startingReputation(migrated.flights)
   migrated.onboarding=freshOnboarding(progressed)
   if(migrated.flights>0)grantAchievement(migrated,'first_departure')
-  return valid(migrated)?migrated:null
+  if(!valid(migrated))return null
+  advanceTier(migrated);return migrated
 }
 
 export function restore(value:unknown):Airport{ return decode(value)??initial() }

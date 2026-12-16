@@ -1,3 +1,4 @@
+import {advanceTier} from './tiers'
 import {commission,logCash} from './fleet'
 import type {Airport} from './airport'
 import {syncOnboarding} from './onboarding'
@@ -39,7 +40,7 @@ export function expand(s:Airport,terminalB=false){
 }
 export function openGate(s:Airport){
   if(s.secondGate||s.flights<1||s.cash<GATE_COST)return false
-  logCash(s,'West gate package',-GATE_COST);s.secondGate=true;commission(s);syncOnboarding(s);return true
+  logCash(s,'West gate package',-GATE_COST);s.secondGate=true;commission(s);syncOnboarding(s);advanceTier(s);return true
 }
 export const goals=[
   {title:'Fit out your first bay',target:1,reward:600,value:(s:Layout)=>roomCount(s)},

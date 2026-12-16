@@ -1,3 +1,4 @@
+import {tiers} from '../simulation/tiers'
 import {runways,type RunwayLevel} from '../config/runway'
 import {built,clock,gateIds,stands,type Gate,type ExpansionGate} from '../simulation/infrastructure'
 import {eastApron} from './eastApron'
@@ -67,7 +68,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   const sun=new T.DirectionalLight('#fff1d2',2.15);sun.position.set(-35,55,25);sun.castShadow=true
   Object.assign(sun.shadow.camera,{left:-47,right:47,top:43,bottom:-43,far:140});sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.035;sun.shadow.bias=-.0002;scene.add(sun)
-  const {group,annex,verge,extendRunway}=airfield();scene.add(group)
+  const {group,annex,verge,extendRunway,setAirportClass}=airfield();scene.add(group)
   const hall=concourse();scene.add(hall.group)
   const district=eastApron();scene.add(district.group)
   const aircraftViews=new Map<Gate,{plane:T.Group;model:Model;topology:number;paths:ReturnType<typeof movementPaths>}>()
@@ -196,6 +197,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       ;(scene.background as T.Color).setRGB(bgR,bgG,bgB,T.SRGBColorSpace)
       if(scene.fog instanceof T.FogExp2)scene.fog.color.setRGB(bgR,bgG,bgB,T.SRGBColorSpace)
     }
+    setAirportClass(s.tier??1,tiers[(s.tier??1)-1].name)
     annex.visible=s.level===2;pierOpen=s.pier;hall.sync(s,dt,reduced)
     const level=s.infrastructure.runway??1
     if(level!==lastRunway){announceSite(-30-runways[level].extension,5);lastRunway=level}

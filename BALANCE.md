@@ -57,3 +57,9 @@ Eight-hour starter comparison from one simulated operating hour ($59,207 net): p
 ## P2A reputation
 
 Weights 40/25/20/15 for satisfaction/reliability/service/efficiency. Scores at 10/40/100/250 departures: starter 40/61/61/61, maintained regional 40/92/94/94, neglected regional 40/61/61/61, developed six-gate 40/77/77/77. All four strategies earned positive operating profit. Unmaintained starter aircraft eventually reach the same worn condition as the neglected fleet. Improving the neglected airport raised its score. Demand ranges from 97% to 112%, neutral at 20, capped by seats.
+
+## P2B certifications
+
+Reliability now weights measured runway clearance performance 65% and the operating aircraft’s pre-wear condition 35%. The four original reputation weights and demand bounds are preserved. In the same 250-departure strategies, old → new scores: starter 61 → 52, neglected 61 → 46, maintained regional 94 → 91, six gates 77 → 76. Both unmanaged fleets eventually reach zero condition; extra clearance waits distinguish the congested airport. All strategies remained profitable. Maintenance alone improved measured reliability in a same-aircraft trial.
+
+The proposed 10/40 departure requirements reached Domestic/National in 8.2/33.4 simulated minutes on the tested self-funded strategy. Using 30/85 departures yielded 21.3/57.3 minutes with the same prices and purchases. Both certifications require commercial runway or better; reputation thresholds are 25/45. National requires four built gates and both terminals. Base service charges rise from $6 to $7 to $8 per passenger. The starter eight-hour offline limit remains $12,000.

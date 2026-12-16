@@ -4,5 +4,5 @@
 2. **Retention R1 (Done):** Active gate operations, Live Operations panel with 3D gate focus, 15 missions + 4 flight contracts, passenger satisfaction, upgrade comparisons, 4-strategy verification, and v6 save migration.
 3. **Retention R2 (signed off):** Verified at 3ca1fe3.
 4. **Retention R3 (signed off):** Verified at 8d65923.
-5. **P1 verified; P2A implemented.** Verify the reputation breakdown, HUD clearance and touch targets with local browser access.
+5. **P1 and P2A verified; P2B implemented.** Browser sign-off pending for the certification roadmap and advancement feedback.
 6. **M5 Launch:** Official CrazyGames SDK verification, platform saves, approved optional ads, and release materials.

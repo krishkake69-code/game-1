@@ -1,6 +1,12 @@
 # Project progress
 
-**Current priority:** P2A reputation complete at 0.3.0 on `milestone-3c-infrastructure`. All checks verified; P2A signed off. No defects found; no code changes required.
+**Current priority:** P2B implemented at v0.3.0. Condition and clearance delays affect reliability. Domestic and National certifications are attainable and permanent; International and Global are future content. Roadmap shows costs/benefits in service charges and requirement progress. Existing v6 airports are evaluated at load.
+
+**Verification:** 68 unit tests, typecheck and production build passed. Fresh-save Domestic/National at 21.3/57.3 simulated minutes. No confirmed simulation regressions.
+
+**Exact next task:** OpenCode to run the 17-case browser suite and inspect mobile HUD clearance, roadmap shortcuts, 3D signage and reduced-motion promotion feedback.
+
+**Previous checkpoint:** P2A reputation complete at 0.3.0 on `milestone-3c-infrastructure`. All checks verified; P2A signed off. No defects found; no code changes required.
 
 **Completed:** Each settled departure contributes one observation to a 12-flight window; dispatch snapshots demand; Operations displays rating, factor averages and latest reasons. Reputation starts at 20, bounded 0-100, max 2 points/flight, four weighted real-data factors, demand modifier 97-112%, no duplicate updates, no offline penalties, save migration, recovery from poor reputation.
 

@@ -7,7 +7,7 @@ export const thresholds=[25,45,70,90]
 export const factorKeys=['satisfaction','reliability','service','efficiency'] as const
 type Factors=Record<typeof factorKeys[number],number>
 export interface Observation extends Factors{
-  gate:keyof typeof stands;hold:number;serviceTypes:number;pax:number;processing:number
+  condition?:number;gate:keyof typeof stands;hold:number;serviceTypes:number;pax:number;processing:number
 }
 export interface Reputation{
   score:number;last:number;delta:number;peak:number;history:Observation[]
@@ -28,9 +28,9 @@ export function observeDeparture(s:Airport,a:Tail,pax:number){
   const harbor=stands[a.gate].terminal==='B',layout=harbor?s.infrastructure.terminalB!:s
   const serviceTypes=new Set(layout.rooms.flatMap(room=>room?[room.kind]:[])).size
   const hold=a.holdTicks??0,processing=a.processingTicks??0
-  const sample:Observation={gate:a.gate,hold,processing,pax,serviceTypes,
+  const sample:Observation={gate:a.gate,condition:a.condition,hold,processing,pax,serviceTypes,
     satisfaction:satisfaction(s,a.gate).score,
-    reliability:bounded(100/(1+hold/300)),
+    reliability:bounded(65/(1+hold/300)+.35*a.condition),
     service:40+15*serviceTypes,
     efficiency:processing?bounded(30+35*(pax*10/processing)):50}
   r.history.push(sample);if(r.history.length>12)r.history.shift()
@@ -44,6 +44,6 @@ export function validReputation(r:Reputation,flights:number){
   const count=(v:number)=>Number.isSafeInteger(v)&&v>=0
   return !!r&&score(r.score)&&score(r.peak)&&r.peak>=r.score&&count(r.last)&&r.last<=flights&&
     Number.isInteger(r.delta)&&Math.abs(r.delta)<=2&&Array.isArray(r.history)&&r.history.length<=12&&
-    r.history.every(f=>f&&Object.hasOwn(stands,f.gate)&&factorKeys.every(k=>score(f[k]))&&count(f.hold)&&count(f.processing)&&
+    r.history.every(f=>f&&Object.hasOwn(stands,f.gate)&&(f.condition===undefined||score(f.condition))&&factorKeys.every(k=>score(f[k]))&&count(f.hold)&&count(f.processing)&&
       count(f.pax)&&f.pax>=1&&f.pax<=320&&count(f.serviceTypes)&&f.serviceTypes<=4)
 }

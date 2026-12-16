@@ -55,3 +55,7 @@ Local v6 saves add reputation, settlement watermark, lifetime peak and up to 12 
 ## P2A reputation
 
 Local v6 saves add reputation, settlement watermark, lifetime peak and up to 12 flight observations. Existing airports receive 20 plus twice the square root of departures (rounded down, bonus capped at 25). Legacy flights keep original demand through settlement. No offline rating updates. OpenCode next: run npm run test:browser, inspect Operations → Airport reputation, and verify desktop/phone spacing.
+
+## P2B certifications
+
+Tier definitions and requirement checks live in src/simulation/tiers.ts. The optional v6 tier field holds the highest earned certification. Legacy loads evaluate available progress without cash grants; future tiers remain locked. Promotions add $1 per passenger per tier to subsequent flight service receipts. Operations reports the operating tail’s condition and total clearance wait. The Missions roadmap links incomplete requirements to management screens. Next run npm run test:browser where preview can bind port 4173.

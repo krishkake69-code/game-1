@@ -1,3 +1,4 @@
+import {tiers,tierRequirements} from '../simulation/tiers'
 import {opportunities,acceptEvent,matchesEvent,eventWindow,type EventKind} from '../simulation/events'
 import {achievementIds,achievements} from '../simulation/achievements'
 import {acceptContract,claimMission,CONTRACTS,MISSIONS,nextMission,type MissionAction} from '../simulation/missions'
@@ -8,7 +9,7 @@ const money=(n:number)=>'$'+n.toLocaleString('en-US')
 export function setupMissions(
   s:Airport,
   changed:(message:string)=>void,
-  onAction:(action:MissionAction)=>void
+  onAction:(action:MissionAction|'Runways'|'Gates'|'Terminals')=>void
 ){
   const $= (id:string)=>document.getElementById(id)!
   const panel=$('missionsPanel') as HTMLDialogElement
@@ -35,7 +36,7 @@ export function setupMissions(
       s.missions.activeContract?.id??'',
       s.missions.activeContract?.progress??0,
       s.missions.completedContracts.length,
-      s.flights,s.delivered,s.level,s.pier,s.secondGate,s.infrastructure.east,s.cash
+      s.tier,s.infrastructure.runway,s.flights,s.delivered,s.level,s.pier,s.secondGate,s.infrastructure.east,s.cash
     ].join('/')
     if(!force&&last===key)return
     last=key
@@ -61,6 +62,11 @@ export function setupMissions(
       return `<article class="opsRow"><div class="opsHead"><b>${m.tier.toUpperCase()}</b><span>${m.title}</span><strong class="opsPhase">${val.toLocaleString('en-US')}/${m.target.toLocaleString('en-US')}</strong></div><div class="opsSub">${m.description} · Reward ${money(m.reward)}</div><div class="opsBtns">${btn}</div></article>`
     }).join('')+'</div>'
 
+    const level=s.tier??1,next=tiers[level]
+    const rows=tierRequirements(s,level)
+    $('tierRoadmap').innerHTML='<h3>Tier '+level+' · '+tiers[level-1].name+'</h3><p>Service charges: $'+(6+tiers[level-1].serviceBonus)+' per passenger.</p><h4>Next · '+next.name+'</h4>'+
+      (next.future?'':rows.map(r=>'<div class="tierGoal"><span>'+r.label+'</span><progress aria-label="'+r.label+'" value="'+Math.min(r.value,r.target)+'" max="'+r.target+'"></progress><b>'+Math.min(r.value,r.target)+'/'+r.target+'</b>'+(r.value>=r.target?' ✓':' <button data-tier-action="'+r.action+'">Manage</button>')+'</div>').join('')+'<p>Advancement adds $1 in service charges per passenger.</p>')+
+      tiers.filter(t=>t.future).map(t=>'<p><b>'+t.name+' · Future</b><br>'+t.rep+' reputation, '+t.flights+' departures and '+t.future.toLowerCase()+'.</p>').join('')
     $('titles').innerHTML=['Short','Medium','Long'].map((h,i)=>
       `<h3>${h}-term · ${['Establish regional service','Develop the concourse and network','Master four-gate operations'][i]}</h3>`+
       achievementIds.filter(id=>achievements[id].horizon===h).map(id=>{
@@ -75,6 +81,10 @@ export function setupMissions(
     content.innerHTML=contractHtml+missionHtml+'<h3>Local opportunities</h3><p>Choose one per three minutes of airport operations. Qualifying flights receive the benefit when dispatched during this window.</p>'+events
   }
 
+  $('tierRoadmap').onclick=e=>{
+    const b=(e.target as HTMLElement).closest<HTMLButtonElement>('button[data-tier-action]')
+    if(b){panel.close();onAction(b.dataset.tierAction as Parameters<typeof onAction>[0])}
+  }
   content.onclick=e=>{
     const b=(e.target as HTMLElement).closest('button')
     if(!b||b.disabled)return

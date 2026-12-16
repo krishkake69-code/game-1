@@ -1,3 +1,4 @@
+import {advanceTier} from './tiers'
 import type {Room} from './concourse'
 import {runways,type RunwayLevel} from '../config/runway'
 import type {Airport,Flight} from './airport'
@@ -42,7 +43,7 @@ export function construct(s:Airport,plot:'east'|ExpansionGate){
   if(s.cash<stand.cost||!taxiRoute(stand.runway,plot,[plot]).length)return false
   logCash(s,'Build stand '+plot,-stand.cost)
   s.infrastructure.stands[plot]={phase:'DEPARTED',ticks:0}
-  return true
+  advanceTier(s);return true
 }
 
 export function runwayLevel(s:Airport):RunwayLevel{
@@ -62,5 +63,5 @@ export function buildHarbor(s:Airport,project:keyof typeof harborProjects){
   if(project==='land'){if(!i.east||i.harbor)return false;i.harbor=true}
   else if(project==='terminal'){if(!i.harbor||i.terminalB)return false;i.terminalB={level:1,pier:false,rooms:Array(8).fill(null)}}
   else {if(i.terminalB?.level!==1)return false;i.terminalB.level=2}
-  logCash(s,'Harbor district · '+project,-price);return true
+  logCash(s,'Harbor district · '+project,-price);advanceTier(s);return true
 }

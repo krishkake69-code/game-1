@@ -202,3 +202,14 @@ test('opens the reputation breakdown from the phone HUD',async({page})=>{
   await page.locator('#opsOpen').click();await page.locator('#repDetails summary').click()
   await expect(page.locator('#repReport')).toContainText('Future route demand 100%')
 })
+
+test('shows certifications and navigates from the mobile roadmap to runway works',async({page})=>{
+  await page.setViewportSize({width:390,height:844});await page.goto('/')
+  await expect(page.locator('#tierHud')).toHaveText('T1')
+  await page.locator('#missionsOpen').click();await page.locator('#roadmap summary').click()
+  const roadmap=page.locator('#tierRoadmap')
+  await expect(roadmap).toContainText('Domestic Airport')
+  await expect(roadmap).toContainText('Global Mega Airport · Future')
+  await roadmap.locator('[data-tier-action=Runways]').click()
+  await expect(page.locator('#officeContent')).toContainText('Runway 09 / 27')
+})
