@@ -1,12 +1,24 @@
 # Project progress
 
-## P3E · 0.4.0 internal release candidate
+## P3E · 0.4.0 · P3 signed off · 2026-12-16
 
-P3A–D implemented in f362470, f8847df, f8850e8 and 52db955. P3E adds 13 missions, an attainable five-tier roadmap, adaptive graphics, profiling and regression coverage. Tier 5 now requires 83 reputation after six fresh-save trials. Three halls and twelve gates share two corridor reservations. International processing and freight contracts use existing flight clocks and receipt settlement.
+P3A–E complete at 0.4.0 on `milestone-3c-infrastructure`. All checks verified; P3 sign-off complete. No defects remain; no code changes beyond the one stale test-assertion correction.
 
-101 unit tests, type checking and production build passed. A 72-hour simulation completed 10,288 departures with hourly reloads and financial reconciliation. Save schema v6 uses optional fields. The final serial test run passed after worker contention caused earlier timeouts. The production build totals 200,678 bytes gzip. Preview failed with `listen EPERM: operation not permitted 127.0.0.1:4173`. All 24 browser cases, visual clearance, responsive acceptance and rendering performance remain pending.
+**Completed:** Independent second runway with simultaneous movements and shared taxiway/intersection exclusion (P3A); three terminals, twelve gates, land purchases, district camera access and direct 3D selection (P3B); seventeen destinations, international routes, immigration processing and duty-free revenue (P3C); Titan freighter, six cargo models, warehouse/hangar grades, freight contracts (P3D); thirteen missions, attainable five-tier roadmap, adaptive graphics, profiling, regression coverage (P3E).
 
-**Next task** — Follow HANDOVER.md in an authorized loopback environment. Resolve browser failures and record nine-viewport results before QA sign-off.
+**Verification:** 101/101 unit tests passed; typecheck passed; production build passed (707,371 bytes raw / 200,678 gzip); 24/24 Playwright browser tests passed against `vite preview`. Zero HUD overlaps and zero clipped essential controls across 9 viewports; touch targets >=44x44 px. Long-run 72-hour stress: 10,288 departures (184/184/183/183/183/183), 312,192 passengers, 73,034 tonnes, 636 repairs, zero movement conflicts, zero financial discrepancies, 47.60 s CPU (excl. rendering).
+
+**Economy audit (P3_BALANCE.csv):** Fresh-airport certification — Domestic ≈30 min, National ≈60 min, International ≈240 min, Global ≈480 min across all six strategies. All strategies profitable; no bankruptcy; no progression deadlock; starter offline cap $12,000 preserved.
+
+**Confirmed defect fixed:** `tests/game.spec.ts` expected the retired title "Master four-gate operations"; P3 renamed it "Apron Chief". Corrected the stale assertion (same Long-term roadmap check, strength preserved). No test deleted or weakened.
+
+**Screenshots:** starter/developed/expanded airports at desktop (1920x1080) and mobile (390x844) captured in /tmp/opencode.
+
+**Performance:** Headless Chromium = SwiftShader software rendering (no hardware GPU). ~115 draw calls, ~75,582 triangles, ~88 ms frame (~11.4 FPS software). Frame times/FPS not measured on hardware.
+
+**Exact next task:** None for P3. Do not begin another milestone, do not implement CrazyGames SDK, do not add advertisements.
+
+**P2H status** — Signed off at a58d606.
 
 ## P2H integration · 0.3.0 · P2 signed off · 2026-12-16
 

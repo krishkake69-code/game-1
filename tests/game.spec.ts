@@ -159,7 +159,7 @@ test('renders four operating gates and eight fitted bays with reachable phone se
 test('books a local charter and restores the regional roadmap on mobile',async({page})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('/')
   await page.locator('#missionsOpen').click();await page.locator('#roadmap summary').click()
-  await expect(page.locator('#titles')).toContainText('Master four-gate operations')
+  await expect(page.locator('#titles')).toContainText('Apron Chief')
   await page.locator('[data-event=charter]').click()
   await page.reload();await page.locator('#missionsOpen').click()
   await expect(page.locator('[data-event=charter]')).toHaveText('Booked')
