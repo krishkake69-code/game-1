@@ -21,7 +21,7 @@ export function overnightRate(s:Airport){
     potential+=Math.max(0,net)/(60*a.interval)
   }
   const historical=(s.book.revenue-s.book.expenses)/(s.elapsed*.1)
-  const hourlyLimit=[0,1500,6000,20000][eligible]??Infinity
+  const hourlyLimit=eligible<2?eligible*1500:6000+3000*(eligible-2)
   return Math.min(hourlyLimit/3600,.5*Math.max(0,Math.min(10000,potential,historical)))
 }
 export function markTime(s:Airport,now:number){

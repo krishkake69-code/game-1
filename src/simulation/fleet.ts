@@ -94,9 +94,12 @@ export function quote(s:Airport,a:Tail):Receipt{
   const tickets=pax*(route.fare+(a.event==='charter'?12:0)),service=pax*(6+tiers[(s.tier??1)-1].serviceBonus),commercial=Math.floor(pax*4*(1+((a.demandPct??100)-100)/200))
   const harbor=a.gate&&stands[a.gate].terminal==='B'?s.infrastructure.terminalB:undefined
   const spending=a.event==='market'?1.25:1
-  const cafe=Math.floor(320*pax/24*spending)*roomCount(harbor??s,'cafe'),lounge=Math.floor(440*pax/24*spending)*roomCount(harbor??s,'lounge')
   const layout=harbor??s
-  const dining=Math.floor(pax*capacity(layout,'restaurant')*4),premium=Math.floor(pax*capacity(layout,'premium')*6)
+  const food=capacity(layout,'restaurant'),access=capacity(layout,'premium')
+  const diners=food?Math.floor(pax/2):0,guests=access?Math.floor(pax/4):0
+  const dining=diners*food*8,premium=guests*access*24
+  const cafe=Math.floor(320*(pax-diners)/24*spending)*roomCount(layout,'cafe')
+  const lounge=Math.floor(440*(pax-guests)/24*spending)*roomCount(layout,'lounge')
   const facilityCosts=layout.rooms.reduce((n,r)=>n+(r?overhead(r.kind)*(r.level??1):0),0)
   const fuel=Math.ceil(route.km*model.burn/10),maintenance=model.upkeep+Math.floor((100-a.condition)*model.upkeep/100)
   const crew=a.crew,wages=96+35*(crew.checkin+crew.baggage+crew.engineer+crew.ground)

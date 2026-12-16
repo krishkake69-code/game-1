@@ -63,3 +63,55 @@ Weights 40/25/20/15 for satisfaction/reliability/service/efficiency. Scores at 1
 Reliability now weights measured runway clearance performance 65% and the operating aircraft’s pre-wear condition 35%. The four original reputation weights and demand bounds are preserved. In the same 250-departure strategies, old → new scores: starter 61 → 52, neglected 61 → 46, maintained regional 94 → 91, six gates 77 → 76. Both unmanaged fleets eventually reach zero condition; extra clearance waits distinguish the congested airport. All strategies remained profitable. Maintenance alone improved measured reliability in a same-aircraft trial.
 
 The proposed 10/40 departure requirements reached Domestic/National in 8.2/33.4 simulated minutes on the tested self-funded strategy. Using 30/85 departures yielded 21.3/57.3 minutes with the same prices and purchases. Both certifications require commercial runway or better; reputation thresholds are 25/45. National requires four built gates and both terminals. Base service charges rise from $6 to $7 to $8 per passenger. The starter eight-hour offline limit remains $12,000.
+
+## Remaining P2 · two-hour strategy trials
+
+Actual simulation results. Condition is fleet mean; payroll is cumulative dispatched wages. Facility purchases equal fitted bays in these no-demolition trials. Route figures are cumulative flight net before separate shop charges.
+
+**staff**
+
+| Min | Cash | Op. profit | Flights | Passengers | Rep | Condition | Facilities | Tier | Terminals | Payroll | Route net |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 5 | 9836 | 7436 | 6 | 144 | 32 | 94 | 0 | 1 | 1 | 1276 | greenfield=4609/lakeside=2827 |
+| 10 | 1310 | 16410 | 13 | 312 | 46 | 87 | 0 | 1 | 1 | 2928 | greenfield=7946/lakeside=8464 |
+| 20 | 1860 | 36460 | 29 | 696 | 69 | 71 | 0 | 1 | 1 | 6704 | greenfield=16785/lakeside=19675 |
+| 30 | 3328 | 54928 | 44 | 1056 | 60 | 70 | 0 | 2 | 1 | 10244 | greenfield=26764/lakeside=28164 |
+| 60 | 40 | 109140 | 90 | 2160 | 59 | 83 | 0 | 3 | 2 | 20855 | greenfield=64431/lakeside=45232 |
+| 120 | 78595 | 217195 | 181 | 4344 | 51 | 68 | 0 | 3 | 2 | 38236 | greenfield=149050/lakeside=68928 |
+
+**commercial**
+
+| Min | Cash | Op. profit | Flights | Passengers | Rep | Condition | Facilities | Tier | Terminals | Payroll | Route net |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 5 | 5831 | 7731 | 4 | 96 | 28 | 88 | 3 | 1 | 1 | 384 | greenfield=7731 |
+| 10 | 12703 | 21203 | 10 | 240 | 40 | 85 | 3 | 1 | 1 | 960 | greenfield=16305/lakeside=4898 |
+| 20 | 1138 | 55638 | 25 | 600 | 70 | 63 | 3 | 1 | 1 | 2400 | greenfield=31228/lakeside=24410 |
+| 30 | 7079 | 89579 | 40 | 960 | 74 | 84 | 4 | 2 | 1 | 3840 | greenfield=53236/lakeside=36606 |
+| 60 | 32661 | 194161 | 85 | 2040 | 65 | 77 | 4 | 3 | 2 | 8160 | greenfield=130240/lakeside=64447 |
+| 120 | 225422 | 386922 | 178 | 4272 | 66 | 78 | 4 | 3 | 2 | 17088 | greenfield=282288/lakeside=106475 |
+
+**fleet**
+
+| Min | Cash | Op. profit | Flights | Passengers | Rep | Condition | Facilities | Tier | Terminals | Payroll | Route net |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 5 | 9180 | 6880 | 5 | 120 | 30 | 93 | 0 | 1 | 1 | 480 | greenfield=3774/lakeside=3106 |
+| 10 | 2866 | 18066 | 13 | 312 | 46 | 81 | 0 | 1 | 1 | 1248 | greenfield=8774/lakeside=9292 |
+| 20 | 2779 | 37479 | 27 | 648 | 66 | 60 | 0 | 1 | 1 | 2592 | greenfield=17443/lakeside=20036 |
+| 30 | 7727 | 59427 | 43 | 1032 | 57 | 95 | 0 | 2 | 1 | 4128 | greenfield=24925/lakeside=29275/pine=5753 |
+| 60 | 6233 | 123433 | 88 | 2112 | 54 | 70 | 0 | 3 | 2 | 8448 | greenfield=38917/lakeside=46527/pine=38515 |
+| 120 | 112395 | 251095 | 179 | 4296 | 51 | 68 | 0 | 3 | 2 | 17184 | greenfield=59545/lakeside=71852/pine=121276 |
+
+**infrastructure**
+
+| Min | Cash | Op. profit | Flights | Passengers | Rep | Condition | Facilities | Tier | Terminals | Payroll | Route net |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 5 | 10280 | 6880 | 5 | 120 | 30 | 93 | 0 | 1 | 1 | 480 | greenfield=3774/lakeside=3106 |
+| 10 | 3966 | 18066 | 13 | 312 | 46 | 81 | 0 | 1 | 1 | 1248 | greenfield=8774/lakeside=9292 |
+| 20 | 3879 | 37479 | 27 | 648 | 66 | 60 | 0 | 1 | 1 | 2592 | greenfield=17443/lakeside=20036 |
+| 30 | 806 | 59406 | 43 | 1032 | 69 | 93 | 0 | 2 | 1 | 4128 | greenfield=27495/lakeside=32437 |
+| 60 | 3113 | 119213 | 87 | 2088 | 54 | 93 | 0 | 3 | 2 | 8352 | greenfield=61332/lakeside=58933 |
+| 120 | 100170 | 237770 | 180 | 4320 | 49 | 67 | 0 | 3 | 2 | 17280 | greenfield=155037/lakeside=84311 |
+
+At 24 passengers, first café/lounge/restaurant/premium installations added $320/$440/$296/$436 net per flight; payback took 8/7/22/28 departures. Dining and lounge upgrades split customer groups with existing outlets. Suggested facility prices retained. All 30 compatible model/route pairs remained profitable at maximum wear and staffing in the regression sweep.
+
+Previously the measured National eight-hour credit was $475,262. Preserve the 50% sustainable-profit calculation and eight-hour duration, limiting new hourly accrual above two proven active aircraft to $6,000 plus $3,000 per additional tail. Measured Regional/Domestic/National sample credits after the change: $48000, $48000, $96000. Those first two airports already operated two aircraft. The single-tail starter remains capped at $12,000 for eight hours. Existing pending balances are untouched.

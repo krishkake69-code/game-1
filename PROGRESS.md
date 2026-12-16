@@ -77,3 +77,5 @@ P2D implemented: terminal rosters for baggage, check-in and ground; shared engin
 P2E implemented: six destinations, certification/reputation requirements, aircraft fit, cost and rotation forecasts. Route tests passed. Next: objectives.
 
 P2F implemented: ten additional missions with retained eligibility and single-claim rewards. Targeted progression tests passed. Next: economy simulations.
+
+P2G implemented: four self-funded 120-minute simulations, 24 measurement rows, ROI and offline trials recorded in BALANCE.md. Adjusted developed offline ceilings after measuring $475,262 National accrual. Next: P2H integration and stress acceptance.
