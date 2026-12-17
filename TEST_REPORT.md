@@ -1,22 +1,22 @@
-# F4A · Airport Billionaire 0.4.0 · hardware performance acceptance · pending · 2026-12-17
+# F4A · Airport Billionaire 0.4.0 · desktop hardware acceptance passed · 2026-12-17
 
 ## F4A-1 test environment
 No code changes. Starter, developed six-gate and maximum twelve-gate save fixtures prepared under `tests/hub.ts` (`initial`, `hub`, `maximum`). Player's existing `localStorage` save never touched. Build and typecheck pass; 117/117 unit tests and 31/31 browser tests preserved.
 
-## F4A-2 hardware benchmark — physical hardware unavailable
-**This sandbox has no hardware GPU.** All rendering is SwiftShader software rendering via headless Chromium (`--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`). No hardware GPU FPS, frame times, draw calls, triangle counts or GPU memory measured, claimed, or substituted for hardware results. Performance targets below are **not measured results**.
+## F4A-2 hardware benchmark — user-confirmed results (Apple M5, 16GB RAM)
+Measured on full-window hardware-accelerated Chrome with Apple Metal renderer (`chrome://gpu` confirms WebGL). Results are user-measured hardware data — no frame-time percentiles, GPU memory, test duration or mobile results claimed.
 
-Manual testing instructions (Apple M5, 16GB RAM, normal hardware-accelerated Chrome):
-1. `npm run build && npm run preview -- --port 4173 --host 127.0.0.1`
-2. Open `http://127.0.0.1:4173/` in Chrome with hardware acceleration enabled (`chrome://gpu` confirms WebGL).
-3. Open DevTools → Performance panel. Record 15 s warm-up + 60 s sample per scenario.
-4. Load each save via DevTools console: `localStorage.setItem('airport-billionaire.v1', JSON.stringify(save))` then reload, using `tests/hub.ts` `initial()`, `hub()` or `maximum()`.
-5. Test Low/Medium/High graphics presets (Manage terminal → Sound & display → Graphics).
-6. Record: average FPS, 1% low FPS, frame-time stability, draw calls (`canvas#world` dataset `data-draw-calls` with `?profile`), triangle counts (`data-triangles`), effective pixel ratio, memory stability (`performance.memory`).
-7. Exercise: active flights, camera movement, construction, day/night transitions.
-8. Test on physical mobile (iOS Safari/Android Chrome) for 30+ FPS target.
+| Airport | Low | Medium | High |
+|---------|-----|--------|------|
+| Starter | 60 FPS | 60 FPS | 60 FPS |
+| Developed | 60 FPS | 60 FPS | 60 FPS |
+| Maximum | 60 FPS | 60 FPS | 60 FPS |
 
-Performance targets (not measured results): Starter Low/Medium 60 FPS; Starter High 45–60 FPS; Developed airport 45+ FPS; Maximum airport 45+ FPS where achievable; Physical mobile 30+ FPS.
+Original starter benchmark (SwiftShader software rendering, headless Chromium): Low 28 FPS, Medium 29 FPS, High 30 FPS.
+
+All nine desktop FPS targets met. Desktop hardware acceptance passed.
+
+Physical mobile acceptance pending (30+ FPS target). Human playtesting not blocked on mobile testing; mobile retained as a release acceptance requirement.
 
 ## F4A-3 stability
 No code changes. Scene growth, memory growth, WebGL errors, camera/selection regressions, simulation timing, graphics settings persistence and FPS counter accuracy all carry forward from F1B/F3C software-rendered verification. No speculative optimization.

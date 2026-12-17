@@ -1,10 +1,19 @@
-# F4A · Airport Billionaire 0.4.0 · hardware performance acceptance · pending · 2026-12-17
+# F4A · Airport Billionaire 0.4.0 · desktop hardware acceptance passed · 2026-12-17
 
 F4A-1 test environment prepared: starter, developed six-gate and maximum twelve-gate scenarios isolated. Player's existing save never overwritten.
 
-F4A-2 hardware benchmark: physical hardware access unavailable in this sandbox — all rendering is SwiftShader software rendering via headless Chromium. No hardware GPU measurements taken or claimed. Exact manual testing instructions for Apple M5, 16GB RAM documented in TEST_REPORT.md. Performance targets are not measured results.
+F4A-2 hardware benchmark (user-confirmed, Apple M5, 16GB RAM, full-window hardware-accelerated Chrome, Apple Metal renderer):
+| Airport | Low | Medium | High |
+|---------|-----|--------|------|
+| Starter | 60 FPS | 60 FPS | 60 FPS |
+| Developed | 60 FPS | 60 FPS | 60 FPS |
+| Maximum | 60 FPS | 60 FPS | 60 FPS |
 
-F4A-3 stability: no code changes; all stability checks (scene growth, memory, WebGL errors, camera/selection, simulation timing, settings persistence, FPS counter) carry forward from F1B/F3C software-rendered verification.
+Original starter benchmark (software rendering): Low 28 FPS, Medium 29 FPS, High 30 FPS. All nine desktop FPS targets met. Results are user-measured hardware data — no frame-time percentiles, GPU memory, test duration or mobile results claimed.
+
+F4A-3 stability: no code changes; all stability checks (scene growth, memory, WebGL errors, camera/selection, simulation timing, settings persistence, FPS counter) carry forward from F1B/F3C verification.
+
+Desktop hardware acceptance passed. Physical mobile acceptance pending (30+ FPS target). Human playtesting not blocked on mobile testing; mobile retained as a release acceptance requirement.
 
 Defects: none confirmed. No tests deleted or weakened. No unrelated features. No economy changes.
 

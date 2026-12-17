@@ -4,11 +4,18 @@
 
 F3A–C QA complete. 117/117 Vitest, typecheck and build passing. 31/31 Playwright browser cases passed against `vite preview`. Zero HUD overlaps across nine viewports; touch targets >=44x44 px. Verified: contextual onboarding, revenue/upgrade feedback, visible runway/gate/terminal upgrades, mission prioritization and roadmap, three-minute event bookings, voluntary contract cancellation, offline earnings summaries, cargo profitability comparisons, all six progression strategies, all five attainable tiers, existing save compatibility, graphics settings and FPS counter. No confirmed defects; no tests deleted or weakened; no unrelated features; no economy changes. F3C test discrepancy resolved (31 vs 27 — presentation.spec.ts now included). No confirmed defects. Not pushed.
 
-## F4A · hardware performance acceptance · pending · 2026-12-17
+## F4A · hardware performance acceptance · desktop passed · 2026-12-17
 
 F4A-1 test environment prepared (starter, developed six-gate, maximum twelve-gate save fixtures). No code changes. Player's save never overwritten.
 
-F4A-2 hardware benchmark: physical hardware unavailable in this sandbox — all rendering is SwiftShader software rendering. No hardware GPU measurements taken or claimed. Exact manual Chrome testing instructions for Apple M5, 16GB RAM in TEST_REPORT.md. Targets (not measured): Starter Low/Medium 60 FPS; Starter High 45–60 FPS; Developed 45+ FPS; Maximum 45+ FPS where achievable; Physical mobile 30+ FPS.
+F4A-2 hardware benchmark (user-confirmed, Apple M5, 16GB RAM, full-window hardware-accelerated Chrome, Apple Metal renderer):
+| Airport | Low | Medium | High |
+|---------|-----|--------|------|
+| Starter | 60 FPS | 60 FPS | 60 FPS |
+| Developed | 60 FPS | 60 FPS | 60 FPS |
+| Maximum | 60 FPS | 60 FPS | 60 FPS |
+
+Original starter benchmark (software rendering): Low 28 FPS, Medium 29 FPS, High 30 FPS. All nine desktop FPS targets met. Results are user-measured hardware data — no frame-time percentiles, GPU memory, test duration or mobile results claimed.
 
 F4A-3 stability: no code changes; all stability checks carry forward from F1B/F3C.
 
@@ -16,7 +23,7 @@ Regression: 117/117 unit tests, typecheck, build and 31/31 browser tests preserv
 
 Defects: none confirmed. No tests deleted or weakened. No unrelated features. No economy changes.
 
-Physical hardware acceptance pending until actual measurements are supplied. Do not start F4B.
+Desktop hardware acceptance passed. Physical mobile acceptance pending until actual measurements are supplied. Do not start F4B.
 
 ## F2D · signed off · 2026-12-17
 

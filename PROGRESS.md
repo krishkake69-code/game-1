@@ -1,16 +1,25 @@
 # Project progress
 
-## F4A · Airport Billionaire 0.4.0 · hardware performance acceptance · pending · 2026-12-17
+## F4A · Airport Billionaire 0.4.0 · desktop hardware acceptance passed · 2026-12-17
 
-F4A-1 test environment: browser fixtures and diagnostics reused; three isolated scenarios prepared (starter, developed six-gate, maximum twelve-gate). Player's existing save never overwritten.
+F4A-1 test environment: starter, developed six-gate and maximum twelve-gate save fixtures prepared. Player's existing save never overwritten. Build and typecheck pass; 117/117 unit tests and 31/31 browser tests preserved.
 
-F4A-2 hardware benchmark: **physical hardware access unavailable in this sandbox** — all rendering is SwiftShader software rendering. No hardware GPU FPS, frame times or GPU memory measured or claimed. Exact manual testing instructions for Apple M5, 16GB RAM provided below in TEST_REPORT.md. Targets (not measured): Starter Low/Medium 60 FPS, Starter High 45–60 FPS, Developed 45+ FPS, Maximum 45+ FPS where achievable, Physical mobile 30+ FPS.
+F4A-2 hardware benchmark (user-confirmed, Apple M5, 16GB RAM, full-window hardware-accelerated Chrome, Apple Metal renderer):
+| Airport | Low | Medium | High |
+|---------|-----|--------|------|
+| Starter | 60 FPS | 60 FPS | 60 FPS |
+| Developed | 60 FPS | 60 FPS | 60 FPS |
+| Maximum | 60 FPS | 60 FPS | 60 FPS |
+
+Original starter benchmark (software rendering): Low 28 FPS, Medium 29 FPS, High 30 FPS. All nine desktop FPS targets met. Results are user-measured hardware data — no frame-time percentiles, GPU memory, test duration or mobile results claimed.
 
 F4A-3 stability: no code changes; scene growth, memory, WebGL errors, camera/selection regressions, simulation timing, settings persistence and FPS counter accuracy all remain as verified under F1B/F3C software rendering. No speculative optimization.
 
 Regression: 117/117 unit tests, typecheck, build and 31/31 browser tests all preserved. All R0–R3, P0–P3 and F1–F3 systems intact.
 
 Defects: none confirmed. No tests deleted or weakened. No unrelated features. No economy changes.
+
+Desktop hardware acceptance passed. Physical mobile acceptance pending (30+ FPS target). Human playtesting not blocked on mobile testing; mobile retained as a release acceptance requirement. Do not implement F4B yet.
 
 ## F3 · Airport Billionaire 0.4.0 · final QA signed off · 2026-12-17
 
