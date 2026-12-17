@@ -7,8 +7,8 @@ import {syncOnboarding} from './onboarding'
 export const catalog = {
   kiosk: {name:'Check-in desks',cost:1600,effect:'+1 boarding lane',mark:'CI'},
   baggage: {name:'Baggage claim',cost:1900,effect:'+1 arrivals lane',mark:'BG'},
-  cafe: {name:'Harbor café',cost:2400,effect:'+$320 per flight',mark:'CF'},
-  lounge: {name:'Window lounge',cost:3000,effect:'+$440 per flight',mark:'LG'},
+  cafe: {name:'Harbor café',cost:2400,effect:'+$320 per 24 café customers',mark:'CF'},
+  lounge: {name:'Window lounge',cost:3000,effect:'+$440 per 24 lounge guests',mark:'LG'},
   security:{name:'Security checkpoint',cost:4500,effect:'Express screening before boarding',mark:'SC'},
   restroom:{name:'Restrooms',cost:2000,effect:'Passenger comfort and faster arrivals',mark:'WC'},
   restaurant:{name:'Apron restaurant',cost:6500,effect:'Dining sales per departing passenger',mark:'DR'},

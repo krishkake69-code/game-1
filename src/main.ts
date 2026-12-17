@@ -1,3 +1,5 @@
+import {runways} from './config/runway'
+import {guideStep,shortfall} from './ui/guidance'
 import {Resolution} from './rendering/resolution'
 import {setText,setHidden,setDisabled} from './ui/dom'
 import {freightStatus} from './simulation/logistics'
@@ -121,14 +123,7 @@ const planner=setupPlanner(s,message=>{persist();update();notify(message)},harbo
 let refreshOffice=()=>{},refreshOps=()=>{},refreshMissions=()=>{}
 let selectedGate:Gate='A1',displayedLeg=''
 button('switchFlight').onclick=()=>{const open=gateIds.filter(g=>built(s,g));selectedGate=open[(open.indexOf(selectedGate)+1)%open.length];update()}
-const guideCopy=[
-  'Watch SB 001 arrive at Gate A1. Tap 2× or wait for it to park.',
-  'SB 001 is at Gate A1. Tap Boost service or open Manage terminal.',
-  'Clear for takeoff! Collect your first flight earnings on departure.',
-  'Open Build concourse and fit out any bay to boost your airport.',
-  'Open Manage terminal and expand to Level 2 to double capacity.',
-  'Open Gate B2 in Build concourse or explore Flight office.'
-]
+let highlighted:HTMLElement|undefined
 function officeAffordable(){
   const maxGrade=Math.max(...gateIds.map(g=>gateGrade(s,g)))
   const canPlane=(Object.keys(models) as (keyof typeof models)[]).some(m=>m!=='sparrow'&&models[m].grade<=maxGrade&&s.cash>=models[m].price&&s.unlocked.some(r=>compatible(m,r)))
@@ -177,9 +172,15 @@ function update(fromTick=false) {
   }
   const ob=s.onboarding,pendingTotal=ob.pending.reduce((sum,step)=>sum+(ONBOARDING_REWARDS[step]?.amount??0),0)
   setHidden(el('guide'),ob.done&&!pendingTotal)
-  if(!el('guide').hidden){
+  const hint=el('guide').hidden?undefined:guideStep(s,op)
+  if(hint?.target!==highlighted?.id){
+    highlighted?.classList.remove('guideTarget')
+    highlighted=hint?el(hint.target):undefined
+    highlighted?.classList.add('guideTarget')
+  }
+  if(hint){
     setText(el('guideStep'),ob.done?'ONBOARDING COMPLETE':'GUIDE '+(ob.step+1)+'/6')
-    setText(el('guideText'),ob.done?'Claim your remaining onboarding bonus.':guideCopy[ob.step]??'')
+    setText(el('guideText'),hint.text)
     setHidden(button('guideSkip'),ob.done)
     setHidden(button('guideClaim'),!pendingTotal)
     if(pendingTotal)setText(button('guideClaim'),'Claim +'+money(pendingTotal))
@@ -187,7 +188,8 @@ function update(fromTick=false) {
   planner.refresh();refreshOffice();refreshOps();refreshMissions()
   if(settingsOnly||!panel.open||fromTick&&panelCash===s.cash)return
   panelCash=s.cash
-  el('offer').textContent=s.level===1?'Extend the passenger hall to add one permanent lane for arrivals and one for boarding.':'Both permanent lanes are open. Fit out concourse bays to add specialist capacity.'
+  const gap=shortfall(s.cash,UPGRADE)
+  el('offer').textContent=s.level===1?'Add a permanent arrivals lane and boarding lane. Terminal A stands support at least 180 seats. '+(gap||'After build · '+money(s.cash-UPGRADE)):'Both permanent lanes are open. Fit out concourse bays to add specialist capacity.'
   const arrivals=2*(arrivalLanes(s,terminalCrew(s,false).baggage)),boarding=2*(s.level+roomCount(s,'kiosk')+terminalCrew(s,false).checkin)
   el('capacity').textContent=s.level===1?`${arrivals} → ${arrivals+2} arriving / ${boarding} → ${boarding+2} boarding per sec`:arrivals+' arriving / '+boarding+' boarding per sec'
   button('buy').disabled=s.level===2||s.cash<UPGRADE
@@ -199,7 +201,7 @@ button('boost').onclick=()=>{const op=eligibleOp(s,selectedGate);if(op&&performO
 button('guideSkip').onclick=()=>{skipOnboarding(s);persist();update()}
 button('guideReplay').onclick=()=>{replayOnboarding(s);persist();update();notify('Airport guide restarted')}
 button('guideClaim').onclick=()=>{const total=claimOnboarding(s);if(total){persist();update();notify('Guide reward · +'+money(total))}}
-button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notify('Passenger hall expanded · Capacity doubled')}}
+button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notify('Passenger hall open · +2 arrivals/s and +2 boarding/s')}}
 function start(){
   const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay,(category,g)=>officeCtrl.inspect(category,g),presets[prefs.quality].ratio)
   focusConcourse=world.focusConcourse
@@ -242,14 +244,14 @@ function start(){
         const settlement=receipts.reduce((total,e)=>total+e.amount,0)
         const contract=s.missions.completedContracts.length>contracts?s.book.recent.find(e=>e.label.startsWith('Contract ·')):undefined
         const milestone=thresholds.find(n=>peak<n&&s.reputation.peak>=n)
-        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'Achievement · First Departure! ':receipts.length>1?'Parallel departures · ':receipts[0]?.receipt?.tonnes?'Freight delivered · ':'Flight complete · ')+'+'+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):'')+(milestone?' · Airport reputation reached '+milestone:''))
-        const marker=document.createElement('span');marker.className='incomeMarker';marker.textContent='+'+money(settlement)
+        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'First departure! Net ':receipts.length>1?'Parallel departures · Net ':receipts[0]?.receipt?.tonnes?'Freight delivered · Net ':'Flight net ')+(settlement>=0?'+':'')+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):'')+(milestone?' · Airport reputation reached '+milestone:''))
+        const marker=document.createElement('span');marker.className='incomeMarker';marker.textContent=(settlement>=0?'+':'')+money(settlement)
         el('game').append(marker);window.setTimeout(()=>marker.remove(),1800)
       }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Service complete')){
-        persist();notify(s.book.recent[0].label+' · Ready to resume')
+        persist();notify(s.book.recent[0].label+' · Fleet → Resume flying')
       }
       else if(soundOrder&&!s.infrastructure.soundOrder){persist();notify('Sound Bank · heavy runway operational')}
-      else if(runwayOrder&&!s.infrastructure.runwayOrder){persist();notify('Runway 09 / 27 · Level '+runwayOrder+' now operational')}
+      else if(runwayOrder&&!s.infrastructure.runwayOrder){persist();notify('Runway 09 / 27 open · '+runways[runwayOrder].service)}
       else if(frames%50===0)persist()
     }
     if(changed){

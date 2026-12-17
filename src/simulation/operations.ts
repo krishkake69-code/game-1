@@ -4,10 +4,10 @@ import type {Airport,Flight,Phase} from './airport'
 import {syncOnboarding} from './onboarding'
 
 export const OP_ACTIONS = {
-  prep_gate: {label:'Prepare gate',benefit:'+30% arrival/service speed',phases:['APPROACH','LANDING','TAXI_TO_GATE','PARKED'] as Phase[]},
-  expedite_baggage: {label:'Expedite baggage',benefit:'-1.8s arrivals',phases:['DISEMBARKING'] as Phase[]},
-  coordinate_ground: {label:'Coordinate crew',benefit:'-1.5s servicing',phases:['SERVICING'] as Phase[]},
-  prioritize_boarding: {label:'Prioritize boarding',benefit:'-1.8s boarding',phases:['BOARDING'] as Phase[]}
+  prep_gate: {label:'Prepare gate',benefit:'Faster baggage and ground service this flight',phases:['APPROACH','LANDING','TAXI_TO_GATE','PARKED'] as Phase[]},
+  expedite_baggage: {label:'Expedite baggage',benefit:'Up to 1.8s faster arrivals',phases:['DISEMBARKING'] as Phase[]},
+  coordinate_ground: {label:'Coordinate crew',benefit:'Up to 1.5s faster service',phases:['SERVICING'] as Phase[]},
+  prioritize_boarding: {label:'Prioritize boarding',benefit:'Up to 1.8s faster boarding',phases:['BOARDING'] as Phase[]}
 } as const
 
 export type OpKind = keyof typeof OP_ACTIONS

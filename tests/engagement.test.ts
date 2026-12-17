@@ -37,3 +37,20 @@ it('audits an unavailable contract route and charter timing on a fresh airport',
   tick(s)
   expect(s.fleet[0].event).toBeUndefined()
 })
+
+import {guideStep,shortfall} from '../src/ui/guidance'
+import {eligibleOp,OP_ACTIONS} from '../src/simulation/operations'
+it('guides the actual live action and quotes only the missing capital',()=>{
+  const s=initial()
+  for(let t=0;t<680;t++){
+    const op=eligibleOp(s,'A1'),hint=guideStep(s,op)
+    if(op&&s.onboarding.step<2){
+      expect(hint.target).toBe('boost')
+      expect(hint.text).toContain(OP_ACTIONS[op].label)
+    }else expect(hint.target).not.toBe('boost')
+    tick(s)
+  }
+  expect(guideStep(s,null).target).toBe('buildMenu')
+  expect(shortfall(100,3500)).toBe('Need $3,400 more')
+  expect(shortfall(3500,3500)).toBe('')
+})

@@ -148,6 +148,9 @@ export function airfield() {
         for(let j=2;j<=delta;j+=3)paving.cyl('#fff1a0',sign*(30+length+j),.25,z,.12,.25,6)
       }
       for(let j=1;j<delta;j+=4)paving.box(cream,sign*(24+length+j),.15,5,1.8,.025,.14)
+      // Amber approach markings identify heavy extensions, including restored airports.
+      for(let j=7;j<target;j+=7)if(j>=length)for(const z of [3.2,6.8])
+        paving.box('#ffbc53',sign*(33+j),.16,z,2.4,.025,.32)
       ends[i].position.x=sign*target
     }
     length=target;group.add(paving.finish())

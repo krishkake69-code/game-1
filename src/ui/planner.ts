@@ -1,3 +1,4 @@
+import {shortfall} from './guidance'
 import {setHidden,setText} from './dom'
 import {international} from '../simulation/international'
 import {hall,terminalId,type Selection} from '../simulation/terminals'
@@ -106,10 +107,11 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
       const lock=(shown==='immigration'||shown==='duty')&&harbor!=='C'?'Crown terminal only':shown==='duty'&&(s.tier??1)<4?'Requires Tier 4':shown==='premium'&&(s.tier??1)<2?'Requires Tier 2':''
       const protect=room?.kind==='immigration'&&roomCount(layout(),'immigration')===1&&s.fleet.some(a=>a.gate&&international(a.route))
       if(lock||protect)get('bayEffect').textContent=lock||'Reassign overseas flights before removing the last desk.'
+      if(!room&&!lock&&s.cash<catalog[kind].cost)get('bayEffect').textContent+=' · '+shortfall(s.cash,catalog[kind].cost)
       const build=btn('construct');build.disabled=protect||(!room&&(s.cash<catalog[kind].cost||!!lock))
       build.textContent=room?(demolish?'Confirm removal':'Remove · +'+money(refund(room))):'Build · '+money(catalog[kind].cost)
       const gate=btn('gate');gate.disabled=s.secondGate||s.flights<1||s.cash<GATE_COST
-      gate.textContent=s.secondGate?'B2 operational':s.flights<1?'After first flight':'Open B2 · '+money(GATE_COST)
+      gate.textContent=s.secondGate?'B2 operational':s.flights<1?'After first flight':shortfall(s.cash,GATE_COST)||'Open B2 · '+money(GATE_COST)
       const pier=btn('pier');pier.disabled=layout().pier||roomCount(layout())<2||s.cash<PIER_COST
       pier.textContent=layout().pier?'Pier open':roomCount(layout())<2?'Fit out two bays':'Extend · '+money(PIER_COST)
     }
@@ -143,7 +145,7 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
     if(layout().rooms[slot]){
       if(!demolish){demolish=true;refresh(true);return}
       demolish=false;finish(remove(s,slot,harbor),'Bay cleared · 50% refunded')
-    }else finish(place(s,slot,kind,turn,harbor),catalog[kind].name+' open in bay '+(slot+1))
+    }else finish(place(s,slot,kind,turn,harbor),catalog[kind].name+' · '+catalog[kind].effect)
   }
   btn('gate').onclick=()=>finish(openGate(s),'Gate B2 open · Lakeside shuttle scheduled')
   btn('pier').onclick=()=>finish(expand(s,harbor),'East pier open · Four new bays')

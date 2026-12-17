@@ -132,3 +132,6 @@ P3D implemented. Titan Freighter, five recurring real dispatches, three warehous
 
 ## F2A · retention audit
 Fresh-save and six strategy trials passed 8 checks. See F2_AUDIT.md. Next address the first-action mismatch, net earnings and upgrade comparisons in F2B.
+
+## F2B · first session
+Guide follows and highlights live controls. Clarified automatic net income, maintenance resume, incremental lanes, clearance, affordability and eligible retail demand. Added Terminal A pulse, stand roof accents and heavy strip markings using existing batches. 27 focused tests and typecheck passed. Next address contracts, event choice and return goals.

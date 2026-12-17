@@ -119,6 +119,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       const side=n===2?-1:1
       kit.box('#88999a',st.x+side*5,.135,st.z,1.5,.09,7)
       kit.box('#f3dc99',st.x+side*5.4,.20,st.z,.1,.04,6)
+      kit.box(n===2?orange:navy,st.x+side*3.8,2.51,st.z-5.4,1.18,.14,2.18)
       kit.box(navy,st.x+side*3.8,1,st.z-5.1,.3,1.8,.4)
       kit.box(cream,st.x+side*3.8,2.05,st.z-5.4,1.1,.8,2.1)
       kit.box('#559ca0',st.x+side*3.8,2.12,st.z-4.32,.82,.39,.07)
@@ -275,6 +276,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     lastRevision=revision;lastTick=s.elapsed
     previousCap=opts?.maxPeople??maxPeople;previousReduced=reduced
     setAirportClass(s.tier??1,tiers[(s.tier??1)-1].name)
+    if(annex.visible!==(s.level===2))announceSite(5.2,-10)
     annex.visible=s.level===2;pierOpen=s.pier;hall.sync(s,dt,reduced)
     const level=s.infrastructure.runway??1
     if(level!==lastRunway){announceSite(-30-runways[level].extension,5);lastRunway=level}
