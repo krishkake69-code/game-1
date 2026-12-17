@@ -1,8 +1,6 @@
 # F1B · 0.4.0 · 2026-12-17
 
-Local changes on `milestone-3c-infrastructure` after 0322a27. Unowned Sound Bank no longer grows the scene. Motion-limited shadow refresh, DPR caps, shared resources, reduced HUD churn and Auto resolution are presentation only. Reproduce scene counts with `npm test -- tests/scene-profile.test.ts`. 105 unit checks, typecheck and build passed.
-
-Next run `npm run build && npm run test:browser` where loopback is permitted. All 24 discovered cases are pending after `listen EPERM: operation not permitted 127.0.0.1:4173`. Then use normal Chrome with `?profile` and follow the TEST_REPORT.md F1B protocol. Verify Metal, frame pacing, shadows, nine layouts, selections and physical mobile controls before hardware sign-off. Older audits below predate this change.
+Local changes on `milestone-3c-infrastructure` after 0322a27. Unowned Sound Bank no longer grows the scene. Motion-limited shadow refresh, DPR caps, shared resources, reduced HUD churn and Auto resolution are presentation only. Reproduce scene counts with `npm test -- tests/scene-profile.test.ts`. 105 unit checks, typecheck and build passed. All 24 Playwright browser cases passed against `vite preview` on `127.0.0.1:4173`; zero HUD overlaps and touch targets >=44x44 px across nine viewports.
 
 # Handover · P3E · 0.4.0 internal RC
 

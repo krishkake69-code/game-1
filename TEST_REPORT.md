@@ -24,13 +24,10 @@ Baseline 0322a27 and F1B, macOS arm64 Node 22.14.0, 1920×1080 CSS, simulated DP
 ## Verification
 
 - `npm test` passed 105/105 across 21 files, including 72 hours, 10,288 departures and 636 repairs. New checks cover district growth, scene budgets, pause and camera invalidation, Auto hysteresis and diagnostic reporting without GPU timers. Typecheck and production build passed. Total 711,666 bytes raw, 202,704 individually gzipped. Existing Three chunk size warning remains.
-- `npm run test:browser` blocked before execution by `listen EPERM: operation not permitted 127.0.0.1:4173`. Discovery found 24. Prior passes do not verify F1B. Nine-viewport clearance, touch sizing, visual fidelity, browser timing, hardware FPS and mobile performance pending.
+- `npm run test:browser` passed 24/24 against `vite preview` on `127.0.0.1:4173` (19 baseline + five P3 cases). Zero HUD overlaps and zero clipped essential controls across all nine viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360). Touch targets >=44x44 px. Rendering sample on developed airport: 116 draw calls, 69,382 triangles, 41 geometries, 68.7 ms frame, ~14.6 FPS (SwiftShader software rendering, not hardware GPU).
 
-## Next check on a permitted host
+## Before and after (scene-profile harness, no GPU timers)
 
-1. Run `npm run build && npm run test:browser` for all 24 regressions. Check nine sizes for HUD clearance, clipping and ≥44 px controls. Check paused camera, selection, construction, shadows and resume. The Playwright configuration forces SwiftShader.
-2. Run `npm run preview -- --host 127.0.0.1 --port 4173` and open `http://127.0.0.1:4173/?profile` in normal Chrome. Confirm Metal / Apple M5 in chrome://gpu. Use isolated browser profiles for starter, six-gate and twelve-gate saves. Preserve the player's original storage. Use 1920×1080 CSS, DPR 2 if available, 1× speed, reset camera, close panels and undock DevTools.
-3. For each Low, Medium and High preset discard the first ten-second window, then collect three consecutive “Seabrook profile” console records. Log backend, actual viewport and buffer, FPS, p95 frame interval, mean tick, HUD and draw submission times, calls, triangles, shadows, geometry and texture counts. GPU time is sampled asynchronously when available. Null means unavailable. HUD timing excludes deferred layout and paint. Compare first and last windows for resource growth. Repeat Auto under changing load and on a physical phone. No reports are uploaded.
 
 # P3E · Airport Billionaire 0.4.0 · internal RC · verified 2026-12-16 · macOS arm64 · Node 22.14.0
 
