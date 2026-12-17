@@ -132,3 +132,8 @@ html.reducedMotion .incomeMarker{display:none}
 
 /* Guide cues use the existing action, with no overlay or forced step. */
 button.guideTarget:not(:disabled){box-shadow:inset 0 0 0 2px #e77a39,0 0 0 2px #fff4c8}
+#missionsContent summary{cursor:pointer;min-height:44px;align-content:center;font-weight:700}
+#missionsContent .release{color:#804731;font-size:13px}
+#missionsContent .release button{border-radius:6px;background:#f9e2c9;color:#743921}
+#missionsContent .opsBtns{flex-wrap:wrap}
+#awayGoal{padding:10px;background:#e4ecde;border-radius:8px}

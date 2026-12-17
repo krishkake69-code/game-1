@@ -5,7 +5,7 @@ import {holder,reserve,track,validTraffic} from './traffic'
 export {onMovementArea} from './traffic'
 import {advanceTier} from './tiers'
 import {startingReputation,demandPercent,validReputation,type Reputation} from './reputation'
-import {dispatchEvent,opportunities,eventWindow,type Offer} from './events'
+import {dispatchEvent,validOffer,type Offer} from './events'
 import {validOffline,type Offline} from './offline'
 import {plotRequirement,built,clock,runwayLevel,foundation,stands,gateForClock,gateIds,type Gate,type Infrastructure} from './infrastructure'
 import {dispatchCrew,airline,atGate,commission,logCash,manifest,quote,routes,settle,serviceHangar,type Airline,type Tail} from './fleet'
@@ -158,7 +158,7 @@ export function valid(value:unknown):value is Airport {
   const s=value as Airport
   if(s.tier!==undefined&&![1,2,3,4,5].includes(s.tier))return false
   if(!validReputation(s.reputation,s.flights))return false
-  if(s.offer!==undefined&&(!s.offer||!Object.hasOwn(opportunities,s.offer.kind)||!Number.isSafeInteger(s.offer.window)||s.offer.window<0||s.offer.window>eventWindow(s)))return false
+  if(s.offer!==undefined&&!validOffer(s))return false
   const infra=s.infrastructure
   if((s.offline!==undefined&&!validOffline(s.offline))||s.version!==6||!validOnboarding(s.onboarding)||!validOperations(s.operations)||!validMissions(s.missions)||!infra||typeof infra.east!=='boolean'||!gateIds.includes(infra.next)||!infra.stands||typeof infra.stands!=='object'||Array.isArray(infra.stands))return false
   if(infra.grades!==undefined&&(!infra.grades||typeof infra.grades!=='object'||Array.isArray(infra.grades)||!Object.entries(infra.grades).every(([g,n])=>gateIds.includes(g as Gate)&&built(s,g as Gate)&&[2,3].includes(n))))return false

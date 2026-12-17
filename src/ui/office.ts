@@ -106,8 +106,9 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     return summary+(a?.gate?act('release-'+a.id,'Release stand',active(s,a)||a.shop?'Finish current rotation and service':''):'')+
       (Object.keys(jobs) as Job[]).map(r=>{
         const j=jobs[r],lock=a?cargoLock(s,a,freightGate,r):'Purchase a Titan'
-        const q=quote(s,{...sample,gate:freightGate,route:r,crew:terminalCrew(s,'C')})
-        return '<article class="routeRow"><div><h3>'+j.name+' · '+j.tonnes+' t</h3><p>'+routes[r].name+' · Warehouse '+j.level+'<br>'+cash(q.revenue)+' − '+cash(q.expenses)+' costs · '+cash(q.net)+' est. net</p></div><div>'+
+        const tail={...sample,gate:freightGate,route:r,crew:terminalCrew(s,'C')}
+        const q=quote(s,tail),seconds=estimatedRotation(s,tail)
+        return '<article class="routeRow"><div><h3>'+j.name+' · '+j.tonnes+' t</h3><p>'+routes[r].name+' · Warehouse '+j.level+'<br>'+cash(q.revenue)+' − '+cash(q.expenses)+' costs · '+cash(q.net)+' est. net<br>~'+seconds+'s · '+cash(Math.round(60*q.net/seconds))+' / min before traffic holds</p></div><div>'+
           act('job-'+r,'Assign '+freightGate,lock)+' '+esc(lock)+'</div></article>'
       }).join('')
   }

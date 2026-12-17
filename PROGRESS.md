@@ -135,3 +135,6 @@ Fresh-save and six strategy trials passed 8 checks. See F2_AUDIT.md. Next addres
 
 ## F2B · first session
 Guide follows and highlights live controls. Clarified automatic net income, maintenance resume, incremental lanes, clearance, affordability and eligible retail demand. Added Terminal A pulse, stand roof accents and heavy strip markings using existing batches. 27 focused tests and typecheck passed. Next address contracts, event choice and return goals.
+
+## F2C · progression and return
+Prioritized earned missions, surfaced roadmap requirements and live event estimates, added voluntary contract release and cargo rate comparisons, and linked welcome-back text to current goals. New offers use optional v6 start ticks. Old expiry and saved claims survive. 24 focused tests passed. Next integrate browser coverage and run full regression.

@@ -115,6 +115,12 @@ export function acceptContract(s:Airport,id:string): boolean {
   return true
 }
 
+export function withdrawContract(s:Airport,id:string){
+  if(s.missions.activeContract?.id!==id)return false
+  s.missions.activeContract=null
+  return true
+}
+
 export function recordContractFlight(s:Airport,a:Tail): number {
   const active=s.missions.activeContract
   if(!active)return 0
@@ -133,7 +139,13 @@ export function recordContractFlight(s:Airport,a:Tail): number {
 }
 
 export function nextMission(s:Airport): MissionDef | undefined {
-  return projects.find(m=>s.missions.ready?.includes(m.id)&&!s.missions.claimed.includes(m.id))??MISSIONS.find(m=>!s.missions.claimed.includes(m.id))
+  let first:MissionDef|undefined
+  for(const m of MISSIONS){
+    if(s.missions.claimed.includes(m.id))continue
+    first??=m
+    if(s.missions.ready?.includes(m.id)||(!projects.includes(m)&&m.value(s)>=m.target))return m
+  }
+  return first
 }
 
 export function validMissions(value:unknown): value is MissionState {

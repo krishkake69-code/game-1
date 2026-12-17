@@ -1,5 +1,5 @@
 import {runways} from './config/runway'
-import {guideStep,shortfall} from './ui/guidance'
+import {guideStep,shortfall,returnGoal} from './ui/guidance'
 import {Resolution} from './rendering/resolution'
 import {setText,setHidden,setDisabled} from './ui/dom'
 import {freightStatus} from './simulation/logistics'
@@ -103,7 +103,9 @@ function showAway(){
   if(!s.offline?.pending)return
   const {seconds,pending}=s.offline
   const length=(n:number)=>Math.floor(n/3600)+'h '+Math.floor(n%3600/60)+'m'
-  el('awaySummary').textContent=length(s.offline.away??seconds)+' away · '+length(seconds)+' credited · Up to 50% of sustainable profit, limited by operating fleet · '+money(pending)
+  el('awaySummary').textContent=length(s.offline.away??seconds)+' away · '+length(seconds)+' credited (8h max). Up to 50% of sustainable profit, capped by active passenger aircraft.'
+  setText(el('awayGoal'),returnGoal(s))
+  setText(el('awayClaim'),'Collect earnings · +'+money(pending))
   if(!awayPanel.open)awayPanel.showModal()
 }
 function resumeAirport(){
@@ -211,7 +213,7 @@ function start(){
   refreshMissions=setupMissions(s,message=>{persist();update();notify(message)},action=>{
     if(action==='Crown'&&s.infrastructure.terminalC)planner.selectBay(0,'C')
     else if(action==='Crown')officeCtrl.inspect('Terminals')
-    else if(action==='Runways'||action==='Gates'||action==='Terminals')officeCtrl.inspect(action)
+    else if(action==='Runways'||action==='Gates'||action==='Terminals')officeCtrl.inspect(action,action==='Gates'&&!s.secondGate?'B2':undefined)
     else if(action==='concourse')button('buildMenu').click()
     else if(action==='terminal')openPanel()
     else if(action==='operations')button('opsOpen').click()
