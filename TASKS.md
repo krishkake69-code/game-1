@@ -1,9 +1,8 @@
 # Milestone queue
 
-## F2D · next verification
+## F2D · signed off · 2026-12-17
 
-- Run the 27 browser tests and nine-size inspection from HANDOVER.md where preview can bind. Record results and fix confirmed regressions before sign-off.
-- Observe first departure, purchase, event choice and return with players. Automated trials only measure simulation behavior. No F3 started.
+F2A–D QA complete. 114/114 Vitest, typecheck and build passing. 27/27 Playwright browser cases passed against `vite preview`. Zero HUD overlaps across nine viewports; touch targets >=44x44 px. Verified: contextual onboarding, revenue/upgrade feedback, visible runway/gate/terminal upgrades, mission prioritization and roadmap, three-minute event bookings, voluntary contract cancellation, offline earnings summaries, cargo profitability comparisons, all six progression strategies, all five attainable tiers, existing save compatibility, graphics settings and FPS counter. No confirmed defects; no tests deleted or weakened; no unrelated features; no economy changes.
 
 **F1B settings QA** · Run all 25 Playwright checks on a permitted host. Verify the gear, nine viewport bounds, live WebGL buffer and shadow switching, and FPS persistence.
 

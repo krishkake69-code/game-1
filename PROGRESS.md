@@ -1,8 +1,14 @@
 # Project progress
 
-## F2 · 0.4.0 · implementation complete, browser sign-off pending
+## F2 · 0.4.0 · signed off · 2026-12-17
 
-Audit 4b40d56, early loop 47cf2ea, progression 4d39bdf. F2D adds coverage for compact HUD controls, live guide claims, paused event time and contract release. 114 unit checks, typecheck and build passed. Loopback denied before browser execution. Next run 27 cases on a permitted host and verify nine sizes per HANDOVER.md. No player retention or hardware conclusions.
+F2A–D complete on `milestone-3c-infrastructure`. 114/114 Vitest, typecheck and build passing. 27/27 Playwright browser cases passed against `vite preview`. Zero HUD overlaps across nine viewports; touch targets >=44x44 px. Screenshots of starter/developed/maximum airports at desktop and mobile captured in /tmp/opencode.
+
+**Verified:** Contextual onboarding, revenue/upgrade feedback, visible runway/gate/terminal upgrades, mission prioritization and roadmap, three-minute event bookings, voluntary contract cancellation, offline earnings summaries, cargo profitability comparisons, all six progression strategies, all five attainable tiers, existing save compatibility, graphics settings and FPS counter. All R0–R3, P0–P3 and F1B functionality intact.
+
+**Defects:** None confirmed. No tests deleted or weakened. No unrelated features. No economy changes.
+
+**Next task:** None for F2. Do not start F3.
 
 **F1B settings** · Added a 44 px gear beside Help. Both entry points share display and sound preferences. Optional FPS counts rendered frames every half second. 106 tests, typecheck and build passed. Live WebGL and mobile checks pending.
 

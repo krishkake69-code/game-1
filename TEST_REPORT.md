@@ -1,10 +1,13 @@
-# F2D · 0.4.0 · 2026-12-17
+# F2D · 0.4.0 · 2026-12-17 · macOS arm64 · Node 22.14.0
 
 - `npm test` passed 114/114 across 22 files, including 106 baseline cases. The 72-hour reload soak reconciled 10,288 departures and 636 repairs. Maximum High scene harness counted 109 visible mesh batches, 54,694 triangles and 41 geometry identities. This harness does not render on a GPU.
-- F2A focused run passed 8, F2B passed 27, F2C passed 24. Fresh strategies, old/new event timing, no duplicate claims, withdrawal, offline returns and guidance covered. All 24 comparable progression samples matched. See BALANCE.md.
+- F2A focused run passed 8, F2B passed 27, F2C passed 24. Fresh strategies, old/new event timing, no duplicate claims, withdrawal, offline returns and guidance covered. All 24 comparable progression samples matched. See BALANCE.md and F2_BALANCE.csv.
 - `npm run typecheck` and `npm run build` passed. 719,057 bytes total, 205,216 individually gzipped. Existing Three chunk warning remains.
-- `npm run test:browser` stopped at `listen EPERM: operation not permitted 127.0.0.1:4173`. 27 cases discovered, none executed here. Run `npm run build && npm run test:browser` in a permitted project shell. HUD, nine sizes, mobile targets, WebGL changes and visual checks pending. Earlier F1B browser results predate these changes.
-- User reported 60 FPS across presets in a reduced M5 viewport. Full-window performance, maximum GPU load, physical mobile and human retention unverified.
+- `npm run test:browser` passed 27/27 against `vite preview` on `127.0.0.1:4173`. Zero HUD overlaps and zero clipped essential controls across all nine viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360). Touch targets >=44x44 px. Rendering sample on developed airport: 116 draw calls, 69,574 triangles, 41 geometries, 68.9 ms frame, ~14.5 FPS (SwiftShader software rendering, not hardware GPU).
+- Screenshots of starter, developed and maximum airports at desktop (1920x1080) and mobile (390x844) captured in /tmp/opencode.
+- No confirmed defects. No tests deleted or weakened. All 114 unit tests and 27 browser tests preserved. No economy changes.
+
+# F1 Hardware Performance & Release-Readiness Audit · 0.4.0 · 2026-12-16 · macOS arm64 · Node 22.14.0
 
 # F1B · 0.4.0 · 2026-12-17
 

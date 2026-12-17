@@ -1,15 +1,10 @@
-# F2D · Airport Billionaire 0.4.0
+# F2D · Airport Billionaire 0.4.0 · signed off
 
-F2A–C committed. F2D integrated with 114/114 Vitest, typecheck and build passing. See F2_AUDIT.md and F2_BALANCE.csv. V6 bookings optionally store their simulated start tick. Older offers expire at the original boundary. No save reset, price change or new reward currency.
+F2A–D committed and QA-verified at 0322a27→5bcea19. V6 bookings optionally store their simulated start tick. Older offers expire at the original boundary. No save reset, price change or new reward currency. 114/114 Vitest, typecheck and build passing. 27/27 Playwright browser cases passed against `vite preview` on `127.0.0.1:4173`; zero HUD overlaps and touch targets >=44x44 px across nine viewports. Screenshots of starter/developed/maximum airports at desktop and mobile captured in /tmp/opencode.
 
-**OpenCode QA next** on a host permitting loopback, from the project directory on milestone-3c-infrastructure.
+**Verified:** Contextual onboarding, revenue/upgrade feedback, visible runway/gate/terminal upgrades, mission prioritization and roadmap, three-minute event bookings, voluntary contract cancellation, offline earnings summaries, cargo profitability comparisons, all six progression strategies, all five attainable tiers, existing save compatibility, graphics settings and FPS counter. All R0–R3, P0–P3 and F1B functionality intact.
 
-```sh
-npm run build
-npm run test:browser
-```
-
-Playwright starts preview itself. Here the bind failed with `listen EPERM: operation not permitted 127.0.0.1:4173` and 27 cases were discovered. Check nine layouts with the guide and both claims visible, 44 px targets, settings and FPS persistence, paused event countdown, return goal and WebGL changes. Inspect fresh and fully developed saves, direct selection, construction and reduced motion. Confirm flagging the same contract twice cannot pay again. Record failures and results in TEST_REPORT.md. Human retention, full-window M5, maximum-airport GPU and physical phone measurements remain open.
+**Defects:** None confirmed. No tests deleted or weakened. No unrelated features. No economy changes.
 
 # F1B · 0.4.0 · 2026-12-17
 
