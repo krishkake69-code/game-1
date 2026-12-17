@@ -36,11 +36,39 @@ const audio=soundscape(prefs)
 const input=(id:string)=>el(id) as HTMLInputElement
 const quality=el('quality') as HTMLSelectElement
 quality.value=prefs.quality
+const preferences=el('preferences') as HTMLDetailsElement
+const fps=el('fps')
+let sampleStart=0,rendered=0
+function resetFps(){
+  rendered=sampleStart=0
+  fps.hidden=!prefs.showFps
+  if(prefs.showFps)setText(fps,'– FPS')
+}
+input('showFps').checked=prefs.showFps
+resetFps()
+let settingsOnly=false,wasExpanded=false
+function settingsView(direct:boolean){
+  settingsOnly=direct
+  panel.classList.toggle('settingsOnly',direct)
+  el('settingsTitle').hidden=!direct
+  panel.setAttribute('aria-label',direct?'Settings':'Terminal management')
+  // Keep the original positive audio switch in Terminal management.
+  setText(el('audioLabel'),direct?'Mute audio':'Airport audio')
+  input('audioEnabled').checked=direct?prefs.muted:!prefs.muted
+  preferences.open=direct||wasExpanded
+}
+button('settingsOpen').onclick=()=>{
+  wasExpanded=preferences.open
+  settingsView(true)
+  panel.showModal();panel.scrollTop=0
+}
+panel.addEventListener('close',()=>{if(settingsOnly)settingsView(false)})
 input('volume').value=String(prefs.volume);input('audioEnabled').checked=!prefs.muted
 input('reduceMotion').checked=prefs.reducedMotion;input('dayCycle').checked=prefs.dayCycle
 document.documentElement.classList.toggle('reducedMotion',prefs.reducedMotion)
-el('preferences').addEventListener('input',()=>{
-  prefs.quality=quality.value as Quality;prefs.volume=input('volume').valueAsNumber;prefs.muted=!input('audioEnabled').checked
+preferences.addEventListener('input',()=>{
+  if(prefs.showFps!==input('showFps').checked){prefs.showFps=input('showFps').checked;resetFps()}
+  prefs.quality=quality.value as Quality;prefs.volume=input('volume').valueAsNumber;prefs.muted=settingsOnly?input('audioEnabled').checked:!input('audioEnabled').checked
   prefs.reducedMotion=input('reduceMotion').checked;prefs.dayCycle=input('dayCycle').checked
   document.documentElement.classList.toggle('reducedMotion',prefs.reducedMotion)
   audio.unlock();audio.mix();storePreferences(prefs)
@@ -157,7 +185,7 @@ function update(fromTick=false) {
     if(pendingTotal)setText(button('guideClaim'),'Claim +'+money(pendingTotal))
   }
   planner.refresh();refreshOffice();refreshOps();refreshMissions()
-  if(!panel.open||fromTick&&panelCash===s.cash)return
+  if(settingsOnly||!panel.open||fromTick&&panelCash===s.cash)return
   panelCash=s.cash
   el('offer').textContent=s.level===1?'Extend the passenger hall to add one permanent lane for arrivals and one for boarding.':'Both permanent lanes are open. Fit out concourse bays to add specialist capacity.'
   const arrivals=2*(arrivalLanes(s,terminalCrew(s,false).baggage)),boarding=2*(s.level+roomCount(s,'kiosk')+terminalCrew(s,false).checkin)
@@ -193,7 +221,7 @@ function start(){
     btn.innerHTML=icon(paused?'play':'pause');btn.ariaLabel=btn.title=paused?'Resume simulation':'Pause simulation'
     audio.active(!paused&&!document.hidden);last=performance.now()
   }
-  button('speed').onclick=()=>{speed=speed===1?2:1;el('speed').textContent=speed+'×'}
+  button('speed').onclick=()=>{speed=speed===1?2:1;el('speedValue').textContent=speed+'×'}
   button('plus').onclick=()=>world.zoom(1.2);button('minus').onclick=()=>world.zoom(1/1.2)
   button('rotate').onclick=()=>world.rotate(1);button('reset').onclick=world.reset
   const resolution=new Resolution(),profile=world.profile
@@ -238,12 +266,20 @@ function start(){
     graphics.reducedMotion=prefs.reducedMotion
     graphics.dayPhase=prefs.dayCycle&&!prefs.reducedMotion?(s.elapsed%6000)/6000:0
     const drawStart=profile?performance.now():0
-    world.draw(s,acc/TICK,graphics)
+    const drew=world.draw(s,acc/TICK,graphics)
+    if(prefs.showFps){
+      if(!sampleStart)sampleStart=now
+      else if(drew)rendered++
+      if(now-sampleStart>=500){
+        setText(fps,Math.round(rendered*1000/(now-sampleStart))+' FPS')
+        sampleStart=now;rendered=0
+      }
+    }
     if(profile)profile.render(performance.now()-drawStart)
     raf=requestAnimationFrame(frame)
   }
   document.addEventListener('visibilitychange',()=>{
-    resolution.resetWindow();profile?.reset()
+    resolution.resetWindow();profile?.reset();resetFps()
     audio.active(!paused&&!document.hidden);cancelAnimationFrame(raf);if(document.hidden)persist();else{resumeAirport();last=performance.now();raf=requestAnimationFrame(frame)}
   })
   window.addEventListener('pagehide',()=>{if(!document.hidden)persist()})

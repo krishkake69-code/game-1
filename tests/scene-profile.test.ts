@@ -93,6 +93,13 @@ it('profiles starter, developed and maximum overview scenes at 1920x1080 DPR 2',
       expect(draws).toBe(resting+2)
       world.draw(s,0,opts)
       expect(draws).toBe(resting+3)
+      // The same world must respond to live changes without advancing the clock.
+      for(const mode of [presets.Low,presets.High,presets.Medium]){
+        const before=passes
+        world.draw(s,0,{...mode,paused:true})
+        expect(ratio).toBe(mode.ratio)
+        expect(passes-before).toBe(mode.shadows?1:0)
+      }
     }
   }finally{vi.restoreAllMocks();vi.unstubAllGlobals()}
 })
@@ -136,7 +143,7 @@ it('only adjusts Auto after sustained load or recovery and holds the manual caps
 import {createProfile} from '../src/rendering/profile'
 it('reports local frame and CPU samples without inventing unsupported GPU times',()=>{
   const gl={getExtension:()=>null,getParameter:()=>'test backend',getContextAttributes:()=>({antialias:true})}
-  const renderer={getContext:()=>gl,getPixelRatio:()=>1,info:{memory:{geometries:40},render:{calls:42,triangles:4000}}}
+  const renderer={shadowMap:{enabled:false},getContext:()=>gl,getPixelRatio:()=>1,info:{memory:{geometries:40},render:{calls:42,triangles:4000}}}
   const canvas={width:900,height:600,clientWidth:900,clientHeight:600,dataset:{}}
   const profile=createProfile(renderer as unknown as T.WebGLRenderer,canvas as HTMLCanvasElement)
   const info=vi.spyOn(console,'info').mockImplementation(()=>{})

@@ -235,7 +235,7 @@ test('keeps primary HUD actions clear across nine viewport sizes',async({page})=
   for(const [width,height] of [[1920,1080],[1440,900],[1366,768],[1280,720],[390,844],[360,800],[412,915],[844,390],[800,360]]){
     await page.setViewportSize({width,height})
     const issues=await page.evaluate(()=>{
-      const controls=['officeOpen','expandOpen','opsOpen','missionsOpen','buildMenu','details'].map(id=>document.getElementById(id)!)
+      const controls=['pause','speed','guideReplay','settingsOpen','officeOpen','expandOpen','opsOpen','missionsOpen','buildMenu','details'].map(id=>document.getElementById(id)!)
       const boxes=controls.map(el=>el.getBoundingClientRect()),issues:string[]=[]
       controls.forEach((el,i)=>{
         const r=boxes[i],hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
@@ -353,4 +353,47 @@ test('profiles a developed airport and checks management panels across nine view
   await page.keyboard.press('Escape')
   await expect(page.locator('#office')).toBeHidden()
   expect(errors).toEqual([])
+})
+
+test.describe('Direct display settings',()=>{
+  test.use({viewport:{width:360,height:800},deviceScaleFactor:2,hasTouch:true})
+  test('applies live WebGL buffer and shadow changes, restores settings and keeps Help separate',async({page})=>{
+    await page.goto('/?profile')
+    const gear=page.getByRole('button',{name:'Settings',exact:true})
+    await gear.tap()
+    await expect(page.getByRole('dialog',{name:'Settings'})).toBeVisible()
+    await expect(page.locator('#buy')).toBeHidden()
+    for(const id of ['settingsOpen','close','quality','showFps','volume','audioEnabled','reduceMotion']){
+      const box=await page.locator('#'+id).boundingBox()
+      expect(box?.width).toBeGreaterThanOrEqual(44)
+      expect(box?.height).toBeGreaterThanOrEqual(44)
+    }
+    const canvas=page.locator('#world')
+    for(const [quality,ratio] of [['Low',1],['High',1.5],['Medium',1.25]] as const){
+      await page.getByLabel('Graphics').selectOption(quality)
+      await expect.poll(()=>canvas.evaluate(c=>{
+        const gl=(c as HTMLCanvasElement).getContext('webgl2')!
+        return [gl.drawingBufferWidth/c.clientWidth,gl.drawingBufferHeight/c.clientHeight,c.dataset.shadows]
+      })).toEqual([ratio,ratio,String(quality!=='Low')])
+    }
+    await page.getByLabel('Live FPS counter').check()
+    await page.getByLabel('Mute audio').uncheck()
+    await page.getByLabel('Master volume').press('Home')
+    await page.getByLabel('Reduced motion').check()
+    await page.locator('#close').tap()
+    await expect(page.locator('#fps')).toHaveText(/^[1-9]\d* FPS$/)
+    await page.reload()
+    await expect(page.locator('#fps')).toBeVisible()
+    await gear.tap()
+    await expect(page.getByLabel('Live FPS counter')).toBeChecked()
+    await expect(page.getByLabel('Mute audio')).not.toBeChecked()
+    await expect(page.getByLabel('Master volume')).toHaveValue('0')
+    await expect(page.getByLabel('Reduced motion')).toBeChecked()
+    await page.keyboard.press('Escape')
+    await page.locator('#details').tap()
+    await page.locator('#preferences summary').tap()
+    await expect(page.getByLabel('Airport audio')).toBeChecked()
+    await page.getByLabel('Live FPS counter').uncheck()
+    await expect(page.locator('#fps')).toBeHidden()
+  })
 })

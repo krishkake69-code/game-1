@@ -113,3 +113,19 @@ html.reducedMotion .incomeMarker{display:none}
 #officeContent fieldset{min-width:0}
 #officeContent select{max-width:100%}
 #officeContent .officeCards button{overflow-wrap:anywhere}
+
+/* Direct settings shares the terminal's preferences and stays inside the HUD footprint. */
+.clock button,#close{width:44px;height:44px}
+.clock button:focus-visible{outline-offset:-3px}
+#settingsOpen svg{width:21px;height:21px}
+#speed{align-content:center;gap:1px;padding:0}
+#fps{font:700 9px/11px ui-monospace,monospace;color:#306c61;white-space:nowrap}
+#close{display:grid;place-items:center}
+#panel.settingsOnly>:not(#close,#settingsTitle,#preferences),.settingsOnly #preferences summary{display:none}
+#settingsTitle{margin:0 36px 10px 0}
+#preferences input[type=range]{width:min(135px,40vw)}
+@media(max-width:440px){
+  .location{max-width:calc(100vw - 210px)}
+  .location h1{font-size:clamp(17px,5vw,22px)}
+  .location small,.location>span{font-size:8px;letter-spacing:.65px}
+}

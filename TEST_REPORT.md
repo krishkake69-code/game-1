@@ -1,5 +1,9 @@
 # F1B · 0.4.0 · 2026-12-17
 
+## F1B settings follow-up · 0.4.0
+
+106/106 Vitest checks, typecheck and build passed. The scene harness verified Low, High and Medium changes without recreating the world, including paused shadow requests. Playwright discovered 25 cases but preview failed with `listen EPERM: operation not permitted 127.0.0.1:4173`. Run `npm run test:browser` on a permitted host for the new DPR 2 WebGL buffer and shadow checks, persistence and extended nine-size HUD coverage. Prior 24-case QA predates the gear.
+
 ## Before and after
 
 Baseline 0322a27 and F1B, macOS arm64 Node 22.14.0, 1920×1080 CSS, simulated DPR 2. Run `npm test -- tests/scene-profile.test.ts`. The harness uses real Three geometry, cameras, world animation and ticks with stub controls and renderer. Each overview has one setup draw, 60 warmup frames and 600 measured frames over 10 simulated seconds. Times are mean JS milliseconds for visual preparation including scene matrices, and separately per 100 ms simulation tick. Single-run tiny timings vary with JIT and scheduling. Visible mesh counts exclude lines, shadows and hidden objects. Browser draw calls, layout, GPU time and FPS cannot be inferred here.

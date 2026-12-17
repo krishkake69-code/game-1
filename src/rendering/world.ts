@@ -265,7 +265,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
     const paused=!!opts?.paused
     if(paused&&wasPaused&&!resized&&!lightingChanged&&!changed&&!qualityChanged&&pulseAge>=1&&animationLeft===0&&
-      !wasMoving&&clip.equals(lastView))return
+      !wasMoving&&clip.equals(lastView))return false
     wasPaused=paused;resized=false;lastView.copy(clip)
     frustum.setFromProjectionMatrix(clip)
     const levelChanged=lastRunway!==(s.infrastructure.runway??1)
@@ -389,6 +389,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     profile?.begin()
     renderer.render(scene,camera)
     profile?.end(refresh)
+    return true
   }
   return {profile,draw,zoom,rotate,reset,focusConcourse,
     focusCrown(){previewCrown=true;focus(145,-18,22,58,72,.7)},

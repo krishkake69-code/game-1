@@ -1,5 +1,7 @@
 # Milestone queue
 
+**F1B settings QA** · Run all 25 Playwright checks on a permitted host. Verify the gear, nine viewport bounds, live WebGL buffer and shadow switching, and FPS persistence.
+
 ## F1B hardware acceptance pending
 
 - Implemented and unit tested the Sound Bank leak fix, rendering budgets, Auto hysteresis, HUD changes and local profiler. 105 tests, typecheck and build passed.

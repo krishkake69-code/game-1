@@ -3,6 +3,7 @@ const icons:Record<string,string>={
   wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="m5 6 12-3v3m4 6h-5v4h5"/>',
   users:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5"/>',
   landing:'<path d="M2 19h20M4 5l3 5 3 1-1-7 3 1 4 8 4 1q2 1 0 3L4 12Z"/>',
+  gear:'<path d="M10 2h4l.6 2.5 1.6.7 2.2-1.3 2.8 2.8-1.3 2.2.7 1.6L23 11v3l-2.4.5-.7 1.6 1.3 2.2-2.8 2.8-2.2-1.3-1.6.7L14 23h-4l-.6-2.5-1.6-.7-2.2 1.3-2.8-2.8 1.3-2.2-.7-1.6L1 14v-3l2.4-.5.7-1.6-1.3-2.2 2.8-2.8 2.2 1.3 1.6-.7Z"/><circle cx="12" cy="12.5" r="3.6"/>',
   pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>',play:'<path d="m8 4 11 8-11 8Z"/>',
   plus:'<path d="M5 12h14m-7-7v14"/>',minus:'<path d="M5 12h14"/>',
   rotate:'<path d="M20 9a8 8 0 1 0 0 7m0-12v6h-6"/>',

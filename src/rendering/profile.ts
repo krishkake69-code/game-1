@@ -36,6 +36,8 @@ export function createProfile(renderer:WebGLRenderer,canvas:HTMLCanvasElement){
     if(refresh)shadows++
     const info=renderer.info
     calls+=info.render.calls;triangles+=info.render.triangles
+    const shadow=String(renderer.shadowMap.enabled)
+    if(canvas.dataset.shadows!==shadow)canvas.dataset.shadows=shadow
     if(intervals.length%30===0){
       canvas.dataset.drawCalls=String(info.render.calls)
       canvas.dataset.triangles=String(info.render.triangles)
