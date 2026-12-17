@@ -15,7 +15,7 @@ F4A-2 hardware benchmark (user-confirmed, Apple M5, 16GB RAM, full-window hardwa
 | Developed | 60 FPS | 60 FPS | 60 FPS |
 | Maximum | 60 FPS | 60 FPS | 60 FPS |
 
-Original starter benchmark (software rendering): Low 28 FPS, Medium 29 FPS, High 30 FPS. All nine desktop FPS targets met. Results are user-measured hardware data — no frame-time percentiles, GPU memory, test duration or mobile results claimed.
+Original starter benchmark (hardware-accelerated): Low 28 FPS, Medium 29 FPS, High 30 FPS. All nine desktop FPS targets met. Results are user-measured hardware data — no frame-time percentiles, GPU memory, test duration or mobile results claimed.
 
 F4A-3 stability: no code changes; all stability checks carry forward from F1B/F3C.
 
@@ -24,6 +24,20 @@ Regression: 117/117 unit tests, typecheck, build and 31/31 browser tests preserv
 Defects: none confirmed. No tests deleted or weakened. No unrelated features. No economy changes.
 
 Desktop hardware acceptance passed. Physical mobile acceptance pending until actual measurements are supplied. Do not start F4B.
+
+## F4B · human playtesting preparation · complete · 2026-12-17
+
+F4B-A playtesting plan prepared: 5–10 independent players, first-time and returning, desktop and physical mobile, fresh-save and returning sessions, 20–30 min minimum. Launch instructions provided; existing saves never overwritten.
+
+F4B-B player experience evaluation framework prepared: first 30 s / 3 min / 10 min / 30 min / returning session checklists.
+
+F4B-C physical mobile acceptance instructions prepared: Android Chrome, iPhone Safari, starter/developed/maximum airports, Low/Medium/High presets, touch/pinch/drag, portrait/landscape, background/resume. Target 30+ FPS where achievable. Record actual device, browser, viewport, preset, duration and FPS.
+
+F4B-D feedback collection prepared: PLAYTEST.md contains tester instructions, session observation checklist, performance recording table, feedback questionnaire (1–5 ratings for clarity, enjoyment, visuals, controls, progression), bugs and reproduction steps, reasons for quitting, willingness to play again, P0–P3 defect classification, observed-facts-vs-opinions separation.
+
+Human playtesting acceptance pending until actual tester feedback is supplied. Do not invent testers, feedback, retention statistics or physical-device measurements. Do not start F4C.
+
+
 
 ## F2D · signed off · 2026-12-17
 
