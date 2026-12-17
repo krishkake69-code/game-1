@@ -129,3 +129,6 @@ P3A implemented. Sound Bank supports parallel movements, independent clearance, 
 P3B implemented. Terminal C, shared hall and roster lookups, B4 and C1–5, apron and logistics plots, local queues, camera focus and procedural buildings. Fixed dual-runway starvation by releasing the boarding lane during pushback holds.
 P3C added five overseas destinations, terminal-local border clearance and duty-free receipts, and attainable Tier 4. Flight clearance uses bounded aggregate counters, preserved through reload.
 P3D implemented. Titan Freighter, five recurring real dispatches, three warehouse and hangar grades, contract receipts, freight loading and Tier 5. 93 tests and production build passed.
+
+## F2A · retention audit
+Fresh-save and six strategy trials passed 8 checks. See F2_AUDIT.md. Next address the first-action mismatch, net earnings and upgrade comparisons in F2B.

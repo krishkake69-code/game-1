@@ -1,3 +1,6 @@
+import {satisfaction} from '../src/simulation/satisfaction'
+import {catalog} from '../src/simulation/concourse'
+import {routes,routeRequirement} from '../src/simulation/fleet'
 import {it,expect} from 'vitest'
 import {initial,tick,upgrade,decode,type Airport} from '../src/simulation/airport'
 import {openGate,place,expand} from '../src/simulation/concourse'
@@ -115,6 +118,13 @@ it.each(modes)('measures fresh %s progression without rewards',mode=>{
       markTime(copy,10000);returnFromBreak(copy,10000+28800000)
       expect(copy.cargo).toEqual(s.cargo);expect(copy.reputation).toEqual(s.reputation)
       credits.push(copy.offline!.pending)
+    }
+    if(n===1800||n===6000||n===18000||n===36000){
+      const choices=Object.keys(routes).filter(r=>!s.unlocked.includes(r as Route)&&!routeRequirement(s,r as Route))
+      const facilities=s.rooms.flatMap(room=>room?[catalog[room.kind].mark]:[]).join('+')
+      const gates=gateIds.filter(g=>built(s,g)).length
+      console.info('F2',mode,n/600,s.cash,s.book.revenue-s.book.expenses,s.flights,satisfaction(s).score,s.reputation.score,s.tier,
+        gates,s.fleet.length,s.level,s.infrastructure.runway,facilities||'-',Object.values(s.staff).reduce((a,b)=>a+b,0),choices.join('+')||'-')
     }
     if(n%3000===0&&[5,10,20,30,60,120,240,480].includes(n/600)){
       const t=s.infrastructure.traffic!,mean=Math.round(s.fleet.reduce((acc,a)=>acc+a.condition,0)/s.fleet.length)
