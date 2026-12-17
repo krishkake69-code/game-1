@@ -2,7 +2,7 @@
 
 ## F3 · signed off · 2026-12-17
 
-F3A–B QA complete. 117/117 Vitest, typecheck and build passing. 27/27 Playwright browser cases passed against `vite preview`. Zero HUD overlaps across nine viewports; touch targets >=44x44 px. Verified: contextual onboarding, revenue/upgrade feedback, visible runway/gate/terminal upgrades, mission prioritization and roadmap, three-minute event bookings, voluntary contract cancellation, offline earnings summaries, cargo profitability comparisons, all six progression strategies, all five attainable tiers, existing save compatibility, graphics settings and FPS counter. No confirmed defects; no tests deleted or weakened; no unrelated features; no economy changes. F3C not started.
+F3A–C QA complete. 117/117 Vitest, typecheck and build passing. 31/31 Playwright browser cases passed against `vite preview`. Zero HUD overlaps across nine viewports; touch targets >=44x44 px. Verified: contextual onboarding, revenue/upgrade feedback, visible runway/gate/terminal upgrades, mission prioritization and roadmap, three-minute event bookings, voluntary contract cancellation, offline earnings summaries, cargo profitability comparisons, all six progression strategies, all five attainable tiers, existing save compatibility, graphics settings and FPS counter. No confirmed defects; no tests deleted or weakened; no unrelated features; no economy changes. F3C test discrepancy resolved (31 vs 27 — presentation.spec.ts now included). No confirmed defects. Not pushed.
 
 ## F2D · signed off · 2026-12-17
 

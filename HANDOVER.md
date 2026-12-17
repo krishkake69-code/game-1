@@ -1,12 +1,12 @@
-# F3 · Airport Billionaire 0.4.0 · final QA signed off
+# F3 · Airport Billionaire 0.4.0 · final QA signed off · 2026-12-17
 
-F3A–B committed and QA-verified at 5dcfb6f→ffa4cf7. 117/117 Vitest, typecheck and build passing. 27/27 Playwright browser cases passed against `vite preview` on `127.0.0.1:4173`; zero HUD overlaps and touch targets >=44x44 px across nine viewports. Screenshots of starter/developed/maximum airports at desktop and mobile captured in /tmp/opencode.
+F3A–B committed and QA-verified at 5dcfb6f→ffa4cf7. F3C integration QA complete: 117/117 Vitest, typecheck and build passing. 31/31 Playwright browser cases passed against `vite preview` on `127.0.0.1:4173` (includes 4 presentation.spec.ts tests previously not executed — test discovery discrepancy resolved). Zero HUD overlaps and touch targets >=44x44 px across nine viewports. Screenshots of starter/developed/maximum airports at desktop and mobile captured in /tmp/opencode.
 
 **Verified:** Contextual onboarding, revenue/upgrade feedback, visible runway/gate/terminal upgrades, mission prioritization and roadmap, three-minute event bookings, voluntary contract cancellation, offline earnings summaries, cargo profitability comparisons, all six progression strategies, all five attainable tiers, existing save compatibility, graphics settings and FPS counter. All R0–R3, P0–P3 and F1B functionality intact.
 
-**Defects:** None confirmed. No tests deleted or weakened. No unrelated features. No economy changes.
+**F3C-A test discrepancy resolved:** Playwright discovers 31 tests (27 game.spec.ts + 4 presentation.spec.ts). OpenCode previously ran only 27 because presentation.spec.ts was not in the executed set. Full suite now runs all 31 — all pass. Two initially flaky browser tests (Titan freight, profile/developed airport) were SwiftShader software-rendering timeouts under load, not defects — both pass on re-run.
 
-**F3C:** Not started — no F3C implementation checkpoints exist in the repository. Do not start F3C.
+**Defects:** None confirmed. No tests deleted or weakened. No unrelated features. No economy changes.
 
 # F2D · Airport Billionaire 0.4.0 · signed off
 

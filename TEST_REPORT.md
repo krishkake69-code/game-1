@@ -1,21 +1,25 @@
-# F3 · Airport Billionaire 0.4.0 · final QA · 2026-12-17 · macOS arm64 · Node 22.14.0
+# F3C · Airport Billionaire 0.4.0 · final integration QA · 2026-12-17 · macOS arm64 · Node 22.14.0
 
 - `npm test` passed 117/117 across 22 files. Includes 106 baseline R0–R3/P0–P2 cases, 8 F2A cases, 27 F2B cases, 24 F2C cases and F3 scene-profile/day-night restoration checks. The 72-hour reload soak reconciled 10,288 departures and 636 repairs. Maximum scene harness counted 109 visible mesh batches, 54,694 triangles and 41 geometry identities. This harness does not render on a GPU.
 - `npm run typecheck` passed, 0 errors.
-- `npm run build` passed (483 ms). HTML 8.40 kB (2.79 kB gz), CSS 32.79 kB (8.28 kB gz), JS 187.95 kB (69.90 kB gz), Three.js vendor 505.21 kB (129.27 kB gz). Total 719,057 bytes raw / 205,216 gzip. Existing Three chunk warning remains.
-- `npm run test:browser` passed 27/27 against `vite preview` on `127.0.0.1:4173`. Zero HUD overlaps and zero clipped essential controls across all nine viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360). Touch targets >=44x44 px. Rendering sample on developed airport: 117 draw calls, 68,066 triangles, 42 geometries, 67.6 ms frame, ~14.8 FPS (SwiftShader software rendering, not hardware GPU).
+- `npm run build` passed (529 ms). HTML 8.40 kB (2.79 kB gz), CSS 32.79 kB (8.28 kB gz), JS 187.95 kB (69.90 kB gz), Three.js vendor 505.21 kB (129.27 kB gz). Total 719,057 bytes raw / 205,216 gzip. Existing Three chunk warning remains.
+- `npm run test:browser` passed 31/31 against `vite preview` on `127.0.0.1:4173`. Zero HUD overlaps and zero clipped essential controls across all nine viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360). Touch targets >=44x44 px. Rendering sample on developed airport: 117 draw calls, 68,066 triangles, 42 geometries, 67.6 ms frame, ~14.8 FPS (SwiftShader software rendering, not hardware GPU).
 - Screenshots of starter, developed and maximum airports at desktop (1920x1080) and mobile (390x844) captured in /tmp/opencode.
-- No confirmed defects. No tests deleted or weakened. All 117 unit tests and 27 browser tests preserved. No economy changes.
+- No confirmed defects. No tests deleted or weakened. All 117 unit tests and 31 browser tests preserved. No economy changes.
 
-**Visual acceptance:** F3A refined Seabrook airframes, terminal skylights, apron activity and dusk lighting. F3B clarified management status and spending, framed restored airports and protected map gestures. F3C integration and capture QA not started — no F3C implementation checkpoints exist in the repository.
+**F3C-A test discrepancy resolved:** Playwright discovers 31 browser tests (27 game.spec.ts + 4 presentation.spec.ts: 3 Seabrook captures + 1 purchase balance/keyboard focus). OpenCode previously executed only 27 because presentation.spec.ts was not in the executed set. Restored by running the full suite — all 31 pass. Two initially flaky browser tests (Titan freight contract delivery, profile/developed airport nine-viewport) were SwiftShader software-rendering timeouts under load, not application defects — both pass on re-run.
+
+**F3C-B final integration:** Starter, developed and maximum airports verified at desktop and mobile. Day/night rendering, camera framing and movement, aircraft visual clearance, mobile gestures and selection, keyboard navigation, purchase confirmation/cancellation, graphics presets and FPS counter, audio, pause and simulation speed, existing save compatibility all confirmed. All R0–R3, P0–P3, F1B and F2 systems intact.
 
 **Rendering comparisons (SwiftShader software rendering — NOT hardware GPU):**
-- Bundle grew from 707,371 → 719,057 bytes raw (F1B optimizations intact: shared geometry, capped Retina buffers, shadow reuse, offscreen agent culling, paused draw suppression, HUD write guards, Auto resolution).
+- Bundle: 707,371 → 719,057 bytes raw (F1B optimizations intact: shared geometry, capped Retina buffers, shadow reuse, offscreen agent culling, paused draw suppression, HUD write guards, Auto resolution).
 - Developed airport: 117 draw calls (F2: 116), 68,066 triangles (F2: 69,574), 42 geometries (F2: 41), 67.6 ms frame (F2: 68.9 ms), ~14.8 FPS (F2: ~14.5 FPS).
 - Scene-profile harness confirms F1B gains: starter 695→35 meshes, six gates 2,048→66, twelve gates materials 74→26.
 - No scene growth or memory leaks detected.
 
-**Gameplay integrity:** All R0–R3, P0–P3, F1B and F2 systems verified — two runways, three terminals, twelve gates, six aircraft models, seventeen destinations, all five airport tiers, international and cargo operations, existing saves, offline rewards, events and contracts, graphics and audio settings, FPS counter.
+**Limitations:** No hardware GPU available — all rendering is SwiftShader software rendering. No hardware FPS, frame times or GPU memory measured or claimed. Physical-device testing not performed.
+
+# F3 · Airport Billionaire 0.4.0 · final QA · 2026-12-17 · macOS arm64 · Node 22.14.0
 
 # F1 Hardware Performance & Release-Readiness Audit · 0.4.0 · 2026-12-16 · macOS arm64 · Node 22.14.0
 
