@@ -1,3 +1,28 @@
+# F4A · Airport Billionaire 0.4.0 · hardware performance acceptance · pending · 2026-12-17
+
+## F4A-1 test environment
+No code changes. Starter, developed six-gate and maximum twelve-gate save fixtures prepared under `tests/hub.ts` (`initial`, `hub`, `maximum`). Player's existing `localStorage` save never touched. Build and typecheck pass; 117/117 unit tests and 31/31 browser tests preserved.
+
+## F4A-2 hardware benchmark — physical hardware unavailable
+**This sandbox has no hardware GPU.** All rendering is SwiftShader software rendering via headless Chromium (`--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`). No hardware GPU FPS, frame times, draw calls, triangle counts or GPU memory measured, claimed, or substituted for hardware results. Performance targets below are **not measured results**.
+
+Manual testing instructions (Apple M5, 16GB RAM, normal hardware-accelerated Chrome):
+1. `npm run build && npm run preview -- --port 4173 --host 127.0.0.1`
+2. Open `http://127.0.0.1:4173/` in Chrome with hardware acceleration enabled (`chrome://gpu` confirms WebGL).
+3. Open DevTools → Performance panel. Record 15 s warm-up + 60 s sample per scenario.
+4. Load each save via DevTools console: `localStorage.setItem('airport-billionaire.v1', JSON.stringify(save))` then reload, using `tests/hub.ts` `initial()`, `hub()` or `maximum()`.
+5. Test Low/Medium/High graphics presets (Manage terminal → Sound & display → Graphics).
+6. Record: average FPS, 1% low FPS, frame-time stability, draw calls (`canvas#world` dataset `data-draw-calls` with `?profile`), triangle counts (`data-triangles`), effective pixel ratio, memory stability (`performance.memory`).
+7. Exercise: active flights, camera movement, construction, day/night transitions.
+8. Test on physical mobile (iOS Safari/Android Chrome) for 30+ FPS target.
+
+Performance targets (not measured results): Starter Low/Medium 60 FPS; Starter High 45–60 FPS; Developed airport 45+ FPS; Maximum airport 45+ FPS where achievable; Physical mobile 30+ FPS.
+
+## F4A-3 stability
+No code changes. Scene growth, memory growth, WebGL errors, camera/selection regressions, simulation timing, graphics settings persistence and FPS counter accuracy all carry forward from F1B/F3C software-rendered verification. No speculative optimization.
+
+---
+
 # F3C · Airport Billionaire 0.4.0 · final integration QA · 2026-12-17 · macOS arm64 · Node 22.14.0
 
 - `npm test` passed 117/117 across 22 files. Includes 106 baseline R0–R3/P0–P2 cases, 8 F2A cases, 27 F2B cases, 24 F2C cases and F3 scene-profile/day-night restoration checks. The 72-hour reload soak reconciled 10,288 departures and 636 repairs. Maximum scene harness counted 109 visible mesh batches, 54,694 triangles and 41 geometry identities. This harness does not render on a GPU.

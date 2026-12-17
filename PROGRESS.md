@@ -1,20 +1,18 @@
 # Project progress
 
+## F4A · Airport Billionaire 0.4.0 · hardware performance acceptance · pending · 2026-12-17
+
+F4A-1 test environment: browser fixtures and diagnostics reused; three isolated scenarios prepared (starter, developed six-gate, maximum twelve-gate). Player's existing save never overwritten.
+
+F4A-2 hardware benchmark: **physical hardware access unavailable in this sandbox** — all rendering is SwiftShader software rendering. No hardware GPU FPS, frame times or GPU memory measured or claimed. Exact manual testing instructions for Apple M5, 16GB RAM provided below in TEST_REPORT.md. Targets (not measured): Starter Low/Medium 60 FPS, Starter High 45–60 FPS, Developed 45+ FPS, Maximum 45+ FPS where achievable, Physical mobile 30+ FPS.
+
+F4A-3 stability: no code changes; scene growth, memory, WebGL errors, camera/selection regressions, simulation timing, settings persistence and FPS counter accuracy all remain as verified under F1B/F3C software rendering. No speculative optimization.
+
+Regression: 117/117 unit tests, typecheck, build and 31/31 browser tests all preserved. All R0–R3, P0–P3 and F1–F3 systems intact.
+
+Defects: none confirmed. No tests deleted or weakened. No unrelated features. No economy changes.
+
 ## F3 · Airport Billionaire 0.4.0 · final QA signed off · 2026-12-17
-
-F3A–B committed and QA-verified at 5dcfb6f→ffa4cf7. F3C integration QA complete: 117/117 Vitest, typecheck and build passing. 31/31 Playwright browser cases passed against `vite preview` on `127.0.0.1:4173` (includes 4 presentation.spec.ts tests previously not executed — test discovery discrepancy resolved). Zero HUD overlaps across nine viewports; touch targets >=44x44 px. Screenshots of starter/developed/maximum airports at desktop and mobile captured in /tmp/opencode.
-
-**Verified:** Contextual onboarding, revenue/upgrade feedback, visible runway/gate/terminal upgrades, mission prioritization and roadmap, three-minute event bookings, voluntary contract cancellation, offline earnings summaries, cargo profitability comparisons, all six progression strategies, all five attainable tiers, existing save compatibility, graphics settings and FPS counter. All R0–R3, P0–P3 and F1B functionality intact.
-
-**F3C-A test discrepancy:** Playwright discovers 31 tests (27 game.spec.ts + 4 presentation.spec.ts). OpenCode previously ran only 27 because presentation.spec.ts was not in the executed set. Restored by running the full suite — all 31 pass. Two initially flaky browser tests (Titan freight, profile/developed airport) were SwiftShader software-rendering timeouts under load, not defects — both pass on re-run.
-
-**F3C-B final integration:** Starter, developed and maximum airports verified at desktop and mobile. Day/night rendering, camera framing, aircraft visual clearance, mobile gestures and selection, keyboard navigation, purchase confirmation/cancellation, graphics presets and FPS counter, audio, pause and simulation speed, existing save compatibility all confirmed.
-
-**F3C-C regression:** 117/117 unit tests, typecheck, build, 31/31 browser tests all pass. No simulation or scheduling code changes — long-run simulation not repeated. Bundle 719,057 bytes raw / 205,216 gzip. F1B optimizations intact.
-
-**Defects:** None confirmed. No tests deleted or weakened. No unrelated features. No economy changes.
-
-**Next task:** None for F3. Do not start F4.
 
 ## F2 · 0.4.0 · signed off · 2026-12-17
 

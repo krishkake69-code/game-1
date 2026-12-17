@@ -1,3 +1,13 @@
+# F4A · Airport Billionaire 0.4.0 · hardware performance acceptance · pending · 2026-12-17
+
+F4A-1 test environment prepared: starter, developed six-gate and maximum twelve-gate scenarios isolated. Player's existing save never overwritten.
+
+F4A-2 hardware benchmark: physical hardware access unavailable in this sandbox — all rendering is SwiftShader software rendering via headless Chromium. No hardware GPU measurements taken or claimed. Exact manual testing instructions for Apple M5, 16GB RAM documented in TEST_REPORT.md. Performance targets are not measured results.
+
+F4A-3 stability: no code changes; all stability checks (scene growth, memory, WebGL errors, camera/selection, simulation timing, settings persistence, FPS counter) carry forward from F1B/F3C software-rendered verification.
+
+Defects: none confirmed. No tests deleted or weakened. No unrelated features. No economy changes.
+
 # F3 · Airport Billionaire 0.4.0 · final QA signed off · 2026-12-17
 
 F3A–B committed and QA-verified at 5dcfb6f→ffa4cf7. F3C integration QA complete: 117/117 Vitest, typecheck and build passing. 31/31 Playwright browser cases passed against `vite preview` on `127.0.0.1:4173` (includes 4 presentation.spec.ts tests previously not executed — test discovery discrepancy resolved). Zero HUD overlaps and touch targets >=44x44 px across nine viewports. Screenshots of starter/developed/maximum airports at desktop and mobile captured in /tmp/opencode.
