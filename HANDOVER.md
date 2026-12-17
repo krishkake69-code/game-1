@@ -1,12 +1,14 @@
-# F2D · Airport Billionaire 0.4.0 · signed off
+# F3 · Airport Billionaire 0.4.0 · final QA signed off
 
-F2A–D committed and QA-verified at 0322a27→5bcea19. V6 bookings optionally store their simulated start tick. Older offers expire at the original boundary. No save reset, price change or new reward currency. 114/114 Vitest, typecheck and build passing. 27/27 Playwright browser cases passed against `vite preview` on `127.0.0.1:4173`; zero HUD overlaps and touch targets >=44x44 px across nine viewports. Screenshots of starter/developed/maximum airports at desktop and mobile captured in /tmp/opencode.
+F3A–B committed and QA-verified at 5dcfb6f→ffa4cf7. 117/117 Vitest, typecheck and build passing. 27/27 Playwright browser cases passed against `vite preview` on `127.0.0.1:4173`; zero HUD overlaps and touch targets >=44x44 px across nine viewports. Screenshots of starter/developed/maximum airports at desktop and mobile captured in /tmp/opencode.
 
 **Verified:** Contextual onboarding, revenue/upgrade feedback, visible runway/gate/terminal upgrades, mission prioritization and roadmap, three-minute event bookings, voluntary contract cancellation, offline earnings summaries, cargo profitability comparisons, all six progression strategies, all five attainable tiers, existing save compatibility, graphics settings and FPS counter. All R0–R3, P0–P3 and F1B functionality intact.
 
 **Defects:** None confirmed. No tests deleted or weakened. No unrelated features. No economy changes.
 
-# F1B · 0.4.0 · 2026-12-17
+**F3C:** Not started — no F3C implementation checkpoints exist in the repository. Do not start F3C.
+
+# F2D · Airport Billionaire 0.4.0 · signed off
 
 Local changes on `milestone-3c-infrastructure` after 0322a27. Unowned Sound Bank no longer grows the scene. Motion-limited shadow refresh, DPR caps, shared resources, reduced HUD churn and Auto resolution are presentation only. Reproduce scene counts with `npm test -- tests/scene-profile.test.ts`. 105 unit checks, typecheck and build passed. All 24 Playwright browser cases passed against `vite preview` on `127.0.0.1:4173`; zero HUD overlaps and touch targets >=44x44 px across nine viewports.
 

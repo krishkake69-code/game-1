@@ -1,11 +1,21 @@
-# F2D · 0.4.0 · 2026-12-17 · macOS arm64 · Node 22.14.0
+# F3 · Airport Billionaire 0.4.0 · final QA · 2026-12-17 · macOS arm64 · Node 22.14.0
 
-- `npm test` passed 114/114 across 22 files, including 106 baseline cases. The 72-hour reload soak reconciled 10,288 departures and 636 repairs. Maximum High scene harness counted 109 visible mesh batches, 54,694 triangles and 41 geometry identities. This harness does not render on a GPU.
-- F2A focused run passed 8, F2B passed 27, F2C passed 24. Fresh strategies, old/new event timing, no duplicate claims, withdrawal, offline returns and guidance covered. All 24 comparable progression samples matched. See BALANCE.md and F2_BALANCE.csv.
-- `npm run typecheck` and `npm run build` passed. 719,057 bytes total, 205,216 individually gzipped. Existing Three chunk warning remains.
-- `npm run test:browser` passed 27/27 against `vite preview` on `127.0.0.1:4173`. Zero HUD overlaps and zero clipped essential controls across all nine viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360). Touch targets >=44x44 px. Rendering sample on developed airport: 116 draw calls, 69,574 triangles, 41 geometries, 68.9 ms frame, ~14.5 FPS (SwiftShader software rendering, not hardware GPU).
+- `npm test` passed 117/117 across 22 files. Includes 106 baseline R0–R3/P0–P2 cases, 8 F2A cases, 27 F2B cases, 24 F2C cases and F3 scene-profile/day-night restoration checks. The 72-hour reload soak reconciled 10,288 departures and 636 repairs. Maximum scene harness counted 109 visible mesh batches, 54,694 triangles and 41 geometry identities. This harness does not render on a GPU.
+- `npm run typecheck` passed, 0 errors.
+- `npm run build` passed (483 ms). HTML 8.40 kB (2.79 kB gz), CSS 32.79 kB (8.28 kB gz), JS 187.95 kB (69.90 kB gz), Three.js vendor 505.21 kB (129.27 kB gz). Total 719,057 bytes raw / 205,216 gzip. Existing Three chunk warning remains.
+- `npm run test:browser` passed 27/27 against `vite preview` on `127.0.0.1:4173`. Zero HUD overlaps and zero clipped essential controls across all nine viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360). Touch targets >=44x44 px. Rendering sample on developed airport: 117 draw calls, 68,066 triangles, 42 geometries, 67.6 ms frame, ~14.8 FPS (SwiftShader software rendering, not hardware GPU).
 - Screenshots of starter, developed and maximum airports at desktop (1920x1080) and mobile (390x844) captured in /tmp/opencode.
-- No confirmed defects. No tests deleted or weakened. All 114 unit tests and 27 browser tests preserved. No economy changes.
+- No confirmed defects. No tests deleted or weakened. All 117 unit tests and 27 browser tests preserved. No economy changes.
+
+**Visual acceptance:** F3A refined Seabrook airframes, terminal skylights, apron activity and dusk lighting. F3B clarified management status and spending, framed restored airports and protected map gestures. F3C integration and capture QA not started — no F3C implementation checkpoints exist in the repository.
+
+**Rendering comparisons (SwiftShader software rendering — NOT hardware GPU):**
+- Bundle grew from 707,371 → 719,057 bytes raw (F1B optimizations intact: shared geometry, capped Retina buffers, shadow reuse, offscreen agent culling, paused draw suppression, HUD write guards, Auto resolution).
+- Developed airport: 117 draw calls (F2: 116), 68,066 triangles (F2: 69,574), 42 geometries (F2: 41), 67.6 ms frame (F2: 68.9 ms), ~14.8 FPS (F2: ~14.5 FPS).
+- Scene-profile harness confirms F1B gains: starter 695→35 meshes, six gates 2,048→66, twelve gates materials 74→26.
+- No scene growth or memory leaks detected.
+
+**Gameplay integrity:** All R0–R3, P0–P3, F1B and F2 systems verified — two runways, three terminals, twelve gates, six aircraft models, seventeen destinations, all five airport tiers, international and cargo operations, existing saves, offline rewards, events and contracts, graphics and audio settings, FPS counter.
 
 # F1 Hardware Performance & Release-Readiness Audit · 0.4.0 · 2026-12-16 · macOS arm64 · Node 22.14.0
 

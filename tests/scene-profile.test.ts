@@ -5,12 +5,8 @@ import {createWorld} from '../src/rendering/world'
 import {Resolution} from '../src/rendering/resolution'
 import {presets} from '../src/platform/preferences'
 import {initial,tick} from '../src/simulation/airport'
-import {atGate,purchase,dispatch,unlock} from '../src/simulation/fleet'
-import {gateIds} from '../src/simulation/infrastructure'
-import {fundSound} from '../src/simulation/traffic'
-import {fitDepot} from '../src/simulation/logistics'
-import {place} from '../src/simulation/concourse'
-import {hub,freightBase} from './hub'
+import {hub} from './hub'
+import {maximum} from './maximum'
 
 // Run the real visual update and Three matrix pass. No rasterization or GPU timing.
 let scene:T.Scene,camera:T.Camera,ratio=1,passes=0,draws=0
@@ -31,19 +27,6 @@ vi.mock('three/addons/controls/OrbitControls.js',()=>({OrbitControls:class{
   addEventListener(){}
   update(){this.cam.lookAt(this.target)}
 }}))
-function maximum(){
-  const s=freightBase()
-  fundSound(s,'heavy')
-  for(const key of ['hangar','warehouse'] as const)fitDepot(s,key,s.cargo![key])
-  unlock(s,'azure');unlock(s,'metro')
-  place(s,1,'security',0,'C');place(s,2,'duty',0,'C')
-  for(const g of gateIds)if(!atGate(s,g)){
-    const id=s.nextId,cargo=g==='C4'||g==='C5',abroad=g==='C1'||g==='C2'
-    expect(purchase(s,cargo?'titan':abroad?'skyline':'sparrow',id)).toBe(true)
-    expect(dispatch(s,id,g,cargo?g==='C4'?'metro':'lakeside':abroad?'azure':'greenfield'),g).toBe(true)
-  }
-  return s
-}
 it('profiles starter, developed and maximum overview scenes at 1920x1080 DPR 2',()=>{
   const noop=()=>{},measure=performance.now.bind(performance)
   let now=0
@@ -218,4 +201,18 @@ it('frames a restored hub on phones and never inspects a stand after pinch or dr
     fire('down');fire('up')
     expect(inspect).toHaveBeenCalledExactlyOnceWith('Gates','C2')
   }finally{vi.unstubAllGlobals()}
+})
+
+it('restores the exact day and night capture airports without a fallback',async()=>{
+  const {decode}=await import('../src/simulation/airport')
+  for(const [setup,count] of [[initial,1],[hub,6],[maximum,12]] as const){
+    const s=setup()
+    for(const time of [1200,3000]){
+      while(s.elapsed<time)tick(s)
+      const restored=decode(JSON.parse(JSON.stringify(s)))
+      expect(restored?.fleet).toHaveLength(count)
+      expect(restored?.elapsed).toBe(time)
+      expect(restored?.cash).toBe(s.cash)
+    }
+  }
 })

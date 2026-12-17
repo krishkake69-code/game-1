@@ -131,7 +131,7 @@ function airliner(model:Exclude<Model,'sparrow'>,paint:string){
     k.box(navy,length*.25,1.39,sign*girth*.46,.13,.14,.05)
     k.box(paint,-.5-span*sweep*.48,wingHeight+.09,sign*span,.75,prop?.14:.46,.17)
     if(!prop)k.box(paint,-.68-span*sweep*.48,wingHeight+.34,sign*(span+.04),.34,.44,.12,-sign*sweep)
-    k.oval(sign<0?'#e54b4b':'#49c46b',-.68-span*sweep*.48,wingHeight+.52,sign*(span+.04),.16,.14,.16)
+    k.oval(sign<0?'#e54b4b':'#49c46b',-.68-span*sweep*.48,wingHeight+(prop?.16:.52),sign*(span+.04),.16,.14,.16)
     const engineZ=rear?.76:1.58,engineX=rear?-2.24:.45
     k.oval(paint,engineX,wingHeight-.23,sign*engineZ,prop?1.32:1.85,.6,.64)
     if(!prop)k.oval('#263638',engineX+.72,wingHeight-.23,sign*engineZ,.46,.46,.52)

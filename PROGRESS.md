@@ -1,12 +1,16 @@
 # Project progress
 
-## F3B · UI and controls · 0.4.0
+## F3 · Airport Billionaire 0.4.0 · final QA signed off · 2026-12-17
 
-Initial framing now respects restored districts and portrait HUD space. Added a shared selection outline, direct section targeting, canceled gesture guards, fullscreen where supported, visible state labels, keyboard cancellation and live post-purchase balances. Seven focused checks and production build passed. Next is F3C integration and capture QA.
+F3A–B committed and QA-verified at 5dcfb6f→ffa4cf7. 117/117 Vitest, typecheck and build passing. 27/27 Playwright browser cases passed against `vite preview`. Zero HUD overlaps across nine viewports; touch targets >=44x44 px. Screenshots of starter/developed/maximum airports at desktop and mobile captured in /tmp/opencode.
 
-## F3A · visual pass · 0.4.0
+**Verified:** Contextual onboarding, revenue/upgrade feedback, visible runway/gate/terminal upgrades, mission prioritization and roadmap, three-minute event bookings, voluntary contract cancellation, offline earnings summaries, cargo profitability comparisons, all six progression strategies, all five attainable tiers, existing save compatibility, graphics settings and FPS counter. All R0–R3, P0–P3 and F1B functionality intact.
 
-Reviewed stored F2 captures. Narrow runway digits, flat terminal roofs and sparse apron detail prompted corrected stencil proportions, glass arches, wayfinding, evening markers, pooled trailers, contact shading and six revised liveries/airframes. Movement paths and simulation unchanged. Six focused tests, strict types and build passed. New WebGL captures pending on a permitted host. Next is F3B camera and HUD work.
+**F3C:** Not started — no F3C implementation checkpoints exist in the repository. Do not start F3C.
+
+**Defects:** None confirmed. No tests deleted or weakened. No unrelated features. No economy changes.
+
+**Next task:** None for F3. Do not start F3C or another milestone.
 
 ## F2 · 0.4.0 · signed off · 2026-12-17
 

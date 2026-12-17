@@ -193,9 +193,9 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   }
   function reset(){
     focusing=false
-    previewCrown=false;previewSound=false;previewHarbor=false;previewEast=false;controls.target.set(crownLand?76:hasBank?57:ownsHarbor?28:ownsEast?14:0,0,-6);camera.position.copy(controls.target).add(new T.Vector3(30,52,74))
+    previewCrown=false;previewSound=false;previewHarbor=false;previewEast=false;controls.target.set(crownLand?76:hasBank?57:ownsHarbor?31:ownsEast?14:0,0,-6);camera.position.copy(controls.target).add(new T.Vector3(30,52,74))
     controls.minZoom=crownLand?.27:hasBank?.32:.52
-    camera.zoom=crownLand?.29:hasBank?.35:ownsHarbor?.55:ownsEast?.71:1;camera.updateProjectionMatrix();controls.update()
+    camera.zoom=crownLand?.29:hasBank?.35:ownsHarbor?.52:ownsEast?.71:1;camera.updateProjectionMatrix();controls.update()
   }
   let resized=true
   function resize() {
