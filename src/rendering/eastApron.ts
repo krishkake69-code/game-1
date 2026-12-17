@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {lettering} from './island'
 import {concourse} from './concourse'
-import {Kit,navy,cream,glass} from './models'
+import {Kit,skylight,navy,cream,glass} from './models'
 import {stands,type ExpansionGate} from '../simulation/infrastructure'
 import type {Airport} from '../simulation/airport'
 
@@ -29,6 +29,12 @@ function reclaimedLand(){
 export function stand(id:ExpansionGate){
   const k=new Kit(),{x,z}=stands[id]
   k.box('#899898',x,.13,-11.3,10,.13,14.9);k.box('#ffdb81',x,.21,-9.25,.15,.025,11.1)
+  for(const side of [-1,1]){
+    k.box(cream,x+side*4.68,.209,-12.2,.12,.02,11.7)
+    k.box('#ffdb81',x+side*1.75,.212,z+.9,3.1,.023,.13)
+    k.box(cream,x+side*4.05,.21,-6.2,1.6,.02,.12,-side*.7)
+  }
+  k.box(glass,x+2.9,1.48,z-4.6,1.15,.31,3.18)
   k.box(cream,x,1.1,-21.5,5.4,2.1,1.65);k.box(glass,x,1.21,-20.65,5.1,1.36,.13)
   for(const dx of [-2,-.6,.7,2])k.box(cream,x+dx,1.2,-20.55,.11,1.62,.1)
   k.box(navy,x,2.25,-21.5,5.8,.25,2);k.box(cream,x+2.9,1.35,z-4.6,1.1,.9,3.3)
@@ -71,6 +77,8 @@ export function eastApron(){
         hall=concourse();hall.group.position.x=80;group.add(hall.group)
         const k=new Kit();k.box(cream,77,1.5,-35,22,3,4.4);k.box(glass,77,1.55,-32.74,21,2,.12)
         k.box(navy,77,3.1,-35,22.7,.28,4.9)
+        for(const x of [71.6,82.4])skylight(k,x,3.28,-35,10.8,4.4,1.42)
+        k.box(navy,77,2,-32.59,10.6,1.2,.12)
         for(let x=67;x<89;x+=2)k.box(cream,x,1.55,-32.62,.12,2.5,.16)
         group.add(k.finish())
         const sign=lettering('HARBOR  ·  TERMINAL B','#fff4dc',10,1.1)

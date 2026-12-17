@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {Kit,navy,cream,glass,orange} from './models'
+import {Kit,skylight,navy,cream,glass,orange} from './models'
 const turf='#92bc7a', asphalt='#46545b', taxi='#707f80', paint='#ffdc80'
 const shore=[[-35,-9],[-31,-16],[-23,-20],[-8,-19],[4,-22],[20,-21],[24,-18],[30,-17],[32,-11],[31,-5],[36,0],[36,7],[32,11],[24,12],[18,14],[6,12],[-4,15],[-16,14],[-23,11],[-33,11],[-37,5],[-36,-2]]
 function island(group:T.Group,scale:number,y:number,h:number,color:string) {
@@ -11,10 +11,10 @@ function island(group:T.Group,scale:number,y:number,h:number,color:string) {
   mesh.position.y=y;mesh.receiveShadow=true;group.add(mesh)
 }
 export function lettering(text:string,color:string,w:number,h:number) {
-  const c=document.createElement('canvas');c.width=768;c.height=128
+  const c=document.createElement('canvas');c.width=Math.min(768,Math.round(128*w/h));c.height=128
   const ctx=c.getContext('2d')!
   ctx.fillStyle=color;ctx.font='bold 96px Helvetica, Arial';ctx.textAlign='center';ctx.textBaseline='middle'
-  ctx.fillText(text,384,69,740)
+  ctx.fillText(text,c.width/2,69,c.width-8)
   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace
   return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}))
 }
@@ -35,6 +35,11 @@ export function airfield() {
     const c=['#397d62','#579065','#438467'][Math.floor(random()*3)]
     kit.cyl(c,x,s*1.47,z,s*.95,s*1.68,7,.05)
     kit.cyl(c,x,s*2.1,z,s*.69,s*1.38,7,.015)
+  }
+  // A second, broad-leaf silhouette around the marina.
+  for(const [x,z] of [[-31,5],[-33,3],[-30,7],[22,-15],[20,-17]]){
+    k.cyl('#916b52',x,1,z,.14,2,6)
+    for(let i=0;i<6;i++)k.box(i%2?'#4d9873':'#77ae64',x+Math.cos(i*1.047)*.77,2,z-Math.sin(i*1.047)*.77,1.65,.16,.5,i*1.047,-.3)
   }
   for(let i=0;i<76;i++){
     const x=random()*58-29,z=random()*2.4+9.4
@@ -66,6 +71,11 @@ export function airfield() {
   k.box('#a3b0a9',-3,.065,-5,17,.09,7.4)
   k.box(paint,16,.16,.65,.13,.015,8.7);k.box(paint,8,.16,-3.7,16,.015,.13)
   k.box(paint,16,.16,1.85,3.2,.02,.15);k.box('#303c3c',16,.16,2.05,3.2,.02,.1)
+  for(let x=14.6;x<17.6;x+=.58)k.box(paint,x,.175,2.24,.36,.02,.12)
+  for(const side of [-1,1]){
+    k.box(cream,side*4.3,.18,-3.75,.11,.018,3.85)
+    k.box(paint,side*3.8,.18,-1.85,1,.018,.14)
+  }
   k.box(paint,0,.16,-3.7,1.6,.02,.16);k.box(paint,-.75,.16,-3.7,.16,.02,1.6)
   for(const tz of [-1,1,3])for(const tx of [14.1,17.9])k.cyl('#64b5f6',tx,.2,tz,.09,.18,6)
   for(let x=-9;x<5;x+=1)k.box(cream,x,.17,-1.88,.57,.02,.08)
@@ -79,9 +89,14 @@ export function airfield() {
   for(let i=0;i<4;i++) {
     const x=-9.45+i*3.66
     k.box(cream,x,3,-10.4,3.56,.36,5.55,0,.05)
-    k.box('#7b9eac',x,3.32,-10.5,2.48,.23,2.2)
-    k.box('#bfd2d1',x,3.48,-10.55,2.3,.12,2)
+    if(i===0||i===3)for(let n=-1;n<=1;n++)k.box('#5f8999',x+n*.81,3.28+n*.04,-10.5,.74,.15,2.65,0,.05)
   }
+  skylight(k,-4,3.21,-10.36,7.25,4.9,.91)
+  for(const side of [-1,1]){
+    k.box(navy,-4+side*.61,.93,-7.56,1.14,1.85,.19)
+    k.box('#85c6cb',-4+side*.61,.98,-7.43,.91,1.52,.08)
+  }
+  k.box(orange,-4,1.87,-6.31,3,.18,.12)
   k.box(navy,-4,2.56,-7.42,9.8,.76,.19)
   const sign=lettering('SEABROOK AIRPORT','#fff8e4',8.8,.62);sign.position.set(-4,2.55,-7.31);group.add(sign)
   k.box(cream,-4,1.87,-6.99,11,.16,1.32)
@@ -91,6 +106,8 @@ export function airfield() {
   k.cyl(cream,-14,2.5,-9,.95,5,8,.76)
   k.cyl(navy,-14,5,-9,1.55,.4,8)
   k.cyl(glass,-14,5.79,-9,1.35,1.23,8,1.2)
+  for(let i=0;i<8;i++)k.box(navy,-14+Math.cos(i*Math.PI/4)*1.47,5.79,-9+Math.sin(i*Math.PI/4)*1.47,.105,1.23,.105,-i*Math.PI/4,.21)
+  k.cyl(orange,-14,4.63,-9,.84,.29,8)
   k.cyl(cream,-14,6.55,-9,1.78,.33,8)
   k.cyl(navy,-14,6.81,-9,1.05,.23,8)
   k.cyl('#586e70',-14,7.53,-9,.055,1.4);k.oval(orange,-14,8.25,-9,.23,.23,.23)
@@ -113,7 +130,8 @@ export function airfield() {
   }
   // A windsock, small marina and approach buoys anchor the shoreline.
   eastVerge.cyl(cream,25,1.6,-1,.075,3.2)
-  for(let i=0;i<5;i++) eastVerge.box(i%2?cream:orange,25.2+i*.34,3.14-i*.065,-1,.38,.46-i*.055,.46-i*.055,0,-.16)
+  const fabric=new Kit()
+  for(let i=0;i<5;i++) fabric.box(i%2?cream:orange,.2+i*.34,-i*.065,0,.38,.46-i*.055,.46-i*.055,0,-.16)
   for(let i=0;i<16;i++) k.box('#bc9469',-31+i*.005,-.14,9.6+i*.34,1.8,.25,.3)
   for(const x of [-32,-30])for(const z of [11,14]) k.cyl('#735d4a',x,-.46,z,.13,1.43)
   for(const [x,z] of [[-27,20],[23,19],[39,2],[-42,-10]]) {
@@ -121,6 +139,10 @@ export function airfield() {
   }
   // Flat water highlights need neither six box faces nor a shadow pass.
   const glints=new Kit(),quad=new T.PlaneGeometry()
+  for(let i=0;i<shore.length;i++){
+    const [x,z]=shore[i],[u,v]=shore[(i+1)%shore.length]
+    glints.put(quad,'#c1ede0',(x+u)*.551,-.995,(z+v)*.551,Math.hypot(u-x,v-z)*.85,.19,1,-Math.PI/2,0,-Math.atan2(v-z,u-x))
+  }
   for(let i=0;i<680;i++) {
     const x=random()*245-122,z=random()*175-87
     if((x/41)**2+(z/25)**2<1.06)continue
@@ -134,7 +156,12 @@ export function airfield() {
   extra.box(cream,5.2,3.34,-10.2,3.2,.36,2.8);extra.box('#7b9eac',5.2,3.55,-10.2,2.2,.18,1.8)
   extra.box(cream,1.6,2.4,-7.1,2.2,1.1,1.1);extra.box(glass,1.6,2.45,-6.52,1.8,.65,.1)
   const annex=extra.finish();group.add(annex)
-  const verge=eastVerge.finish();group.add(verge)
+  const verge=eastVerge.finish(),sock=fabric.finish()
+  sock.position.set(25,3.14,-1);verge.add(sock);group.add(verge)
+  function breeze(t:number){
+    sock.rotation.y=.29*Math.sin(t*2.4)+.1*Math.sin(t*4)
+    water.position.x=.18*Math.sin(t*.8)
+  }
   let length=0
   function extendRunway(target:number){
     if(target<=length)return
@@ -163,5 +190,5 @@ export function airfield() {
     ctx.fillText('SEABROOK · '+name.toUpperCase(),384,69,740)
     texture.needsUpdate=true;signLevel=level
   }
-  return {group,annex,verge,extendRunway,setAirportClass}
+  return {group,breeze,annex,verge,extendRunway,setAirportClass}
 }

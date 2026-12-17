@@ -20,3 +20,5 @@ Sound Bank terrain, thresholds, edge lights and signs use original procedural ge
 Crown Terminal C, reclaimed aprons, stand extensions and lighting use original procedural models.
 Immigration kiosks and shop shelving are original instanced geometry with local Canvas symbols.
 Titan Freighter, loading pallets, warehouse and maintenance hangar are original procedural geometry and lettering.
+
+F3 uses original procedural skylights, aircraft details, apron paint, marker lights, foliage and baggage trailers. The supplied references are visual guidance only. No screenshot pixels or airline artwork ship.

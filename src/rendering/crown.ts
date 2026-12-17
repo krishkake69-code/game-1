@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {Kit,cream,navy,glass,orange} from './models'
+import {Kit,skylight,cream,navy,glass,orange} from './models'
 import {stand} from './eastApron'
 import {concourse} from './concourse'
 import {lettering} from './island'
@@ -36,6 +36,8 @@ function crownHall(){
     k.box(navy,141+i*2,3.9,-34.2,2,.4,6.9)
     k.box('#70b6bb',141+i*2,4.17,-34.4,1.78,.19,3.4)
   }
+  skylight(k,141,4.36,-34.4,16.5,6.1,2.55)
+  for(const side of [-1,1])skylight(k,141+side*12.5,4.28,-34.4,8.4,5.2,1.15)
   k.box(cream,141,4.26,-31.1,35,.3,.8)
   k.box(navy,141,3.2,-31,18,1.45,.45)
   k.box(orange,141,1.4,-30.9,9,.25,1.5)
@@ -69,6 +71,7 @@ export function crownDistrict(){
           k.box(navy,dx,2,-25.4,9/doors,4,.34)
           for(let n=0;n<6;n++)k.box(glass,dx,.6+n*.6,-25.18,8.5/doors,.52,.15)
           k.box(orange,dx,4.15,-25.18,9/doors,.28,.3)
+          for(const side of [-1,1])k.box('#f3cb66',dx+side*4/doors,.63,-25,.21,1.25,.25)
           if(doors===3)k.box('#cd9964',dx,.56,-24,1.6,1,1.3)
         }
         const sign=lettering(key==='warehouse'?'FREIGHT':'ENGINEERING',navy,9,.9)

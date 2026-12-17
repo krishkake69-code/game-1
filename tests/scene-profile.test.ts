@@ -160,3 +160,26 @@ it('reports local frame and CPU samples without inventing unsupported GPU times'
     expect(canvas.dataset).toMatchObject({drawCalls:'42',triangles:'4000',geometries:'40'})
   }finally{info.mockRestore();vi.unstubAllGlobals()}
 })
+
+it('reuses a bounded marker batch through repeated day and night changes',()=>{
+  const noop=()=>{}
+  vi.stubGlobal('window',{addEventListener:noop})
+  vi.stubGlobal('location',{search:''})
+  vi.stubGlobal('devicePixelRatio',1)
+  vi.stubGlobal('document',{createElement:()=>({getContext:()=>({fillText:noop,clearRect:noop})})})
+  try{
+    const canvas={clientWidth:390,clientHeight:844,addEventListener:noop} as unknown as HTMLCanvasElement
+    const world=createWorld(canvas,noop,noop,noop),s=maximum(),save=JSON.stringify(s)
+    world.draw(s,0,{dayPhase:.5})
+    const size=scene.children.length
+    const markers=scene.children.find(o=>o instanceof T.InstancedMesh&&o.material instanceof T.MeshBasicMaterial) as T.InstancedMesh
+    expect(markers.count).toBeGreaterThan(100)
+    expect(markers.count).toBeLessThanOrEqual(markers.instanceMatrix.count)
+    for(let n=0;n<40;n++){
+      world.draw(s,0,{dayPhase:n%2*.5,reducedMotion:true})
+      expect(markers.visible).toBe(Boolean(n%2))
+      expect(scene.children.length).toBe(size)
+    }
+    expect(JSON.stringify(s)).toBe(save)
+  }finally{vi.unstubAllGlobals()}
+})

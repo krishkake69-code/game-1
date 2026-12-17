@@ -42,6 +42,9 @@ export function soundBank(){
         sign.rotation.order='YXZ';sign.rotation.set(-Math.PI/2,b*Math.PI/2,0)
         sign.position.set(32.8*b,.13,0);group.add(sign)
       }
+      for(const a of [-25,-20,20,25])for(const b of [-1.35,1.35])k.box(cream,a,.12,b,2.5,.02,.36)
+      for(let a=-14;a<=-10;a+=.6)k.box('#ffda81',a,.16,-3.5,.38,.025,.15)
+      k.box('#ffda81',-12,.16,-3.86,4.4,.025,.14)
       k.box(navy,-16,.6,-11,2,.98,.5)
       const sign=lettering('SOUND',cream,1.85,.6);sign.position.set(-16,.65,-10.72);group.add(sign)
     }

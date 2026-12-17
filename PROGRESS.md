@@ -1,5 +1,9 @@
 # Project progress
 
+## F3A · visual pass · 0.4.0
+
+Reviewed stored F2 captures. Narrow runway digits, flat terminal roofs and sparse apron detail prompted corrected stencil proportions, glass arches, wayfinding, evening markers, pooled trailers, contact shading and six revised liveries/airframes. Movement paths and simulation unchanged. Six focused tests, strict types and build passed. New WebGL captures pending on a permitted host. Next is F3B camera and HUD work.
+
 ## F2 · 0.4.0 · signed off · 2026-12-17
 
 F2A–D complete on `milestone-3c-infrastructure`. 114/114 Vitest, typecheck and build passing. 27/27 Playwright browser cases passed against `vite preview`. Zero HUD overlaps across nine viewports; touch targets >=44x44 px. Screenshots of starter/developed/maximum airports at desktop and mobile captured in /tmp/opencode.

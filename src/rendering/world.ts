@@ -84,7 +84,36 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   const sun=new T.DirectionalLight('#fff1d2',2.15);sun.position.set(-35,55,25);sun.castShadow=true
   Object.assign(sun.shadow.camera,{left:-47,right:47,top:43,bottom:-43,far:140});sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.035;sun.shadow.bias=-.0002;scene.add(sun)
-  const {group,annex,verge,extendRunway,setAirportClass}=airfield();scene.add(group)
+  const {group,breeze,annex,verge,extendRunway,setAirportClass}=airfield();scene.add(group)
+  // One unlit batch for dusk markers. No lights, blending passes or shadow casters.
+  const lamps=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),180)
+  lamps.visible=false;scene.add(lamps)
+  let lampKey=-1
+  function syncLights(s:Airport,daylight:number){
+    lamps.visible=daylight<.63
+    if(!lamps.visible)return
+    lamps.material.color.setScalar(1.26-daylight)
+    const i=s.infrastructure,key=(i.runway??1)+4*(i.sound??0)+16*Number(!!i.terminalB)+32*Number(!!i.terminalC)
+    if(lampKey===key)return
+    lampKey=key
+    const m=new T.Matrix4(),tint=new T.Color()
+    let n=0
+    function lamp(x:number,y:number,z:number,w:number,h:number,d:number,c:string){
+      lamps.setMatrixAt(n,m.makeScale(w,h,d).setPosition(x,y,z))
+      lamps.setColorAt(n++,tint.set(c))
+    }
+    function strip(x:number,z:number,end:number){
+      for(let a=-end;a<=end;a+=3)for(const side of [-1,1])
+        lamp(x+a,.34,z+side*2.94,.28,.14,.23,Math.abs(a)>end-5?'#ff975a':'#fff8c6')
+    }
+    strip(0,5,30+runways[i.runway??1].extension)
+    if(i.sound)strip(110,22,i.sound===3?45:36)
+    for(let x=-10;x<3;x+=1.35)lamp(x,1.41,-7.61,1.02,.54,.07,'#ffdf96')
+    if(i.terminalB)for(let x=68;x<88;x+=2)lamp(x,1,-32.64,1.64,.46,.08,'#ffe8af')
+    if(i.terminalC)for(let x=126;x<157;x+=2)lamp(x,2,-31.4,1.58,.84,.08,'#ffdc86')
+    lamps.count=n;lamps.instanceMatrix.needsUpdate=true;lamps.instanceColor!.needsUpdate=true
+    lamps.computeBoundingSphere()
+  }
   const hall=concourse();scene.add(hall.group)
   const crown=crownDistrict();scene.add(crown.group)
   let previewCrown=false,crownLand=false,crownLevel=0,crownPier=false
@@ -122,6 +151,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       kit.box(n===2?orange:navy,st.x+side*3.8,2.51,st.z-5.4,1.18,.14,2.18)
       kit.box(navy,st.x+side*3.8,1,st.z-5.1,.3,1.8,.4)
       kit.box(cream,st.x+side*3.8,2.05,st.z-5.4,1.1,.8,2.1)
+      kit.box(n===2?'#f5b74f':'#57b8c6',st.x+side*3.8,2.53,st.z-4.48,1.22,.24,.45)
       kit.box('#559ca0',st.x+side*3.8,2.12,st.z-4.32,.82,.39,.07)
     }
     scene.add(kit.finish())
@@ -129,12 +159,16 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   let runwayEnd=31
   let ownsHarbor=false,hasHarborHall=false,harborPier=false,previewHarbor=false,ownsEast=false,previewEast=false
   // Pooled ground service vehicles (one per gate), driven by SERVICING/BOARDING phase.
-  const truckBody=new T.InstancedMesh(new T.BoxGeometry(1.15,.52,.65),new T.MeshStandardMaterial({color:'#efbc57',roughness:.8}),gateIds.length)
+  const truckBody=new T.InstancedMesh(new T.BoxGeometry(1.05,.52,.65),new T.MeshStandardMaterial({color:'#efbc57',roughness:.8}),gateIds.length*2)
   const truckCab=new T.InstancedMesh(new T.BoxGeometry(.45,.42,.58),new T.MeshStandardMaterial({color:cream,roughness:.7}),gateIds.length)
   truckBody.castShadow=true;truckCab.castShadow=true;truckBody.frustumCulled=false;truckCab.frustumCulled=false
   const pallets=new T.InstancedMesh(new T.BoxGeometry(1,.86,.9),new T.MeshStandardMaterial({color:'#ce8a42'}),2)
   pallets.frustumCulled=false
-  scene.add(truckBody,truckCab,pallets)
+  // Low quality and remote stands lie outside the starter shadow map.
+  const shade=new T.InstancedMesh(new T.CircleGeometry(1,16).rotateX(-Math.PI/2),
+    new T.MeshBasicMaterial({color:'#183840',transparent:true,opacity:.23,depthWrite:false}),gateIds.length)
+  shade.frustumCulled=false
+  scene.add(truckBody,truckCab,pallets,shade)
   const crowd=new T.Group(), count=16, maxPeople=2*(count+12)
   const coat=new T.InstancedMesh(new T.BoxGeometry(.29,.52,.25),new T.MeshStandardMaterial(),maxPeople)
   const head=new T.InstancedMesh(new T.SphereGeometry(.157,7,5),new T.MeshStandardMaterial(),maxPeople)
@@ -241,11 +275,12 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       if(renderer.getPixelRatio()!==ratio){renderer.setPixelRatio(ratio);resized=true}
     }
     if(opts?.shadows!==undefined)renderer.shadowMap.enabled=opts.shadows
-    if(opts?.dayPhase!==undefined&&opts.dayPhase!==lastDayPhase){
+    if(opts?.dayPhase!==undefined&&(lightingChanged||revision!==lastRevision)){
       lastDayPhase=opts.dayPhase
-      // Subtle visual-only day/night cycle (0=day, 0.5=sunset, 0.75=night)
+      // Subtle visual-only day/night cycle (0=noon, 0.25=dusk, 0.5=night)
       const angle=opts.dayPhase*Math.PI*2,daylight=Math.max(.22,.5+.5*Math.cos(angle))
       const warm=Math.max(0,Math.sin(angle))
+      syncLights(s,daylight)
       sun.intensity=.55+1.65*daylight;hemi.intensity=.65+1.45*daylight
       sun.color.setRGB(1, .88-.18*warm, .75-.32*warm)
       const bgR=(120*daylight+24*(1-daylight))/255,bgG=(185*daylight+44*(1-daylight))/255,bgB=(189*daylight+78*(1-daylight))/255
@@ -275,6 +310,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     animationLeft=dirty&&initialized ? .5 : Math.max(0,animationLeft-dt)
     lastRevision=revision;lastTick=s.elapsed
     previousCap=opts?.maxPeople??maxPeople;previousReduced=reduced
+    breeze(reduced?0:(s.elapsed+alpha)/10)
     setAirportClass(s.tier??1,tiers[(s.tier??1)-1].name)
     if(annex.visible!==(s.level===2))announceSite(5.2,-10)
     annex.visible=s.level===2;pierOpen=s.pier;hall.sync(s,dt,reduced)
@@ -293,7 +329,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     let plots=0
     for(let n=2;n<gateIds.length;n++)if(built(s,gateIds[n]))plots|=1<<n
     const peopleCap=opts?.maxPeople??maxPeople
-    let visible=0,trucks=0,loads=0,movingPlane=false
+    let visible=0,shades=0,trucks=0,loads=0,movingPlane=false
     function drawFlight(f:Flight,index:number){
       const id=gateIds[index],stand=stands[id],tail=atGate(s,id)
       const useSound=f.strip==='sound',grade=useSound?s.infrastructure.sound!:level
@@ -306,7 +342,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       if(!view||view.model!==tail.model){
         dirty=true
         if(view){scene.remove(view.plane);disposeAircraft(view.plane)}
-        view={plane:aircraft([orange,'#599ec6','#699c74','#bf7357'][index%4],tail.model),model:tail.model,topology,paths:pathsFor(s,id,index,topology,grade,useSound)}
+        view={plane:aircraft([orange,'#278cc6','#239c91','#c95874'][index%4],tail.model),model:tail.model,topology,paths:pathsFor(s,id,index,topology,grade,useSound)}
         aircraftViews.set(id,view);scene.add(view.plane)
       }
       if(Math.floor(view.topology/4096)!==Math.floor(topology/4096)||(index>=2&&view.topology!==topology&&!onMovementArea(f))){
@@ -326,15 +362,22 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
         path.getPointAt(t,pos);path.getTangentAt(t,tangent);plane.position.copy(pos)
         plane.rotation.order='YXZ'
         plane.rotation.y=f.phase==='PUSHBACK'?parkedHeading:f.phase==='TAXI_TO_RUNWAY'&&p<.2?parkedHeading-Math.PI*p/.2:-Math.atan2(tangent.z,tangent.x)
-        plane.rotation.z=f.phase==='APPROACH'||f.phase==='TAKEOFF'?Math.asin(tangent.y)*.7:0
+        plane.rotation.z=f.phase==='APPROACH'||f.phase==='TAKEOFF'?Math.asin(tangent.y)*.7*(f.phase==='APPROACH'?clamp((1-p)*6,0,1):1):0
       }else{plane.position.set(stand.x,.16,stand.z);plane.rotation.set(0,parkedHeading,0)}
+      const {x,y,z}=plane.position
+      if(y<1.5&&(x>46||!renderer.shadowMap.enabled)&&inView(x,z,5)){
+        matrix.makeRotationY(plane.rotation.y).scale(offset.set(3.35,1,1.21)).setPosition(x+.35,.236,z-.25)
+        shade.setMatrixAt(shades++,matrix)
+      }
       const nearStand=inView(stand.x,stand.z,10)
       if(opts?.showVehicles!==false&&(serving||f.phase==='SERVICING')&&nearStand){
         const st=stand
-        const approach=f.phase==='DISEMBARKING'?p:f.phase==='SERVICING'?1:1-p
+        const approach=reduced?1:f.phase==='DISEMBARKING'?p:f.phase==='SERVICING'?1:1-p
         const tx=st.x+(index>1?3.1:2.2),tz=st.z-4.6+approach*2.4
-        truckBody.setMatrixAt(trucks,truckMat.makeTranslation(tx,.36,tz))
+        truckBody.setMatrixAt(2*trucks,truckMat.makeTranslation(tx,.36,tz))
         truckCab.setMatrixAt(trucks,truckMat.makeTranslation(tx,.44,tz+.55))
+        // Tow a low baggage trailer in the same instance batch.
+        truckBody.setMatrixAt(2*trucks+1,truckMat.makeScale(.85,.7,1).setPosition(tx,.32,tz-.9))
         trucks++
       }
       if(tail.model==='titan'){
@@ -376,8 +419,10 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     initialized=true;pulseAge=Math.min(1,pulseAge+dt)
     pulse.visible=!reduced&&pulseAge<1
     if(pulse.visible){pulse.scale.setScalar(2+6*pulseAge);pulse.material.opacity=.75*(1-pulseAge)}
+    shade.count=shades;shade.visible=shades>0
+    if(shades)shade.instanceMatrix.needsUpdate=true
     pallets.count=loads;pallets.visible=loads>0;if(loads)pallets.instanceMatrix.needsUpdate=true
-    truckBody.count=trucks;truckCab.count=trucks
+    truckBody.count=2*trucks;truckCab.count=trucks
     truckBody.visible=trucks>0;truckCab.visible=trucks>0
     if(trucks>0){truckBody.instanceMatrix.needsUpdate=true;truckCab.instanceMatrix.needsUpdate=true}
     crowd.visible=visible>0

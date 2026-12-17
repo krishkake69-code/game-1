@@ -20,6 +20,8 @@ function furniture(kind:Facility){
     for(const x of [-1.2,1.2]){k.cyl(navy,x,1.64,-.9,.065,1.6);k.cyl(cream,x,.77,1.02,.53,.12);k.cyl(ink,x,.52,1.02,.1,.48)}
   }else if(kind==='security'){
     for(const x of [-1,1]){k.box(glass,x,1.2,0,.22,2.2,.7);k.box(navy,x,.7,1,.18,1,.18)}
+    k.box('#7ac693',0,2.33,.42,1.35,.12,.06)
+    for(const x of [-.66,0,.66])k.box(yellow,x,.36,-.84,.41,.08,.17)
     k.box(navy,0,2.32,0,2.3,.28,.8);k.box(cream,0,.45,1,2,.12,.95)
   }else if(kind==='restroom'){
     k.box(cream,0,1.1,0,3.4,1.9,1.9)
@@ -31,11 +33,13 @@ function furniture(kind:Facility){
     for(const x of [-1,1]){
       k.box(navy,x,.92,0,1.55,1.24,.95);k.box(glass,x,1.92,0,1.45,.8,.09)
       k.box(cream,x,2.44,0,1.65,.2,.65);k.box(green,x,2.48,.36,.52,.16,.06)
+      k.box(ink,x-.35,1.45,.43,.56,.41,.1);k.box('#93d8e5',x-.35,1.47,.49,.44,.28,.04)
       k.box(yellow,x,.34,1.2,.82,.09,.12)
     }
   }else if(kind==='duty'){
     k.box(navy,0,1.25,-1,4,2,.6)
     for(const y of [.73,1.5])for(let n=0;n<7;n++)k.cyl(n%2?orange:cream,-1.5+n*.5,y,-.58,.14,.55)
+    for(let n=-2;n<=2;n++)k.box(n%2?cream:orange,n*.64,1.35,.91,.46,.3,.41)
     k.box(yellow,0,2.42,-1,4,.32,1.15);k.box(glass,0,.8,.91,3,.9,.83)
   }else if(kind==='premium'){
     k.box('#b79a65',0,.32,0,4,.16,2.8);k.box(navy,-1.35,1.45,-.95,1,2.3,.3)
@@ -73,6 +77,8 @@ function westStand(){
   const gate=new Kit()
   gate.box('#889899',-19,.085,-3.7,12,.15,5.8);gate.box('#778788',-23,.09,.67,3.4,.15,8.72)
   gate.box(yellow,-23,.18,.65,.12,.02,8.7);gate.box(yellow,-18.55,.18,-3.7,9,.02,.13)
+  for(let i=-2;i<=2;i++)gate.box(yellow,-23+i*.54,.19,1.7,.38,.025,.15)
+  gate.box(yellow,-23,.19,1.43,3,.025,.12)
   gate.box(cream,-11.3,1.34,-7.1,4,1.42,1.2);gate.box(glass,-11.3,1.43,-6.47,3.65,.66,.11)
   gate.box(navy,-11.3,2.11,-7.1,4.2,.14,1.4)
   return gate.finish()
