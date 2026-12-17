@@ -183,3 +183,39 @@ it('reuses a bounded marker batch through repeated day and night changes',()=>{
     expect(JSON.stringify(s)).toBe(save)
   }finally{vi.unstubAllGlobals()}
 })
+
+it('frames a restored hub on phones and never inspects a stand after pinch or drag',()=>{
+  const noop=()=>{},inspect=vi.fn(),listeners=new Map<string,(e:Partial<PointerEvent>)=>void>()
+  vi.stubGlobal('window',{addEventListener:noop})
+  vi.stubGlobal('location',{search:''})
+  vi.stubGlobal('devicePixelRatio',1)
+  vi.stubGlobal('document',{querySelector:()=>null,createElement:()=>({getContext:()=>({fillText:noop,clearRect:noop})})})
+  try{
+    const canvas={clientWidth:390,clientHeight:844,style:{},
+      getBoundingClientRect:()=>({left:0,top:0,width:390,height:844}),
+      addEventListener:(name:string,fn:(e:Partial<PointerEvent>)=>void)=>listeners.set(name,fn)} as unknown as HTMLCanvasElement
+    const s=maximum(),world=createWorld(canvas,noop,noop,inspect)
+    world.draw(s,0,{paused:true})
+    for(const [x,z] of [[-44,5],[192,-40],[110,22]]){
+      const p=new T.Vector3(x,0,z).project(camera)
+      expect(Math.abs(p.x)).toBeLessThan(1)
+      expect(p.y).toBeGreaterThan(-.6)
+      expect(p.y).toBeLessThan(.2)
+    }
+    const zoom=(camera as T.OrthographicCamera).zoom
+    world.zoom(1.2)
+    expect((camera as T.OrthographicCamera).zoom).toBeCloseTo(zoom*1.2)
+    world.reset();world.draw(s,0,{paused:true})
+    const p=new T.Vector3(140,.32,-15).project(camera)
+    const touch={clientX:(1+p.x)*195,clientY:(1-p.y)*422,pointerId:1,isPrimary:true,button:0,pointerType:'touch'}
+    const fire=(name:string,extra:Partial<PointerEvent>={})=>listeners.get('pointer'+name)!({...touch,...extra})
+    fire('down');fire('down',{pointerId:2,isPrimary:false});fire('up',{pointerId:2});fire('up')
+    fire('down');fire('move',{clientX:0});fire('up')
+    fire('down');fire('cancel');fire('up')
+    expect(inspect).not.toHaveBeenCalled()
+    fire('move',{pointerType:'mouse'})
+    expect(canvas.title).toBe('Stand C2')
+    fire('down');fire('up')
+    expect(inspect).toHaveBeenCalledExactlyOnceWith('Gates','C2')
+  }finally{vi.unstubAllGlobals()}
+})

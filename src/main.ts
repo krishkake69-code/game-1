@@ -65,6 +65,20 @@ button('settingsOpen').onclick=()=>{
   panel.showModal();panel.scrollTop=0
 }
 panel.addEventListener('close',()=>{if(settingsOnly)settingsView(false)})
+const fullscreen=button('fullscreen')
+if(document.fullscreenEnabled){
+  fullscreen.hidden=false
+  const syncFullscreen=()=>setText(fullscreen,document.fullscreenElement?'Exit fullscreen':'Enter fullscreen')
+  document.addEventListener('fullscreenchange',syncFullscreen)
+  syncFullscreen()
+  fullscreen.onclick=async()=>{
+    try{
+      setText(el('displayStatus'),'')
+      if(document.fullscreenElement)await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    }catch{setText(el('displayStatus'),'Fullscreen is unavailable in this window.')}
+  }
+}
 input('volume').value=String(prefs.volume);input('audioEnabled').checked=!prefs.muted
 input('reduceMotion').checked=prefs.reducedMotion;input('dayCycle').checked=prefs.dayCycle
 document.documentElement.classList.toggle('reducedMotion',prefs.reducedMotion)
@@ -96,6 +110,7 @@ function notify(message:string){
     audio.cue('reward')
     if(!prefs.reducedMotion)el('missionsOpen').animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:400})
   }
+  el('notice').classList.toggle('celebration',message.startsWith('Achievement')||message.includes('Net ')||message.includes('reward'))
   el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
 function persist(){recordProjects(s);recordAchievements(s);recordSession();markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
 const awayPanel=el('awayPanel') as HTMLDialogElement
@@ -150,6 +165,7 @@ function update(fromTick=false) {
   setText(planeInfo,tail?models[tail.model].name+' · '+(tail.model==='titan'?'Freight':manifest(tail)+' passengers'):'Assign an aircraft in Flight office')
   setText(el('phase'),!tail?'Stand available':current.phase==='DEPARTED'&&tail.shop?'Under maintenance':current.phase==='DEPARTED'&&tail.grounded?'Grounded':current.phase==='DEPARTED'&&s.suspended.includes(tail.route)?'Route suspended':tail.model==='titan'?freightStatus(current.phase)??labels[current.phase]:labels[current.phase])
   const completion=100*(phases.indexOf(current.phase)+progress(s,0,current))/phases.length
+  if(Math.round(barProgress)!==Math.round(completion))el('bar').parentElement!.setAttribute('aria-valuenow',String(Math.round(completion)))
   if(barProgress!==completion){barProgress=completion;el('bar').style.width=completion+'%'}
   const outbound=phases.indexOf(current.phase)>=phases.indexOf('BOARDING'),destination=tail?routes[tail.route].name:'Unassigned'
   const leg=destination+outbound+tail?.id
@@ -205,7 +221,7 @@ button('guideReplay').onclick=()=>{replayOnboarding(s);persist();update();notify
 button('guideClaim').onclick=()=>{const total=claimOnboarding(s);if(total){persist();update();notify('Guide reward · +'+money(total))}}
 button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notify('Passenger hall open · +2 arrivals/s and +2 boarding/s')}}
 function start(){
-  const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay,(category,g)=>officeCtrl.inspect(category,g),presets[prefs.quality].ratio)
+  const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay,(category,g,section)=>officeCtrl.inspect(category,g,section),presets[prefs.quality].ratio)
   focusConcourse=world.focusConcourse
   const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true),world.focusSound,world.focusCrown,()=>planner.selectBay(0,'C'))
   refreshOffice=officeCtrl.refresh

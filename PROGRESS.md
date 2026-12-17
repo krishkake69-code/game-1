@@ -1,5 +1,9 @@
 # Project progress
 
+## F3B · UI and controls · 0.4.0
+
+Initial framing now respects restored districts and portrait HUD space. Added a shared selection outline, direct section targeting, canceled gesture guards, fullscreen where supported, visible state labels, keyboard cancellation and live post-purchase balances. Seven focused checks and production build passed. Next is F3C integration and capture QA.
+
 ## F3A · visual pass · 0.4.0
 
 Reviewed stored F2 captures. Narrow runway digits, flat terminal roofs and sparse apron detail prompted corrected stencil proportions, glass arches, wayfinding, evening markers, pooled trailers, contact shading and six revised liveries/airframes. Movement paths and simulation unchanged. Six focused tests, strict types and build passed. New WebGL captures pending on a permitted host. Next is F3B camera and HUD work.

@@ -71,7 +71,7 @@ export function movementPaths(id:Gate,extensions:readonly ExpansionGate[]=[],lev
 const kiosk=(r:{kind:string}|null)=>r?.kind==='kiosk'
 const baggage=(r:{kind:string}|null)=>r?.kind==='baggage'
 const clamp=T.MathUtils.clamp
-export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(index:number,harbor?:Selection)=>void,onSite:(category:'Gates'|'Land'|'Runways'|'Terminals',g?:Gate)=>void,initialRatio=presets.Medium.ratio) {
+export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(index:number,harbor?:Selection)=>void,onSite:(category:'Gates'|'Land'|'Runways'|'Terminals',g?:Gate,section?:'harbor'|'crown'|'sound')=>void,initialRatio=presets.Medium.ratio) {
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
   const profile=new URLSearchParams(location.search).has('profile')?createProfile(renderer,canvas):undefined
   renderer.setPixelRatio(Math.min(devicePixelRatio,initialRatio))
@@ -194,22 +194,25 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   function reset(){
     focusing=false
     previewCrown=false;previewSound=false;previewHarbor=false;previewEast=false;controls.target.set(crownLand?76:hasBank?57:ownsHarbor?28:ownsEast?14:0,0,-6);camera.position.copy(controls.target).add(new T.Vector3(30,52,74))
-    camera.zoom=crownLand?.32:hasBank?.38:ownsHarbor?.65:ownsEast?.76:1;camera.updateProjectionMatrix();controls.update()
+    controls.minZoom=crownLand?.27:hasBank?.32:.52
+    camera.zoom=crownLand?.29:hasBank?.35:ownsHarbor?.55:ownsEast?.71:1;camera.updateProjectionMatrix();controls.update()
   }
   let resized=true
   function resize() {
     resized=true
     const a=canvas.clientWidth/canvas.clientHeight
     const width=Math.max(77,a*42)
-    Object.assign(camera,{left:-width/2,right:width/2,top:width/a/2,bottom:-width/a/2})
+    // Leave space for the objective stack on tall screens, even after zoom.
+    const shift=width*clamp((.85-a)*.78,0,.26)
+    Object.assign(camera,{left:-width/2,right:width/2,top:width/a/2+shift,bottom:-width/a/2+shift})
     camera.updateProjectionMatrix();renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)
   }
   reset();resize();window.addEventListener('resize',resize)
   const up=new T.Vector3(0,1,0), offset=new T.Vector3(), correction=new T.Vector3()
   function rotate(dir:number){focusing=false;offset.copy(camera.position).sub(controls.target).applyAxisAngle(up,dir*Math.PI/8);camera.position.copy(controls.target).add(offset);controls.update()}
-  function zoom(factor:number){focusing=false;camera.zoom=clamp(camera.zoom*factor,.65,3);camera.updateProjectionMatrix()}
+  function zoom(factor:number){focusing=false;camera.zoom=clamp(camera.zoom*factor,controls.minZoom,controls.maxZoom);camera.updateProjectionMatrix()}
   window.addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return
+    if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||(e.target instanceof HTMLElement&&e.target.matches('input,select,textarea')))return
     const key=e.key.toLowerCase()
     if(key==='q'||key==='e')rotate(key==='q'?-1:1)
     const movement:Record<string,[number,number]>={w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]}
@@ -225,32 +228,103 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   }
   let pierOpen=false
   const floorPlane=new T.Plane(new T.Vector3(0,1,0),-.32),hit=new T.Vector3()
-  let startX=0,startY=0
-  canvas.addEventListener('pointerdown',e=>{startX=e.clientX;startY=e.clientY})
-  const ray=new T.Raycaster(), terminalBounds=new T.Box3(new T.Vector3(-11,0,-13),new T.Vector3(3.2,3.4,-6.4))
-  canvas.addEventListener('pointerup',e=>{
-    if(Math.hypot(e.clientX-startX,e.clientY-startY)>6)return
-    const r=canvas.getBoundingClientRect()
-    ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera)
-    const floorHit=ray.ray.intersectPlane(floorPlane,hit)
-    if(floorHit&&crownLevel&&hit.x>=131&&hit.x<(crownPier?155:143)&&hit.z>=-31.5&&hit.z<=-18.5){
-      onBay(2*Math.floor((hit.x-131)/6)+(hit.z>-25?1:0),'C')
-    }else if(floorHit&&crownLevel&&hit.x>=118&&hit.x<=163&&hit.z< -31.5&&hit.z>=-38)onSite('Terminals')
-    else if(floorHit&&hit.z>=-31.5&&hit.z<=-18.5&&hit.x>=-11&&hit.x<(pierOpen?13:1)){
-      onBay(2*Math.floor((hit.x+11)/6)+(hit.z>-25?1:0))
-    }else if(floorHit&&hasHarborHall&&hit.x>=69&&hit.x<(harborPier?93:81)&&hit.z>=-31.5&&hit.z<=-18.5){
-      onBay(2*Math.floor((hit.x-69)/6)+(hit.z>-25?1:0),true)
-    }else if(floorHit&&hasHarborHall&&hit.x>65&&hit.x<92&&hit.z< -32&&hit.z> -38)onSite('Terminals')
-    else if(ray.ray.intersectsBox(terminalBounds))onTerminal()
-    else if(floorHit){
-      const id=gateIds.find(g=>Math.abs(hit.x-stands[g].x)<4.7&&Math.abs(hit.z-stands[g].z)<3.5)
-      if(id)onSite('Gates',id)
-      else if((hasBank||previewSound||hasHarborHall)&&Math.abs(hit.z-22)<7&&Math.abs(hit.x-110)<51)onSite('Runways')
-      else if(Math.abs(hit.z-5)<2.7&&Math.abs(hit.x)<runwayEnd)onSite('Runways')
-      else if(hit.x>=96&&hit.x<192&&hit.z>=-41&&hit.z<=2&&(hasBank||previewCrown))onSite('Land')
-      else if(hit.x>30&&hit.x<(ownsHarbor?96:64)&&hit.z>=-24&&hit.z<2)onSite('Land')
+  // One frame for every selectable footprint. Only repainted when the hit changes.
+  const frame=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial({color:'#fff2a1',depthTest:false,transparent:true,opacity:.94,depthWrite:false}),8)
+  frame.renderOrder=5;frame.visible=false;frame.frustumCulled=false;scene.add(frame)
+  const outline=new T.Matrix4(),pointer=new T.Vector2(),ray=new T.Raycaster()
+  const terminalBounds=new T.Box3(new T.Vector3(-11,0,-13),new T.Vector3(3.2,4,-6.4))
+  const crownBounds=new T.Box3(new T.Vector3(124,0,-37.5),new T.Vector3(158,5.4,-31))
+  const harborBounds=new T.Box3(new T.Vector3(66,0,-37.4),new T.Vector3(88,4,-32.5))
+  let hover='',selected=false
+  function highlight(label='',x=0,z=0,w=0,d=0){
+    if(hover===label)return
+    hover=label;frame.visible=!!label;resized=true
+    canvas.title=label;canvas.style.cursor=label?'pointer':''
+    if(!label)return
+    let n=0
+    for(const side of [-1,1])for(const end of [-1,1]){
+      const a=x+side*w/2,b=z+end*d/2,arm=Math.min(2,w*.25)
+      frame.setMatrixAt(n++,outline.makeScale(arm,.08,.23).setPosition(a-side*arm/2,.4,b))
+      frame.setMatrixAt(n++,outline.makeScale(.23,.08,1.45).setPosition(a,.4,b-end*.725))
     }
+    frame.instanceMatrix.needsUpdate=true
+  }
+  function pick(e:PointerEvent,open:boolean){
+    const r=canvas.getBoundingClientRect()
+    pointer.set(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height)
+    ray.setFromCamera(pointer,camera)
+    if(!ray.ray.intersectPlane(floorPlane,hit))return highlight()
+    const {x,z}=hit
+    if(z>=-31.5&&z<=-18.5){
+      const hall=x>=131&&crownLevel?'C':x>=69&&hasHarborHall?'B':'A'
+      const left=terminals[hall].offset-11,extended=hall==='C'?crownPier:hall==='B'?harborPier:pierOpen
+      if(x>=left&&x<left+(extended?24:12)){
+        const col=Math.floor((x-left)/6),row=Number(z>-25),bay=2*col+row
+        highlight('Terminal '+hall+' · Bay '+(bay+1),left+3+6*col,-28.25+6.5*row,5.8,6)
+        if(open)onBay(bay,hall==='C'?'C':hall==='B')
+        return
+      }
+    }
+    if(ray.ray.intersectsBox(terminalBounds)){
+      highlight('Terminal A',annex.visible?-1.8:-4,-10,annex.visible?18.4:14,6.4)
+      if(open)onTerminal()
+      return
+    }
+    if(crownLevel&&ray.ray.intersectsBox(crownBounds)){
+      highlight('Terminal C',141,-34.4,34,6)
+      if(open)onSite('Terminals',undefined,'crown')
+      return
+    }
+    if(hasHarborHall&&ray.ray.intersectsBox(harborBounds)){
+      highlight('Terminal B',harborBounds.max.x===92?79:77,-35,harborBounds.max.x-66,5)
+      if(open)onSite('Terminals',undefined,'harbor')
+      return
+    }
+    for(const id of gateIds){
+      const g=stands[id]
+      if(Math.abs(x-g.x)>=4.7||Math.abs(z-g.z)>=3.5)continue
+      if(g.parcel==='east'&&!ownsEast&&!previewEast||g.parcel==='harbor'&&!ownsHarbor&&!previewHarbor||
+        (g.parcel==='crown'||g.parcel==='logistics')&&!crownLand&&!previewCrown)continue
+      highlight('Stand '+id,g.x,g.z,9.4,7)
+      if(open)onSite('Gates',id)
+      return
+    }
+    if((hasBank||previewSound||hasHarborHall)&&Math.abs(z-22)<7&&Math.abs(x-110)<51){
+      highlight('Sound Bank · 09R / 27L',110,22,90,6)
+      if(open)onSite('Runways',undefined,'sound')
+    }else if(Math.abs(z-5)<2.7&&Math.abs(x)<runwayEnd){
+      highlight('Runway 09 / 27',0,5,2*runwayEnd,5.6)
+      if(open)onSite('Runways')
+    }else if(x>=96&&x<192&&z>=-41&&z<=2&&(hasBank||previewCrown)){
+      highlight('Crown district',144,-19.5,96,43)
+      if(open)onSite('Land',undefined,'crown')
+    }else if(x>30&&x<(ownsHarbor||previewHarbor?96:64)&&z>=-24&&z<2){
+      highlight(x<64?'East apron':'Harbor land',x<64?47:80,-11,32,26)
+      if(open)onSite('Land',undefined,x<64?undefined:'harbor')
+    }else highlight()
+  }
+  let startX=0,startY=0,tap=-1
+  canvas.addEventListener('pointerdown',e=>{
+    tap=e.isPrimary&&e.button===0?e.pointerId:-1
+    startX=e.clientX;startY=e.clientY
+    highlight()
   })
+  canvas.addEventListener('pointermove',e=>{
+    if(e.buttons||e.pointerType==='touch'){
+      if(Math.hypot(e.clientX-startX,e.clientY-startY)>6)tap=-1
+    }else pick(e,false)
+  })
+  canvas.addEventListener('pointercancel',()=>{tap=-1;highlight()})
+  canvas.addEventListener('pointerleave',()=>{if(!selected)highlight()})
+  canvas.addEventListener('pointerup',e=>{
+    if(e.pointerId===tap&&Math.hypot(e.clientX-startX,e.clientY-startY)<=6){
+      pick(e,true)
+      selected=!!hover&&!!document.querySelector('dialog[open]')
+    }
+    tap=-1
+  })
+  window.addEventListener('close',()=>{if(selected){selected=false;highlight()}},true)
+  controls.addEventListener('start',()=>highlight())
   const pos=new T.Vector3(),tangent=new T.Vector3(),matrix=new T.Matrix4(),truckMat=new T.Matrix4()
   const frustum=new T.Frustum(),clip=new T.Matrix4(),area=new T.Sphere()
   function inView(x:number,z:number,radius:number){
@@ -287,7 +361,12 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       ;(scene.background as T.Color).setRGB(bgR,bgG,bgB,T.SRGBColorSpace)
       if(scene.fog instanceof T.FogExp2)scene.fog.color.setRGB(bgR,bgG,bgB,T.SRGBColorSpace)
     }
-    controls.minZoom=hasBank||previewSound||previewCrown?.32:.65
+    if(!initialized){
+      ownsEast=s.infrastructure.east;ownsHarbor=!!s.infrastructure.harbor
+      crownLand=!!s.infrastructure.crown;hasBank=!!s.infrastructure.bank
+      reset()
+    }
+    controls.minZoom=crownLand||previewCrown?.27:hasBank||previewSound?.32:.52
     if(focusing){
       const end=reducedMotion||camera.position.distanceToSquared(eye)<.001
       const blend=end?1:1-Math.exp(-10*dt)
@@ -313,6 +392,8 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     breeze(reduced?0:(s.elapsed+alpha)/10)
     setAirportClass(s.tier??1,tiers[(s.tier??1)-1].name)
     if(annex.visible!==(s.level===2))announceSite(5.2,-10)
+    terminalBounds.max.x=s.level===2?7.4:3.2
+    harborBounds.max.x=s.infrastructure.terminalB?.level===2?92:88
     annex.visible=s.level===2;pierOpen=s.pier;hall.sync(s,dt,reduced)
     const level=s.infrastructure.runway??1
     if(level!==lastRunway){announceSite(-30-runways[level].extension,5);lastRunway=level}
