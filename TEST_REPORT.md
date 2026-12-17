@@ -1,3 +1,11 @@
+# F2D · 0.4.0 · 2026-12-17
+
+- `npm test` passed 114/114 across 22 files, including 106 baseline cases. The 72-hour reload soak reconciled 10,288 departures and 636 repairs. Maximum High scene harness counted 109 visible mesh batches, 54,694 triangles and 41 geometry identities. This harness does not render on a GPU.
+- F2A focused run passed 8, F2B passed 27, F2C passed 24. Fresh strategies, old/new event timing, no duplicate claims, withdrawal, offline returns and guidance covered. All 24 comparable progression samples matched. See BALANCE.md.
+- `npm run typecheck` and `npm run build` passed. 719,057 bytes total, 205,216 individually gzipped. Existing Three chunk warning remains.
+- `npm run test:browser` stopped at `listen EPERM: operation not permitted 127.0.0.1:4173`. 27 cases discovered, none executed here. Run `npm run build && npm run test:browser` in a permitted project shell. HUD, nine sizes, mobile targets, WebGL changes and visual checks pending. Earlier F1B browser results predate these changes.
+- User reported 60 FPS across presets in a reduced M5 viewport. Full-window performance, maximum GPU load, physical mobile and human retention unverified.
+
 # F1B · 0.4.0 · 2026-12-17
 
 ## F1B settings follow-up · 0.4.0

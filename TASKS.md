@@ -1,5 +1,10 @@
 # Milestone queue
 
+## F2D · next verification
+
+- Run the 27 browser tests and nine-size inspection from HANDOVER.md where preview can bind. Record results and fix confirmed regressions before sign-off.
+- Observe first departure, purchase, event choice and return with players. Automated trials only measure simulation behavior. No F3 started.
+
 **F1B settings QA** · Run all 25 Playwright checks on a permitted host. Verify the gear, nine viewport bounds, live WebGL buffer and shadow switching, and FPS persistence.
 
 ## F1B hardware acceptance pending

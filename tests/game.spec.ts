@@ -397,3 +397,57 @@ test.describe('Direct display settings',()=>{
     await expect(page.locator('#fps')).toBeHidden()
   })
 })
+
+test('uses the live guide action and keeps the next reward accessible across HUD sizes',async({page})=>{
+  test.setTimeout(90000)
+  await page.goto('/')
+  await page.locator('#pause').click()
+  await expect(page.locator('#guideText')).toContainText('Prepare gate')
+  await page.locator('#boost').click()
+  await expect(page.locator('#guideText')).toContainText('automatically')
+  await expect(page.locator('#guideClaim')).toContainText('$150')
+  for(const [width,height] of [[1920,1080],[1440,900],[1366,768],[1280,720],[390,844],[360,800],[412,915],[844,390],[800,360]]){
+    await page.setViewportSize({width,height})
+    const issues=await page.evaluate(()=>{
+      const failures:string[]=[]
+      const nodes=document.querySelectorAll<HTMLElement>('#guideSkip,#guideClaim,#missionsOpen,#settingsOpen,#details,#buildMenu')
+      for(const node of nodes){
+        const r=node.getBoundingClientRect()
+        if(r.width<44||r.height<44||r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight||
+          !node.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))failures.push(node.id)
+      }
+      const guide=document.querySelector('#guide')!.getBoundingClientRect()
+      for(const selector of ['.dock','.clock','.location','#officeOpen','#expandOpen','#opsOpen','.maptools','.objective']){
+        const r=document.querySelector(selector)!.getBoundingClientRect()
+        if(guide.left<r.right&&guide.right>r.left&&guide.top<r.bottom&&guide.bottom>r.top)failures.push(selector)
+      }
+      return failures
+    })
+    expect(issues,width+'x'+height).toEqual([])
+  }
+  await page.locator('#guideClaim').click()
+  await expect(page.locator('#cash')).toHaveText('$10,150')
+  await page.reload()
+  await expect(page.locator('#guideClaim')).toBeHidden()
+})
+
+test('keeps opportunity time on pause and lets a player release a stalled contract',async({page})=>{
+  await page.setViewportSize({width:360,height:800})
+  await page.goto('/')
+  await page.locator('#pause').click()
+  await page.locator('#missionsOpen').click()
+  await expect(page.locator('#missionsContent')).toContainText('+$288 net')
+  await page.locator('[data-contract=tourism_coast]').click()
+  await page.locator('.release summary').click()
+  await page.locator('[data-release=tourism_coast]').click()
+  await page.locator('[data-contract=shuttle_greenfield]').click()
+  await page.locator('[data-event=charter]').click()
+  await expect(page.locator('#offerTime')).toHaveText('180s left')
+  await page.keyboard.press('Escape')
+  await page.locator('#pause').click()
+  await page.locator('#missionsOpen').click()
+  await expect(page.locator('#offerTime')).not.toHaveText('180s left')
+  await page.reload();await page.locator('#missionsOpen').click()
+  await expect(page.locator('[data-event=charter]')).toHaveText('Booked')
+  await expect(page.locator('[data-release=shuttle_greenfield]')).toHaveCount(1)
+})

@@ -1,5 +1,9 @@
 # Project progress
 
+## F2 · 0.4.0 · implementation complete, browser sign-off pending
+
+Audit 4b40d56, early loop 47cf2ea, progression 4d39bdf. F2D adds coverage for compact HUD controls, live guide claims, paused event time and contract release. 114 unit checks, typecheck and build passed. Loopback denied before browser execution. Next run 27 cases on a permitted host and verify nine sizes per HANDOVER.md. No player retention or hardware conclusions.
+
 **F1B settings** · Added a 44 px gear beside Help. Both entry points share display and sound preferences. Optional FPS counts rendered frames every half second. 106 tests, typecheck and build passed. Live WebGL and mobile checks pending.
 
 ## F1B · 0.4.0 · local optimization · 2026-12-17

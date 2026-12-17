@@ -1,3 +1,16 @@
+# F2D · Airport Billionaire 0.4.0
+
+F2A–C committed. F2D integrated with 114/114 Vitest, typecheck and build passing. See F2_AUDIT.md and F2_BALANCE.csv. V6 bookings optionally store their simulated start tick. Older offers expire at the original boundary. No save reset, price change or new reward currency.
+
+**OpenCode QA next** on a host permitting loopback, from the project directory on milestone-3c-infrastructure.
+
+```sh
+npm run build
+npm run test:browser
+```
+
+Playwright starts preview itself. Here the bind failed with `listen EPERM: operation not permitted 127.0.0.1:4173` and 27 cases were discovered. Check nine layouts with the guide and both claims visible, 44 px targets, settings and FPS persistence, paused event countdown, return goal and WebGL changes. Inspect fresh and fully developed saves, direct selection, construction and reduced motion. Confirm flagging the same contract twice cannot pay again. Record failures and results in TEST_REPORT.md. Human retention, full-window M5, maximum-airport GPU and physical phone measurements remain open.
+
 # F1B · 0.4.0 · 2026-12-17
 
 Local changes on `milestone-3c-infrastructure` after 0322a27. Unowned Sound Bank no longer grows the scene. Motion-limited shadow refresh, DPR caps, shared resources, reduced HUD churn and Auto resolution are presentation only. Reproduce scene counts with `npm test -- tests/scene-profile.test.ts`. 105 unit checks, typecheck and build passed. All 24 Playwright browser cases passed against `vite preview` on `127.0.0.1:4173`; zero HUD overlaps and touch targets >=44x44 px across nine viewports.
