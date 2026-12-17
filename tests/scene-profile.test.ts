@@ -1,0 +1,155 @@
+import {expect,it,vi} from 'vitest'
+import * as T from 'three'
+import {soundBank} from '../src/rendering/sound'
+import {createWorld} from '../src/rendering/world'
+import {Resolution} from '../src/rendering/resolution'
+import {presets} from '../src/platform/preferences'
+import {initial,tick} from '../src/simulation/airport'
+import {atGate,purchase,dispatch,unlock} from '../src/simulation/fleet'
+import {gateIds} from '../src/simulation/infrastructure'
+import {fundSound} from '../src/simulation/traffic'
+import {fitDepot} from '../src/simulation/logistics'
+import {place} from '../src/simulation/concourse'
+import {hub,freightBase} from './hub'
+
+// Run the real visual update and Three matrix pass. No rasterization or GPU timing.
+let scene:T.Scene,camera:T.Camera,ratio=1,passes=0,draws=0
+vi.mock('three',async original=>({...await original<typeof T>(),WebGLRenderer:class{
+  shadowMap={enabled:true,autoUpdate:true,needsUpdate:false}
+  setSize(){}
+  setPixelRatio(n:number){ratio=n}
+  getPixelRatio(){return ratio}
+  render(s:T.Scene,c:T.Camera){
+    draws++;scene=s;camera=c;s.updateMatrixWorld();c.updateMatrixWorld()
+    if(this.shadowMap.enabled&&(this.shadowMap.autoUpdate||this.shadowMap.needsUpdate))passes++
+    this.shadowMap.needsUpdate=false
+  }
+}}))
+vi.mock('three/addons/controls/OrbitControls.js',()=>({OrbitControls:class{
+  target=new T.Vector3();mouseButtons={};touches={}
+  constructor(private cam:T.Camera){}
+  addEventListener(){}
+  update(){this.cam.lookAt(this.target)}
+}}))
+function maximum(){
+  const s=freightBase()
+  fundSound(s,'heavy')
+  for(const key of ['hangar','warehouse'] as const)fitDepot(s,key,s.cargo![key])
+  unlock(s,'azure');unlock(s,'metro')
+  place(s,1,'security',0,'C');place(s,2,'duty',0,'C')
+  for(const g of gateIds)if(!atGate(s,g)){
+    const id=s.nextId,cargo=g==='C4'||g==='C5',abroad=g==='C1'||g==='C2'
+    expect(purchase(s,cargo?'titan':abroad?'skyline':'sparrow',id)).toBe(true)
+    expect(dispatch(s,id,g,cargo?g==='C4'?'metro':'lakeside':abroad?'azure':'greenfield'),g).toBe(true)
+  }
+  return s
+}
+it('profiles starter, developed and maximum overview scenes at 1920x1080 DPR 2',()=>{
+  const noop=()=>{},measure=performance.now.bind(performance)
+  let now=0
+  vi.spyOn(performance,'now').mockImplementation(()=>now)
+  vi.stubGlobal('window',{addEventListener:noop})
+  vi.stubGlobal('location',{search:''})
+  vi.stubGlobal('devicePixelRatio',2)
+  vi.stubGlobal('document',{createElement:()=>({getContext:()=>({fillText:noop,clearRect:noop})})})
+  const canvas={clientWidth:1920,clientHeight:1080,addEventListener:noop} as unknown as HTMLCanvasElement
+  try{
+    for(const setup of [initial,hub,maximum])for(const quality of ['Low','Medium','High'] as const){
+      const s=setup(),world=createWorld(canvas,noop,noop,noop),opts=presets[quality]
+      world.draw(s,0,opts);world.reset()
+      let sim=0,draw=0
+      for(let n=-60;n<600;n++){
+        if(n===0)passes=0
+        now+=1000/60
+        if(n%6===0){const t=measure();tick(s);if(n>=0)sim+=measure()-t}
+        const t=measure();world.draw(s,((n+60)%6)/6,opts);if(n>=0)draw+=measure()-t
+      }
+      const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+      const geo=new Set(),mat=new Set()
+      let batches=0,triangles=0
+      scene.traverseVisible(o=>{
+        if(!(o instanceof T.Mesh)||o.frustumCulled&&!frustum.intersectsObject(o))return
+        batches++;geo.add(o.geometry);mat.add(o.material)
+        triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o instanceof T.InstancedMesh?o.count:1)
+      })
+      console.log(setup.name,quality,ratio,batches,triangles,geo.size,mat.size,passes,(draw/600).toFixed(4),(sim/100).toFixed(4))
+      expect(batches).toBeGreaterThan(0)
+      expect(batches).toBeLessThan(140)
+      expect(geo.size).toBeLessThan(60)
+      expect(mat.size).toBeLessThan(40)
+      expect(ratio).toBe(opts.ratio)
+      if(opts.shadows){
+        expect(passes).toBeGreaterThan(0)
+        expect(passes).toBeLessThanOrEqual(quality==='High'?310:210)
+      }else expect(passes).toBe(0)
+      const paused={...opts,paused:true}
+      world.draw(s,0,paused)
+      const resting=draws
+      for(let i=0;i<10;i++){now+=17;world.draw(s,0,paused)}
+      expect(draws).toBe(resting)
+      world.rotate(1);world.draw(s,0,paused)
+      expect(draws).toBe(resting+1)
+      world.draw(s,0,{...paused,revision:1})
+      expect(draws).toBe(resting+2)
+      world.draw(s,0,opts)
+      expect(draws).toBe(resting+3)
+    }
+  }finally{vi.restoreAllMocks();vi.unstubAllGlobals()}
+})
+
+it('keeps Sound Bank empty until bought and builds each funded stage just once',()=>{
+  const bank=soundBank(),i=initial().infrastructure
+  const outline=bank.group.children.length
+  for(let frame=0;frame<300;frame++)bank.sync(i,frame%2===0)
+  expect(bank.group.children).toHaveLength(outline)
+  i.bank=true
+  expect(bank.sync(i,false)).toBe(true)
+  const funded=bank.group.children.length
+  expect(funded).toBeGreaterThan(outline)
+  expect(bank.sync(i,false)).toBe(false)
+  expect(bank.group.children).toHaveLength(funded)
+})
+
+it('only adjusts Auto after sustained load or recovery and holds the manual caps',()=>{
+  const r=new Resolution()
+  function run(count:number,fps:number){
+    let ratio=0
+    while(count--)ratio=r.sample('Auto',2,1/fps,false)
+    return ratio
+  }
+  expect(run(30,20)).toBe(1.25)
+  expect(run(10,20)).toBe(1.125)
+  expect(run(200,25)).toBe(.75)
+  expect(run(200,60)).toBe(.75)
+  expect(run(200,60)).toBe(.875)
+  expect(run(200,45)).toBe(.875)
+  expect(run(1400,60)).toBe(1.25)
+  for(const q of ['Low','Medium','High'] as const){
+    for(let i=0;i<200;i++)expect(r.sample(q,2,.08,false)).toBe(presets[q].ratio)
+  }
+  expect(run(30,20)).toBe(1.25)
+  r.sample('Auto',2,.05,true)
+  expect(run(20,20)).toBe(1.25)
+  expect(r.sample('Auto',1,.016,false)).toBe(1)
+})
+
+import {createProfile} from '../src/rendering/profile'
+it('reports local frame and CPU samples without inventing unsupported GPU times',()=>{
+  const gl={getExtension:()=>null,getParameter:()=>'test backend',getContextAttributes:()=>({antialias:true})}
+  const renderer={getContext:()=>gl,getPixelRatio:()=>1,info:{memory:{geometries:40},render:{calls:42,triangles:4000}}}
+  const canvas={width:900,height:600,clientWidth:900,clientHeight:600,dataset:{}}
+  const profile=createProfile(renderer as unknown as T.WebGLRenderer,canvas as HTMLCanvasElement)
+  const info=vi.spyOn(console,'info').mockImplementation(()=>{})
+  vi.stubGlobal('devicePixelRatio',2)
+  try{
+    for(let n=0;n<201;n++){
+      profile.frame(1+n*100,'Low',false)
+      profile.tick(1);profile.hud(2);profile.begin();profile.end(false);profile.render(3)
+    }
+    expect(info).toHaveBeenCalledTimes(2)
+    for(const [,json] of info.mock.calls){
+      expect(JSON.parse(json)).toMatchObject({fps:10,frames:100,tickMs:1,hudMs:2,drawCpuMs:3,gpuMs:null,calls:42})
+    }
+    expect(canvas.dataset).toMatchObject({drawCalls:'42',triangles:'4000',geometries:'40'})
+  }finally{info.mockRestore();vi.unstubAllGlobals()}
+})

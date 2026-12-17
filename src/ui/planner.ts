@@ -1,3 +1,4 @@
+import {setHidden,setText} from './dom'
 import {international} from '../simulation/international'
 import {hall,terminalId,type Selection} from '../simulation/terminals'
 import {built,clock,stands,gateIds} from '../simulation/infrastructure'
@@ -66,13 +67,13 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
   })
   function refresh(force=false){
     const goal=goals[s.grants],goalCount=goal?Math.min(goal.target,goal.value(s)):0
-    get('objective').textContent=goal?goal.title+' · '+goalCount+'/'+goal.target:'Seabrook expansion complete'
-    btn('bonus').hidden=!goal||goalCount<goal.target
-    if(goal)btn('bonus').textContent='Claim '+money(goal.reward)
+    setText(get('objective'),goal?goal.title+' · '+goalCount+'/'+goal.target:'Seabrook expansion complete')
+    setHidden(btn('bonus'),!goal||goalCount<goal.target)
+    if(goal)setText(btn('bonus'),'Claim '+money(goal.reward))
     if(!panel.open)return
-    get('planCash').textContent=money(s.cash)
-    get('gate').parentElement!.hidden=!!harbor
-    get('planner').querySelector('h2')!.textContent=harbor==='C'?'Crown concourse · C':harbor?'Harbor concourse · B':'Concourse works · A'
+    setText(get('planCash'),money(s.cash))
+    setHidden(get('gate').parentElement!,!!harbor)
+    setText(get('planner').querySelector('h2')!,harbor==='C'?'Crown concourse · C':harbor?'Harbor concourse · B':'Concourse works · A')
     const key=JSON.stringify([harbor,layout().rooms,s.cash,s.flights,layout().pier,s.secondGate,slot,kind,turn,demolish])
     if(force||previous!==key){
       previous=key
@@ -112,16 +113,17 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
       const pier=btn('pier');pier.disabled=layout().pier||roomCount(layout())<2||s.cash<PIER_COST
       pier.textContent=layout().pier?'Pier open':roomCount(layout())<2?'Fit out two bays':'Extend · '+money(PIER_COST)
     }
-    get('flightValue').textContent=harbor==='C'?'Terminal C · $220 overhead per flight':harbor?'Terminal B · $160 overhead per flight':money(settlement(s))+' / flight'
+    setText(get('flightValue'),harbor==='C'?'Terminal C · $220 overhead per flight':harbor?'Terminal B · $160 overhead per flight':money(settlement(s))+' / flight')
     const serving=gateIds.find(g=>built(s,g)&&stands[g].terminal===terminalId(harbor)&&['BOARDING','DISEMBARKING'].includes(clock(s,g).phase))
     const f=serving?clock(s,serving):s
     const boarding=!!serving&&f.phase==='BOARDING',arriving=!!serving&&f.phase==='DISEMBARKING'
-    const waiting=boarding||arriving?Math.ceil(manifest(aircraftFor(s,f)!)*(1-progress(s,0,f))):0
-    get('queueLabel').textContent=boarding||arriving?(boarding?'Boarding':'Baggage claim')+' · '+waiting+' waiting':'Walkway open'
+    const p=serving?progress(s,0,f):0
+    const waiting=boarding||arriving?Math.ceil(manifest(aircraftFor(s,f)!)*(1-p)):0
+    setText(get('queueLabel'),boarding||arriving?(boarding?'Boarding':'Baggage claim')+' · '+waiting+' waiting':'Walkway open')
     const people=get('walkers').children
     for(let i=0;i<people.length;i++){
-      const person=people[i] as HTMLElement;person.hidden=i>=Math.ceil(waiting/2)
-      const p=progress(s,0,f)
+      const person=people[i] as HTMLElement;setHidden(person,i>=Math.ceil(waiting/2))
+      if(person.hidden)continue
       person.style.left=(boarding?78-i*3-p*6:20+i*3+p*6)+'%'
     }
   }

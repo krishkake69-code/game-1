@@ -1,3 +1,5 @@
+import {Resolution} from './rendering/resolution'
+import {setText,setHidden,setDisabled} from './ui/dom'
 import {freightStatus} from './simulation/logistics'
 import {recordProjects} from './simulation/missions'
 import {routeRequirement,terminalCrew} from './simulation/fleet'
@@ -109,16 +111,21 @@ function expandAffordable(){
   if(!s.infrastructure.east)return s.level===2&&s.secondGate&&s.cash>=parcelCost
   return (['A2','A3'] as const).some(g=>!built(s,g)&&s.cash>=stands[g].cost)
 }
-function update() {
+let barProgress=-1,panelCash=-1,revision=0,badgeCash=-1,badgeFlights=-1,badgeRunway=0
+const planeInfo=document.querySelector('.planeinfo')!
+function update(fromTick=false) {
+  if(!fromTick)revision++
   const tier=s.tier??1
-  el('tierHud').textContent='T'+tier;el('airportClass').textContent=tiers[tier-1].name
+  setText(el('tierHud'),'T'+tier);setText(el('airportClass'),tiers[tier-1].name)
 
-  el('cash').textContent=money(s.cash);el('flights').textContent=String(s.flights);el('passengers').textContent=String(passengers(s))
-  el('level').textContent='LV. '+s.level
+  setText(el('cash'),money(s.cash));setText(el('flights'),String(s.flights));setText(el('passengers'),String(passengers(s)))
+  setText(el('level'),'LV. '+s.level)
   const current=clock(s,selectedGate)
   const tail=atGate(s,selectedGate)
-  document.querySelector('.planeinfo')!.textContent=tail?models[tail.model].name+' · '+(tail.model==='titan'?'Freight':manifest(tail)+' passengers'):'Assign an aircraft in Flight office'
-  el('phase').textContent=!tail?'Stand available':current.phase==='DEPARTED'&&tail.shop?'Under maintenance':current.phase==='DEPARTED'&&tail.grounded?'Grounded':current.phase==='DEPARTED'&&s.suspended.includes(tail.route)?'Route suspended':tail.model==='titan'?freightStatus(current.phase)??labels[current.phase]:labels[current.phase];el('bar').style.width=100*(phases.indexOf(current.phase)+progress(s,0,current))/phases.length+'%'
+  setText(planeInfo,tail?models[tail.model].name+' · '+(tail.model==='titan'?'Freight':manifest(tail)+' passengers'):'Assign an aircraft in Flight office')
+  setText(el('phase'),!tail?'Stand available':current.phase==='DEPARTED'&&tail.shop?'Under maintenance':current.phase==='DEPARTED'&&tail.grounded?'Grounded':current.phase==='DEPARTED'&&s.suspended.includes(tail.route)?'Route suspended':tail.model==='titan'?freightStatus(current.phase)??labels[current.phase]:labels[current.phase])
+  const completion=100*(phases.indexOf(current.phase)+progress(s,0,current))/phases.length
+  if(barProgress!==completion){barProgress=completion;el('bar').style.width=completion+'%'}
   const outbound=phases.indexOf(current.phase)>=phases.indexOf('BOARDING'),destination=tail?routes[tail.route].name:'Unassigned'
   const leg=destination+outbound+tail?.id
   if(leg!==displayedLeg){
@@ -126,28 +133,39 @@ function update() {
     document.querySelector('.code')!.textContent=tail?'SB '+String(tail.id).padStart(3,'0'):'—';displayedLeg=leg
   }
   const op=eligibleOp(s,selectedGate)
-  button('boost').hidden=!op
-  if(op){button('boost').textContent=OP_ACTIONS[op].label;button('boost').title=OP_ACTIONS[op].benefit}
-  button('switchFlight').disabled=!s.secondGate;button('switchFlight').textContent=('GATE '+selectedGate)+(s.secondGate?' ⇄':'')
-  el('officeOpen').dataset.badge=String(officeAffordable())
-  el('expandOpen').dataset.badge=String(expandAffordable())
+  setHidden(button('boost'),!op)
+  if(op){
+    const boost=button('boost'),action=OP_ACTIONS[op]
+    setText(boost,action.label)
+    if(boost.title!==action.benefit)boost.title=action.benefit
+  }
+  setDisabled(button('switchFlight'),!s.secondGate);setText(button('switchFlight'),('GATE '+selectedGate)+(s.secondGate?' ⇄':''))
+  const runway=s.infrastructure.runway??1
+  if(!fromTick||s.cash!==badgeCash||s.flights!==badgeFlights||runway!==badgeRunway){
+    badgeCash=s.cash;badgeFlights=s.flights;badgeRunway=runway
+    const office=String(officeAffordable()),expand=String(expandAffordable())
+    if(el('officeOpen').dataset.badge!==office)el('officeOpen').dataset.badge=office
+    if(el('expandOpen').dataset.badge!==expand)el('expandOpen').dataset.badge=expand
+  }
   const ob=s.onboarding,pendingTotal=ob.pending.reduce((sum,step)=>sum+(ONBOARDING_REWARDS[step]?.amount??0),0)
-  el('guide').hidden=ob.done&&!pendingTotal
+  setHidden(el('guide'),ob.done&&!pendingTotal)
   if(!el('guide').hidden){
-    el('guideStep').textContent=ob.done?'ONBOARDING COMPLETE':'GUIDE '+(ob.step+1)+'/6'
-    el('guideText').textContent=ob.done?'Claim your remaining onboarding bonus.':guideCopy[ob.step]??''
-    button('guideSkip').hidden=ob.done
-    button('guideClaim').hidden=!pendingTotal
-    if(pendingTotal)button('guideClaim').textContent='Claim +'+money(pendingTotal)
+    setText(el('guideStep'),ob.done?'ONBOARDING COMPLETE':'GUIDE '+(ob.step+1)+'/6')
+    setText(el('guideText'),ob.done?'Claim your remaining onboarding bonus.':guideCopy[ob.step]??'')
+    setHidden(button('guideSkip'),ob.done)
+    setHidden(button('guideClaim'),!pendingTotal)
+    if(pendingTotal)setText(button('guideClaim'),'Claim +'+money(pendingTotal))
   }
   planner.refresh();refreshOffice();refreshOps();refreshMissions()
+  if(!panel.open||fromTick&&panelCash===s.cash)return
+  panelCash=s.cash
   el('offer').textContent=s.level===1?'Extend the passenger hall to add one permanent lane for arrivals and one for boarding.':'Both permanent lanes are open. Fit out concourse bays to add specialist capacity.'
   const arrivals=2*(arrivalLanes(s,terminalCrew(s,false).baggage)),boarding=2*(s.level+roomCount(s,'kiosk')+terminalCrew(s,false).checkin)
   el('capacity').textContent=s.level===1?`${arrivals} → ${arrivals+2} arriving / ${boarding} → ${boarding+2} boarding per sec`:arrivals+' arriving / '+boarding+' boarding per sec'
   button('buy').disabled=s.level===2||s.cash<UPGRADE
   el('buy').textContent=s.level===2?'Terminal fully upgraded':'Expand terminal · '+money(UPGRADE)
 }
-function openPanel(){syncOnboarding(s,'inspect');update();if(!panel.open)panel.showModal()}
+function openPanel(){syncOnboarding(s,'inspect');if(!panel.open)panel.showModal();update()}
 button('details').onclick=openPanel;button('close').onclick=()=>panel.close()
 button('boost').onclick=()=>{const op=eligibleOp(s,selectedGate);if(op&&performOp(s,selectedGate,op)){persist();update();notify(`${OP_ACTIONS[op].label} · ${OP_ACTIONS[op].benefit}`)}}
 button('guideSkip').onclick=()=>{skipOnboarding(s);persist();update()}
@@ -155,7 +173,7 @@ button('guideReplay').onclick=()=>{replayOnboarding(s);persist();update();notify
 button('guideClaim').onclick=()=>{const total=claimOnboarding(s);if(total){persist();update();notify('Guide reward · +'+money(total))}}
 button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notify('Passenger hall expanded · Capacity doubled')}}
 function start(){
-  const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay,(category,g)=>officeCtrl.inspect(category,g))
+  const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay,(category,g)=>officeCtrl.inspect(category,g),presets[prefs.quality].ratio)
   focusConcourse=world.focusConcourse
   const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true),world.focusSound,world.focusCrown,()=>planner.selectBay(0,'C'))
   refreshOffice=officeCtrl.refresh
@@ -178,14 +196,19 @@ function start(){
   button('speed').onclick=()=>{speed=speed===1?2:1;el('speed').textContent=speed+'×'}
   button('plus').onclick=()=>world.zoom(1.2);button('minus').onclick=()=>world.zoom(1/1.2)
   button('rotate').onclick=()=>world.rotate(1);button('reset').onclick=world.reset
-  let slowFrames=0,fastFrames=0,adaptiveLow=false
-  const graphics={...presets.Medium,reducedMotion:false,dayPhase:0}
+  const resolution=new Resolution(),profile=world.profile
+  const graphics={...presets[prefs.quality],reducedMotion:false,dayPhase:0,revision,paused}
   function frame(now:number){
     const delta=Math.max(0,Math.min(.5,(now-last)/1000));last=now
+    profile?.frame(now,prefs.quality,paused)
     if(!paused)acc+=delta*speed
     let changed=false
     while(acc>=TICK){
-      const peak=s.reputation.peak,soundOrder=s.infrastructure.soundOrder,runwayOrder=s.infrastructure.runwayOrder,before=s.flights,hadFirst=s.onboarding.achievements.includes('first_departure'),previousEntry=s.book.recent[0],contracts=s.missions.completedContracts.length;tick(s);acc-=TICK;frames++;changed=true
+      const peak=s.reputation.peak,soundOrder=s.infrastructure.soundOrder,runwayOrder=s.infrastructure.runwayOrder,before=s.flights,hadFirst=s.onboarding.achievements.includes('first_departure'),previousEntry=s.book.recent[0],contracts=s.missions.completedContracts.length
+      const tickStart=profile?performance.now():0
+      tick(s)
+      if(profile)profile.tick(performance.now()-tickStart)
+      acc-=TICK;frames++;changed=true
       if(s.flights!==before){
         const receipts=s.book.recent.filter(e=>e.at===s.elapsed&&e.receipt)
         const settlement=receipts.reduce((total,e)=>total+e.amount,0)
@@ -201,20 +224,26 @@ function start(){
       else if(runwayOrder&&!s.infrastructure.runwayOrder){persist();notify('Runway 09 / 27 · Level '+runwayOrder+' now operational')}
       else if(frames%50===0)persist()
     }
-    if(changed){update();audio.thrust(gateIds.some(g=>built(s,g)&&['TAKEOFF','APPROACH'].includes(clock(s,g).phase)))}
-
-    if(prefs.quality==='Auto'){
-      slowFrames=delta>.04?slowFrames+1:0
-      fastFrames=delta<.022?fastFrames+1:0
-      if(slowFrames>40)adaptiveLow=true
-      if(fastFrames>300)adaptiveLow=false
+    if(changed){
+      const uiStart=profile?performance.now():0
+      update(true)
+      if(profile)profile.hud(performance.now()-uiStart)
+      audio.thrust(gateIds.some(g=>built(s,g)&&['TAKEOFF','APPROACH'].includes(clock(s,g).phase)))
     }
-    Object.assign(graphics,prefs.quality==='Auto'&&adaptiveLow?presets.Low:presets[prefs.quality])
+
+    const preset=presets[prefs.quality]
+    graphics.ratio=resolution.sample(prefs.quality,devicePixelRatio,delta,paused)
+    graphics.maxPeople=preset.maxPeople;graphics.shadows=preset.shadows;graphics.shadowHz=preset.shadowHz
+    graphics.revision=revision;graphics.paused=paused
     graphics.reducedMotion=prefs.reducedMotion
     graphics.dayPhase=prefs.dayCycle&&!prefs.reducedMotion?(s.elapsed%6000)/6000:0
-    world.draw(s,acc/TICK,graphics);raf=requestAnimationFrame(frame)
+    const drawStart=profile?performance.now():0
+    world.draw(s,acc/TICK,graphics)
+    if(profile)profile.render(performance.now()-drawStart)
+    raf=requestAnimationFrame(frame)
   }
   document.addEventListener('visibilitychange',()=>{
+    resolution.resetWindow();profile?.reset()
     audio.active(!paused&&!document.hidden);cancelAnimationFrame(raf);if(document.hidden)persist();else{resumeAirport();last=performance.now();raf=requestAnimationFrame(frame)}
   })
   window.addEventListener('pagehide',()=>{if(!document.hidden)persist()})

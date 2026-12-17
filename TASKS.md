@@ -1,5 +1,10 @@
 # Milestone queue
 
+## F1B hardware acceptance pending
+
+- Implemented and unit tested the Sound Bank leak fix, rendering budgets, Auto hysteresis, HUD changes and local profiler. 105 tests, typecheck and build passed.
+- Next run `npm run test:browser` outside the loopback restriction. Verify 24 cases, nine viewport layouts, touch controls and direct selection. Follow TEST_REPORT.md for three-airport M5 measurements and physical phone checks.
+
 1. **Retention R0 (Done):** Contextual 6-step onboarding, Skip/Replay, `Boost service`, `Expand` HUD shortcut, `First Departure` achievement, and v5 save migration.
 2. **Retention R1 (Done):** Active gate operations, Live Operations panel with 3D gate focus, 15 missions + 4 flight contracts, passenger satisfaction, upgrade comparisons, 4-strategy verification, and v6 save migration.
 3. **Retention R2 (signed off):** Verified at 3ca1fe3.

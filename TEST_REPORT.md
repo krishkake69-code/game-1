@@ -1,3 +1,37 @@
+# F1B · 0.4.0 · 2026-12-17
+
+## Before and after
+
+Baseline 0322a27 and F1B, macOS arm64 Node 22.14.0, 1920×1080 CSS, simulated DPR 2. Run `npm test -- tests/scene-profile.test.ts`. The harness uses real Three geometry, cameras, world animation and ticks with stub controls and renderer. Each overview has one setup draw, 60 warmup frames and 600 measured frames over 10 simulated seconds. Times are mean JS milliseconds for visual preparation including scene matrices, and separately per 100 ms simulation tick. Single-run tiny timings vary with JIT and scheduling. Visible mesh counts exclude lines, shadows and hidden objects. Browser draw calls, layout, GPU time and FPS cannot be inferred here.
+
+| Airport | Preset | Visual ms before → after | Tick ms before → after | Visible meshes before → after |
+|---|---|---:|---:|---:|
+| Starter | Low | .1702 → .0137 | .0031 → .0021 | 695 → 35 |
+| Starter | Medium | .1447 → .0100 | .0019 → .0015 | 695 → 35 |
+| Starter | High | .1406 → .0077 | .0017 → .0013 | 695 → 35 |
+| Six gates | Low | .1494 → .0174 | .0069 → .0061 | 2048 → 66 |
+| Six gates | Medium | .1512 → .0149 | .0108 → .0046 | 2048 → 66 |
+| Six gates | High | .1473 → .0142 | .0046 → .0039 | 2048 → 66 |
+| Twelve gates | Low | .0337 → .0280 | .0104 → .0108 | 108 → 109 |
+| Twelve gates | Medium | .0306 → .0262 | .0086 → .0085 | 108 → 109 |
+| Twelve gates | High | .0249 → .0207 | .0062 → .0071 | 108 → 109 |
+
+- Missing optional bank became NaN, so an unowned district appended three meshes per draw. Observed 1,983 after 661 draws. Fixed by mapping absent ownership to stage zero. Maximum already owned the district.
+- At maximum Medium the separate instanced water highlights add one batch but reduce visible triangles from 60,702 to 54,502. Shared Kit resources reduce visible geometry identities from 108 to 41 and materials from 74 to 26. Per-aircraft and room instance buffers still dispose independently.
+- Low stays 1920×1080. Medium drops from 2592×1458 to 2400×1350 and High from 3360×1890 to 2880×1620. Antialiasing and 2048² shadows retained. Across all airports, moving shadow requests per 600 frames were Low 0 → 0, Medium 600 → 200 and High 600 → 300. Auto alone adjusts resolution by 0.125 after two slow or six fast one-second windows, bounded by DPR and 0.75–1.25.
+- No simulation or save changes. Flight paths and fixed ticks were already cached and independent. Day-cycle changes affect lighting, not sun direction. Paused idle draws stop after camera and construction settle. HUD skips identical writes and finance rate refreshes at most every five ticks between transactions.
+
+## Verification
+
+- `npm test` passed 105/105 across 21 files, including 72 hours, 10,288 departures and 636 repairs. New checks cover district growth, scene budgets, pause and camera invalidation, Auto hysteresis and diagnostic reporting without GPU timers. Typecheck and production build passed. Total 711,666 bytes raw, 202,704 individually gzipped. Existing Three chunk size warning remains.
+- `npm run test:browser` blocked before execution by `listen EPERM: operation not permitted 127.0.0.1:4173`. Discovery found 24. Prior passes do not verify F1B. Nine-viewport clearance, touch sizing, visual fidelity, browser timing, hardware FPS and mobile performance pending.
+
+## Next check on a permitted host
+
+1. Run `npm run build && npm run test:browser` for all 24 regressions. Check nine sizes for HUD clearance, clipping and ≥44 px controls. Check paused camera, selection, construction, shadows and resume. The Playwright configuration forces SwiftShader.
+2. Run `npm run preview -- --host 127.0.0.1 --port 4173` and open `http://127.0.0.1:4173/?profile` in normal Chrome. Confirm Metal / Apple M5 in chrome://gpu. Use isolated browser profiles for starter, six-gate and twelve-gate saves. Preserve the player's original storage. Use 1920×1080 CSS, DPR 2 if available, 1× speed, reset camera, close panels and undock DevTools.
+3. For each Low, Medium and High preset discard the first ten-second window, then collect three consecutive “Seabrook profile” console records. Log backend, actual viewport and buffer, FPS, p95 frame interval, mean tick, HUD and draw submission times, calls, triangles, shadows, geometry and texture counts. GPU time is sampled asynchronously when available. Null means unavailable. HUD timing excludes deferred layout and paint. Compare first and last windows for resource growth. Repeat Auto under changing load and on a physical phone. No reports are uploaded.
+
 # P3E · Airport Billionaire 0.4.0 · internal RC · verified 2026-12-16 · macOS arm64 · Node 22.14.0
 
 - `npm test` passed 101/101 across 20 suites. Resource contention previously caused wall-clock and Vitest worker communication timeouts. Test files now run sequentially, long runs yield at hourly boundaries and the scheduler avoids repeated lookups. No simulation steps, assertions or timeout limits removed.

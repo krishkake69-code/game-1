@@ -119,12 +119,16 @@ export function airfield() {
   for(const [x,z] of [[-27,20],[23,19],[39,2],[-42,-10]]) {
     k.cyl(orange,x,-.73,z,.39,.65,8,.6);k.cyl(cream,x,-.28,z,.18,.35,8);k.cyl(orange,x,-.04,z,.16,.17,8)
   }
+  // Flat water highlights need neither six box faces nor a shadow pass.
+  const glints=new Kit(),quad=new T.PlaneGeometry()
   for(let i=0;i<680;i++) {
     const x=random()*245-122,z=random()*175-87
     if((x/41)**2+(z/25)**2<1.06)continue
-    k.box(i%4?'#87c9c9':'#acdad2',x,-1.12,z,.5+random()*2.5,.02,.075+random()*.14)
+    glints.put(quad,i%4?'#87c9c9':'#acdad2',x,-1.11,z,.5+random()*2.5,.075+random()*.14,1,-Math.PI/2)
   }
-  group.add(k.finish())
+  const water=glints.finish()
+  for(const mesh of water.children)mesh.castShadow=mesh.receiveShadow=false
+  group.add(k.finish(),water)
   const extra=new Kit()
   extra.box(cream,5.2,1.45,-9.9,4.4,2.9,4.8);extra.box(glass,5.2,1.5,-7.46,3.8,1.9,.13);extra.box(navy,5.2,3.0,-9.9,4.8,.34,5.2)
   extra.box(cream,5.2,3.34,-10.2,3.2,.36,2.8);extra.box('#7b9eac',5.2,3.55,-10.2,2.2,.18,1.8)

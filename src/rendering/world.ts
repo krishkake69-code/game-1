@@ -1,3 +1,5 @@
+import {createProfile} from './profile'
+import {presets} from '../platform/preferences'
 import {layoutAt,terminals,terminalId,type Selection} from '../simulation/terminals'
 import {crownDistrict} from './crown'
 import {soundBank} from './sound'
@@ -66,12 +68,15 @@ export function movementPaths(id:Gate,extensions:readonly ExpansionGate[]=[],lev
   }
   return paths
 }
+const kiosk=(r:{kind:string}|null)=>r?.kind==='kiosk'
+const baggage=(r:{kind:string}|null)=>r?.kind==='baggage'
 const clamp=T.MathUtils.clamp
-export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(index:number,harbor?:Selection)=>void,onSite:(category:'Gates'|'Land'|'Runways'|'Terminals',g?:Gate)=>void) {
-  const profile=new URLSearchParams(location.search).has('profile')
+export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(index:number,harbor?:Selection)=>void,onSite:(category:'Gates'|'Land'|'Runways'|'Terminals',g?:Gate)=>void,initialRatio=presets.Medium.ratio) {
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))
+  const profile=new URLSearchParams(location.search).has('profile')?createProfile(renderer,canvas):undefined
+  renderer.setPixelRatio(Math.min(devicePixelRatio,initialRatio))
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+  renderer.shadowMap.autoUpdate=false
   const scene=new T.Scene();scene.background=new T.Color('#78b9bd');scene.fog=new T.FogExp2('#7ebdbe',.0024)
   const ocean=new T.Mesh(new T.PlaneGeometry(1400,1400),new T.MeshStandardMaterial({color:'#76babd',roughness:1}))
   ocean.rotation.x=-Math.PI/2;ocean.position.y=-1.16;ocean.receiveShadow=true;scene.add(ocean)
@@ -137,7 +142,8 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     coat.setColorAt(i,new T.Color([orange,cream,navy,'#e1bd52'][i%4]))
     head.setColorAt(i,new T.Color(['#ae7654','#e6b892','#875c47'][i%3]))
   }
-  for(const mesh of [coat,head,legs]){mesh.frustumCulled=false;mesh.castShadow=true;crowd.add(mesh)}
+  const people=[coat,head,legs]
+  for(const mesh of people){mesh.frustumCulled=false;mesh.castShadow=true;crowd.add(mesh)}
   scene.add(crowd)
   const camera=new T.OrthographicCamera(-45,45,30,-30,.1,500)
   const controls=new OrbitControls(camera,canvas)
@@ -155,7 +161,9 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     previewCrown=false;previewSound=false;previewHarbor=false;previewEast=false;controls.target.set(crownLand?76:hasBank?57:ownsHarbor?28:ownsEast?14:0,0,-6);camera.position.copy(controls.target).add(new T.Vector3(30,52,74))
     camera.zoom=crownLand?.32:hasBank?.38:ownsHarbor?.65:ownsEast?.76:1;camera.updateProjectionMatrix();controls.update()
   }
+  let resized=true
   function resize() {
+    resized=true
     const a=canvas.clientWidth/canvas.clientHeight
     const width=Math.max(77,a*42)
     Object.assign(camera,{left:-width/2,right:width/2,top:width/a/2,bottom:-width/a/2})
@@ -209,12 +217,28 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     }
   })
   const pos=new T.Vector3(),tangent=new T.Vector3(),matrix=new T.Matrix4(),truckMat=new T.Matrix4()
-  let lastDraw=performance.now(),lastDayPhase=-1
-  function draw(s:Airport,alpha:number,opts?:{ratio?:number;reducedMotion?:boolean;maxPeople?:number;showVehicles?:boolean;shadows?:boolean;dayPhase?:number}){
+  const frustum=new T.Frustum(),clip=new T.Matrix4(),area=new T.Sphere()
+  function inView(x:number,z:number,radius:number){
+    area.center.set(x,1,z);area.radius=radius
+    return frustum.intersectsSphere(area)
+  }
+  const lastView=new T.Matrix4()
+  let lastDraw=performance.now(),lastDayPhase=-1,lastShadow=-Infinity
+  let lastRevision=-1,lastTick=-1,animationLeft=0,wasMoving=false
+  let previousCap=0,previousReduced=false,wasPaused=false
+  function draw(s:Airport,alpha:number,opts?:{ratio?:number;reducedMotion?:boolean;maxPeople?:number;showVehicles?:boolean;shadows?:boolean;shadowHz?:number;dayPhase?:number;revision?:number;paused?:boolean}){
     const now=performance.now(),dt=Math.min(.1,(now-lastDraw)/1000);lastDraw=now
     const reduced=opts?.reducedMotion??false
     reducedMotion=reduced;controls.enableDamping=!reduced
-    if(opts?.ratio){const ratio=Math.min(devicePixelRatio,opts.ratio);if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)}
+    const revision=opts?.revision??0
+    const changed=revision!==lastRevision||lastTick!==s.elapsed
+    const qualityChanged=(opts?.maxPeople??maxPeople)!==previousCap||previousReduced!==reduced||
+      (opts?.shadows??true)!==renderer.shadowMap.enabled
+    const lightingChanged=opts?.dayPhase!==undefined&&opts.dayPhase!==lastDayPhase
+    if(opts?.ratio){
+      const ratio=Math.min(devicePixelRatio,opts.ratio)
+      if(renderer.getPixelRatio()!==ratio){renderer.setPixelRatio(ratio);resized=true}
+    }
     if(opts?.shadows!==undefined)renderer.shadowMap.enabled=opts.shadows
     if(opts?.dayPhase!==undefined&&opts.dayPhase!==lastDayPhase){
       lastDayPhase=opts.dayPhase
@@ -227,6 +251,29 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       ;(scene.background as T.Color).setRGB(bgR,bgG,bgB,T.SRGBColorSpace)
       if(scene.fog instanceof T.FogExp2)scene.fog.color.setRGB(bgR,bgG,bgB,T.SRGBColorSpace)
     }
+    controls.minZoom=hasBank||previewSound||previewCrown?.32:.65
+    if(focusing){
+      const end=reducedMotion||camera.position.distanceToSquared(eye)<.001
+      const blend=end?1:1-Math.exp(-10*dt)
+      controls.target.lerp(aim,blend);camera.position.lerp(eye,blend)
+      camera.zoom+=(focusZoom-camera.zoom)*blend;camera.updateProjectionMatrix();focusing=!end
+    }
+    controls.update()
+    correction.set(clamp(controls.target.x,-runwayEnd,crownLand||previewCrown?192:hasBank||previewSound?162:ownsHarbor||previewHarbor?95:(ownsEast||previewEast)?60:26)-controls.target.x,-controls.target.y,clamp(controls.target.z,previewCrown||crownLand?-43:ownsHarbor?-39:-32,hasBank||previewSound?33:15)-controls.target.z)
+    controls.target.add(correction);camera.position.add(correction)
+    camera.updateMatrixWorld()
+    clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+    const paused=!!opts?.paused
+    if(paused&&wasPaused&&!resized&&!lightingChanged&&!changed&&!qualityChanged&&pulseAge>=1&&animationLeft===0&&
+      !wasMoving&&clip.equals(lastView))return
+    wasPaused=paused;resized=false;lastView.copy(clip)
+    frustum.setFromProjectionMatrix(clip)
+    const levelChanged=lastRunway!==(s.infrastructure.runway??1)
+    let dirty=lastRevision!==revision||levelChanged
+    // Use the same capped delta as the building animation after a background pause.
+    animationLeft=dirty&&initialized ? .5 : Math.max(0,animationLeft-dt)
+    lastRevision=revision;lastTick=s.elapsed
+    previousCap=opts?.maxPeople??maxPeople;previousReduced=reduced
     setAirportClass(s.tier??1,tiers[(s.tier??1)-1].name)
     annex.visible=s.level===2;pierOpen=s.pier;hall.sync(s,dt,reduced)
     const level=s.infrastructure.runway??1
@@ -240,22 +287,22 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     if(crownLevel!==nextLevel){announceSite(141,-34);crownLevel=nextLevel}
     crown.sync(s,dt,reduced,previewCrown)
     hasBank=!!s.infrastructure.bank
-    if(sound.sync(s.infrastructure,previewSound))announceSite(110,22)
-    controls.minZoom=hasBank||previewSound||previewCrown?.32:.65
+    if(sound.sync(s.infrastructure,previewSound)){dirty=true;announceSite(110,22)}
     let plots=0
     for(let n=2;n<gateIds.length;n++)if(built(s,gateIds[n]))plots|=1<<n
     const peopleCap=opts?.maxPeople??maxPeople
-    let visible=0,trucks=0,loads=0
+    let visible=0,trucks=0,loads=0,movingPlane=false
     function drawFlight(f:Flight,index:number){
       const id=gateIds[index],stand=stands[id],tail=atGate(s,id)
       const useSound=f.strip==='sound',grade=useSound?s.infrastructure.sound!:level
       const topology=(grade+(useSound?4:0))*4096+plots
       let view=aircraftViews.get(id)
       if(!tail){
-        if(view){scene.remove(view.plane);disposeAircraft(view.plane);aircraftViews.delete(id)}
+        if(view){dirty=true;scene.remove(view.plane);disposeAircraft(view.plane);aircraftViews.delete(id)}
         return
       }
       if(!view||view.model!==tail.model){
+        dirty=true
         if(view){scene.remove(view.plane);disposeAircraft(view.plane)}
         view={plane:aircraft([orange,'#599ec6','#699c74','#bf7357'][index%4],tail.model),model:tail.model,topology,paths:pathsFor(s,id,index,topology,grade,useSound)}
         aircraftViews.set(id,view);scene.add(view.plane)
@@ -264,35 +311,50 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
         view.paths=pathsFor(s,id,index,topology,grade,useSound)
         view.topology=topology
       }
-      const {plane}=view,p=progress(s,alpha,f),path=view.paths.get(f.phase)
+      const {plane}=view,path=view.paths.get(f.phase)
+      if(plane.visible!==(f.phase!=='DEPARTED'))dirty=true
       plane.visible=f.phase!=='DEPARTED'
+      if(!plane.visible)return
+      const serving=f.phase==='BOARDING'||f.phase==='DISEMBARKING'
+      const p=path||serving?progress(s,alpha,f):0
       const parkedHeading=stand.heading
       if(path){
+        movingPlane=!paused
         const t=f.phase==='LANDING'?1-(1-p)**1.6:f.phase==='TAKEOFF'?p**1.5:p
         path.getPointAt(t,pos);path.getTangentAt(t,tangent);plane.position.copy(pos)
         plane.rotation.order='YXZ'
         plane.rotation.y=f.phase==='PUSHBACK'?parkedHeading:f.phase==='TAXI_TO_RUNWAY'&&p<.2?parkedHeading-Math.PI*p/.2:-Math.atan2(tangent.z,tangent.x)
         plane.rotation.z=f.phase==='APPROACH'||f.phase==='TAKEOFF'?Math.asin(tangent.y)*.7:0
       }else{plane.position.set(stand.x,.16,stand.z);plane.rotation.set(0,parkedHeading,0)}
+      const nearStand=inView(stand.x,stand.z,10)
+      if(opts?.showVehicles!==false&&(serving||f.phase==='SERVICING')&&nearStand){
+        const st=stand
+        const approach=f.phase==='DISEMBARKING'?p:f.phase==='SERVICING'?1:1-p
+        const tx=st.x+(index>1?3.1:2.2),tz=st.z-4.6+approach*2.4
+        truckBody.setMatrixAt(trucks,truckMat.makeTranslation(tx,.36,tz))
+        truckCab.setMatrixAt(trucks,truckMat.makeTranslation(tx,.44,tz+.55))
+        trucks++
+      }
       if(tail.model==='titan'){
-        if(f.phase==='BOARDING'&&opts?.showVehicles!==false){
+        if(nearStand&&f.phase==='BOARDING'&&opts?.showVehicles!==false){
           const t=reduced?.5:(p*5)%1
           pallets.setMatrixAt(loads++,truckMat.makeTranslation(stand.x+3.3-t*2,.8+t,stand.z-4+t*4))
         }
         return
       }
-      if(f.phase!=='BOARDING'&&f.phase!=='DISEMBARKING')return
+      if(!serving)return
       // One waiting figure represents two passengers. The active service bay
       // and its remaining manifest determine where the visible line forms.
-      const bay=layoutAt(s,id).rooms.findIndex(r=>r?.kind===(f.phase==='BOARDING'?'kiosk':'baggage'))
+      const bay=layoutAt(s,id).rooms.findIndex(f.phase==='BOARDING'?kiosk:baggage)
       const queueEnd=bay<0?-9:-8+6*Math.floor(bay/2)
-      const waiting=Math.ceil(12*(1-p))
+      const waiting=inView(terminals[stand.terminal].offset+queueEnd,-24,6)?Math.ceil(12*(1-p)):0
       for(let i=0;i<waiting&&visible<peopleCap;i++){
         const x=terminals[stand.terminal].offset+queueEnd+(i%6)*.44,z=-25+(i<6?-.38:.38)+index*.3
         legs.setMatrixAt(visible,matrix.makeTranslation(x,.5,z))
         coat.setMatrixAt(visible,matrix.makeTranslation(x,.86,z))
         head.setMatrixAt(visible,matrix.makeTranslation(x,1.24,z));visible++
       }
+      if(!nearStand)return
       for(let i=0;i<count&&visible<peopleCap;i++){
         const journey=p*2.15-i/(count-1)*1.15
         if(journey<0||journey>1)continue
@@ -303,19 +365,12 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       }
     }
     ownsEast=s.infrastructure.east;verge.visible=!ownsEast;ownsHarbor=!!s.infrastructure.harbor;hasHarborHall=!!s.infrastructure.terminalB;harborPier=!!s.infrastructure.terminalB?.pier;district.sync(s,dt,reduced)
-    gateIds.forEach((id,index)=>{
-      if(!built(s,id))return
+    for(let index=0;index<gateIds.length;index++){
+      const id=gateIds[index]
+      if(!built(s,id))continue
       const f=clock(s,id)
       syncStand(s,id);drawFlight(f,index)
-      if(opts?.showVehicles!==false&&atGate(s,id)&&(f.phase==='DISEMBARKING'||f.phase==='SERVICING'||f.phase==='BOARDING')){
-        const st=stands[id],p=progress(s,alpha,f)
-        const approach=f.phase==='DISEMBARKING'?p:f.phase==='SERVICING'?1:1-p
-        const tx=st.x+(index>1?3.1:2.2),tz=st.z-4.6+approach*2.4
-        truckBody.setMatrixAt(trucks,truckMat.makeTranslation(tx,.36,tz))
-        truckCab.setMatrixAt(trucks,truckMat.makeTranslation(tx,.44,tz+.55))
-        trucks++
-      }
-    })
+    }
     initialized=true;pulseAge=Math.min(1,pulseAge+dt)
     pulse.visible=!reduced&&pulseAge<1
     if(pulse.visible){pulse.scale.setScalar(2+6*pulseAge);pulse.material.opacity=.75*(1-pulseAge)}
@@ -324,24 +379,18 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     truckBody.visible=trucks>0;truckCab.visible=trucks>0
     if(trucks>0){truckBody.instanceMatrix.needsUpdate=true;truckCab.instanceMatrix.needsUpdate=true}
     crowd.visible=visible>0
-    for(const mesh of [legs,coat,head]){mesh.count=visible;mesh.instanceMatrix.needsUpdate=true}
-    if(focusing){
-      const end=reducedMotion||camera.position.distanceToSquared(eye)<.001
-      const blend=end?1:1-Math.exp(-10*dt)
-      controls.target.lerp(aim,blend);camera.position.lerp(eye,blend)
-      camera.zoom+=(focusZoom-camera.zoom)*blend;camera.updateProjectionMatrix();focusing=!end
-    }
-    controls.update()
-    correction.set(clamp(controls.target.x,-runwayEnd,crownLand||previewCrown?192:hasBank||previewSound?162:ownsHarbor||previewHarbor?95:(ownsEast||previewEast)?60:26)-controls.target.x,-controls.target.y,clamp(controls.target.z,previewCrown||crownLand?-43:ownsHarbor?-39:-32,hasBank||previewSound?33:15)-controls.target.z)
-    controls.target.add(correction);camera.position.add(correction)
+    if(visible)for(const mesh of people){mesh.count=visible;mesh.instanceMatrix.needsUpdate=true}
+    // Fixed sun direction. Repaint moving casters at 20/30 Hz and once at rest.
+    const moving=movingPlane||(!paused&&(visible>0||trucks>0))||animationLeft>0
+    const refresh=renderer.shadowMap.enabled&&(dirty||qualityChanged||moving!==wasMoving||
+      moving&&now-lastShadow>=1000/(opts?.shadowHz??20)-.5)
+    if(refresh){renderer.shadowMap.needsUpdate=true;lastShadow=now}
+    wasMoving=moving
+    profile?.begin()
     renderer.render(scene,camera)
-    if(profile){
-      canvas.dataset.drawCalls=String(renderer.info.render.calls)
-      canvas.dataset.triangles=String(renderer.info.render.triangles)
-      canvas.dataset.geometries=String(renderer.info.memory.geometries)
-    }
+    profile?.end(refresh)
   }
-  return {draw,zoom,rotate,reset,focusConcourse,
+  return {profile,draw,zoom,rotate,reset,focusConcourse,
     focusCrown(){previewCrown=true;focus(145,-18,22,58,72,.7)},
     focusSound(){previewSound=true;focus(110,22,15,60,72,.68)},
     focusHarbor(){previewHarbor=true;focus(77,-17,30,52,74,1.4)},

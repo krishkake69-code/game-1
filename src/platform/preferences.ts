@@ -1,8 +1,8 @@
 export const presets={
-  Auto:{ratio:1.35,maxPeople:32,shadows:true,showVehicles:true},
-  Low:{ratio:1,maxPeople:16,shadows:false,showVehicles:true},
-  Medium:{ratio:1.35,maxPeople:32,shadows:true,showVehicles:true},
-  High:{ratio:1.75,maxPeople:56,shadows:true,showVehicles:true}
+  Auto:{ratio:1.25,maxPeople:32,shadows:true,shadowHz:20,showVehicles:true},
+  Low:{ratio:1,maxPeople:16,shadows:false,shadowHz:0,showVehicles:true},
+  Medium:{ratio:1.25,maxPeople:32,shadows:true,shadowHz:20,showVehicles:true},
+  High:{ratio:1.5,maxPeople:56,shadows:true,shadowHz:30,showVehicles:true}
 }
 export type Quality=keyof typeof presets
 export interface Preferences{quality:Quality;volume:number;muted:boolean;reducedMotion:boolean;dayCycle:boolean}

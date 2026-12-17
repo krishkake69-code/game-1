@@ -1,3 +1,4 @@
+import {setHidden,setText} from './dom'
 import {tiers,tierRequirements} from '../simulation/tiers'
 import {opportunities,acceptEvent,matchesEvent,eventWindow,type EventKind} from '../simulation/events'
 import {achievementIds,achievements} from '../simulation/achievements'
@@ -21,13 +22,13 @@ export function setupMissions(
     const hud=$('missionHud')
     if(rec){
       const val=Math.min(rec.target,missionValue(s,rec)),ready=val>=rec.target
-      hud.textContent=`${rec.title} · ${val.toLocaleString('en-US')}/${rec.target.toLocaleString('en-US')}`
+      setText(hud,`${rec.title} · ${val.toLocaleString('en-US')}/${rec.target.toLocaleString('en-US')}`)
       const claimBtn=$('missionClaim') as HTMLButtonElement
-      claimBtn.hidden=!ready
-      if(ready){claimBtn.textContent=`Claim +${money(rec.reward)}`;claimBtn.dataset.id=rec.id}
+      setHidden(claimBtn,!ready)
+      if(ready&&claimBtn.dataset.id!==rec.id){claimBtn.textContent=`Claim +${money(rec.reward)}`;claimBtn.dataset.id=rec.id}
     }else{
-      hud.textContent='All '+MISSIONS.length+' missions complete'
-      ;($('missionClaim') as HTMLButtonElement).hidden=true
+      setText(hud,'All '+MISSIONS.length+' missions complete')
+      setHidden($('missionClaim'),true)
     }
 
     if(!panel.open)return

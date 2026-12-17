@@ -1,5 +1,11 @@
 # Project progress
 
+## F1B · 0.4.0 · local optimization · 2026-12-17
+
+Fixed unowned Sound Bank adding three meshes every draw. After 661 overview draws starter visible meshes fell from 695 to 35, six gates from 2,048 to 66. Shared geometry, lighter water, capped Retina buffers, shadow reuse, offscreen agent culling, paused draw suppression, HUD write guards and Auto resolution added. Simulation and saves unchanged.
+
+105/105 unit checks, typecheck and production build passed. Browser bind denied by `listen EPERM: operation not permitted 127.0.0.1:4173`. Next run all 24 browser checks on a permitted host and collect M5 and phone samples per TEST_REPORT.md. Scene measurements do not establish hardware FPS.
+
 ## P3E · 0.4.0 · P3 signed off · 2026-12-16
 
 P3A–E complete at 0.4.0 on `milestone-3c-infrastructure`. All checks verified; P3 sign-off complete. No defects remain; no code changes beyond the one stale test-assertion correction.

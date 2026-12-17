@@ -1,3 +1,4 @@
+import {setText} from './dom'
 import {jobs,cargoStand,cargoLock,depots,depotLock,fitDepot,inventory,reserved,storage,type Depot,type Job} from '../simulation/logistics'
 import {newTail} from '../simulation/fleet'
 import {international,overseas} from '../simulation/international'
@@ -262,15 +263,19 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       '</div><div class="planHalls"><span>Terminal A</span><span class="'+(h?'operating':'planned')+'">Harbor B</span><span class="'+(s.infrastructure.terminalC?'operating':'planned')+'">Crown C</span></div><small>Dashed outlines show unbuilt plots.</small></details>'
     return '<h2>Infrastructure</h2>'+menu+plan+body
   }
+  let lastStats=-1
   function refresh(force=false){
     if(!panel.open)return
-    $('officeCash').textContent=cash(s.cash)
+    setText($('officeCash'),cash(s.cash))
     const a=selected(),top=s.book.recent[0],key=[tab,s.infrastructure.sound,category==='Runways'&&tab==='Expansion'?Math.floor(s.elapsed/20):0,runwayLevel(s),s.infrastructure.runwayOrder,id,s.cash,s.flights,s.level,s.pier,s.secondGate,s.nextId,s.unlocked.length,s.fleet.length,a.grounded,a.shop>0,active(s,a),a.gate,a.route,a.interval,s.book.recent.length,top?.at??-1,top?.label??''].join('/')
-    if(tab==='Cargo'&&$('stored'))$('stored').textContent=String(inventory(s))
+    if(tab==='Cargo'&&$('stored'))setText($('stored'),String(inventory(s)))
     const shopTime=$('shopSeconds')
-    if(shopTime)shopTime.textContent=String(Math.ceil(a.shop/10))
+    if(shopTime)setText(shopTime,String(Math.ceil(a.shop/10)))
     const minute=$('perMinute')
-    if(minute)minute.textContent=cash(s.elapsed?Math.round((s.book.revenue-s.book.expenses)*600/s.elapsed):0)
+    if(minute&&s.elapsed>=lastStats+5){
+      lastStats=s.elapsed
+      setText(minute,cash(s.elapsed?Math.round((s.book.revenue-s.book.expenses)*600/s.elapsed):0))
+    }
     if(!force&&last===key)return
     const keepSchedule=!force&&tab==='Fleet'&&content.querySelector('fieldset:not(:disabled)')
     const focused=!force&&content.contains(document.activeElement)?(document.activeElement as HTMLElement).dataset.act:undefined

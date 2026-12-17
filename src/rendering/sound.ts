@@ -14,7 +14,8 @@ export function soundBank(){
   let stage=0
   function sync(i:Infrastructure,preview:boolean){
     outline.visible=!i.bank&&(!!i.terminalB||preview)
-    const target=i.sound??Number(i.bank)
+    // An unowned parcel omits bank. Number(undefined) is NaN and never equals stage.
+    const target=i.sound??(i.bank?1:0)
     if(stage===target)return false
     const k=new Kit()
     if(!stage){

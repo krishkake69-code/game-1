@@ -1,12 +1,15 @@
 import type {Model} from '../simulation/fleet'
 import * as T from 'three'
 
+// Fixed primitive catalog shared by the scene, cloned rooms and fleet portraits.
+// Only instance/color buffers belong to an individual assembly.
+const boxGeo=new T.BoxGeometry(),sphere=new T.SphereGeometry(.5,16,10)
+const round=new Map<string,T.CylinderGeometry>()
+const paint=new T.MeshStandardMaterial({roughness:.88,flatShading:true})
+
 // Batch identical primitives, including per-instance paint, after assembly.
 export class Kit {
   private parts = new Map<T.BufferGeometry,{matrix:T.Matrix4,color:T.Color}[]>()
-  private boxGeo = new T.BoxGeometry()
-  private round = new Map<string,T.CylinderGeometry>()
-  private sphere = new T.SphereGeometry(.5,16,10)
   private dummy = new T.Object3D()
   put(g:T.BufferGeometry,c:string,x:number,y:number,z:number,w:number,h:number,d:number,rx=0,ry=0,rz=0) {
     this.dummy.position.set(x,y,z); this.dummy.scale.set(w,h,d); this.dummy.rotation.set(rx,ry,rz)
@@ -15,20 +18,21 @@ export class Kit {
     this.parts.get(g)!.push({matrix:this.dummy.matrix.clone(),color:new T.Color(c)})
   }
   box(c:string,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,rz=0) {
-    this.put(this.boxGeo,c,x,y,z,w,h,d,0,ry,rz)
+    this.put(boxGeo,c,x,y,z,w,h,d,0,ry,rz)
   }
   oval(c:string,x:number,y:number,z:number,w:number,h:number,d:number) {
-    this.put(this.sphere,c,x,y,z,w,h,d)
+    this.put(sphere,c,x,y,z,w,h,d)
   }
   cyl(c:string,x:number,y:number,z:number,r:number,h:number,n=12,top=1) {
     const key=n+'/'+top
-    if(!this.round.has(key)) this.round.set(key,new T.CylinderGeometry(top,1,1,n))
-    this.put(this.round.get(key)!,c,x,y,z,r,h,r)
+    if(!round.has(key)) round.set(key,new T.CylinderGeometry(top,1,1,n))
+    this.put(round.get(key)!,c,x,y,z,r,h,r)
   }
   finish() {
-    const group=new T.Group(), mat=new T.MeshStandardMaterial({roughness:.88,flatShading:true})
+    const group=new T.Group()
     for(const [geo,parts] of this.parts) {
-      const mesh=new T.InstancedMesh(geo,mat,parts.length)
+      const mesh=new T.InstancedMesh(geo,paint,parts.length)
+      mesh.matrixAutoUpdate=false
       parts.forEach((p,i)=>{mesh.setMatrixAt(i,p.matrix);mesh.setColorAt(i,p.color)})
       mesh.castShadow=true; mesh.receiveShadow=true;group.add(mesh)
     }
@@ -121,11 +125,5 @@ function airliner(model:Exclude<Model,'sparrow'>,paint:string){
   return k.finish()
 }
 export function disposeAircraft(group:T.Group){
-  const geometry=new Set<T.BufferGeometry>(),materials=new Set<T.Material>()
-  group.traverse(obj=>{
-    if(obj instanceof T.InstancedMesh){
-      geometry.add(obj.geometry);materials.add(obj.material as T.Material);obj.dispose()
-    }
-  })
-  geometry.forEach(g=>g.dispose());materials.forEach(m=>m.dispose())
+  group.traverse(obj=>{if(obj instanceof T.InstancedMesh)obj.dispose()})
 }
