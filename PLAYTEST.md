@@ -1,7 +1,15 @@
 # Airport Billionaire v0.4.0 · Human Playtesting Plan · 2026-12-17
 
 ## Status
-Preparation complete. Human playtesting acceptance pending until actual tester feedback is supplied. Do not invent testers, feedback, retention statistics or physical-device measurements.
+P1 usability defects reported. Human retest pending. No sample size, ratings or measured task times supplied.
+
+## F4C-A · P1 congestion and first-action discovery
+
+Human report — the interface is confusing, feels congested and requires too much reading. Players struggle to identify their next action. Supplied physical mobile findings include a large header, persistent missions, guide and management cards, bulky controls, compressed landscape layout and an orientation notification.
+
+Inspection at 74a1021 — the archived 390×844 starter capture in /tmp/opencode/f3-starter-390x844.png has roughly 50% coverage by visible group bounding boxes (including 374×160 dock, 374×52 header, 172×138 objectives, 220×92 guide, navigation, title, camera and clock). A passing button intersection check missed the space between controls. Desktop and tablet CSS leaves the dock, objective stack and three office shortcuts permanent. Short landscape moves the guide into the top row while preserving competing actions. “Fit out” refers to furnishing a bay, not a gate purchase. The first task points to a transient service control. No screen orientation lock call found in shipped source. The notification's origin is unknown. Browser recapture blocked by local listen EPERM.
+
+Retest the first action unaided within 30 seconds, objective recognition within 15 seconds, upgrade understanding within three minutes and clarity ≥4/5. Record actual CSS dimensions, DPR, safe areas, panel occlusion, reachability and spontaneous comments. All are targets.
 
 ## F4B-A — Playtesting preparation
 
