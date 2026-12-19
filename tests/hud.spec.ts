@@ -58,6 +58,7 @@ test('four map actions open one dismissible panel and retain access to facilitie
       await expect(panel).toHaveId(id)
       expect(await panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
       if(label==='Build'){
+        await page.locator('[data-act=category-Facilities]').tap()
         await page.locator('#buildMenu').tap()
         await expect(panel).toHaveCount(1)
         await expect(panel).toHaveId('planner')

@@ -13,6 +13,11 @@ const money=(v:number)=>'$'+v.toLocaleString('en-US')
 const get=(id:string)=>document.getElementById(id)!
 const btn=(id:string)=>get(id) as HTMLButtonElement
 const palette:Record<Facility,string>={kiosk:'#489d9e',baggage:'#6e899a',cafe:'#d88456',lounge:'#8ea365',security:'#547e97',restroom:'#80adb5',restaurant:'#bf7653',premium:'#9b83ac',immigration:'#247656',duty:'#c68a27'}
+function benefit(k:Facility){
+  if(k==='duty')return 'Overseas sales · Terminal C, level 4 airport'
+  if(k==='premium')return 'Premium seats · Level 2 airport'
+  return catalog[k].effect
+}
 const kinds=Object.keys(catalog) as Facility[]
 function furnishings(ctx:CanvasRenderingContext2D,kind:Facility){
   function rect(color:string,x:number,y:number,w:number,h:number){
@@ -64,8 +69,8 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
   }
   const cards=kinds.map(k=>{
     const b=document.createElement('button');b.className='planCard';b.style.setProperty('--swatch',palette[k]);b.append(roomArt(k,0))
-    const label=document.createElement('span');label.innerHTML='<b>'+catalog[k].name+'</b><small>'+catalog[k].effect+'</small><strong>'+money(catalog[k].cost)+'</strong>';b.append(label)
-    b.onclick=()=>{kind=k;demolish=false;refresh(true)};options.append(b);return b
+    const label=document.createElement('span');label.innerHTML='<b>'+catalog[k].name+'</b><small>'+benefit(k)+'</small><strong>'+money(catalog[k].cost)+'</strong>';b.append(label)
+    b.onclick=()=>{kind=k;demolish=false;refresh(true);get('construct').scrollIntoView({block:'center'})};options.append(b);return b
   })
   function refresh(force=false){
     const goal=goals[s.grants],goalCount=goal?Math.min(goal.target,goal.value(s)):0
@@ -105,16 +110,18 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
       btn('moveBay').hidden=!room
       btn('moveBay').textContent=moving?'Cancel move':'Move'
       btn('turn').disabled=moving
-      const lock=(shown==='immigration'||shown==='duty')&&harbor!=='C'?'Crown terminal only':shown==='duty'&&(s.tier??1)<4?'Requires Tier 4':shown==='premium'&&(s.tier??1)<2?'Requires Tier 2':''
+      setText(get('bayBenefit'),benefit(shown)+(room?' · Level '+(room.level??1):''))
+      const lock=(shown==='immigration'||shown==='duty')&&harbor!=='C'?'Build at Terminal C':shown==='duty'&&(s.tier??1)<4?'Reach airport level 4':shown==='premium'&&(s.tier??1)<2?'Reach airport level 2':''
       const protect=room?.kind==='immigration'&&roomCount(layout(),'immigration')===1&&s.fleet.some(a=>a.gate&&international(a.route))
-      if(lock||protect)get('bayEffect').textContent=lock||'Reassign overseas flights before removing the last desk.'
-      if(!room&&!lock&&s.cash<catalog[kind].cost)get('bayEffect').textContent+=' · '+shortfall(s.cash,catalog[kind].cost)
+      setText(get('bayNeed'),protect?'Move overseas flights before removing the last desk.':room?(up.hidden?'':shortfall(s.cash,upgradePrice(room))):[lock,shortfall(s.cash,catalog[kind].cost)].filter(Boolean).join(' · '))
+      get('catalog').hidden=!!room
+      panel.querySelector<HTMLElement>('.planHint')!.hidden=!!room
       const build=btn('construct');build.disabled=protect||(!room&&(s.cash<catalog[kind].cost||!!lock))
       build.textContent=room?(demolish?'Confirm removal':'Remove · +'+money(refund(room))):'Build · '+money(catalog[kind].cost)
       const gate=btn('gate');gate.disabled=s.secondGate||s.flights<1||s.cash<GATE_COST
-      gate.textContent=s.secondGate?'B2 operational':s.flights<1?'After first flight':shortfall(s.cash,GATE_COST)||'Open B2 · '+money(GATE_COST)
+      gate.textContent=s.secondGate?'B2 operational':'Open B2 · '+money(GATE_COST)+(s.flights<1?' · Finish one flight':' '+shortfall(s.cash,GATE_COST))
       const pier=btn('pier');pier.disabled=layout().pier||roomCount(layout())<2||s.cash<PIER_COST
-      pier.textContent=layout().pier?'Pier open':roomCount(layout())<2?'Build two facilities':'Extend · '+money(PIER_COST)
+      pier.textContent=layout().pier?'Pier open':'Extend · '+money(PIER_COST)+(roomCount(layout())<2?' · Build two facilities':' '+shortfall(s.cash,PIER_COST))
     }
     setText(get('flightValue'),harbor==='C'?'Terminal C · $220 overhead per flight':harbor?'Terminal B · $160 overhead per flight':money(settlement(s))+' / flight')
     const serving=gateIds.find(g=>built(s,g)&&stands[g].terminal===terminalId(harbor)&&['BOARDING','DISEMBARKING'].includes(clock(s,g).phase))
@@ -154,7 +161,7 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
   btn('gate').onclick=()=>finish(openGate(s),'Gate B2 open · Lakeside shuttle scheduled')
   btn('pier').onclick=()=>finish(expand(s,harbor),'East pier open · Four new bays')
   btn('bonus').onclick=()=>{const reward=goals[s.grants]?.reward;if(claim(s)){changed('Development grant · +'+money(reward));refresh(true)}}
-  btn('buildMenu').onclick=()=>{harbor=false;slot=0;moving=false;demolish=false;present(panel);get('buildResult').textContent='';refresh(true)}
+  btn('buildMenu').onclick=()=>{harbor=false;slot=Math.max(0,s.rooms.findIndex((v,i)=>!v&&i<availableBays(s)));moving=false;demolish=false;present(panel);get('buildResult').textContent='';refresh(true)}
   btn('inspect').onclick=()=>{panel.close();focus(harbor)}
   btn('closePlanner').onclick=()=>panel.close()
   get('walkers').innerHTML=Array.from({length:12},(_,i)=>'<i hidden style="--coat:'+['#bd7458','#638984','#bd964d'][i%3]+'"></i>').join('')

@@ -31,11 +31,11 @@ export function setupOperations(
       return (f.phase==='BOARDING'||f.phase==='DEPARTED')&&open.some(o=>o!==g&&onMovementArea(clock(s,o)))
     }).length
     const lowCond=open.map(g=>atGate(s,g)).find(a=>a&&a.condition<50)
-    if(arrivals<boarding)return `Bottleneck: Baggage claim (${arrivals} vs ${boarding} pax/s boarding).`
-    if(boarding<arrivals)return `Bottleneck: Boarding (${boarding} vs ${arrivals} pax/s arrivals).`
+    if(arrivals<boarding)return `Bottleneck: Baggage claim (${arrivals} vs ${boarding} people/s boarding).`
+    if(boarding<arrivals)return `Bottleneck: Boarding (${boarding} vs ${arrivals} people/s arrivals).`
     if(waitingMove>0)return 'Runway busy. Waiting aircraft move automatically.'
     if(lowCond)return `SB ${String(lowCond.id).padStart(3,'0')} is at ${lowCond.condition}% condition — consider maintenance.`
-    return `Terminal A lanes balanced (${arrivals} pax/s arrivals & boarding).`
+    return `Terminal A lanes balanced (${arrivals} people/s arrivals & boarding).`
   }
 
   function refresh(force=false){
@@ -69,12 +69,13 @@ export function setupOperations(
       const c=s.infrastructure.terminalC
       const crown=c?'<small>Crown C · '+2*arrivalLanes(c,terminalCrew(s,'C').baggage)+' arrivals/s · '+2*(c.level+roomCount(c,'kiosk')+terminalCrew(s,'C').checkin)+' boarding/s</small>':''
       const harbor=s.infrastructure.terminalB
-      const local=harbor?'<small>Harbor B · '+2*(arrivalLanes(harbor,terminalCrew(s,true).baggage))+' arrivals/s · '+2*(harbor.level+roomCount(harbor,'kiosk')+terminalCrew(s,true).checkin)+' boarding/s · local roster</small>':''
-      content.innerHTML=`<div class="opsBanner"><div>${bottleneck()}</div><small>Satisfaction ${sat.score}% · ${sat.summary}</small>${local}${crown}</div>`+open.map(g=>{
+      const local=harbor?'<small>Harbor B · '+2*(arrivalLanes(harbor,terminalCrew(s,true).baggage))+' arrivals/s · '+2*(harbor.level+roomCount(harbor,'kiosk')+terminalCrew(s,true).checkin)+' boarding/s · local staff</small>':''
+      const expanded=content.querySelector('details')?.open
+      content.innerHTML=`<div class="opsBanner">Passenger happiness · ${sat.score}%<details class="extra" ${expanded?'open':''}><summary>Advanced details</summary><div>${bottleneck()}</div><small>${sat.summary}</small>${local}${crown}</details></div>`+open.map(g=>{
         const f=clock(s,g),a=atGate(s,g),op=eligibleOp(s,g)
         const pct=Math.round(100*(phases.indexOf(f.phase)+progress(s,0,f))/phases.length)
         const net=a?quote(s,a).net:0
-        const title=a?`SB ${String(a.id).padStart(3,'0')} · ${models[a.model].name}`:'Stand available'
+        const title=a?`SB ${String(a.id).padStart(3,'0')} · ${models[a.model].name}`:'Gate available'
         const route=a?`${routes[a.route].name} · +${money(net)} est.`:'Assign in Flights'
         const opBtn=op
           ?`<button data-op="${g}:${op}">${OP_ACTIONS[op].label} <small>${OP_ACTIONS[op].benefit}</small></button>`
@@ -83,7 +84,7 @@ export function setupOperations(
           <div class="opsHead"><b>GATE ${g}</b><span>${title}</span><strong class="opsPhase">${a?(a.model==='titan'?freightStatus(f.phase)??labels[f.phase]:labels[f.phase]):'Idle'}</strong></div>
           <div class="opsSub">${route}<span data-screen="${g}"></span></div>
           <div class="opsTrack"><i style="width:${pct}%"></i></div>
-          <div class="opsBtns"><button data-focus="${g}">Focus 3D</button>${opBtn}</div>
+          <div class="opsBtns"><button data-focus="${g}">Find gate</button>${opBtn}</div>
         </article>`
       }).join('')
     }

@@ -1,5 +1,11 @@
 # Airport Billionaire v0.4.0 · Human Playtesting Plan · 2026-12-17
 
+## F4C2 · P1 findings · human retest pending
+
+Physical mobile feedback confirmed less HUD congestion. Players still report too much reading, confusing management, difficult expansion, technical language, unclear benefits and next steps, and an administrative feel. No new ratings or task times supplied.
+
+Inspection of archived 05059f6 captures found a narrow island in portrait and purchase prices below the visible landscape dealership area. The live screen led with eight tabs. Build repeated facility navigation and placed gate prerequisites in different categories. Upgrade, operations, goals and contracts mixed controls with statistics. Purchase confirmations already showed the cash change. Keep this and simplify the choice around it.
+
 ## F4C · unaided retest · pending
 
 Preserve the reported P1 findings below until retested. In a fresh isolated browser context, show the airport without coaching. Record the player's stated objective at 15 seconds, first action and elapsed time, then ask what an upgrade changes at three minutes. Note whether they can follow the plane, identify earnings, find construction, close panels and continue independently. Record clarity out of five and any help required. Test a returning save separately.

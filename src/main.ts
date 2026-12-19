@@ -1,3 +1,4 @@
+import {picture} from './ui/cards'
 import {present} from './ui/dom'
 import {runways} from './config/runway'
 import {guideStep,shortfall,returnGoal} from './ui/guidance'
@@ -35,6 +36,7 @@ const money=(n:number)=>'$'+n.toLocaleString('en-US')
 const compactCash=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:1})
 const labels:Record<Phase,string>={APPROACH:'Final approach',LANDING:'Landing roll',TAXI_TO_GATE:'Taxiing to gate',PARKED:'At gate',DISEMBARKING:'Arrivals processing',SERVICING:'Ground service',BOARDING:'Boarding',PUSHBACK:'Pushback',TAXI_TO_RUNWAY:'Taxiing to runway',TAKEOFF:'Taking off',DEPARTED:'Flight complete'}
 for(const node of document.querySelectorAll<HTMLElement>('[data-icon]'))node.innerHTML=icon(node.dataset.icon!)
+el('terminalArt').innerHTML=picture('terminal')
 const s=load(),panel=el('panel') as HTMLDialogElement
 const prefs=readPreferences(matchMedia('(prefers-reduced-motion: reduce)').matches)
 const audio=soundscape(prefs)
@@ -241,7 +243,7 @@ function update(fromTick=false) {
   if(settingsOnly||!panel.open||fromTick&&panelCash===s.cash)return
   panelCash=s.cash
   const gap=shortfall(s.cash,UPGRADE)
-  el('offer').textContent=s.level===1?'Two extra passengers per second each way. '+(gap||'Cash after upgrade · '+money(s.cash-UPGRADE)):'Both lanes open. Add facilities to serve more passengers.'
+  el('offer').textContent=s.level===1?'Faster arrivals and boarding. '+(gap||'Cash after upgrade · '+money(s.cash-UPGRADE)):'Both lanes open. Add facilities to serve more people.'
   const arrivals=2*(arrivalLanes(s,terminalCrew(s,false).baggage)),boarding=2*(s.level+roomCount(s,'kiosk')+terminalCrew(s,false).checkin)
   el('capacity').textContent=s.level===1?`${arrivals} → ${arrivals+2} arriving / ${boarding} → ${boarding+2} boarding per sec`:arrivals+' arriving / '+boarding+' boarding per sec'
   button('buy').disabled=s.level===2||s.cash<UPGRADE

@@ -155,3 +155,48 @@ body{overflow:hidden}
 .tailHero>div,.planCard,.expansions>*{min-width:0;overflow-wrap:anywhere}
 #game dialog :is(input,select){max-width:100%}
 #game #guide #guideText{min-width:44px}
+
+/* Shared purchase cards and inline illustrations */
+.projectCard,.extra,#game .officeCards article{min-width:0}
+.projectCard{margin:9px 0;background:#fffdf3;border:1px solid #ccdcd0;border-radius:15px;padding:12px;box-shadow:0 2px #163c4209}
+.projectHead,.purchaseRow,.need{display:flex;align-items:center;gap:10px}
+.projectHead>div{min-width:0}
+#game .projectHead h3{font-size:18px;line-height:1.14;margin:2px 0}
+#game .projectHead small{color:#38675b;font-size:12px;font-weight:700}
+#game .projectHead p,#game .officeCards p{font-size:14px;margin:4px 0;line-height:1.25}
+.miniArt{flex:none;width:76px;height:62px;background:#d7eee4;border-radius:13px;padding:3px}
+#terminalArt{margin-bottom:8px}
+#terminalArt svg{width:94px;height:66px}
+#game .need,#bayNeed{color:#874220;font-size:13px;font-weight:700}
+.need{margin:8px 0;gap:6px}
+.need svg{width:16px;height:16px;flex:none}
+.purchaseRow{margin-top:8px;gap:6px;flex-wrap:wrap}
+#game .purchaseRow button,#game .officeCards button{background:var(--apricot);border-radius:11px;flex:1 1 120px;color:var(--ink);font-size:14px;line-height:1.2;padding:8px}
+#game .purchaseRow button:disabled,#game .officeCards button:disabled{background:#e7e8e0;color:#56615a;opacity:1}
+#game .purchaseRow button+button{background:#d7eee4}
+#game .extra summary{cursor:pointer;display:flex;align-items:center;gap:8px;color:#246057;font-size:13px;font-weight:700}
+#game .extra summary:before{content:'＋'}
+#game .extra[open]>summary:before{content:'−'}
+#game .extra{font-size:13px;line-height:1.45}
+#game .opsBanner .extra summary{color:inherit}
+#game .infraCategories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#game .infraCategories button{padding:4px 1px;border-radius:10px;font-size:12px}
+#game .gateList{grid-template-columns:repeat(6,minmax(0,1fr))}
+#game .officeCards article{border-radius:14px}
+#game .officeCards section{padding:9px}
+#game .officeCards h3{margin-top:0;font-size:16px}
+#game .officeCards button{width:100%;margin-top:5px}
+#bayBenefit,#bayNeed{font-size:13px;line-height:1.3}
+#game #bayEffect{font:inherit}
+#game .buildActions{padding:10px;border-radius:12px;background:#e8eee2}
+#game .buildActions>div{min-width:0}
+#game #construct,#game #roomUpgrade{background:var(--apricot);font-size:14px}
+#game #roomUpgrade:not([hidden])~#construct{background:#fff5e9;font-size:12px}
+#game #officeContent .routeRow{border:1px solid #c8d9cf;border-radius:12px;padding:10px;background:var(--paper);margin:8px 0}
+@media(max-width:380px),(orientation:landscape) and (max-height:820px){
+  #game .infraCategories:not(.gateList){grid-template-columns:repeat(3,minmax(0,1fr))}
+  #game .gateList{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #game .officeCards img{height:65px;object-fit:contain}
+  #game .projectCard{padding:9px}
+  .miniArt{width:62px;height:55px}
+}

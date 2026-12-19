@@ -52,10 +52,10 @@ for(const [name,setup] of [['starter',initial],['developed',hub],['maximum',maxi
       await expect(page.locator('#level')).toHaveText('LV. 2')
       await capture('construction')
       await world.hover({position:{x:648,y:463}})
-      await expect(world).toHaveAttribute('title','Stand A1')
+      await expect(world).toHaveAttribute('title','Gate A1')
       await capture('selection')
       await world.click({position:{x:648,y:463}})
-      await expect(page.locator('#officeContent')).toContainText('Stand A1')
+      await expect(page.locator('#officeContent')).toContainText('Gate A1')
       await page.keyboard.press('Escape')
     }
     {

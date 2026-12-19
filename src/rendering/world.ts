@@ -321,7 +321,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       if(Math.abs(x-g.x)>=4.7||Math.abs(z-g.z)>=3.5)continue
       if(g.parcel==='east'&&!ownsEast&&!previewEast||g.parcel==='harbor'&&!ownsHarbor&&!previewHarbor||
         (g.parcel==='crown'||g.parcel==='logistics')&&!crownLand&&!previewCrown)continue
-      highlight('Stand '+id,g.x,g.z,9.4,7)
+      highlight('Gate '+id,g.x,g.z,9.4,7)
       if(open)onSite('Gates',id)
       return
     }

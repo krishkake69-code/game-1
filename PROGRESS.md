@@ -1,5 +1,9 @@
 # Project progress
 
+## F4C2-A/B · management cards
+
+Illustrated project cards, prices and benefit previews, collapsed statistics and shorter purchase copy. Facilities entry scoped to its category. No simulation or save changes. Typecheck and 20 focused tests passed. Browser baseline capture blocked by listen EPERM at 127.0.0.1:4173. Next link requirements and guidance.
+
 ## F4C · Airport Billionaire 0.4.0 · UI/UX acceptance signed off · 2026-12-19
 
 P1 congestion and action discovery drove the redesign. Map controls replace the permanent management stack. Portrait sheets and short landscape drawers share the same dialogs. Confirmation blocks competing Build actions. The recommended mission owns its claim button. Aircraft and depot picking reuse existing scene objects. No economy, simulation, save schema or version changes.

@@ -197,7 +197,7 @@ it('frames a restored hub on phones and never inspects a stand after pinch or dr
     fire('down');fire('cancel');fire('up')
     expect(inspect).not.toHaveBeenCalled()
     fire('move',{pointerType:'mouse'})
-    expect(canvas.title).toBe('Stand C2')
+    expect(canvas.title).toBe('Gate C2')
     fire('down');fire('up')
     expect(inspect).toHaveBeenCalledExactlyOnceWith('Gates','C2')
   }finally{vi.unstubAllGlobals()}
