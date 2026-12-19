@@ -188,30 +188,54 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   controls.minZoom=.65;controls.maxZoom=3
   const aim=new T.Vector3(),eye=new T.Vector3()
   let focusing=false,focusZoom=1,reducedMotion=false
-  controls.addEventListener('start',()=>{focusing=false})
+  let overview=true,portrait=false
+  controls.addEventListener('start',()=>{focusing=false;overview=false})
   function focus(x:number,z:number,dx:number,dy:number,dz:number,zoom:number){
-    aim.set(x,0,z);eye.set(x+dx,dy,z+dz);focusZoom=zoom;focusing=true
+    overview=false;aim.set(x,0,z);eye.set(x+dx,dy,z+dz);focusZoom=zoom;focusing=true
   }
   function reset(){
-    focusing=false
-    previewCrown=false;previewSound=false;previewHarbor=false;previewEast=false;controls.target.set(crownLand?76:hasBank?57:ownsHarbor?31:ownsEast?14:0,0,-6);camera.position.copy(controls.target).add(new T.Vector3(30,52,74))
+    overview=true;focusing=false
+    previewCrown=false;previewSound=false;previewHarbor=false;previewEast=false
+    controls.target.set(crownLand?76:hasBank?57:ownsHarbor?31:ownsEast?14:0,0,-6)
+    // Turn the long coast towards the long edge of a phone. Keep both thresholds in reach.
+    if(!portrait)camera.position.set(30,52,74)
+    else if(crownLand||hasBank)camera.position.set(63,70,51)
+    else camera.position.set(68,88,18)
+    camera.position.add(controls.target)
     controls.minZoom=crownLand?.27:hasBank?.32:.52
-    camera.zoom=crownLand?.29:hasBank?.35:ownsHarbor?.52:ownsEast?.71:1;camera.updateProjectionMatrix();controls.update()
+    camera.zoom=portrait?(crownLand?.37:hasBank?.41:ownsHarbor?.68:ownsEast?.9:1.36):
+      crownLand?.29:hasBank?.35:ownsHarbor?.52:ownsEast?.71:1
+    camera.updateProjectionMatrix();controls.update()
   }
-  let resized=true
+  let resized=true,positionCard=false
+  let viewWidth=0,viewHeight=0
+  const cardPoint=new T.Vector3()
+  let hasCard=false
+  // Offset just the projection while a purchase is open. Closing restores the player's pose.
+  function frameSite(point?:{x:number,z:number}){
+    if(!point&&!hasCard)return
+    hasCard=!!point
+    if(point)cardPoint.set(point.x,0,point.z)
+    resized=positionCard=true
+  }
   function resize() {
-    resized=true
-    const a=canvas.clientWidth/canvas.clientHeight
+    resized=positionCard=true
+    viewWidth=canvas.clientWidth;viewHeight=canvas.clientHeight
+    const a=viewWidth/viewHeight,wasPortrait=portrait
+    portrait=a<.7
     const width=Math.max(77,a*42)
-    // Compact HUD leaves the center available on both orientations.
-    const shift=width*clamp((.85-a)*.14,0,.055)
+    const shift=portrait?(crownLand||hasBank?14:2.8):width*clamp((.85-a)*.14,0,.055)
     Object.assign(camera,{left:-width/2,right:width/2,top:width/a/2+shift,bottom:-width/a/2+shift})
-    camera.updateProjectionMatrix();renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)
+    if(overview&&portrait!==wasPortrait)reset()
+    camera.updateProjectionMatrix();renderer.setSize(viewWidth,viewHeight,false)
   }
   reset();resize();window.addEventListener('resize',resize)
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{
+    if(canvas.clientWidth!==viewWidth||canvas.clientHeight!==viewHeight)resize()
+  }).observe(canvas)
   const up=new T.Vector3(0,1,0), offset=new T.Vector3(), correction=new T.Vector3()
-  function rotate(dir:number){focusing=false;offset.copy(camera.position).sub(controls.target).applyAxisAngle(up,dir*Math.PI/8);camera.position.copy(controls.target).add(offset);controls.update()}
-  function zoom(factor:number){focusing=false;camera.zoom=clamp(camera.zoom*factor,controls.minZoom,controls.maxZoom);camera.updateProjectionMatrix()}
+  function rotate(dir:number){overview=false;focusing=false;offset.copy(camera.position).sub(controls.target).applyAxisAngle(up,dir*Math.PI/8);camera.position.copy(controls.target).add(offset);controls.update()}
+  function zoom(factor:number){overview=false;focusing=false;camera.zoom=clamp(camera.zoom*factor,controls.minZoom,controls.maxZoom);camera.updateProjectionMatrix()}
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||(e.target instanceof HTMLElement&&e.target.matches('input,select,textarea')))return
     const key=e.key.toLowerCase()
@@ -400,9 +424,9 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     if(!initialized){
       ownsEast=s.infrastructure.east;ownsHarbor=!!s.infrastructure.harbor
       crownLand=!!s.infrastructure.crown;hasBank=!!s.infrastructure.bank
-      reset()
+      reset();resize()
       // Include the incoming Sparrow from the opening frame, before it reaches the strip.
-      if(!ownsEast&&!s.flights&&s.phase==='APPROACH'){
+      if(!portrait&&!ownsEast&&!s.flights&&s.phase==='APPROACH'){
         camera.zoom=.8;camera.updateProjectionMatrix()
       }
     }
@@ -417,6 +441,17 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     correction.set(clamp(controls.target.x,-runwayEnd,crownLand||previewCrown?192:hasBank||previewSound?162:ownsHarbor||previewHarbor?95:(ownsEast||previewEast)?60:26)-controls.target.x,-controls.target.y,clamp(controls.target.z,previewCrown||crownLand?-43:ownsHarbor?-39:-32,hasBank||previewSound?33:15)-controls.target.z)
     controls.target.add(correction);camera.position.add(correction)
     camera.updateMatrixWorld()
+    if(positionCard){
+      positionCard=false
+      camera.clearViewOffset()
+      if(hasCard){
+        projected.copy(cardPoint).project(camera)
+        const sheet=viewWidth<=viewHeight&&viewWidth<=1024
+        const dx=sheet?0:Math.min(viewWidth*.51,540)/2
+        const dy=sheet?viewHeight*.30:0
+        camera.setViewOffset(viewWidth,viewHeight,viewWidth*projected.x/2+dx,dy-viewHeight*projected.y/2,viewWidth,viewHeight)
+      }
+    }
     clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
     const paused=!!opts?.paused
     if(paused&&wasPaused&&!resized&&!lightingChanged&&!changed&&!qualityChanged&&pulseAge>=1&&animationLeft===0&&
@@ -573,7 +608,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     profile?.end(refresh)
     return true
   }
-  return {profile,draw,zoom,rotate,reset,focusConcourse,
+  return {profile,draw,zoom,rotate,reset,focusConcourse,frameSite,
     project(x:number,z:number){return projected.set(x,0,z).project(camera)},
     focusCrown(){previewCrown=true;focus(145,-18,22,58,72,.7)},
     focusSound(){previewSound=true;focus(110,22,15,60,72,.68)},

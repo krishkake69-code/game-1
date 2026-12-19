@@ -36,9 +36,19 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   let freightGate:Gate='C4'
   let category:Category='Land',selectedStand:Gate='A1'
   const nav=$('officeNav')
-  nav.innerHTML=tabs.map(t=>'<button data-tab="'+t+'">'+t+'</button>').join('')
+  const tabButton=(t:Tab)=>'<button data-tab="'+t+'">'+(t==='Dealership'?'Shop':t)+'</button>'
+  nav.innerHTML=tabs.slice(0,4).map(tabButton).join('')+'<button id="moreFlights" aria-expanded="false" aria-controls="otherTabs">More</button><div id="otherTabs" hidden>'+tabs.slice(4).map(tabButton).join('')+'</div>'
+  function more(show:boolean){
+    $('moreFlights').setAttribute('aria-expanded',String(show))
+    $('otherTabs').hidden=!show
+  }
+  function framing(key:string){
+    if(panel.dataset.project!==key)panel.dataset.project=key
+  }
   function switchTab(t:Tab){
     tab=t;cancel()
+    more(tabs.indexOf(t)>=4)
+    framing('')
     $('live').hidden=tab!=='Live'
     content.hidden=tab==='Live'
     nav.hidden=tab==='Expansion'&&panel.dataset.source==='site'
@@ -46,7 +56,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     refresh(true);panel.scrollTop=0
     $('officeFeedback').textContent=''
   }
-  nav.onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElement>('button');if(b)switchTab(b.dataset.tab as Tab)}
+  nav.onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElement>('button');if(b?.dataset.tab)switchTab(b.dataset.tab as Tab);else if(b)more($('otherTabs').hidden)}
   let reviewCost=0,origin=''
   function cancel(){
     confirm.hidden=true;commit=null;content.inert=nav.inert=$('buildMenu').inert=false
@@ -286,7 +296,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const focused=content.contains(document.activeElement)?(document.activeElement as HTMLElement).dataset.act:undefined
     const draft=keepSchedule?Array.from(content.querySelectorAll('select'),select=>[select.id,select.value]):[]
     last=key
-    nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)))
+    nav.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)))
     $('buildMenu').hidden=tab!=='Expansion'||category!=='Facilities'
     if(tab==='Live')return
     const opened=new Set(Array.from(content.querySelectorAll<HTMLDetailsElement>('details[open][data-extra]'),el=>el.dataset.extra))
@@ -342,9 +352,9 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(cmd==='harbor'){const p=arg as keyof typeof harborProjects;ask(harborProjects[p],preview(s,'harbor-'+p).verb+' for '+cash(harborProjects[p])+'?',()=>result(buildHarbor(s,p),'Harbor '+p+' complete'))}
     if(cmd==='harborBays'){panel.close();harborBays()}
     if(cmd==='inspectHarbor'){panel.close();focusHarbor()}
-    if(cmd==='category'){category=arg as Category;if(category==='Gates'&&!s.secondGate)selectedStand='B2';refresh(true);panel.scrollTop=0}
-    if(cmd==='plot'){selectedStand=arg as Gate;category='Gates';refresh(true);panel.scrollTop=0}
-    if(cmd==='stand'){selectedStand=arg as Gate;refresh(true);panel.scrollTop=0}
+    if(cmd==='category'){framing('');category=arg as Category;if(category==='Gates'&&!s.secondGate)selectedStand='B2';refresh(true);panel.scrollTop=0}
+    if(cmd==='plot'){selectedStand=arg as Gate;framing('build-'+selectedStand);category='Gates';refresh(true);panel.scrollTop=0}
+    if(cmd==='stand'){selectedStand=arg as Gate;framing('build-'+selectedStand);refresh(true);panel.scrollTop=0}
     if(cmd==='inspectStand'){panel.close();focusGate(selectedStand)}
     if(cmd==='hall'||cmd==='bays'){panel.close();$(cmd==='hall'?'details':'buildMenu').click()}
     if(cmd==='tail'){id=Number(arg);refresh(true)}
@@ -388,6 +398,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     category=c
     if(g)selectedStand=g
     open('Expansion',true)
+    framing(g?'build-'+g:section==='sound'?'sound-pave':section==='harbor'?'harbor-terminal':section==='crown'?'crown-terminal':c==='Runways'?'runway':'')
     const target=section?$('works-'+section):null
     if(target)target.scrollIntoView({block:'start'})
   }
@@ -400,6 +411,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   }
   function depot(key:Depot){
     open('Cargo')
+    framing(key)
     $('depot-'+key).scrollIntoView({block:'start'})
   }
   function jump(key:string){
@@ -424,6 +436,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       if(key==='harbor-terminal'&&s.infrastructure.terminalB)key='harbor-hall'
       if(key==='crown-terminal'&&s.infrastructure.terminalC)key='crown-hall'
     }
+    framing(key)
     const card=$('work-'+key)??(key.startsWith('sound-')?$('works-sound'):null)
     if(card){
       card.tabIndex=-1;card.focus({preventScroll:true})

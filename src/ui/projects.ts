@@ -92,6 +92,7 @@ export function projectPoint(id:string){
     const g=stands[id.slice(6) as Gate]
     return {x:g.x,z:g.z}
   }
+  if(id==='hangar'||id==='warehouse')return {x:id==='hangar'?169:182,z:-31}
   if(id==='hall')return {x:-4,z:-10}
   if(id==='runway')return {x:16,z:5}
   if(id==='build-east')return {x:28,z:-9}

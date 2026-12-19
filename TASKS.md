@@ -1,5 +1,12 @@
 # Milestone queue
 
+## F4C2 · P1 usability retest required
+
+- [x] Simplify purchase cards and operational details, link prerequisites, consolidate next actions and goal progress, improve portrait framing and Back behavior.
+- [x] Run unit regression, typecheck and production build. Prepare 39 browser cases.
+- [ ] Execute all browser cases on an approved host. Inspect 14 viewports, 44px controls, ≥70% free map area, scrolling, pinch, Back, orientation and fresh-save tasks. Compare screenshots before and after.
+- [ ] Retest the reported P1 issues with casual players. Measure physical mobile FPS. Do not start F4D.
+
 ## F4C · current priority · 0.4.0
 
 - [x] Record the two P1 findings, replace persistent panels, adapt controls to rotation, link aircraft and logistics to management, simplify guidance and reward feedback.

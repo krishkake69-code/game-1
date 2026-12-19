@@ -1,6 +1,7 @@
 import {setupSuggestion} from './ui/suggestion'
 import {picture} from './ui/cards'
-import {present} from './ui/dom'
+import {present,panelHistory} from './ui/dom'
+import {projectPoint} from './ui/projects'
 import {runways} from './config/runway'
 import {guideStep,shortfall,returnGoal} from './ui/guidance'
 import {Resolution} from './rendering/resolution'
@@ -264,6 +265,13 @@ function start(){
     flight(gate){selectedGate=gate;officeCtrl.open('Live');update()},
     depot(key){officeCtrl.depot(key)}
   })
+  panelHistory()
+  const officePanel=el('office') as HTMLDialogElement
+  const frameDialog=new MutationObserver(()=>{
+    const key=officePanel.open?officePanel.dataset.project:panel.open&&!settingsOnly?'hall':''
+    world.frameSite(key?projectPoint(key):undefined)
+  })
+  for(const dialog of [panel,officePanel])frameDialog.observe(dialog,{attributes:true,attributeFilter:['open','data-project']})
   focusConcourse=world.focusConcourse
   const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true),world.focusSound,world.focusCrown,()=>planner.selectBay(0,'C'))
   const suggestion=setupSuggestion(s,officeCtrl.jump,world.project)

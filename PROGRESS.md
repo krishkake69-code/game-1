@@ -1,5 +1,11 @@
 # Project progress
 
+## F4C2-E/F · v0.4.0 · browser acceptance open
+
+Phone overview now turns the long runway toward the tall screen. Site cards temporarily offset the camera projection, restoring the previous view on close. Short drawers, Back cancellation and Flights → More keep controls accessible. Changes are confined to presentation and tests. No simulation, price, save schema or version changes.
+
+124/124 unit tests passed, typecheck and build passed. Playwright discovered 39 cases but local preview failed with listen EPERM. No F4C2 browser, physical phone or human sign-off. Next run the approved-host capture and viewport checks in TEST_REPORT.md.
+
 ## F4C2-C/D · expansion and guidance
 
 Linked the island map and requirement buttons to existing actions. Added a single dismissible projected hint, goal progress and expandable events/contracts. No new payouts. Typecheck and 24 focused tests passed. Next tune portrait framing, panel navigation and run full regression.

@@ -247,3 +247,35 @@ it('picks moving aircraft and each built depot without triggering purchases',()=
     expect(JSON.stringify(s)).toBe(save)
   }finally{vi.unstubAllGlobals()}
 })
+
+it('fills more of a tall phone, reframes a selected gate and restores the view on rotation',()=>{
+  let resize=()=>{}
+  const noop=()=>{}
+  vi.stubGlobal('window',{addEventListener:(type:string,fn:()=>void)=>{if(type==='resize')resize=fn}})
+  vi.stubGlobal('location',{search:''})
+  vi.stubGlobal('devicePixelRatio',2)
+  vi.stubGlobal('document',{querySelector:()=>null,createElement:()=>({getContext:()=>({fillText:noop,clearRect:noop})})})
+  try{
+    const canvas={clientWidth:390,clientHeight:844,style:{},addEventListener:noop}
+    const world=createWorld(canvas as unknown as HTMLCanvasElement,noop,noop,noop)
+    const s=initial()
+    world.draw(s,0,{paused:true})
+    const near=world.project(-31,5).clone(),far=world.project(31,5).clone()
+    expect(Math.abs(near.y-far.y)).toBeGreaterThan(.72)
+    for(const p of [near,far,new T.Vector3(-46,7,5).project(camera)]){
+      expect(Math.abs(p.x)).toBeLessThan(1)
+      expect(Math.abs(p.y)).toBeLessThan(.75)
+    }
+    const gate={x:-14,z:-3.7}
+    const before=world.project(gate.x,gate.z).clone()
+    world.frameSite(gate);world.draw(s,0,{paused:true})
+    expect(world.project(gate.x,gate.z).y).toBeCloseTo(.60)
+    world.frameSite();world.draw(s,0,{paused:true})
+    expect(world.project(gate.x,gate.z).distanceTo(before)).toBeLessThan(1e-6)
+    canvas.clientWidth=844;canvas.clientHeight=390;resize()
+    world.frameSite(gate);world.draw(s,0,{paused:true})
+    expect(world.project(gate.x,gate.z).x).toBeLessThan(-.45)
+    world.frameSite();world.draw(s,0,{paused:true})
+    expect(Math.abs(world.project(-31,5).x-world.project(31,5).x)).toBeGreaterThan(1)
+  }finally{vi.unstubAllGlobals()}
+})

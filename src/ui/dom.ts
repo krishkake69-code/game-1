@@ -16,3 +16,37 @@ export function present(panel:HTMLDialogElement){
   if(!panel.open)panel.showModal()
   panel.scrollTop=0
 }
+
+// Use a single history entry for a chain of sheets. Back cancels a pending
+// payment before leaving its sheet, just like Escape.
+export function panelHistory(){
+  // A reload must never navigate back to the last document's entry.
+  const token=performance.timeOrigin
+  const ownsEntry=()=>history.state?.seabrookPanel===token
+  let closing=false
+  const active=()=>document.querySelector<HTMLDialogElement>('dialog[open]')
+  function enter(){
+    if(!ownsEntry()){
+      try{history.pushState({seabrookPanel:token},'')}catch{/* embedding host owns navigation */}
+    }
+  }
+  function sync(){
+    if(closing)return
+    if(active())enter()
+    else if(ownsEntry()){
+      closing=true
+      history.back()
+    }
+  }
+  const observer=new MutationObserver(sync)
+  document.querySelectorAll('dialog').forEach(dialog=>observer.observe(dialog,{attributes:true,attributeFilter:['open']}))
+  window.addEventListener('popstate',()=>{
+    if(closing){closing=false;if(active())enter();return}
+    const dialog=active()
+    if(dialog&&!ownsEntry()){
+      if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close()
+      else enter()
+    }
+  })
+  sync()
+}

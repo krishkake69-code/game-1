@@ -1,5 +1,9 @@
 # Airport Billionaire v0.4.0 · Human Playtesting Plan · 2026-12-17
 
+## F4C2 · unaided exercise · results pending
+
+Use a fresh test profile and let the player explore first. Record their first action, what they think pays for expansion, and whether they can buy or assign a plane, open a gate, find the next island, explain one lock and claim a completed goal. Record time, detours, help requested and exact comments before coaching. Repeat with an existing airport to check dismissal and recovery of tips. Inspect portrait water coverage and a landscape purchase on the actual phone. Test Back during confirmation, pinch, address-bar changes and rotation. Record physical FPS separately. Passing automated tasks cannot establish understanding.
+
 ## F4C2 · P1 findings · human retest pending
 
 Physical mobile feedback confirmed less HUD congestion. Players still report too much reading, confusing management, difficult expansion, technical language, unclear benefits and next steps, and an administrative feel. No new ratings or task times supplied.
@@ -142,4 +146,4 @@ Separate observed facts (what the tester did and what happened) from opinions (w
 - No economy changes. No speculative fixes. No analytics SDK. No CrazyGames SDK.
 - No advertisements. No backend. No version change. No push or merge.
 - Preserve all existing tests and functionality.
-- F4C not started.
+- F4C baseline complete. F4C2 acceptance pending.
