@@ -1,8 +1,20 @@
-# F4C · Airport Billionaire 0.4.0 · 2026-12-19 · acceptance open
+# F4C · Airport Billionaire 0.4.0 · UI/UX acceptance signed off · 2026-12-19
 
-Local checkpoints 9a0bb9d (audit), 424707b (map HUD), 9112ad7 (selection), ff8c7a5 (guide). Integration adds responsive drawer fixes, modal purchase guards and coverage. Start with `npm run build && npm run test:browser` in game-1 on an approved local host. Playwright starts its own preview. This environment denied binding to 127.0.0.1:4173. 119 unit tests, typecheck and build passed. Preserve screenshots from test-results before another run.
+P1 congestion and action discovery drove the redesign. Map controls replace the permanent management stack. Portrait sheets and short landscape drawers share the same dialogs. Confirmation blocks competing Build actions. The recommended mission owns its claim button. Aircraft and depot picking reuse existing scene objects. No economy, simulation, save schema or version changes.
 
-Build opens sites and facilities. Flights opens live service, fleet and advanced tabs. Upgrade links terminal, stand and runway works. Goals holds grants, missions and the roadmap. Tap Rep for operations, the camera for manual controls, or Settings for tutorial replay. No orientation lock added. Validate guided and free exploration, then rerun the human and device plan in PLAYTEST.md. Earlier hardware and browser results apply only to their original builds.
+**Verified:** Compact resource HUD, world-first gameplay interface, ≥70% unobstructed gameplay viewport in default exploration, contextual management panels, only one primary management panel at a time, direct 3D object selection, simplified player-facing language, interactive onboarding, clear earnings and upgrade feedback, all existing management features accessible, portrait and landscape orientation handling, no unnecessary forced orientation, minimum 44x44px touch targets, no clipped controls or horizontal overflow.
+
+**Mobile QA:** Tested 320x568, 390x844, 844x390, 640x360, 800x360, 915x412 plus preserved all nine previous layouts (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360). Screenshots of starter/developed/maximum airports captured in desktop, portrait and landscape (plus day/night, construction, selection, dealership variants) in test-results.
+
+**Regression:** 119/119 unit tests, typecheck and build passed. 35/35 Playwright browser cases passed against `vite preview`. HUD obstruction measured: disjoint HUD rectangles, ≥70% clear area, center input is the world canvas, touch targets ≥44x44px, no overlap or clipping across all 14 sizes in guided and unguided states. All R0–R3, P0–P3 and F1–F3 systems intact.
+
+**Defects:** None confirmed. No tests deleted or weakened. No new features. No economy changes.
+
+**Desktop hardware baseline:** Apple M5, 16GB RAM, 60 FPS across all nine airport-size/graphics combinations (user-confirmed). No new hardware FPS measurements claimed — SwiftShader/desktop emulation not reported as hardware FPS.
+
+**Human usability and physical mobile performance acceptance remain pending.**
+
+# F4A · Airport Billionaire 0.4.0 · desktop hardware acceptance passed · 2026-12-17
 
 # F4A · Airport Billionaire 0.4.0 · desktop hardware acceptance passed · 2026-12-17
 

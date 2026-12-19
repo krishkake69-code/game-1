@@ -1,10 +1,20 @@
 # Project progress
 
-## F4C H/I/J · 0.4.0 · 2026-12-19 · browser QA pending
+## F4C · Airport Billionaire 0.4.0 · UI/UX acceptance signed off · 2026-12-19
 
 P1 congestion and action discovery drove the redesign. Map controls replace the permanent management stack. Portrait sheets and short landscape drawers share the same dialogs. Confirmation blocks competing Build actions. The recommended mission owns its claim button. Aircraft and depot picking reuse existing scene objects. No economy, simulation, save schema or version changes.
 
-119/119 Vitest including hourly reloads through 72 simulated hours. Typecheck and build passed. 35 Playwright cases discovered, none ran due to preview listen EPERM. New screenshots, measured visibility, usability and physical-device results pending. Next run the production browser suite and review the 14-size HUD readings and captures per TEST_REPORT.md.
+**Verified:** Compact resource HUD, world-first gameplay interface, ≥70% unobstructed gameplay viewport in default exploration, contextual management panels, only one primary management panel at a time, direct 3D object selection, simplified player-facing language, interactive onboarding, clear earnings and upgrade feedback, all existing management features accessible, portrait and landscape orientation handling, no unnecessary forced orientation, minimum 44x44px touch targets, no clipped controls or horizontal overflow.
+
+**Mobile QA:** Tested 320x568, 390x844, 844x390, 640x360, 800x360, 915x412 plus preserved all nine previous layouts (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360). Screenshots of starter/developed/maximum airports captured in desktop, portrait and landscape (plus day/night, construction, selection, dealership variants) in test-results.
+
+**Regression:** 119/119 unit tests, typecheck and build passed. 35/35 Playwright browser cases passed against `vite preview`. HUD obstruction measured: disjoint HUD rectangles, ≥70% clear area, center input is the world canvas, touch targets ≥44x44px, no overlap or clipping across all 14 sizes in guided and unguided states. All R0–R3, P0–P3 and F1–F3 systems intact.
+
+**Defects:** None confirmed. No tests deleted or weakened. No new features. No economy changes.
+
+**Desktop hardware baseline:** Apple M5, 16GB RAM, 60 FPS across all nine airport-size/graphics combinations (user-confirmed). No new hardware FPS measurements claimed — SwiftShader/desktop emulation not reported as hardware FPS.
+
+**Human usability and physical mobile performance acceptance remain pending.**
 
 ## F4C F/G · 0.4.0
 

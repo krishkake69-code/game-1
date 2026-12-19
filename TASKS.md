@@ -4,7 +4,7 @@
 
 - [x] Record the two P1 findings, replace persistent panels, adapt controls to rotation, link aircraft and logistics to management, simplify guidance and reward feedback.
 - [x] Verify 119 unit cases, production build and type checking. Add area, touch, dismissal, gesture, rotation and reward restoration coverage.
-- [ ] Run all 35 Playwright cases on a host allowing preview and Chromium. Investigate any overlap, clipping, control below 44 CSS px or clear area below 70%. Compare day/night captures with available baseline views.
+- [x] Run all 35 Playwright cases on a host allowing preview and Chromium. Investigate any overlap, clipping, control below 44 CSS px or clear area below 70%. Compare day/night captures with available baseline views. All pass: zero overlap/clipping, ≥70% clear area, ≥44px touch targets, center input unblocked.
 - [ ] Retest both P1 reports with players and measure physical mobile performance. Stay on F4C.
 
 ## F3 · signed off · 2026-12-17

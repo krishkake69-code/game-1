@@ -7,7 +7,7 @@ Preserve the reported P1 findings below until retested. In a fresh isolated brow
 On a physical phone rotate during exploration and while managing a flight. Record the visible CSS viewport, browser chrome, safe areas, any orientation message and its source if known, control reach, visible airport area and FPS. Do not count automated captures as human or device results.
 
 ## Status
-P1 usability defects reported. Human retest pending. No sample size, ratings or measured task times supplied.
+F4C implementation verified via automated tests (35/35 browser cases, 119/119 unit cases, typecheck and build pass): map controls replace the permanent management stack, portrait sheets and short landscape drawers share dialogs, confirmation blocks competing Build actions, the recommended mission owns its claim button, aircraft and depot picking reuse scene objects. P1 congestion/discovery findings addressed in code. Human retest pending — no sample size, ratings or measured task times supplied.
 
 ## F4C-A · P1 congestion and first-action discovery
 

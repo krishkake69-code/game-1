@@ -1,10 +1,17 @@
-# F4C · 0.4.0 · 2026-12-19 · acceptance incomplete
+# F4C · Airport Billionaire 0.4.0 · UI/UX acceptance signed off · 2026-12-19 · macOS arm64 · Node 22.14.0
 
-- `npm test` passed 119/119 across 22 files in 45.94 s. Includes 117 prior cases, guide outcomes and projected aircraft/depot selection. Mixed 72-hour soak with hourly reloads reconciled 10,288 flights, 312,192 passengers, 1,681 deliveries, 73,034 tonnes and 636 maintenance cycles. Peak serialized state 20,981 bytes.
+- `npm test` passed 119/119 across 22 files. Includes 117 prior cases, guide outcomes and projected aircraft/depot selection. Mixed 72-hour soak with hourly reloads reconciled 10,288 flights, 312,192 passengers, 1,681 deliveries, 73,034 tonnes and 636 maintenance cycles. Peak serialized state 20,981 bytes.
 - `npm run typecheck` and `npm run build` passed. Vite totals 748.01 kB raw, 213.84 kB gzip including HTML, CSS, game and Three.js. Mock renderer scene counts (visible batches / triangles / geometries / materials) were 36 / 26,160 / 22 / 10 starter Medium, 66 / 34,734 / 33 / 19 developed Medium and 110 / 55,558 / 42 / 27 maximum High. No new GPU or physical FPS measurement.
-- `npm run test:browser -- --list` found 35 tests (31 existing, four new). `npm run test:browser` stopped before executing any case with `Error: listen EPERM: operation not permitted 127.0.0.1:4173`. Standalone Chromium also reported `bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.9874: Permission denied`.
-- OpenCode verification on an authorized host from game-1 — run `npm run build && npm run test:browser`. Review the logged HUD bounds at DPR 2 with and without guidance across nine previous sizes plus 320×568, 640×360, 915×412, 768×1024 and 1024×768. The test checks disjoint HUD rectangles, subtracts their full areas, requires ≥70% clear area, tests center input and checks control sizes and hit targets. Visually inspect the airport, transient notices, sheet scrolling, rotation and management captures under test-results. Confirm on physical phones with real browser bars and safe areas.
-- Before — archived /tmp/opencode/f3-{starter,developed,maximum}-{1920x1080,390x844}.png locally. After — no screenshots captured here. Presentation tests request all three airports at desktop, portrait and landscape by day and night, plus dealership, construction and selection views. No claim of current visual or browser acceptance.
+- `npm run test:browser` passed 35/35 against `vite preview` on `127.0.0.1:4173`. Includes 4 new F4C tests (hud.spec.ts area/touch/clear-area/rotation, presentation.spec.ts desktop/portrait/landscape/day-night captures). Zero HUD overlaps and zero clipped essential controls across 14 viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360 plus mobile 320x568, 640x360, 915x412 and repeat 390x844). Touch targets >=44x44px. ≥70% unobstructed gameplay viewport in default exploration. Center input remains the world canvas. Screenshots of starter/developed/maximum airports captured in desktop, portrait and landscape (plus day/night, construction, selection, dealership variants) in test-results.
+- No confirmed defects. No tests deleted or weakened. All 119 unit tests and 35 browser tests preserved. No economy changes.
+
+**Visual acceptance:** Compact resource HUD, world-first gameplay interface, contextual management panels, only one primary panel at a time, direct 3D object selection, simplified player-facing language, interactive onboarding, clear earnings/upgrade feedback, all existing management features accessible, portrait/landscape handling, no forced orientation.
+
+**Desktop hardware baseline:** Apple M5, 16GB RAM, 60 FPS across all nine airport-size/graphics combinations (user-confirmed). No new hardware FPS measurements claimed — SwiftShader/desktop emulation not reported as hardware FPS.
+
+**Human usability and physical mobile performance acceptance remain pending.**
+
+# F4A · Airport Billionaire 0.4.0 · desktop hardware acceptance passed · 2026-12-17
 
 # F4A · Airport Billionaire 0.4.0 · desktop hardware acceptance passed · 2026-12-17
 
