@@ -401,6 +401,10 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       ownsEast=s.infrastructure.east;ownsHarbor=!!s.infrastructure.harbor
       crownLand=!!s.infrastructure.crown;hasBank=!!s.infrastructure.bank
       reset()
+      // Include the incoming Sparrow from the opening frame, before it reaches the strip.
+      if(!ownsEast&&!s.flights&&s.phase==='APPROACH'){
+        camera.zoom=.8;camera.updateProjectionMatrix()
+      }
     }
     controls.minZoom=crownLand||previewCrown?.27:hasBank||previewSound?.32:.52
     if(focusing){
@@ -542,6 +546,14 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     initialized=true;pulseAge=Math.min(1,pulseAge+dt)
     pulse.visible=!reduced&&pulseAge<1
     if(pulse.visible){pulse.scale.setScalar(2+6*pulseAge);pulse.material.opacity=.75*(1-pulseAge)}
+    // Reuse the construction ring while the first plane is the guide target.
+    const first=aircraftViews.get('A1')?.plane
+    if(pulseAge>=1&&!s.onboarding.done&&s.onboarding.step<2&&first?.visible&&!frame.visible){
+      pulse.visible=true
+      pulse.position.copy(first.position);pulse.position.y+=.1
+      pulse.scale.setScalar(4.6+(reduced?0:.23*Math.sin((s.elapsed+alpha)*.34)))
+      pulse.material.opacity=.96
+    }
     shade.count=shades;shade.visible=shades>0
     if(shades)shade.instanceMatrix.needsUpdate=true
     pallets.count=loads;pallets.visible=loads>0;if(loads)pallets.instanceMatrix.needsUpdate=true

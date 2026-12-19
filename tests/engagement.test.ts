@@ -128,3 +128,20 @@ it('compares recurring opportunities on the same opening and leaves the airborne
     expect(s.book.revenue-s.book.expenses).toBeGreaterThan(0)
   }
 })
+
+it('guides a saved first departure into a real build, upgrade and gate offer',()=>{
+  const s=initial()
+  expect(guideStep(s,eligibleOp(s,'A1')).text).toContain('Tap the plane')
+  expect(performOp(s,'A1','prep_gate')).toBe(true)
+  expect(guideStep(s,null).target).toBe('officeOpen')
+  for(let i=0;i<800&&!s.flights;i++)tick(s)
+  const resumed=decode(JSON.parse(JSON.stringify(s)))!
+  expect(resumed.onboarding.pending).toEqual([1,2])
+  const net=resumed.book.recent.find(t=>t.receipt)!.amount
+  expect(guideStep(resumed,null)).toMatchObject({target:'buildMenu',text:expect.stringContaining('$'+net.toLocaleString('en-US'))})
+  expect(place(resumed,0,'kiosk',0)).toBe(true)
+  expect(guideStep(resumed,null).target).toBe('details')
+  expect(upgrade(resumed)).toBe(true)
+  expect(guideStep(resumed,null).target).toBe('gate')
+  expect(resumed.onboarding.pending).toEqual([1,2,3,4])
+})

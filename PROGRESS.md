@@ -1,5 +1,9 @@
 # Project progress
 
+## F4C F/G · 0.4.0
+
+First-plane ring, single-action hints, actual departure net, build and terminal shortcuts, next gate guidance and reusable earnings marker. Skip and replay use the existing reward ledger. 20 focused tests plus build passed. Next is full F4C integration, viewport coverage and QA.
+
 ## F4C D/E · 0.4.0
 
 Map taps now select projected aircraft and built freight or maintenance buildings. Live shows condition, gate upgrades, location and the matching fleet entry. Shorter cash, facility, service and route labels. 16 focused tests and types passed. Next is guided interaction and feedback.

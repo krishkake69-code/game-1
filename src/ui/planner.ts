@@ -131,7 +131,10 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
     }
   }
   function finish(ok:boolean,message:string){
-    if(ok){get('buildResult').textContent=message;changed(message)}
+    if(ok){
+      get('buildResult').textContent=message;changed(message)
+      if(!btn('guideUpgrade').hidden)btn('guideUpgrade').scrollIntoView({block:'nearest'})
+    }
     refresh(true)
   }
   btn('moveBay').onclick=()=>{moving=!moving;demolish=false;get('buildResult').textContent=moving?'Select an empty bay to move here.':'';refresh(true)}

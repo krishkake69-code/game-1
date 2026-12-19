@@ -102,7 +102,15 @@ function transactionSound(){
     if(entry.amount!==0)audio.cue(entry.amount>0?'reward':'build')
   }
 }
-let noticeTimer=0
+let noticeTimer=0,incomeTimer=0
+const marker=el('income')
+function floatIncome(net:number){
+  if(prefs.reducedMotion)return
+  marker.hidden=false
+  marker.textContent=(net>=0?'+':'')+money(net)
+  clearTimeout(incomeTimer)
+  incomeTimer=window.setTimeout(()=>marker.hidden=true,1800)
+}
 let celebratedTier=s.tier??1
 function notify(message:string){
   const level=s.tier??1
@@ -113,7 +121,11 @@ function notify(message:string){
     audio.cue('reward')
     if(!prefs.reducedMotion)el('missionsOpen').animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:400})
   }
-  el('notice').classList.toggle('celebration',message.startsWith('Achievement')||message.includes('Net ')||message.includes('reward'))
+  const active=document.querySelector<HTMLDialogElement>('dialog[open]')
+  const notice=el('notice')
+  if(active&&(active.id!=='office'||!el('live').hidden)&&active.id!=='planner')active.append(notice)
+  else if(notice.parentElement!==el('game'))el('game').append(notice)
+  notice.classList.toggle('celebration',message.startsWith('Achievement')||message.includes('complete')||message.includes('reward'))
   el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
 function persist(){recordProjects(s);recordAchievements(s);recordSession();markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
 const awayPanel=el('awayPanel') as HTMLDialogElement
@@ -188,11 +200,12 @@ function update(fromTick=false) {
     setText(el('liveGate'),'Gate '+selectedGate+' upgrades')
   }
   const op=eligibleOp(s,selectedGate)
-  setHidden(button('boost'),!op)
+  setHidden(button('boost'),!op);setHidden(el('serviceBenefit'),!op)
   if(op){
     const boost=button('boost'),action=OP_ACTIONS[op]
     setText(boost,action.label)
     if(boost.title!==action.benefit)boost.title=action.benefit
+    setText(el('serviceBenefit'),action.benefit)
   }
   setDisabled(button('switchFlight'),!s.secondGate);setText(button('switchFlight'),('GATE '+selectedGate)+(s.secondGate?' ⇄':''))
   const runway=s.infrastructure.runway??1
@@ -207,6 +220,10 @@ function update(fromTick=false) {
   const hint=el('guide').hidden?undefined:guideStep(s,op)
   if(hint?.target!==highlighted?.id){
     highlighted?.classList.remove('guideTarget')
+    button('officeOpen').classList.toggle('guideTarget',hint?.target==='boost')
+    button('expandOpen').classList.toggle('guideTarget',hint?.target==='buildMenu'||hint?.target==='gate')
+    button('construct').classList.toggle('guideTarget',hint?.target==='buildMenu')
+    button('buy').classList.toggle('guideTarget',hint?.target==='details')
     highlighted=hint?el(hint.target):undefined
     highlighted?.classList.add('guideTarget')
   }
@@ -216,6 +233,9 @@ function update(fromTick=false) {
     setHidden(button('guideClaim'),!pendingTotal)
     if(pendingTotal)setText(button('guideClaim'),'Claim +'+money(pendingTotal))
   }
+  setHidden(button('guideUpgrade'),ob.step!==4||ob.done)
+  setHidden(button('liveNext'),!hint||ob.step<3||ob.done)
+  if(hint&&ob.step>=3&&!ob.done)setText(el('liveNext'),hint.text)
   planner.refresh();refreshOffice();refreshOps();refreshMissions()
   el('missionsOpen').classList.toggle('rewardReady',!button('bonus').hidden||!button('missionClaim').hidden)
   el('details').classList.toggle('canUpgrade',s.level===1&&s.cash>=UPGRADE)
@@ -229,6 +249,7 @@ function update(fromTick=false) {
   el('buy').textContent=s.level===2?'Terminal fully upgraded':'Expand terminal · '+money(UPGRADE)
 }
 function openPanel(){syncOnboarding(s,'inspect');if(!panel.open)present(panel);update()}
+button('guideUpgrade').onclick=openPanel
 button('details').onclick=openPanel;button('close').onclick=()=>panel.close()
 button('boost').onclick=()=>{const op=eligibleOp(s,selectedGate);if(op&&performOp(s,selectedGate,op)){persist();update();notify(`${OP_ACTIONS[op].label} · ${OP_ACTIONS[op].benefit}`)}}
 button('guideSkip').onclick=()=>{skipOnboarding(s);persist();update()}
@@ -266,8 +287,16 @@ function start(){
     if(e.key==='Escape'&&!menu.hidden){cameraMenu(false);cameraToggle.focus()}
   })
   button('backBuild').onclick=()=>officeCtrl.inspect('Facilities')
+  button('liveNext').onclick=()=>button('guideText').click()
   button('guideText').onclick=()=>{
-    if(highlighted===button('boost'))button('officeOpen').click()
+    if(highlighted===button('boost')||highlighted===button('officeOpen')){
+      selectedGate='A1'
+      button('officeOpen').click()
+    }else if(highlighted===button('gate')){
+      button('buildMenu').click()
+      button('gate').scrollIntoView({block:'center'})
+    }
+    else if(highlighted===button('buildMenu'))planner.selectBay(0)
     else highlighted?.click()
   }
   refreshOps=setupOperations(s,labels,message=>{persist();update();notify(message)},world.focusGate).refresh
@@ -307,9 +336,8 @@ function start(){
         const settlement=receipts.reduce((total,e)=>total+e.amount,0)
         const contract=s.missions.completedContracts.length>contracts?s.book.recent.find(e=>e.label.startsWith('Contract ·')):undefined
         const milestone=thresholds.find(n=>peak<n&&s.reputation.peak>=n)
-        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'First departure! Net ':receipts.length>1?'Parallel departures · Net ':receipts[0]?.receipt?.tonnes?'Freight delivered · Net ':'Flight net ')+(settlement>=0?'+':'')+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):'')+(milestone?' · Airport reputation reached '+milestone:''))
-        const marker=document.createElement('span');marker.className='incomeMarker';marker.textContent=(settlement>=0?'+':'')+money(settlement)
-        el('game').append(marker);window.setTimeout(()=>marker.remove(),1800)
+        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'First flight complete · ':receipts.length>1?'Flights complete · ':receipts[0]?.receipt?.tonnes?'Freight delivered · ':'Flight complete · ')+(settlement>=0?'+':'')+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):'')+(milestone?' · Airport reputation reached '+milestone:''))
+        floatIncome(settlement)
       }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Service complete')){
         persist();notify(s.book.recent[0].label+' · Fleet → Resume flying')
       }

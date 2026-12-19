@@ -11,15 +11,16 @@ export function shortfall(cash:number,price:number){
 // The guide points at the same controls as the HUD. It never pays or buys directly.
 export function guideStep(s:Airport,op:OpKind|null){
   const step=s.onboarding.step
-  if(step<=1&&op)return {target:'boost',text:OP_ACTIONS[op].label+' → Speed up your first departure'}
-  if(step<=2){
-    if(!s.rooms.some(Boolean))return {target:'buildMenu',text:'Departure pays automatically. Compare bays in Build concourse.'}
-    return {target:'details',text:'Departure pays automatically. Check Manage terminal.'}
+  if(step<=1&&op)return {target:'boost',text:'Tap the plane → '+OP_ACTIONS[op].label}
+  if(step<=2)return {target:'officeOpen',text:'Flight pays automatically. Follow it in Flights.'}
+  if(step===3){
+    const first=s.flights===1?s.book.recent.find(e=>e.receipt):undefined
+    const earnings=first?'Flight net '+money(first.amount)+'. ':''
+    return {target:'buildMenu',text:earnings+'Build a facility from '+money(catalog.kiosk.cost)}
   }
-  if(step===3)return {target:'buildMenu',text:'Build concourse → Café for sales or faster check-in for '+money(catalog.kiosk.cost)}
-  if(step===4)return {target:'details',text:'Manage terminal → +2 passengers/s each way · '+(shortfall(s.cash,UPGRADE)||money(UPGRADE))}
-  if(step===5)return {target:'buildMenu',text:'Build concourse → B2 with aircraft · '+(shortfall(s.cash,GATE_COST)||money(GATE_COST))}
-  return {target:'guideClaim',text:'Claim your guide bonus below.'}
+  if(step===4)return {target:'details',text:'Upgrade Terminal A · '+(shortfall(s.cash,UPGRADE)||money(UPGRADE))}
+  if(step===5)return {target:'gate',text:'Open gate B2 with plane · '+(shortfall(s.cash,GATE_COST)||money(GATE_COST))}
+  return {target:'guideClaim',text:'Collect your guide bonus.'}
 }
 
 export function returnGoal(s:Airport){
