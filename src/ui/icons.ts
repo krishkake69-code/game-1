@@ -1,4 +1,10 @@
 const icons:Record<string,string>={
+  hammer:'<path d="M14 4 20 10 18 12 16 10 6 21 3 18 14 8 11 5 6 6 10 3Z"/>',
+  star:'<path d="m12 2 3 6.5 7 .9-5.1 5 1.3 7.1-6.2-3.4-6.2 3.4 1.3-7.1-5.1-5 7-.9Z"/>',
+  airliner:'<path d="M10 9V4a2 2 0 0 1 4 0v5l8 5v2l-8-2v4l3 2v2l-5-1-5 1v-2l3-2v-4l-8 2v-2Z"/>',
+  upgrade:'<path d="m4 11 8-8 8 8M4 20l8-8 8 8"/>',
+  trophy:'<path d="M7 3h10v6a5 5 0 1 1-10 0ZM7 5H2q0 7 6 7m9-7h5q0 7-6 7m-4 2v6m-5 1h10"/>',
+  camera:'<path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/>',
   plane:'<path d="m21 3-6 18-3-7-8-3 17-8Z"/><path d="m12 14 9-11"/>',
   wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="m5 6 12-3v3m4 6h-5v4h5"/>',
   users:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5"/>',

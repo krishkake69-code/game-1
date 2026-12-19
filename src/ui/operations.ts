@@ -1,3 +1,4 @@
+import {present} from './dom'
 import {freightStatus} from '../simulation/logistics'
 import {terminalCrew} from '../simulation/fleet'
 import {demandPercent,factorKeys} from '../simulation/reputation'
@@ -114,7 +115,7 @@ export function setupOperations(
     }
   }
 
-  $('opsOpen').onclick=()=>{panel.showModal();refresh(true)}
+  $('opsOpen').onclick=()=>{present(panel);refresh(true)}
   $('opsClose').onclick=()=>panel.close()
   return {refresh}
 }

@@ -1,3 +1,4 @@
+import {present} from './dom'
 import {setHidden,setText} from './dom'
 import {tiers,tierRequirements} from '../simulation/tiers'
 import {opportunities,acceptEvent,eventPreview,eventRemaining,type EventKind} from '../simulation/events'
@@ -136,7 +137,7 @@ export function setupMissions(
       refresh(true)
     }
   }
-  $('missionsOpen').onclick=()=>{panel.showModal();refresh(true)}
+  $('missionsOpen').onclick=()=>{present(panel);refresh(true)}
   $('missionsClose').onclick=()=>panel.close()
   return {refresh}
 }

@@ -8,3 +8,11 @@ export function setHidden(node:HTMLElement,value:boolean){
 export function setDisabled(node:HTMLButtonElement,value:boolean){
   if(node.disabled!==value)node.disabled=value
 }
+
+// Switching destinations always releases the previous modal and its focus trap.
+export function present(panel:HTMLDialogElement){
+  const active=document.querySelector<HTMLDialogElement>('dialog[open]')
+  if(active!==panel)active?.close()
+  if(!panel.open)panel.showModal()
+  panel.scrollTop=0
+}

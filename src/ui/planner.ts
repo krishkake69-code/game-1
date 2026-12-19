@@ -1,3 +1,4 @@
+import {present} from './dom'
 import {shortfall} from './guidance'
 import {setHidden,setText} from './dom'
 import {international} from '../simulation/international'
@@ -150,11 +151,11 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
   btn('gate').onclick=()=>finish(openGate(s),'Gate B2 open · Lakeside shuttle scheduled')
   btn('pier').onclick=()=>finish(expand(s,harbor),'East pier open · Four new bays')
   btn('bonus').onclick=()=>{const reward=goals[s.grants]?.reward;if(claim(s)){changed('Development grant · +'+money(reward));refresh(true)}}
-  btn('buildMenu').onclick=()=>{harbor=false;slot=0;moving=false;demolish=false;panel.showModal();get('buildResult').textContent='';refresh(true)}
+  btn('buildMenu').onclick=()=>{harbor=false;slot=0;moving=false;demolish=false;present(panel);get('buildResult').textContent='';refresh(true)}
   btn('inspect').onclick=()=>{panel.close();focus(harbor)}
   btn('closePlanner').onclick=()=>panel.close()
   get('walkers').innerHTML=Array.from({length:12},(_,i)=>'<i hidden style="--coat:'+['#bd7458','#638984','#bd964d'][i%3]+'"></i>').join('')
   btn('closePlanner').innerHTML=icon('close')
-  function selectBay(i:number,b:Selection=false){harbor=b;slot=i;turn=0;moving=false;demolish=false;panel.showModal();get('buildResult').textContent='';refresh(true)}
+  function selectBay(i:number,b:Selection=false){harbor=b;slot=i;turn=0;moving=false;demolish=false;present(panel);get('buildResult').textContent='';refresh(true)}
   return {refresh,selectBay}
 }

@@ -1,33 +1,62 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#183c40"><link rel="icon" href="data:,"><title>Airport Billionaire · Seabrook Airfield</title></head>
 <body><main id="game">
 <canvas id="world" aria-label="Interactive three-dimensional Seabrook Airfield"></canvas>
-<header><div class="brand"><span class="brandmark" data-icon="plane"></span><div><b>AIRPORT <em>BILLIONAIRE</em></b><small>BUILD. FLY. EXPAND.</small></div></div>
-<div class="meters"><div><i data-icon="wallet"></i><span><small>TREASURY</small><strong id="cash">$10,000</strong></span></div><div><i data-icon="users"></i><span><small>PASSENGERS</small><strong id="passengers">0</strong></span></div><div><i data-icon="landing"></i><span><small>FLIGHTS</small><strong id="flights">0</strong></span></div></div></header>
-<div class="location"><small><u></u> <span id="airportClass">Regional Airfield</span></small><h1>Seabrook Airfield</h1><span>SBK &nbsp;/&nbsp; COASTAL REGION</span></div>
-<div class="leftHud"><div class="objective"><small>DEVELOPMENT GRANT</small><span id="objective"></span><button id="bonus" hidden></button><small class="missionTag">MISSION</small><span id="missionHud"></span><div class="objActions"><button id="missionClaim" hidden></button><button id="missionsOpen" aria-controls="missionsPanel" aria-haspopup="dialog">Missions · <b id="tierHud">T1</b></button></div></div>
-<aside id="guide" class="guide" aria-label="Airport guide"><div class="guideHead"><small id="guideStep">GUIDE 1/6</small><button id="guideSkip">Skip</button></div><p id="guideText"></p><div class="guideActions"><button id="guideClaim" hidden></button></div></aside></div>
-<button id="officeOpen" aria-controls="office" aria-haspopup="dialog">Flight office <span>↗</span></button><button id="expandOpen" aria-controls="office" aria-haspopup="dialog" title="Expand airport infrastructure" aria-label="Expand infrastructure">Infrastructure</button><button id="opsOpen" aria-controls="opsPanel" aria-haspopup="dialog" title="Open live airport operations">Operations<small id="repBadge">Rep 20/100</small></button><div class="clock"><button id="pause" aria-label="Pause simulation" title="Pause simulation" data-icon="pause"></button><button id="speed" title="Change simulation speed"><span id="speedValue">1×</span><span id="fps" hidden></span></button><button id="guideReplay" aria-label="Replay tutorial" title="Replay tutorial">?</button><button id="settingsOpen" data-icon="gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="panel"></button></div>
-<div class="maptools"><button id="plus" data-icon="plus" aria-label="Zoom in" title="Zoom in"></button><button id="minus" data-icon="minus" aria-label="Zoom out" title="Zoom out"></button><button id="rotate" data-icon="rotate" aria-label="Rotate camera" title="Rotate camera (Q/E)"></button><button id="reset" data-icon="focus" aria-label="Reset camera" title="Reset camera"></button></div>
+<div id="resources" data-hud>
+  <div class="bank"><i data-icon="wallet"></i><span>Cash<strong id="cash">$10,000</strong></span></div>
+  <button id="opsOpen" aria-label="Operations and reputation" aria-controls="opsPanel" aria-haspopup="dialog"><i data-icon="star"></i><span id="repBadge">Rep 20/100</span></button>
+</div>
+<div id="timeTools" data-hud>
+  <button id="pause" aria-label="Pause simulation" title="Pause simulation" data-icon="pause"></button>
+  <button id="speed" title="Change simulation speed"><span id="speedValue">1×</span><span id="fps" hidden></span></button>
+  <button id="settingsOpen" data-icon="gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="panel"></button>
+</div>
+<aside id="guide" data-hud aria-label="Airport guide">
+  <button id="guideText"></button><button id="guideClaim" hidden></button><button id="guideSkip">Skip</button>
+</aside>
 <div id="notice" role="status"></div>
-<section class="dock" aria-label="Airport operations"><article class="flight"><div class="eyebrow"><span class="pulse"></span> LIVE FLIGHT <span class="code">SB 101</span></div><div class="route">Greenfield <i data-icon="plane"></i> Seabrook</div><div class="planeinfo">Regional Sparrow <span>•</span> 24 seats</div><div class="track" role="progressbar" aria-label="Flight progress" aria-valuemin="0" aria-valuemax="100"><div id="bar"></div></div><div class="flightfoot"><span id="phase"></span><button id="boost" hidden>Boost service</button><button id="switchFlight" title="Switch the live flight between open gates" disabled>GATE A1</button></div></article>
-<article class="terminal"><div class="eyebrow"><i data-icon="terminal"></i> AIRPORT FACILITIES</div><div class="termline"><h2>Terminal 01</h2><b id="level">LV. 1</b></div><button id="buildMenu" aria-controls="planner" aria-haspopup="dialog">Build concourse <i data-icon="plus"></i></button><button id="details" aria-controls="panel" aria-haspopup="dialog">Manage terminal <i data-icon="arrow"></i></button></article></section>
+<nav id="actions" data-hud aria-label="Airport actions">
+  <button id="expandOpen" aria-haspopup="dialog" aria-controls="office"><i data-icon="hammer"></i>Build</button>
+  <button id="officeOpen" aria-haspopup="dialog" aria-controls="office"><i data-icon="airliner"></i>Flights</button>
+  <button id="details" aria-haspopup="dialog" aria-controls="panel"><i data-icon="upgrade"></i>Upgrade</button>
+  <button id="missionsOpen" aria-haspopup="dialog" aria-controls="missionsPanel"><i data-icon="trophy"></i>Goals</button>
+</nav>
+<div id="cameraTools" data-hud>
+  <div id="cameraMenu" hidden>
+    <button id="plus" data-icon="plus" aria-label="Zoom in"></button>
+    <button id="minus" data-icon="minus" aria-label="Zoom out"></button>
+    <button id="rotate" data-icon="rotate" aria-label="Rotate camera"></button>
+    <button id="reset" data-icon="focus" aria-label="Reset camera"></button>
+  </div>
+  <button id="cameraToggle" data-icon="camera" aria-controls="cameraMenu" aria-expanded="false" aria-label="Camera controls"></button>
+</div>
 <dialog id="awayPanel" aria-labelledby="awayTitle"><h2 id="awayTitle">Welcome back to Seabrook</h2><p id="awaySummary"></p><p id="awayGoal"></p><button id="awayClaim">Collect earnings</button></dialog>
-<dialog id="panel"><button id="close" aria-label="Close" data-icon="close"></button><h2 id="settingsTitle" hidden>Settings</h2><div class="eyebrow"><i data-icon="terminal"></i> TERMINAL MANAGEMENT</div><h2>Passenger hall</h2><p id="offer"></p><div class="upgradeStat"><span>Processing capacity</span><strong id="capacity"></strong></div><button id="buy"></button>
+<dialog id="panel"><button id="close" aria-label="Close" data-icon="close"></button><h2 id="settingsTitle" hidden>Settings</h2><div class="eyebrow"><i data-icon="terminal"></i> TERMINAL MANAGEMENT</div><h2>Terminal A <b id="level">LV. 1</b></h2><p id="offer"></p><div class="upgradeStat"><span>Processing capacity</span><strong id="capacity"></strong></div><button id="buy"></button>
+<div class="quickLinks"><button id="gateWorks">Gates</button><button id="stripWorks">Runways</button><button id="hallWorks">Terminals</button><button id="roomWorks">Facilities</button></div>
 <button id="awayOpen" hidden>Review offline earnings</button><details id="preferences"><summary>Sound &amp; display</summary>
 <label>Graphics <select id="quality"><option>Auto</option><option>Low</option><option>Medium</option><option>High</option></select></label>
 <label>Live FPS counter <input id="showFps" type="checkbox"></label>
 <label><span id="audioLabel">Airport audio</span> <input id="audioEnabled" type="checkbox"></label>
 <label>Master volume <input id="volume" type="range" min="0" max="100"></label>
 <label>Reduced motion <input id="reduceMotion" type="checkbox"></label>
-<label>Daylight cycle <input id="dayCycle" type="checkbox"></label><button id="fullscreen" hidden>Enter fullscreen</button><small id="displayStatus" role="status"></small><small>Airport Billionaire · v0.4.0 · Internal RC</small></details></dialog>
+<label>Daylight cycle <input id="dayCycle" type="checkbox"></label><button id="fullscreen" hidden>Enter fullscreen</button><small id="displayStatus" role="status"></small><button id="guideReplay">Replay tutorial</button><small>Airport Billionaire · v0.4.0 · Internal RC</small></details></dialog>
 <dialog id="planner" aria-label="Concourse works"><div class="plannerHead"><div><small>SBK &nbsp;/&nbsp; TERMINAL DEVELOPMENT</small><h2>Concourse works</h2></div><b id="planCash"></b><button id="closePlanner" aria-label="Close construction"></button></div>
-<div class="plannerBody"><div class="planLegend"><strong>Passenger concourse</strong><button id="inspect">View in 3D ↗</button><span id="flightValue"></span></div>
+<div class="plannerBody"><button id="backBuild">← Back to Build</button><div class="planLegend"><strong>Passenger concourse</strong><button id="inspect">View in 3D ↗</button><span id="flightValue"></span></div>
 <div id="bays"><div class="walkway"><span id="queueLabel"></span><div id="walkers"></div></div></div>
 <p class="planHint">Select a bay, choose a facility, then build.</p><div id="catalog"></div>
 <div class="buildActions"><div><b id="bayTitle"></b><small id="bayEffect"></small></div><button id="moveBay" hidden>Move</button><button id="roomUpgrade" hidden>Upgrade</button><button id="turn">Rotate ↻</button><button id="construct"></button></div><p id="buildResult" role="status"></p>
 <div class="expansions"><div><b>Lakeside shuttle</b><small>Second gate and aircraft</small><button id="gate"></button></div><div><b>East pier</b><small>Four additional building bays</small><button id="pier"></button></div></div></div></dialog>
-<dialog id="office" aria-labelledby="officeTitle"><div class="plannerHead"><div><small>SBK &nbsp;/&nbsp; AIRLINE OPERATIONS</small><h2 id="officeTitle">Flight office</h2></div><strong id="officeCash"></strong><button id="officeClose" aria-label="Close flight office">×</button></div>
-<nav id="officeNav" aria-label="Flight office sections"></nav><div id="officeContent"></div><div id="officeFeedback" role="status"></div><div id="officeConfirm" role="group" aria-labelledby="reviewTitle" hidden></div></dialog>
-<dialog id="opsPanel" aria-labelledby="opsTitle"><div class="plannerHead"><div><small>SBK &nbsp;/&nbsp; LIVE DISPATCH</small><h2 id="opsTitle">Airport operations</h2></div><button id="opsClose" aria-label="Close operations">×</button></div><details id="repDetails"><summary>Airport reputation</summary><div id="repReport"></div></details><div id="opsContent"></div></dialog>
-<dialog id="missionsPanel" aria-labelledby="missionsTitle"><div class="plannerHead"><div><small>SBK &nbsp;/&nbsp; MISSIONS &amp; CONTRACTS</small><h2 id="missionsTitle">Missions</h2></div><button id="missionsClose" aria-label="Close missions">×</button></div><details id="roadmap"><summary>Airport roadmap &amp; achievement titles</summary><section id="tierRoadmap" aria-label="Airport tiers"></section><div id="titles"></div></details><div id="missionsContent"></div></dialog>
+<dialog id="office" aria-labelledby="officeTitle"><div class="plannerHead"><div><small>SBK &nbsp;/&nbsp; AIRLINE OPERATIONS</small><h2 id="officeTitle">Flights</h2></div><strong id="officeCash"></strong><button id="officeClose" aria-label="Close flight office">×</button></div>
+<nav id="officeNav" aria-label="Flight office sections"></nav>
+<section id="live" hidden><article class="flight"><div class="eyebrow"><span class="pulse"></span> LIVE FLIGHT <span class="code">SB 101</span></div><div class="route">Greenfield <i data-icon="plane"></i> Seabrook</div><div class="planeinfo">Regional Sparrow <span>•</span> 24 seats</div><div class="track" role="progressbar" aria-label="Flight progress" aria-valuemin="0" aria-valuemax="100"><div id="bar"></div></div><div class="flightfoot"><span id="phase"></span><button id="boost" hidden>Boost service</button><button id="switchFlight" title="Switch the live flight between open gates" disabled>GATE A1</button></div></article>
+<div class="quickLinks"><button id="liveOps">Operations</button><button id="liveFleet">Manage aircraft</button></div>
+</section>
+<button id="buildMenu" aria-controls="planner" aria-haspopup="dialog" hidden><i data-icon="terminal"></i> Build facilities <i data-icon="arrow"></i></button>
+<div id="officeContent"></div><div id="officeFeedback" role="status"></div><div id="officeConfirm" role="group" aria-labelledby="reviewTitle" hidden></div></dialog>
+<dialog id="opsPanel" aria-labelledby="opsTitle"><div class="plannerHead"><div><small>SBK &nbsp;/&nbsp; LIVE DISPATCH</small><h2 id="opsTitle">Airport operations</h2></div><button id="opsClose" aria-label="Close operations">×</button></div><div id="stats"><span>Cash <b id="fullCash"></b></span><span>Passengers <b id="passengers">0</b></span><span>Flights <b id="flights">0</b></span></div><details id="repDetails"><summary>Airport reputation</summary><div id="repReport"></div></details><div id="opsContent"></div></dialog>
+<dialog id="missionsPanel" aria-labelledby="missionsTitle"><div class="plannerHead"><div><small>SBK &nbsp;/&nbsp; MISSIONS &amp; CONTRACTS</small><h2 id="missionsTitle">Goals</h2></div><button id="missionsClose" aria-label="Close missions">×</button></div><section id="goalSummary">
+  <strong><b id="tierHud">T1</b> <span id="airportClass"></span></strong>
+  <div><span id="objective"></span><button id="bonus" hidden></button></div>
+  <div><span id="missionHud"></span><button id="missionClaim" hidden></button></div>
+</section>
+<details id="roadmap"><summary>Airport roadmap &amp; achievement titles</summary><section id="tierRoadmap" aria-label="Airport tiers"></section><div id="titles"></div></details><div id="missionsContent"></div></dialog>
 <div id="fatal" hidden></div></main><script type="module" src="/src/main.ts"></script></body></html>

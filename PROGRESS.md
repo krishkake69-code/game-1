@@ -1,5 +1,9 @@
 # Project progress
 
+## F4C B/C · 0.4.0 · QA pending
+
+P1 crowding and discovery audit in PLAYTEST.md. Cash, reputation, clock and four actions replace the dock and permanent text panels. Flights contains Live, Build opens construction, Upgrade opens the terminal, Goals contains claims. Camera controls collapse. Added safe-area sheets and drawers. 15 focused tests and build passed. Next is direct aircraft and depot selection.
+
 ## F4A · Airport Billionaire 0.4.0 · desktop hardware acceptance passed · 2026-12-17
 
 F4A-1 test environment: starter, developed six-gate and maximum twelve-gate save fixtures prepared. Player's existing save never overwritten. Build and typecheck pass; 117/117 unit tests and 31/31 browser tests preserved.

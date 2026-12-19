@@ -4,7 +4,7 @@ test('runs the first rotation, upgrades, and restores the terminal',async({page}
   const errors:string[]=[]
   page.on('pageerror',e=>errors.push(e.message));page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())})
   await page.goto('/');await expect(page.locator('#phase')).toHaveText('Final approach')
-  await page.getByRole('button',{name:'Manage terminal'}).click()
+  await page.getByRole('button',{name:'Upgrade',exact:true}).click()
   await page.getByRole('button',{name:/Expand terminal/}).click()
   await expect(page.locator('#cash')).toHaveText('$6,500')
   await page.reload();await expect(page.locator('#level')).toHaveText('LV. 2')
@@ -13,14 +13,16 @@ test('runs the first rotation, upgrades, and restores the terminal',async({page}
 })
 test('phone layout keeps management and camera controls accessible',async({page})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('/')
+  await page.locator('#cameraToggle').click()
   await page.getByRole('button',{name:'Rotate camera'}).click();await page.getByRole('button',{name:'Reset camera'}).click()
-  await page.getByRole('button',{name:'Manage terminal'}).click();await expect(page.getByRole('dialog')).toBeVisible()
+  await page.getByRole('button',{name:'Upgrade',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible()
   await expect(page.locator('#fatal')).toBeHidden()
 })
 test('fits out a bay, collects the grant and preserves the layout',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.goto('/')
-  await page.getByRole('button',{name:'Build concourse'}).click()
+  await page.locator('#expandOpen').click()
+  await page.getByRole('button',{name:'Build facilities'}).click()
   await page.getByRole('button',{name:/Harbor café.*320/}).click()
   await page.getByRole('button',{name:'Rotate ↻'}).click()
   await page.getByRole('button',{name:'Build · $2,400'}).click()
@@ -28,13 +30,15 @@ test('fits out a bay, collects the grant and preserves the layout',async({page})
   await page.getByRole('button',{name:'Move',exact:true}).click()
   await page.getByRole('button',{name:'Bay 03 available'}).click()
   await page.getByRole('button',{name:'Close construction'}).click()
+  await page.locator('#missionsOpen').click()
   await page.getByRole('button',{name:'Claim $600'}).click()
   await page.reload();await expect(page.locator('#cash')).toHaveText('$8,200')
-  await page.getByRole('button',{name:'Build concourse'}).click()
+  await page.locator('#expandOpen').click()
+  await page.getByRole('button',{name:'Build facilities'}).click()
   await expect(page.getByRole('button',{name:'Bay 03 Harbor café'})).toBeVisible()
 })
 test('buys an aircraft, inspects its hangar assignment and records the sale',async({page})=>{
-  await page.goto('/');await page.getByRole('button',{name:'Flight office'}).click()
+  await page.goto('/');await page.getByRole('button',{name:'Flights',exact:true}).click()
   await page.getByRole('button',{name:'Dealership',exact:true}).click()
   await page.getByRole('button',{name:'Buy · $8,000',exact:true}).click()
   await page.getByRole('button',{name:'Confirm',exact:true}).click()
@@ -47,7 +51,7 @@ test('buys an aircraft, inspects its hangar assignment and records the sale',asy
 })
 test('hires a crew member on a phone and shows the dispatch payroll',async({page})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('/')
-  await page.getByRole('button',{name:'Flight office'}).click()
+  await page.getByRole('button',{name:'Flights',exact:true}).click()
   await page.getByRole('button',{name:'Staff',exact:true}).click()
   await page.getByRole('button',{name:'Hire · $250'}).first().click()
   await page.getByRole('button',{name:'Confirm',exact:true}).click()
@@ -65,7 +69,7 @@ test('reclaims land, opens A2, assigns a hangared aircraft and settles a new-gat
   const seed=initial();seed.cash=100000;seed.flights=1;upgrade(seed);openGate(seed);purchase(seed,'falcon',seed.nextId)
   await page.addInitScript(({key,state})=>{if(!localStorage.getItem(key))localStorage.setItem(key,state)},{key:KEY,state:JSON.stringify(seed)})
   await page.setViewportSize({width:390,height:844});await page.goto('/')
-  await page.getByRole('button',{name:'Flight office'}).click();await page.getByRole('button',{name:'Expansion',exact:true}).click()
+  await page.getByRole('button',{name:'Flights',exact:true}).click();await page.getByRole('button',{name:'Expansion',exact:true}).click()
   await page.getByRole('button',{name:'Reclaim · $12,000'}).click()
   await page.getByRole('button',{name:'Cancel',exact:true}).click()
   await expect(page.getByRole('button',{name:'Build A2'})).toBeDisabled()
@@ -88,9 +92,10 @@ test('supports onboarding skip, replay, expand shortcut and persistent guide sta
   await expect(page.locator('#guide')).toBeHidden()
   await page.reload()
   await expect(page.locator('#guide')).toBeHidden()
+  await page.locator('#settingsOpen').click()
   await page.getByRole('button',{name:'Replay tutorial'}).click()
   await expect(page.locator('#guide')).toBeVisible()
-  await page.getByRole('button',{name:/Expand/}).click()
+  await page.getByRole('button',{name:'Build',exact:true}).click()
   await expect(page.locator('#office')).toBeVisible()
   await expect(page.locator('#officeContent')).toContainText('East apron')
 })
@@ -108,7 +113,7 @@ test('opens live operations panel, triggers gate prep and focuses 3D camera',asy
 test('opens missions and contracts modal and accepts a flight contract',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.goto('/')
-  await page.getByRole('button',{name:'Missions'}).click()
+  await page.getByRole('button',{name:'Goals',exact:true}).click()
   await expect(page.locator('#missionsPanel')).toBeVisible()
   await page.locator('#missionsContent button[data-contract="shuttle_greenfield"]').click()
   await expect(page.locator('#missionsContent')).toContainText('Active · 0/3')
@@ -117,7 +122,7 @@ test('opens missions and contracts modal and accepts a flight contract',async({p
 test('restores terminal sound and display controls on mobile',async({page})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('/')
   async function settings(){
-    await page.getByRole('button',{name:'Manage terminal'}).click()
+    await page.getByRole('button',{name:'Upgrade',exact:true}).click()
     await page.locator('#preferences summary').click()
   }
   await settings()
@@ -146,9 +151,11 @@ test('renders four operating gates and eight fitted bays with reachable phone se
   await page.addInitScript(({key,data})=>localStorage.setItem(key,data),{key:KEY,data:JSON.stringify(seed)})
   await page.setViewportSize({width:390,height:844});await page.goto('/')
   await expect(page.locator('#level')).toHaveText('LV. 2')
+  await page.locator('#officeOpen').click()
   for(const gate of ['B2','A2','A3']){
     await page.locator('#switchFlight').click();await expect(page.locator('#switchFlight')).toContainText(gate)
   }
+  await page.locator('#officeClose').click()
   await page.locator('#details').click();await page.locator('#preferences summary').click()
   for(const id of ['quality','volume','audioEnabled','reduceMotion','dayCycle']){
     const box=await page.locator('#'+id).boundingBox()
@@ -220,7 +227,7 @@ test('fits and upgrades security, transfers a specialist and opens Pine Valley',
   buildHarbor(s,'land');buildHarbor(s,'terminal');s.staff.checkin=1
   await page.addInitScript(({k,data})=>{if(!localStorage.getItem(k))localStorage.setItem(k,data)},{k:KEY,data:JSON.stringify(s)})
   await page.setViewportSize({width:390,height:844});await page.goto('/')
-  await page.locator('#buildMenu').click();await page.getByRole('button',{name:/Security checkpoint.*4,500/}).click()
+  await page.locator('#expandOpen').click();await page.locator('#buildMenu').click();await page.getByRole('button',{name:/Security checkpoint.*4,500/}).click()
   await page.locator('#construct').click();await page.locator('#roomUpgrade').click()
   await page.locator('#closePlanner').click();await page.locator('#officeOpen').click()
   await page.locator('[data-tab=Staff]').click();await page.locator('[data-act=toB-checkin]').click()
@@ -235,7 +242,7 @@ test('keeps primary HUD actions clear across nine viewport sizes',async({page})=
   for(const [width,height] of [[1920,1080],[1440,900],[1366,768],[1280,720],[390,844],[360,800],[412,915],[844,390],[800,360]]){
     await page.setViewportSize({width,height})
     const issues=await page.evaluate(()=>{
-      const controls=['pause','speed','guideReplay','settingsOpen','officeOpen','expandOpen','opsOpen','missionsOpen','buildMenu','details'].map(id=>document.getElementById(id)!)
+      const controls=['pause','speed','cameraToggle','settingsOpen','officeOpen','expandOpen','opsOpen','missionsOpen','guideSkip','guideText','details'].map(id=>document.getElementById(id)!)
       const boxes=controls.map(el=>el.getBoundingClientRect()),issues:string[]=[]
       controls.forEach((el,i)=>{
         const r=boxes[i],hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
@@ -323,7 +330,7 @@ test('profiles a developed airport and checks management panels across nine view
   page.on('pageerror',e=>errors.push(e.message))
   await page.addInitScript(({k,data})=>localStorage.setItem(k,data),{k:KEY,data:JSON.stringify(s)})
   await page.goto('/?profile')
-  await page.locator('#reset').click()
+  await page.locator('#cameraToggle').click();await page.locator('#reset').click()
   await page.waitForFunction(()=>Number(document.querySelector('canvas#world')?.getAttribute('data-draw-calls'))>0)
   const sample=await page.evaluate(async()=>{
     const canvas=document.querySelector<HTMLCanvasElement>('#world')!
@@ -403,21 +410,23 @@ test('uses the live guide action and keeps the next reward accessible across HUD
   await page.goto('/')
   await page.locator('#pause').click()
   await expect(page.locator('#guideText')).toContainText('Prepare gate')
+  await page.locator('#officeOpen').click()
   await page.locator('#boost').click()
+  await page.locator('#officeClose').click()
   await expect(page.locator('#guideText')).toContainText('automatically')
   await expect(page.locator('#guideClaim')).toContainText('$150')
   for(const [width,height] of [[1920,1080],[1440,900],[1366,768],[1280,720],[390,844],[360,800],[412,915],[844,390],[800,360]]){
     await page.setViewportSize({width,height})
     const issues=await page.evaluate(()=>{
       const failures:string[]=[]
-      const nodes=document.querySelectorAll<HTMLElement>('#guideSkip,#guideClaim,#missionsOpen,#settingsOpen,#details,#buildMenu')
+      const nodes=document.querySelectorAll<HTMLElement>('#guideSkip,#guideClaim,#missionsOpen,#settingsOpen,#details,#expandOpen,#guideText')
       for(const node of nodes){
         const r=node.getBoundingClientRect()
         if(r.width<44||r.height<44||r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight||
           !node.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))failures.push(node.id)
       }
       const guide=document.querySelector('#guide')!.getBoundingClientRect()
-      for(const selector of ['.dock','.clock','.location','#officeOpen','#expandOpen','#opsOpen','.maptools','.objective']){
+      for(const selector of ['#actions','#timeTools','#resources','#officeOpen','#expandOpen','#opsOpen','#cameraTools']){
         const r=document.querySelector(selector)!.getBoundingClientRect()
         if(guide.left<r.right&&guide.right>r.left&&guide.top<r.bottom&&guide.bottom>r.top)failures.push(selector)
       }

@@ -202,8 +202,8 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     resized=true
     const a=canvas.clientWidth/canvas.clientHeight
     const width=Math.max(77,a*42)
-    // Leave space for the objective stack on tall screens, even after zoom.
-    const shift=width*clamp((.85-a)*.78,0,.26)
+    // Compact HUD leaves the center available on both orientations.
+    const shift=width*clamp((.85-a)*.14,0,.055)
     Object.assign(camera,{left:-width/2,right:width/2,top:width/a/2+shift,bottom:-width/a/2+shift})
     camera.updateProjectionMatrix();renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)
   }

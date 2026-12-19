@@ -1,3 +1,4 @@
+import {present} from './dom'
 import {shortfall} from './guidance'
 import {setText} from './dom'
 import {jobs,cargoStand,cargoLock,depots,depotLock,fitDepot,inventory,reserved,storage,type Depot,type Job} from '../simulation/logistics'
@@ -19,7 +20,7 @@ const cash=(n:number)=>n.toLocaleString('en-US',{style:'currency',currency:'USD'
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!))
 
 const grades=['','regional stand','commercial gate','heavy aircraft gate']
-const tabs=['Fleet','Dealership','Routes','Finance','Staff','Expansion','Cargo'] as const
+const tabs=['Live','Fleet','Dealership','Routes','Finance','Staff','Expansion','Cargo'] as const
 const categories=['Runways','Terminals','Gates','Land','Facilities'] as const
 export type Category=typeof categories[number]
 type Tab=typeof tabs[number]
@@ -35,7 +36,13 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   const nav=$('officeNav')
   nav.innerHTML=tabs.map(t=>'<button data-tab="'+t+'">'+t+'</button>').join('')
   function switchTab(t:Tab){
-    tab=t;cancel();refresh(true);panel.scrollTop=0
+    tab=t;cancel()
+    $('live').hidden=tab!=='Live'
+    $('buildMenu').hidden=tab!=='Expansion'
+    content.hidden=tab==='Live'
+    nav.hidden=tab==='Expansion'&&panel.dataset.source==='site'
+    setText($('officeTitle'),tab==='Expansion'?'Build':'Flights')
+    refresh(true);panel.scrollTop=0
     $('officeFeedback').textContent=''
   }
   nav.onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElement>('button');if(b)switchTab(b.dataset.tab as Tab)}
@@ -281,7 +288,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const plan='<details class="sitePlan"><summary>Construction site plan</summary><div class="planRunway">09 ━ ━ ━ ━ 27</div><div class="planStands">'+
       gateIds.map(g=>'<button data-act="plot-'+g+'" class="'+(built(s,g)?'operating':'planned')+'" aria-label="Inspect '+g+'">'+g+'</button>').join('')+
       '</div><div class="planHalls"><span>Terminal A</span><span class="'+(h?'operating':'planned')+'">Harbor B</span><span class="'+(s.infrastructure.terminalC?'operating':'planned')+'">Crown C</span></div><small>Dashed outlines show unbuilt plots.</small></details>'
-    return '<h2>Infrastructure</h2>'+menu+plan+body
+    return menu+plan+body
   }
   let lastStats=-1
   function refresh(force=false){
@@ -303,6 +310,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const draft=keepSchedule?Array.from(content.querySelectorAll('select'),select=>[select.id,select.value]):[]
     last=key
     nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)))
+    if(tab==='Live')return
     content.innerHTML=tab==='Cargo'?cargoPanel():tab==='Fleet'?fleet():tab==='Dealership'?dealer():tab==='Routes'?network():tab==='Staff'?staffing():tab==='Expansion'?expansion():finance()
     if(focused){
       const next=content.querySelector<HTMLButtonElement>('[data-act="'+focused+'"]')
@@ -385,12 +393,15 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     }
     if(cmd==='sell')ask(-Math.floor(models[a.model].price*.55),'Sell '+sum(a)+' for '+cash(Math.floor(models[a.model].price*.55))+'?',()=>result(sell(s,a.id),'Aircraft sold'))
   }
-  function open(t?:Tab){syncOnboarding(s,'office');panel.showModal();switchTab(t??tab)}
-  $('officeOpen').onclick=()=>open()
+  function open(t?:Tab,site=false){
+    panel.dataset.source=site?'site':'flights'
+    syncOnboarding(s,'office');present(panel);switchTab(t??tab)
+  }
+  $('officeOpen').onclick=()=>open('Live')
   function inspect(c:Category,g?:Gate,section?:'harbor'|'crown'|'sound'){
     category=c
     if(g)selectedStand=g
-    open('Expansion')
+    open('Expansion',true)
     if(section)$('works-'+section)?.scrollIntoView({block:'start'})
   }
   $('expandOpen').onclick=()=>inspect('Land')

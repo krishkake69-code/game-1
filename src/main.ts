@@ -1,3 +1,4 @@
+import {present} from './ui/dom'
 import {runways} from './config/runway'
 import {guideStep,shortfall,returnGoal} from './ui/guidance'
 import {Resolution} from './rendering/resolution'
@@ -15,6 +16,7 @@ import {soundscape} from './platform/sound'
 import {built,clock,gateIds,parcelCost,stands,type Gate} from './simulation/infrastructure'
 import {atGate,compatible,gateGrade,manifest,models,routes} from './simulation/fleet'
 import './style.css'
+import './play.css'
 import {office} from './ui/office'
 import {arrivalLanes,roomCount} from './simulation/concourse'
 import {setupPlanner} from './ui/planner'
@@ -30,6 +32,7 @@ import {icon} from './ui/icons'
 const el=(id:string)=>document.getElementById(id)!
 const button=(id:string)=>el(id) as HTMLButtonElement
 const money=(n:number)=>'$'+n.toLocaleString('en-US')
+const compactCash=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:1})
 const labels:Record<Phase,string>={APPROACH:'Final approach',LANDING:'Landing roll',TAXI_TO_GATE:'Taxiing to gate',PARKED:'At gate',DISEMBARKING:'Arrivals processing',SERVICING:'Ground service',BOARDING:'Boarding',PUSHBACK:'Pushback',TAXI_TO_RUNWAY:'Taxiing to runway',TAKEOFF:'Taking off',DEPARTED:'Flight complete'}
 for(const node of document.querySelectorAll<HTMLElement>('[data-icon]'))node.innerHTML=icon(node.dataset.icon!)
 const s=load(),panel=el('panel') as HTMLDialogElement
@@ -62,7 +65,7 @@ function settingsView(direct:boolean){
 button('settingsOpen').onclick=()=>{
   wasExpanded=preferences.open
   settingsView(true)
-  panel.showModal();panel.scrollTop=0
+  present(panel);panel.scrollTop=0
 }
 panel.addEventListener('close',()=>{if(settingsOnly)settingsView(false)})
 const fullscreen=button('fullscreen')
@@ -121,7 +124,7 @@ function showAway(){
   el('awaySummary').textContent=length(s.offline.away??seconds)+' away · '+length(seconds)+' credited (8h max). Up to 50% of sustainable profit, capped by active passenger aircraft.'
   setText(el('awayGoal'),returnGoal(s))
   setText(el('awayClaim'),'Collect earnings · +'+money(pending))
-  if(!awayPanel.open)awayPanel.showModal()
+  if(!awayPanel.open)present(awayPanel)
 }
 function resumeAirport(){
   returnFromBreak(s,Date.now());persist();button('awayOpen').hidden=!s.offline?.pending
@@ -158,7 +161,13 @@ function update(fromTick=false) {
   const tier=s.tier??1
   setText(el('tierHud'),'T'+tier);setText(el('airportClass'),tiers[tier-1].name)
 
-  setText(el('cash'),money(s.cash));setText(el('flights'),String(s.flights));setText(el('passengers'),String(passengers(s)))
+  if(badgeCash!==s.cash){
+    const full=money(s.cash)
+    setText(el('cash'),s.cash>=1000000?compactCash.format(s.cash):full)
+    el('cash').title=full
+    setText(el('fullCash'),full)
+  }
+  setText(el('flights'),String(s.flights));setText(el('passengers'),String(passengers(s)))
   setText(el('level'),'LV. '+s.level)
   const current=clock(s,selectedGate)
   const tail=atGate(s,selectedGate)
@@ -197,13 +206,14 @@ function update(fromTick=false) {
     highlighted?.classList.add('guideTarget')
   }
   if(hint){
-    setText(el('guideStep'),ob.done?'ONBOARDING COMPLETE':'GUIDE '+(ob.step+1)+'/6')
     setText(el('guideText'),hint.text)
     setHidden(button('guideSkip'),ob.done)
     setHidden(button('guideClaim'),!pendingTotal)
     if(pendingTotal)setText(button('guideClaim'),'Claim +'+money(pendingTotal))
   }
   planner.refresh();refreshOffice();refreshOps();refreshMissions()
+  el('missionsOpen').classList.toggle('rewardReady',!button('bonus').hidden||!button('missionClaim').hidden)
+  el('details').classList.toggle('canUpgrade',s.level===1&&s.cash>=UPGRADE)
   if(settingsOnly||!panel.open||fromTick&&panelCash===s.cash)return
   panelCash=s.cash
   const gap=shortfall(s.cash,UPGRADE)
@@ -213,11 +223,11 @@ function update(fromTick=false) {
   button('buy').disabled=s.level===2||s.cash<UPGRADE
   el('buy').textContent=s.level===2?'Terminal fully upgraded':'Expand terminal · '+money(UPGRADE)
 }
-function openPanel(){syncOnboarding(s,'inspect');if(!panel.open)panel.showModal();update()}
+function openPanel(){syncOnboarding(s,'inspect');if(!panel.open)present(panel);update()}
 button('details').onclick=openPanel;button('close').onclick=()=>panel.close()
 button('boost').onclick=()=>{const op=eligibleOp(s,selectedGate);if(op&&performOp(s,selectedGate,op)){persist();update();notify(`${OP_ACTIONS[op].label} · ${OP_ACTIONS[op].benefit}`)}}
 button('guideSkip').onclick=()=>{skipOnboarding(s);persist();update()}
-button('guideReplay').onclick=()=>{replayOnboarding(s);persist();update();notify('Airport guide restarted')}
+button('guideReplay').onclick=()=>{panel.close();replayOnboarding(s);persist();update();notify('Airport guide restarted')}
 button('guideClaim').onclick=()=>{const total=claimOnboarding(s);if(total){persist();update();notify('Guide reward · +'+money(total))}}
 button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notify('Passenger hall open · +2 arrivals/s and +2 boarding/s')}}
 function start(){
@@ -225,6 +235,29 @@ function start(){
   focusConcourse=world.focusConcourse
   const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true),world.focusSound,world.focusCrown,()=>planner.selectBay(0,'C'))
   refreshOffice=officeCtrl.refresh
+  button('liveOps').onclick=()=>button('opsOpen').click()
+  button('liveFleet').onclick=()=>officeCtrl.open('Fleet')
+  button('stripWorks').onclick=()=>officeCtrl.inspect('Runways')
+  button('gateWorks').onclick=()=>officeCtrl.inspect('Gates',selectedGate)
+  button('hallWorks').onclick=()=>officeCtrl.inspect('Terminals')
+  button('roomWorks').onclick=()=>button('buildMenu').click()
+  const cameraToggle=button('cameraToggle'),menu=el('cameraMenu')
+  function cameraMenu(open:boolean){
+    menu.hidden=!open
+    cameraToggle.setAttribute('aria-expanded',String(open))
+  }
+  cameraToggle.onclick=()=>cameraMenu(menu.hidden)
+  document.addEventListener('pointerdown',e=>{
+    if(!menu.hidden&&!el('cameraTools').contains(e.target as Node))cameraMenu(false)
+  })
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!menu.hidden){cameraMenu(false);cameraToggle.focus()}
+  })
+  button('backBuild').onclick=()=>officeCtrl.inspect('Facilities')
+  button('guideText').onclick=()=>{
+    if(highlighted===button('boost'))button('officeOpen').click()
+    else highlighted?.click()
+  }
   refreshOps=setupOperations(s,labels,message=>{persist();update();notify(message)},world.focusGate).refresh
   refreshMissions=setupMissions(s,message=>{persist();update();notify(message)},action=>{
     if(action==='Crown'&&s.infrastructure.terminalC)planner.selectBay(0,'C')
