@@ -574,6 +574,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     return true
   }
   return {profile,draw,zoom,rotate,reset,focusConcourse,
+    project(x:number,z:number){return projected.set(x,0,z).project(camera)},
     focusCrown(){previewCrown=true;focus(145,-18,22,58,72,.7)},
     focusSound(){previewSound=true;focus(110,22,15,60,72,.68)},
     focusHarbor(){previewHarbor=true;focus(77,-17,30,52,74,1.4)},

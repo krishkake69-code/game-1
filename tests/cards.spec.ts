@@ -35,3 +35,54 @@ test('review build, flights, upgrade, goals, locked land and payment',async({pag
     }
   }
 })
+
+import {initial} from '../src/simulation/airport'
+import {KEY} from '../src/platform/save'
+
+test('follows a locked expansion to a real upgrade and discovers the first gate',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/')
+  await page.locator('#pause').click()
+  await expect(page.locator('#guideText')).toContainText('Tap the plane')
+  await page.locator('#expandOpen').click()
+  await expect(page.locator('#buildMenu')).toBeHidden()
+  const east=page.locator('#work-build-east')
+  await expect(east).toContainText('Upgrade Terminal A + Open gate B2')
+  await expect(east).toContainText('Need $2,000 more')
+  await expect(east.locator('details')).not.toHaveAttribute('open','')
+  await east.locator('summary').click()
+  await expect(east.locator('[data-act=inspectEast]')).toBeVisible()
+  await east.locator('[data-act=jump-hall]').click()
+  await expect(page.locator('#capacity')).toContainText('2 → 4')
+  await page.locator('#buy').click()
+  await page.locator('#expandOpen').click()
+  await east.locator('[data-act=jump-build-B2]').click()
+  await expect(page.locator('[data-act=build-B2]')).toBeDisabled()
+  await expect(page.locator('#work-build-B2')).toContainText('Finish your first flight')
+  await page.locator('#work-build-B2 [data-act=jump-live]').click()
+  await expect(page.locator('#live')).toBeVisible()
+  await page.locator('#officeClose').click()
+  await page.locator('#missionsOpen').click()
+  const claim=page.locator('[data-claim=b_terminal]')
+  await claim.click()
+  await expect(claim).toHaveCount(0)
+  await expect(page.locator('#cash')).toHaveText('$7,100')
+})
+
+test('a map suggestion opens a preview, never buys, and can be dismissed',async({page})=>{
+  const s=initial()
+  s.onboarding.done=true;s.onboarding.step=6
+  await page.addInitScript(({k,v})=>{if(!localStorage.getItem(k))localStorage.setItem(k,v)},{k:KEY,v:JSON.stringify(s)})
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto('/')
+  await page.locator('#pause').click()
+  await expect(page.locator('#suggest.onMap')).toBeVisible()
+  await page.locator('#suggestAction').click()
+  await expect(page.locator('#buy')).toBeVisible()
+  await page.locator('#close').click()
+  await expect(page.locator('#cash')).toHaveText('$10,000')
+  await page.locator('#dismissTip').click()
+  await page.reload()
+  await expect(page.locator('#suggest')).toBeHidden()
+  await expect(page.locator('#guide')).toBeHidden()
+})

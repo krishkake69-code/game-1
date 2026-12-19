@@ -13,6 +13,9 @@
 <aside id="guide" data-hud aria-label="Airport guide">
   <button id="guideText" aria-live="polite"></button><button id="guideClaim" hidden></button><button id="guideSkip">Skip</button>
 </aside>
+<aside id="suggest" data-hud hidden aria-label="Next action">
+  <button id="suggestAction" aria-haspopup="dialog"></button><button id="dismissTip" aria-label="Dismiss suggestion" data-icon="close"></button>
+</aside>
 <span class="incomeMarker" id="income" hidden></span><div id="notice" role="status"></div>
 <nav id="actions" data-hud aria-label="Airport actions">
   <button id="expandOpen" aria-label="Build" aria-haspopup="dialog" aria-controls="office"><i data-icon="hammer"></i>Build</button>
@@ -43,7 +46,7 @@
 <div class="plannerBody"><button id="backBuild">← Back to Build</button><div class="planLegend"><strong>Facility bays</strong><button id="inspect">View in 3D ↗</button><span id="flightValue"></span></div>
 <div id="bays"><div class="walkway"><span id="queueLabel"></span><div id="walkers"></div></div></div>
 
-<div class="buildActions"><div><b id="bayTitle"></b><span id="bayBenefit"></span><span id="bayNeed"></span></div><button id="moveBay" hidden>Move</button><button id="roomUpgrade" hidden>Upgrade</button><button id="turn">Rotate ↻</button><button id="construct"></button></div><p id="buildResult" role="status"></p>
+<div class="buildActions"><div><b id="bayTitle"></b><span id="bayBenefit"></span><span id="bayNeed"></span><button id="bayUnlock" hidden></button></div><button id="moveBay" hidden>Move</button><button id="roomUpgrade" hidden>Upgrade</button><button id="turn">Rotate ↻</button><button id="construct"></button></div><p id="buildResult" role="status"></p>
 <button id="guideUpgrade" hidden>Next → Upgrade terminal</button><details class="extra" id="bayMore"><summary>Advanced details</summary><small id="bayEffect"></small></details><p class="planHint">Choose a facility for the selected slot.</p><div id="catalog"></div><div class="expansions"><div><b>Gate B2</b><small>Includes a plane to Lakeside</small><button id="gate"></button></div><div><b>East pier</b><small>4 more slots</small><button id="pier"></button></div></div></div></dialog>
 <dialog id="office" aria-labelledby="officeTitle"><div class="plannerHead"><div><small>SBK &nbsp;/&nbsp; AIRLINE OPERATIONS</small><h2 id="officeTitle">Flights</h2></div><strong id="officeCash"></strong><button id="officeClose" aria-label="Close flight office">×</button></div>
 <nav id="officeNav" aria-label="Flight office sections"></nav>
@@ -57,5 +60,5 @@
   <strong><b id="tierHud">T1</b> <span id="airportClass"></span></strong>
   <div><span id="objective"></span><button id="bonus" hidden></button></div>
 </section>
-<details id="roadmap"><summary>Airport roadmap &amp; achievement titles</summary><section id="tierRoadmap" aria-label="Airport tiers"></section><div id="titles"></div></details><div id="missionsContent"></div></dialog>
+<div id="missionsContent"></div><details id="roadmap"><summary>Airport roadmap &amp; achievement titles</summary><section id="tierRoadmap" aria-label="Airport tiers"></section><div id="titles"></div></details></dialog>
 <div id="fatal" hidden></div></main><script type="module" src="/src/main.ts"></script></body></html>

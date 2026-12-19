@@ -1,3 +1,4 @@
+import {setupSuggestion} from './ui/suggestion'
 import {picture} from './ui/cards'
 import {present} from './ui/dom'
 import {runways} from './config/runway'
@@ -154,7 +155,7 @@ button('awayClaim').onclick=()=>{
 }
 let focusConcourse: (harbor:import('./simulation/terminals').Selection)=>void=()=>{}
 const planner=setupPlanner(s,message=>{persist();update();notify(message)},harbor=>focusConcourse(harbor))
-let refreshOffice=()=>{},refreshOps=()=>{},refreshMissions=()=>{}
+let refreshSuggestion=()=>{},refreshOffice=()=>{},refreshOps=()=>{},refreshMissions=()=>{}
 let selectedGate:Gate='A1',displayedLeg=''
 button('switchFlight').onclick=()=>{const open=gateIds.filter(g=>built(s,g));selectedGate=open[(open.indexOf(selectedGate)+1)%open.length];update()}
 let highlighted:HTMLElement|undefined
@@ -212,6 +213,7 @@ function update(fromTick=false) {
   setDisabled(button('switchFlight'),!s.secondGate);setText(button('switchFlight'),('GATE '+selectedGate)+(s.secondGate?' ⇄':''))
   const runway=s.infrastructure.runway??1
   if(!fromTick||s.cash!==badgeCash||s.flights!==badgeFlights||runway!==badgeRunway){
+    refreshSuggestion()
     badgeCash=s.cash;badgeFlights=s.flights;badgeRunway=runway
     const office=String(officeAffordable()),expand=String(expandAffordable())
     if(el('officeOpen').dataset.badge!==office)el('officeOpen').dataset.badge=office
@@ -264,6 +266,8 @@ function start(){
   })
   focusConcourse=world.focusConcourse
   const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true),world.focusSound,world.focusCrown,()=>planner.selectBay(0,'C'))
+  const suggestion=setupSuggestion(s,officeCtrl.jump,world.project)
+  refreshSuggestion=suggestion.refresh
   refreshOffice=officeCtrl.refresh
   button('liveOps').onclick=()=>button('opsOpen').click()
   button('liveFleet').onclick=()=>officeCtrl.manage(selectedGate)
@@ -294,10 +298,9 @@ function start(){
       selectedGate='A1'
       button('officeOpen').click()
     }else if(highlighted===button('gate')){
-      button('buildMenu').click()
-      button('gate').scrollIntoView({block:'center'})
+      officeCtrl.jump('build-B2')
     }
-    else if(highlighted===button('buildMenu'))planner.selectBay(0)
+    else if(highlighted===button('buildMenu'))button('buildMenu').click()
     else highlighted?.click()
   }
   refreshOps=setupOperations(s,labels,message=>{persist();update();notify(message)},world.focusGate).refresh
@@ -361,6 +364,7 @@ function start(){
     graphics.dayPhase=prefs.dayCycle&&!prefs.reducedMotion?(s.elapsed%6000)/6000:0
     const drawStart=profile?performance.now():0
     const drew=world.draw(s,acc/TICK,graphics)
+    if(drew)suggestion.place()
     if(prefs.showFps){
       if(!sampleStart)sampleStart=now
       else if(drew)rendered++

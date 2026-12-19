@@ -1,4 +1,4 @@
-import {preview,priceLabel} from './projects'
+import {preview,priceLabel,jumpLabel,expansionPath} from './projects'
 import {projectCard,advanced} from './cards'
 import {present} from './dom'
 import {shortfall} from './guidance'
@@ -120,7 +120,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       const reason=level===3?'':lock.replace('Earn Tier 4 and reclaim the logistics district','Reach airport level 4 and expand the cargo area').replace('Insufficient funds',shortfall(s.cash,d.prices[level]))
       return '<section id="depot-'+key+'">'+projectCard('terminal',d.name,level?'Level '+level:'Cargo district',benefit,
         level<3?act('depot-'+key,(level?'Upgrade':'Build')+' · '+cash(d.prices[level]),reason):'',
-        key==='warehouse'?'Faster loading each level. $350 per level per load.':'Normal repair costs still apply.',reason)+'</section>'
+        key==='warehouse'?'Faster loading each level. $350 per level per load.':'Normal repair costs still apply.',reason,level<3&&lock&&(!s.infrastructure.logistics||(s.tier??1)<4)?act(s.infrastructure.logistics?'jump-levels':'jump-crown-logistics',s.infrastructure.logistics?'Airport levels':'Cargo district'):'')+'</section>'
     }
     const summary='<h3>Seabrook freight · C4 / C5</h3>'+act('intlWorks','Crown land')+act('freightStand','Upgrade '+freightGate)+act('viewCrown','View site')+
       line('In storage','<span id="stored">'+inventory(s)+'</span> t · '+reserved(s)+' / '+storage(s)+' t reserved')+
@@ -193,8 +193,10 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   function card(id:string,state:string,details='',extra='',title=''){
     const p=preview(s,id)
     const cmd=id==='runway'?'runway-'+(runwayLevel(s)+1):id
-    return '<section id="work-'+id+'">'+projectCard(p.art,title||p.name,state+(p.complete?' · Complete':p.reason?' · Locked':' · Ready'),
-      p.benefit,p.complete?'':act(cmd,priceLabel(p),p.reason),details,p.reason,extra)+'</section>'
+    const next=p.next||(p.reason.startsWith('Need $')?'live':'')
+    const shortcut=next?act('jump-'+next,next==='live'&&s.flights?'Earn from flights →':jumpLabel(s,next)+' →'):extra
+    return '<section id="work-'+id+'">'+projectCard(p.art,title||p.name,state+(p.complete?' · Complete':p.reason.startsWith('Paid')?' · Building':p.reason?' · Locked':' · Ready'),
+      p.benefit,p.complete?'':act(cmd,priceLabel(p),p.reason),details,p.reason,shortcut)+(next?extra:'')+'</section>'
   }
   function land(){
     return card('build-east','Island expansion','Connects the runway to two plots. Gates and planes are sold separately. '+act('inspectEast','View in 3D'))+
@@ -258,7 +260,12 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const plan='<details class="sitePlan"><summary>Construction site plan</summary><div class="planRunway">09 ━ ━ ━ ━ 27</div><div class="planStands">'+
       gateIds.map(g=>'<button data-act="plot-'+g+'" class="'+(built(s,g)?'operating':'planned')+'" aria-label="Inspect '+g+'">'+g+'</button>').join('')+
       '</div><div class="planHalls"><span>Terminal A</span><span class="'+(h?'operating':'planned')+'">Harbor B</span><span class="'+(s.infrastructure.terminalC?'operating':'planned')+'">Crown C</span></div><small>Dashed outlines show unbuilt plots.</small></details>'
-    return menu+body+plan
+    const path=category==='Land'?expansionPath(s):[]
+    const current=path.findIndex(step=>!step.done)
+    const road=path.length?'<details class="journey"><summary>Island map · '+path.filter(p=>p.done).length+' / '+path.length+' projects</summary><ol>'+
+      path.map((step,n)=>'<li class="'+(step.done?'finished':'')+'">'+act('jump-'+step.id,(step.done?'✓ ':String(n+1)+' · ')+step.label)+(n===current?' Next':'')+'</li>').join('')+
+      '</ol><small>Suggested order. Build any ready project.</small></details>':''
+    return menu+road+body+plan
   }
   let lastStats=-1
   function refresh(force=false){
@@ -298,6 +305,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   content.onclick=e=>{
     const b=(e.target as HTMLElement).closest('button');if(!b||b.disabled||commit)return
     const [cmd,arg]=b.dataset.act!.split('-'),a=selected()
+    if(cmd==='jump'){jump(b.dataset.act!.slice(5));return}
     if(cmd==='freightGates'){category='Gates';refresh(true)}
     if(cmd==='cargoTab')switchTab('Cargo')
     if(cmd==='freighter')switchTab('Dealership')
@@ -334,9 +342,9 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(cmd==='harbor'){const p=arg as keyof typeof harborProjects;ask(harborProjects[p],preview(s,'harbor-'+p).verb+' for '+cash(harborProjects[p])+'?',()=>result(buildHarbor(s,p),'Harbor '+p+' complete'))}
     if(cmd==='harborBays'){panel.close();harborBays()}
     if(cmd==='inspectHarbor'){panel.close();focusHarbor()}
-    if(cmd==='category'){category=arg as Category;refresh(true);panel.scrollTop=0}
-    if(cmd==='plot'){selectedStand=arg as Gate;category='Gates';refresh(true)}
-    if(cmd==='stand'){selectedStand=arg as Gate;refresh(true)}
+    if(cmd==='category'){category=arg as Category;if(category==='Gates'&&!s.secondGate)selectedStand='B2';refresh(true);panel.scrollTop=0}
+    if(cmd==='plot'){selectedStand=arg as Gate;category='Gates';refresh(true);panel.scrollTop=0}
+    if(cmd==='stand'){selectedStand=arg as Gate;refresh(true);panel.scrollTop=0}
     if(cmd==='inspectStand'){panel.close();focusGate(selectedStand)}
     if(cmd==='hall'||cmd==='bays'){panel.close();$(cmd==='hall'?'details':'buildMenu').click()}
     if(cmd==='tail'){id=Number(arg);refresh(true)}
@@ -380,7 +388,8 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     category=c
     if(g)selectedStand=g
     open('Expansion',true)
-    if(section)$('works-'+section)?.scrollIntoView({block:'start'})
+    const target=section?$('works-'+section):null
+    if(target)target.scrollIntoView({block:'start'})
   }
   $('expandOpen').onclick=()=>inspect('Land')
   $('officeClose').onclick=()=>panel.close();panel.onclose=cancel
@@ -393,5 +402,33 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     open('Cargo')
     $('depot-'+key).scrollIntoView({block:'start'})
   }
-  return {refresh,open,inspect,manage,depot}
+  function jump(key:string){
+    if(key==='live'){open('Live');return}
+    if(key==='fleet'){open('Fleet');return}
+    if(key==='goals'||key==='levels'){
+      $('missionsOpen').click()
+      if(key==='levels'){
+        const map=$('roadmap') as HTMLDetailsElement
+        map.open=true;map.scrollIntoView({block:'start'})
+      }
+      return
+    }
+    if(key==='hall'){$('details').click();return}
+    const p=preview(s,key)
+    if(p.art==='gate'){
+      const gate=key.split('-')[1] as Gate
+      inspect('Gates',gate)
+      key=(built(s,gate)?'improve-':'build-')+gate
+    }else{
+      inspect(p.art==='terminal'?'Terminals':p.art==='runway'?'Runways':'Land')
+      if(key==='harbor-terminal'&&s.infrastructure.terminalB)key='harbor-hall'
+      if(key==='crown-terminal'&&s.infrastructure.terminalC)key='crown-hall'
+    }
+    const card=$('work-'+key)??(key.startsWith('sound-')?$('works-sound'):null)
+    if(card){
+      card.tabIndex=-1;card.focus({preventScroll:true})
+      card.scrollIntoView({block:'start'})
+    }
+  }
+  return {refresh,open,inspect,manage,depot,jump}
 }

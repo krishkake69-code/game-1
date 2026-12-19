@@ -1,5 +1,9 @@
 # Project progress
 
+## F4C2-C/D · expansion and guidance
+
+Linked the island map and requirement buttons to existing actions. Added a single dismissible projected hint, goal progress and expandable events/contracts. No new payouts. Typecheck and 24 focused tests passed. Next tune portrait framing, panel navigation and run full regression.
+
 ## F4C2-A/B · management cards
 
 Illustrated project cards, prices and benefit previews, collapsed statistics and shorter purchase copy. Facilities entry scoped to its category. No simulation or save changes. Typecheck and 20 focused tests passed. Browser baseline capture blocked by listen EPERM at 127.0.0.1:4173. Next link requirements and guidance.

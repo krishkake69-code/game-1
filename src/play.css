@@ -200,3 +200,26 @@ body{overflow:hidden}
   #game .projectCard{padding:9px}
   .miniArt{width:62px;height:55px}
 }
+#game .journey summary,#missionsContent details>summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;font-weight:700;color:var(--sea);border-bottom:1px solid var(--rule);padding:6px}
+#game .journey summary:before,#missionsContent details>summary:before{content:'＋'}
+#game .journey[open] summary:before,#missionsContent details[open]>summary:before{content:'−'}
+.journey ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0;list-style:none;gap:5px}
+.journey li{font-size:12px;font-weight:700;color:#874220}
+#game .journey button{width:100%;text-align:left}
+#game .journey .finished button{background:var(--sea);color:white}
+#game [id^="work-"],#game [id^="works-"],#game #roadmap,#game [id^="depot-"]{scroll-margin-top:65px}
+#game [id^="work-"]:focus-visible{outline:2px solid var(--sea);border-radius:15px}
+#game #bayUnlock{color:white;background:var(--sea);font-weight:bold;border-radius:10px}
+#game .goalCard{border-radius:14px;padding:14px;border:1px solid #aac8ba}
+#game .goalCard h3{display:flex;align-items:center;gap:8px;font-size:17px;margin:5px 0}
+.goalCard h3 svg{color:#b2561a;width:24px;height:24px;flex:none}
+.goalMeter,.goalCard .opsBtns{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.goalMeter progress{flex:1;min-width:0;width:100%;height:16px;accent-color:var(--sea)}
+.goalMeter b{font-size:13px}
+#game .goalCard .opsBtns button{background:var(--apricot);color:var(--ink);font-weight:750;border-radius:10px}
+#goalSummary:has(#bonus[hidden])>div{font-size:12px;color:#45675f}
+#suggest{left:var(--left);top:calc(var(--top) + 55px);padding:2px;background:#123c40;color:white;gap:2px;z-index:1}
+#game #suggestAction{padding:0 10px;border-radius:13px;background:#ffba7c;color:var(--ink);font-size:13px}
+#suggest.onMap{position:absolute;left:0;top:0}
+#suggest.onMap:after{content:'';position:absolute;top:100%;left:50%;margin-left:-7px;border:7px solid transparent;border-top-color:#123c40}
+#game #dismissTip svg{width:18px}

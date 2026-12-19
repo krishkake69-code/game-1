@@ -41,3 +41,27 @@ it('leaves purchase action above collapsed operational data',()=>{
   expect(card).not.toMatch(/<details[^>]* open/)
   expect(card.indexOf('Buy')).toBeLessThan(card.indexOf('Advanced details'))
 })
+
+import {expansionPath,projectPoint} from '../src/ui/projects'
+import {recommendation} from '../src/ui/guidance'
+import {stands} from '../src/simulation/infrastructure'
+
+it('connects the island path and marker to current funds and actual gate positions',()=>{
+  const s=initial()
+  const save=JSON.stringify(s)
+  expect(recommendation(s)).toBe('hall')
+  expect(preview(s,'build-C4').next).toBe('build-east')
+  expect(JSON.stringify(s)).toBe(save)
+  upgrade(s);s.flights=1
+  s.missions.claimed.push('b_terminal')
+  s.cash=GATE_COST
+  expect(recommendation(s)).toBe('build-B2')
+  expect(projectPoint('build-B2')).toEqual({x:stands.B2.x,z:stands.B2.z})
+  openGate(s)
+  expect(expansionPath(s).find(x=>x.id==='build-east')?.available).toBe(false)
+  s.cash=parcelCost
+  expect(expansionPath(s).find(x=>x.id==='build-east')?.available).toBe(true)
+  expect(recommendation(s)).toBe('goals')
+  s.fleet.forEach(a=>a.grounded=true)
+  expect(recommendation(s)).toBe('fleet')
+})

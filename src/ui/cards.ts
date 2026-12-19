@@ -20,3 +20,6 @@ export function projectCard(art:Art,name:string,state:string,benefit:string,acti
     '</h3><p>'+benefit+'</p></div></div>'+(why?'<div class="need">'+icon('focus')+why+'</div>':'')+
     (action||shortcut?'<div class="purchaseRow">'+action+shortcut+'</div>':'')+advanced(details,art+'-'+name)+'</article>'
 }
+export function shortfall(cash:number,price:number){
+  return cash<price?'Need '+dollars(price-cash)+' more':''
+}

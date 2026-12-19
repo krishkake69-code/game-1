@@ -116,6 +116,22 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
       setText(get('bayNeed'),protect?'Move overseas flights before removing the last desk.':room?(up.hidden?'':shortfall(s.cash,upgradePrice(room))):[lock,shortfall(s.cash,catalog[kind].cost)].filter(Boolean).join(' · '))
       get('catalog').hidden=!!room
       panel.querySelector<HTMLElement>('.planHint')!.hidden=!!room
+      const unlock=btn('bayUnlock')
+      unlock.hidden=!lock||!!room
+      if(!unlock.hidden){
+        const crown=lock==='Build at Terminal C'
+        setText(unlock,crown?'See Terminal C':'See airport levels')
+        unlock.onclick=()=>{
+          if(crown){
+            if(s.infrastructure.terminalC)selectBay(0,'C')
+            else {btn('hallWorks').click();get('works-crown')?.scrollIntoView({block:'start'})}
+          }else{
+            btn('missionsOpen').click()
+            const map=get('roadmap') as HTMLDetailsElement
+            map.open=true;map.scrollIntoView({block:'start'})
+          }
+        }
+      }
       const build=btn('construct');build.disabled=protect||(!room&&(s.cash<catalog[kind].cost||!!lock))
       build.textContent=room?(demolish?'Confirm removal':'Remove · +'+money(refund(room))):'Build · '+money(catalog[kind].cost)
       const gate=btn('gate');gate.disabled=s.secondGate||s.flights<1||s.cash<GATE_COST
