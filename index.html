@@ -15,10 +15,10 @@
 </aside>
 <span class="incomeMarker" id="income" hidden></span><div id="notice" role="status"></div>
 <nav id="actions" data-hud aria-label="Airport actions">
-  <button id="expandOpen" aria-haspopup="dialog" aria-controls="office"><i data-icon="hammer"></i>Build</button>
-  <button id="officeOpen" aria-haspopup="dialog" aria-controls="office"><i data-icon="airliner"></i>Flights</button>
-  <button id="details" aria-haspopup="dialog" aria-controls="panel"><i data-icon="upgrade"></i>Upgrade</button>
-  <button id="missionsOpen" aria-haspopup="dialog" aria-controls="missionsPanel"><i data-icon="trophy"></i>Goals</button>
+  <button id="expandOpen" aria-label="Build" aria-haspopup="dialog" aria-controls="office"><i data-icon="hammer"></i>Build</button>
+  <button id="officeOpen" aria-label="Flights" aria-haspopup="dialog" aria-controls="office"><i data-icon="airliner"></i>Flights</button>
+  <button id="details" aria-label="Upgrade" aria-haspopup="dialog" aria-controls="panel"><i data-icon="upgrade"></i>Upgrade</button>
+  <button id="missionsOpen" aria-label="Goals" aria-haspopup="dialog" aria-controls="missionsPanel"><i data-icon="trophy"></i>Goals</button>
 </nav>
 <div id="cameraTools" data-hud>
   <div id="cameraMenu" hidden>
@@ -56,7 +56,6 @@
 <dialog id="missionsPanel" aria-labelledby="missionsTitle"><div class="plannerHead"><div><small>SBK &nbsp;/&nbsp; MISSIONS &amp; CONTRACTS</small><h2 id="missionsTitle">Goals</h2></div><button id="missionsClose" aria-label="Close missions">×</button></div><section id="goalSummary">
   <strong><b id="tierHud">T1</b> <span id="airportClass"></span></strong>
   <div><span id="objective"></span><button id="bonus" hidden></button></div>
-  <div><span id="missionHud"></span><button id="missionClaim" hidden></button></div>
 </section>
 <details id="roadmap"><summary>Airport roadmap &amp; achievement titles</summary><section id="tierRoadmap" aria-label="Airport tiers"></section><div id="titles"></div></details><div id="missionsContent"></div></dialog>
 <div id="fatal" hidden></div></main><script type="module" src="/src/main.ts"></script></body></html>

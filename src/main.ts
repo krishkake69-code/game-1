@@ -237,7 +237,6 @@ function update(fromTick=false) {
   setHidden(button('liveNext'),!hint||ob.step<3||ob.done)
   if(hint&&ob.step>=3&&!ob.done)setText(el('liveNext'),hint.text)
   planner.refresh();refreshOffice();refreshOps();refreshMissions()
-  el('missionsOpen').classList.toggle('rewardReady',!button('bonus').hidden||!button('missionClaim').hidden)
   el('details').classList.toggle('canUpgrade',s.level===1&&s.cash>=UPGRADE)
   if(settingsOnly||!panel.open||fromTick&&panelCash===s.cash)return
   panelCash=s.cash

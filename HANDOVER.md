@@ -1,3 +1,9 @@
+# F4C · Airport Billionaire 0.4.0 · 2026-12-19 · acceptance open
+
+Local checkpoints 9a0bb9d (audit), 424707b (map HUD), 9112ad7 (selection), ff8c7a5 (guide). Integration adds responsive drawer fixes, modal purchase guards and coverage. Start with `npm run build && npm run test:browser` in game-1 on an approved local host. Playwright starts its own preview. This environment denied binding to 127.0.0.1:4173. 119 unit tests, typecheck and build passed. Preserve screenshots from test-results before another run.
+
+Build opens sites and facilities. Flights opens live service, fleet and advanced tabs. Upgrade links terminal, stand and runway works. Goals holds grants, missions and the roadmap. Tap Rep for operations, the camera for manual controls, or Settings for tutorial replay. No orientation lock added. Validate guided and free exploration, then rerun the human and device plan in PLAYTEST.md. Earlier hardware and browser results apply only to their original builds.
+
 # F4A · Airport Billionaire 0.4.0 · desktop hardware acceptance passed · 2026-12-17
 
 F4A-1 test environment prepared: starter, developed six-gate and maximum twelve-gate scenarios isolated. Player's existing save never overwritten.

@@ -41,21 +41,27 @@ for(const [name,setup] of [['starter',initial],['developed',hub],['maximum',maxi
     await page.locator('[data-tab="Dealership"]').click()
     await expect(page.locator('.officeCards img')).toHaveCount(6)
     await capture('dealership')
+    await page.setViewportSize({width:844,height:390})
+    await capture('landscape-dealership')
     await page.keyboard.press('Escape')
+    await capture('844x390')
     if(name==='starter'){
       await page.setViewportSize({width:1440,height:900})
       await page.locator('#details').click()
       await page.locator('#buy').click()
       await expect(page.locator('#level')).toHaveText('LV. 2')
       await capture('construction')
-      await world.hover({position:{x:704,y:467}})
+      await world.hover({position:{x:648,y:463}})
       await expect(world).toHaveAttribute('title','Stand A1')
       await capture('selection')
-      await world.click({position:{x:704,y:467}})
+      await world.click({position:{x:648,y:463}})
       await expect(page.locator('#officeContent')).toContainText('Stand A1')
-    }else{
-      while(s.elapsed%6000!==3000)tick(s)
-      await page.evaluate(({key,data})=>{
+      await page.keyboard.press('Escape')
+    }
+    {
+      for(let i=0;i<6000&&s.elapsed%6000!==3000;i++)tick(s)
+      expect(s.elapsed%6000).toBe(3000)
+      await page.addInitScript(({key,data})=>{
         localStorage.setItem(key,data)
         localStorage.setItem('seabrook.presentation.v1',JSON.stringify({dayCycle:true,reducedMotion:false}))
       },{key:KEY,data:JSON.stringify(s)})
@@ -63,6 +69,8 @@ for(const [name,setup] of [['starter',initial],['developed',hub],['maximum',maxi
       await page.reload()
       await expect(world).toHaveAttribute('data-draw-calls',/^[1-9]/,{timeout:30000})
       await capture('night')
+      await page.setViewportSize({width:390,height:844});await capture('night-phone')
+      await page.setViewportSize({width:844,height:390});await capture('night-landscape')
     }
     expect(errors).toEqual([])
   })

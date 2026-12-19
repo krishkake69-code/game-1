@@ -1,5 +1,4 @@
-import {present} from './dom'
-import {setHidden,setText} from './dom'
+import {present,setText} from './dom'
 import {tiers,tierRequirements} from '../simulation/tiers'
 import {opportunities,acceptEvent,eventPreview,eventRemaining,type EventKind} from '../simulation/events'
 import {achievementIds,achievements} from '../simulation/achievements'
@@ -20,18 +19,8 @@ export function setupMissions(
 
   function refresh(force=false){
     const rec=nextMission(s)
-    const hud=$('missionHud')
-    if(rec){
-      const val=Math.min(rec.target,missionValue(s,rec)),ready=val>=rec.target
-      setText(hud,`${rec.title} · ${val.toLocaleString('en-US')}/${rec.target.toLocaleString('en-US')}`)
-      const claimBtn=$('missionClaim') as HTMLButtonElement
-      setHidden(claimBtn,!ready)
-      if(ready&&claimBtn.dataset.id!==rec.id){claimBtn.textContent=`Claim +${money(rec.reward)}`;claimBtn.dataset.id=rec.id}
-    }else{
-      setText(hud,'All '+MISSIONS.length+' missions complete')
-      setHidden($('missionClaim'),true)
-    }
-
+    const readyToClaim=!!rec&&missionValue(s,rec)>=rec.target
+    $('missionsOpen').classList.toggle('rewardReady',readyToClaim||!$('bonus').hidden)
     if(!panel.open)return
     const remaining=eventRemaining(s),booked=remaining>0
     const countdown=Math.ceil(remaining/10)+'s left'
@@ -129,14 +118,6 @@ export function setupMissions(
     }
   }
 
-  $('missionClaim').onclick=()=>{
-    const id=$('missionClaim').dataset.id
-    if(id&&claimMission(s,id)){
-      const def=MISSIONS.find(m=>m.id===id)
-      changed(`Mission complete · +${money(def!.reward)}`)
-      refresh(true)
-    }
-  }
   $('missionsOpen').onclick=()=>{present(panel);refresh(true)}
   $('missionsClose').onclick=()=>panel.close()
   return {refresh}

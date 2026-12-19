@@ -1,5 +1,11 @@
 # Project progress
 
+## F4C H/I/J · 0.4.0 · 2026-12-19 · browser QA pending
+
+P1 congestion and action discovery drove the redesign. Map controls replace the permanent management stack. Portrait sheets and short landscape drawers share the same dialogs. Confirmation blocks competing Build actions. The recommended mission owns its claim button. Aircraft and depot picking reuse existing scene objects. No economy, simulation, save schema or version changes.
+
+119/119 Vitest including hourly reloads through 72 simulated hours. Typecheck and build passed. 35 Playwright cases discovered, none ran due to preview listen EPERM. New screenshots, measured visibility, usability and physical-device results pending. Next run the production browser suite and review the 14-size HUD readings and captures per TEST_REPORT.md.
+
 ## F4C F/G · 0.4.0
 
 First-plane ring, single-action hints, actual departure net, build and terminal shortcuts, next gate guidance and reusable earnings marker. Skip and replay use the existing reward ledger. 20 focused tests plus build passed. Next is full F4C integration, viewport coverage and QA.

@@ -1,5 +1,11 @@
 # Airport Billionaire v0.4.0 · Human Playtesting Plan · 2026-12-17
 
+## F4C · unaided retest · pending
+
+Preserve the reported P1 findings below until retested. In a fresh isolated browser context, show the airport without coaching. Record the player's stated objective at 15 seconds, first action and elapsed time, then ask what an upgrade changes at three minutes. Note whether they can follow the plane, identify earnings, find construction, close panels and continue independently. Record clarity out of five and any help required. Test a returning save separately.
+
+On a physical phone rotate during exploration and while managing a flight. Record the visible CSS viewport, browser chrome, safe areas, any orientation message and its source if known, control reach, visible airport area and FPS. Do not count automated captures as human or device results.
+
 ## Status
 P1 usability defects reported. Human retest pending. No sample size, ratings or measured task times supplied.
 

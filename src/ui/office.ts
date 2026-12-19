@@ -48,7 +48,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   nav.onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElement>('button');if(b)switchTab(b.dataset.tab as Tab)}
   let reviewCost=0,origin=''
   function cancel(){
-    confirm.hidden=true;commit=null;content.inert=false;nav.inert=false
+    confirm.hidden=true;commit=null;content.inert=nav.inert=$('buildMenu').inert=false
     if(panel.open&&origin)content.querySelector<HTMLElement>('[data-act="'+origin+'"]')?.focus({preventScroll:true})
     origin=''
   }
@@ -59,7 +59,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   function ask(cost:number,message:string,action:()=>void){
     reviewCost=cost
     origin=(document.activeElement as HTMLElement)?.dataset.act??''
-    commit=action;content.inert=true;nav.inert=true;confirm.hidden=false
+    commit=action;content.inert=nav.inert=$('buildMenu').inert=true;confirm.hidden=false
     confirm.innerHTML='<b id="reviewTitle">'+esc(message)+'<small id="reviewBalance">'+review()+'</small></b>'+act('cancel','Cancel')+act('yes','Confirm')
     confirm.querySelector('button')?.focus()
   }

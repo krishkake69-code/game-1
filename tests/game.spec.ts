@@ -367,10 +367,13 @@ test.describe('Direct display settings',()=>{
   test('applies live WebGL buffer and shadow changes, restores settings and keeps Help separate',async({page})=>{
     await page.goto('/?profile')
     const gear=page.getByRole('button',{name:'Settings',exact:true})
+    const gearBox=await gear.boundingBox()
+    expect(gearBox?.width).toBeGreaterThanOrEqual(44)
+    expect(gearBox?.height).toBeGreaterThanOrEqual(44)
     await gear.tap()
     await expect(page.getByRole('dialog',{name:'Settings'})).toBeVisible()
     await expect(page.locator('#buy')).toBeHidden()
-    for(const id of ['settingsOpen','close','quality','showFps','volume','audioEnabled','reduceMotion']){
+    for(const id of ['close','quality','showFps','volume','audioEnabled','reduceMotion']){
       const box=await page.locator('#'+id).boundingBox()
       expect(box?.width).toBeGreaterThanOrEqual(44)
       expect(box?.height).toBeGreaterThanOrEqual(44)

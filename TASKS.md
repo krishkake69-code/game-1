@@ -1,5 +1,12 @@
 # Milestone queue
 
+## F4C · current priority · 0.4.0
+
+- [x] Record the two P1 findings, replace persistent panels, adapt controls to rotation, link aircraft and logistics to management, simplify guidance and reward feedback.
+- [x] Verify 119 unit cases, production build and type checking. Add area, touch, dismissal, gesture, rotation and reward restoration coverage.
+- [ ] Run all 35 Playwright cases on a host allowing preview and Chromium. Investigate any overlap, clipping, control below 44 CSS px or clear area below 70%. Compare day/night captures with available baseline views.
+- [ ] Retest both P1 reports with players and measure physical mobile performance. Stay on F4C.
+
 ## F3 · signed off · 2026-12-17
 
 F3A–C QA complete. 117/117 Vitest, typecheck and build passing. 31/31 Playwright browser cases passed against `vite preview`. Zero HUD overlaps across nine viewports; touch targets >=44x44 px. Verified: contextual onboarding, revenue/upgrade feedback, visible runway/gate/terminal upgrades, mission prioritization and roadmap, three-minute event bookings, voluntary contract cancellation, offline earnings summaries, cargo profitability comparisons, all six progression strategies, all five attainable tiers, existing save compatibility, graphics settings and FPS counter. No confirmed defects; no tests deleted or weakened; no unrelated features; no economy changes. F3C test discrepancy resolved (31 vs 27 — presentation.spec.ts now included). No confirmed defects. Not pushed.
