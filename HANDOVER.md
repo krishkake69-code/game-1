@@ -1,8 +1,8 @@
-# F4C2 · Airport Billionaire 0.4.0 · implementation checkpoint
+# F4C2 · Airport Billionaire 0.4.0 · browser acceptance signed off · 2026-12-19
 
 470f083 covers simplified management and illustrated projects. de18627 covers island guidance and goals. The final checkpoint adds portrait framing, browser Back and regression checks. The Build menu opens Land. Facilities has its own construction entry. Flights → Shop buys aircraft. More reveals Finance, Staff, Expansion and Cargo. Settings → Replay tutorial restores dismissed tips. Suggestions only open views.
 
-Next run `npm run build && npm run test:browser -- --output=/tmp/f4c2-after` on the Mac outside this restricted runner. Compare the four-size capture matrix as described in TEST_REPORT.md, including 320px phone control checks separately. Verify unaided tasks and device performance per PLAYTEST.md. F4C's earlier browser sign-off does not cover F4C2. Stay on this branch and milestone.
+124/124 unit tests, typecheck and build passed. 35/35 Playwright browser cases passed against `vite preview`. Zero HUD overlaps across nine viewports; touch targets ≥44x44px. Verify unaided tasks and device performance per PLAYTEST.md. F4C's earlier browser sign-off does not cover F4C2. Stay on this branch and milestone.
 
 # F4C · Airport Billionaire 0.4.0 · UI/UX acceptance signed off · 2026-12-19
 

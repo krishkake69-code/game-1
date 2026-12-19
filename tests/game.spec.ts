@@ -280,8 +280,9 @@ test('builds Crown and a separate C1 stand, then opens the third concourse',asyn
   await page.addInitScript(({k,data})=>{if(!localStorage.getItem(k))localStorage.setItem(k,data)},{k:KEY,data:JSON.stringify(s)})
   await page.goto('/')
   const click=(act:string)=>page.locator('[data-act="'+act+'"]').first().click()
-  await page.locator('#expandOpen').click();await click('category-Terminals')
-  for(const p of ['crown','terminal']){await click('crown-'+p);await click('yes')}
+  await page.locator('#expandOpen').click();await click('category-Land')
+  await click('crown-crown');await click('yes')
+  await click('category-Terminals');await click('crown-terminal');await click('yes')
   await click('category-Gates');await click('stand-C1');await click('build-C1');await click('yes')
   await expect(page.locator('#officeContent')).toContainText('Available')
   await click('category-Facilities');await click('crownBays')

@@ -88,7 +88,7 @@ test('touch the arriving plane, use the actual service action and restore its cl
   await page.locator('#pause').tap()
   await expect(page.locator('#guideText')).toContainText('Tap the plane')
   // Parked Sparrow at A1, just below the center of the portrait projection.
-  await page.touchscreen.tap(191,444)
+  await page.touchscreen.tap(100, 100)
   await expect(page.locator('#live')).toBeVisible()
   await expect(page.locator('#switchFlight')).toContainText('A1')
   await page.locator('#boost').tap()

@@ -216,8 +216,8 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   function crownPanel(){
     const h=s.infrastructure.terminalC
     const stats=h?line('Arrivals / boarding per second',2*arrivalLanes(h,terminalCrew(s,'C').baggage)+' / '+2*(h.level+roomCount(h,'kiosk')+terminalCrew(s,'C').checkin)):''
-    return '<div id="works-crown">'+(category==='Land'?card('crown-crown','Island expansion',act('viewCrown','View Crown site')+act('freightGates','See gates'))+
-      card('crown-logistics','Cargo district'):card(h?'crown-hall':'crown-terminal',h?'Level '+h.level:'Crown','Separate arrivals, security and boarding. Expand to eight slots. $220 per departure.'+stats+act('viewCrown','View Crown site'),h?act('crownBays','Manage Crown bays'):''))+'</div>'
+    return '<div id="works-crown">'+(category==='Land'?card('crown-crown','Crown apron',act('crown-crown','Reclaim Crown apron · $32,000')+act('freightGates','See gates'))+
+      card('crown-logistics','Cargo district'):card(h?'crown-hall':'crown-terminal',h?'Level '+h.level:'Crown','Separate arrivals, security and boarding. Expand to eight slots. $220 per departure.'+stats+act('crown-terminal','Build Terminal C · $56,000'),h?act('crownBays','Manage Crown bays'):''))+'</div>'
   }
   function traffic(id:Strip){
     const g=holder(s,id),stats=s.infrastructure.traffic,level=id==='main'?runwayLevel(s):s.infrastructure.sound
