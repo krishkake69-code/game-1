@@ -69,7 +69,7 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
   })
   function refresh(force=false){
     const goal=goals[s.grants],goalCount=goal?Math.min(goal.target,goal.value(s)):0
-    setText(get('objective'),goal?goal.title+' · '+goalCount+'/'+goal.target:'Seabrook expansion complete')
+    setText(get('objective'),goal?(s.grants===0?'Build your first facility':goal.title)+' · '+goalCount+'/'+goal.target:'Seabrook expansion complete')
     setHidden(btn('bonus'),!goal||goalCount<goal.target)
     if(goal)setText(btn('bonus'),'Claim '+money(goal.reward))
     if(!panel.open)return
@@ -114,7 +114,7 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
       const gate=btn('gate');gate.disabled=s.secondGate||s.flights<1||s.cash<GATE_COST
       gate.textContent=s.secondGate?'B2 operational':s.flights<1?'After first flight':shortfall(s.cash,GATE_COST)||'Open B2 · '+money(GATE_COST)
       const pier=btn('pier');pier.disabled=layout().pier||roomCount(layout())<2||s.cash<PIER_COST
-      pier.textContent=layout().pier?'Pier open':roomCount(layout())<2?'Fit out two bays':'Extend · '+money(PIER_COST)
+      pier.textContent=layout().pier?'Pier open':roomCount(layout())<2?'Build two facilities':'Extend · '+money(PIER_COST)
     }
     setText(get('flightValue'),harbor==='C'?'Terminal C · $220 overhead per flight':harbor?'Terminal B · $160 overhead per flight':money(settlement(s))+' / flight')
     const serving=gateIds.find(g=>built(s,g)&&stands[g].terminal===terminalId(harbor)&&['BOARDING','DISEMBARKING'].includes(clock(s,g).phase))

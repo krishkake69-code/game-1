@@ -71,7 +71,8 @@ export function movementPaths(id:Gate,extensions:readonly ExpansionGate[]=[],lev
 const kiosk=(r:{kind:string}|null)=>r?.kind==='kiosk'
 const baggage=(r:{kind:string}|null)=>r?.kind==='baggage'
 const clamp=T.MathUtils.clamp
-export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(index:number,harbor?:Selection)=>void,onSite:(category:'Gates'|'Land'|'Runways'|'Terminals',g?:Gate,section?:'harbor'|'crown'|'sound')=>void,initialRatio=presets.Medium.ratio) {
+export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(index:number,harbor?:Selection)=>void,onSite:(category:'Gates'|'Land'|'Runways'|'Terminals',g?:Gate,section?:'harbor'|'crown'|'sound')=>void,initialRatio=presets.Medium.ratio,
+  inspect?:{flight:(gate:Gate)=>void;depot:(key:'warehouse'|'hangar')=>void}) {
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
   const profile=new URLSearchParams(location.search).has('profile')?createProfile(renderer,canvas):undefined
   renderer.setPixelRatio(Math.min(devicePixelRatio,initialRatio))
@@ -235,9 +236,16 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   const terminalBounds=new T.Box3(new T.Vector3(-11,0,-13),new T.Vector3(3.2,4,-6.4))
   const crownBounds=new T.Box3(new T.Vector3(124,0,-37.5),new T.Vector3(158,5.4,-31))
   const harborBounds=new T.Box3(new T.Vector3(66,0,-37.4),new T.Vector3(88,4,-32.5))
+  const depots=[
+    {key:'warehouse',label:'Cargo warehouse',x:182},
+    {key:'hangar',label:'Maintenance hangar',x:169}
+  ] as const
+  const depotBounds=new T.Box3(),projected=new T.Vector3()
+  let warehouse=false,hangar=false,tracked:Gate|undefined
   let hover='',selected=false
   function highlight(label='',x=0,z=0,w=0,d=0){
     if(hover===label)return
+    tracked=undefined;frame.position.set(0,0,0)
     hover=label;frame.visible=!!label;resized=true
     canvas.title=label;canvas.style.cursor=label?'pointer':''
     if(!label)return
@@ -254,6 +262,34 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     pointer.set(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height)
     ray.setFromCamera(pointer,camera)
     if(!ray.ray.intersectPlane(floorPlane,hit))return highlight()
+    // Project at most twelve airframes only on input. Nearest center wins at overview zoom.
+    if(inspect){
+      let best:Gate|undefined,distance=Infinity
+      const scale=r.width*camera.zoom/(camera.right-camera.left)
+      const radius=Math.max(e.pointerType==='touch'?22:9,scale*2.5)
+      for(const [id,{plane}] of aircraftViews){
+        if(!plane.visible)continue
+        projected.copy(plane.position);projected.y+=1;projected.project(camera)
+        const d=Math.hypot((projected.x-pointer.x)*r.width/2,(projected.y-pointer.y)*r.height/2)
+        if(d<=radius&&d<distance){distance=d;best=id}
+      }
+      if(best){
+        highlight('Flight · '+best,0,0,8.4,7.4)
+        tracked=best;frame.position.copy(aircraftViews.get(best)!.plane.position)
+        if(open)inspect.flight(best)
+        return
+      }
+      for(const depot of depots){
+        if(!(depot.key==='warehouse'?warehouse:hangar))continue
+        depotBounds.min.set(depot.x-6,0,-37)
+        depotBounds.max.set(depot.x+6,5.9,-25)
+        if(ray.ray.intersectsBox(depotBounds)){
+          highlight(depot.label,depot.x,-31,12,12)
+          if(open)inspect.depot(depot.key)
+          return
+        }
+      }
+    }
     const {x,z}=hit
     if(z>=-31.5&&z<=-18.5){
       const hall=x>=131&&crownLevel?'C':x>=69&&hasHarborHall?'B':'A'
@@ -404,6 +440,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     crownLand=!!s.infrastructure.crown;crownPier=!!s.infrastructure.terminalC?.pier
     const nextLevel=s.infrastructure.terminalC?.level??0
     if(crownLevel!==nextLevel){announceSite(141,-34);crownLevel=nextLevel}
+    warehouse=!!s.cargo?.warehouse;hangar=!!s.cargo?.hangar
     crown.sync(s,dt,reduced,previewCrown)
     hasBank=!!s.infrastructure.bank
     if(sound.sync(s.infrastructure,previewSound)){dirty=true;announceSite(110,22)}
@@ -496,6 +533,11 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       if(!built(s,id))continue
       const f=clock(s,id)
       syncStand(s,id);drawFlight(f,index)
+    }
+    if(tracked){
+      const plane=aircraftViews.get(tracked)?.plane
+      if(plane?.visible)frame.position.copy(plane.position)
+      else highlight()
     }
     initialized=true;pulseAge=Math.min(1,pulseAge+dt)
     pulse.visible=!reduced&&pulseAge<1

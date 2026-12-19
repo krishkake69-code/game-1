@@ -24,10 +24,10 @@ export function guideStep(s:Airport,op:OpKind|null){
 
 export function returnGoal(s:Airport){
   if(!s.fleet.some(a=>a.gate&&!a.grounded&&!a.shop&&!s.suspended.includes(a.route)))
-    return 'Flight office → Check grounded aircraft and suspended routes.'
+    return 'Flights → Check grounded aircraft and paused routes.'
   const m=nextMission(s)
-  if(m&&missionValue(s,m)>=m.target)return 'Missions → Claim '+money(m.reward)+' for '+m.title+'.'
+  if(m&&missionValue(s,m)>=m.target)return 'Goals → Claim '+money(m.reward)+' for '+m.title+'.'
   const active=s.missions.activeContract,contract=CONTRACTS.find(c=>c.id===active?.id)
-  if(contract&&active)return 'Missions → '+contract.title+' · '+active.progress+'/'+contract.target+'.'
-  return m?'Next · '+m.description+' · '+missionValue(s,m)+'/'+m.target+'.':'Missions → Compare local opportunities for your fleet.'
+  if(contract&&active)return 'Goals → '+contract.title+' · '+active.progress+'/'+contract.target+'.'
+  return m?'Next · '+m.description+' · '+missionValue(s,m)+'/'+m.target+'.':'Goals → Compare local opportunities for your fleet.'
 }

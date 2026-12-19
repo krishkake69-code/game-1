@@ -112,7 +112,7 @@ it('shows a return goal without consuming cash or moving the offer clock',()=>{
   expect(collectAway(loaded)).toBe(12000)
   expect(collectAway(loaded)).toBe(0)
   loaded.fleet[0].grounded=true
-  expect(returnGoal(loaded)).toContain('Flight office')
+  expect(returnGoal(loaded)).toContain('Flights → Check grounded aircraft')
 })
 it('compares recurring opportunities on the same opening and leaves the airborne manifest alone',()=>{
   for(const kind of ['charter','market'] as const){

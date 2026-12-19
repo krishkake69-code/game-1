@@ -76,7 +76,7 @@ test('reviews the purchase balance and restores keyboard focus without a debit',
   await page.locator('[data-tab="Dealership"]').click()
   const buy=page.locator('[data-act="buy-sparrow"]')
   await buy.press('Enter')
-  await expect(page.locator('#reviewBalance')).toHaveText('Treasury $10,000 → $2,000')
+  await expect(page.locator('#reviewBalance')).toHaveText('Cash $10,000 → $2,000')
   await expect(page.locator('[data-act="cancel"]')).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(buy).toBeFocused()

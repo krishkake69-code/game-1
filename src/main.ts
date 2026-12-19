@@ -171,7 +171,7 @@ function update(fromTick=false) {
   setText(el('level'),'LV. '+s.level)
   const current=clock(s,selectedGate)
   const tail=atGate(s,selectedGate)
-  setText(planeInfo,tail?models[tail.model].name+' · '+(tail.model==='titan'?'Freight':manifest(tail)+' passengers'):'Assign an aircraft in Flight office')
+  setText(planeInfo,tail?models[tail.model].name+' · '+(tail.model==='titan'?'Freight':manifest(tail)+' passengers'):'Assign an aircraft in Flights → Fleet')
   setText(el('phase'),!tail?'Stand available':current.phase==='DEPARTED'&&tail.shop?'Under maintenance':current.phase==='DEPARTED'&&tail.grounded?'Grounded':current.phase==='DEPARTED'&&s.suspended.includes(tail.route)?'Route suspended':tail.model==='titan'?freightStatus(current.phase)??labels[current.phase]:labels[current.phase])
   const completion=100*(phases.indexOf(current.phase)+progress(s,0,current))/phases.length
   if(Math.round(barProgress)!==Math.round(completion))el('bar').parentElement!.setAttribute('aria-valuenow',String(Math.round(completion)))
@@ -181,6 +181,11 @@ function update(fromTick=false) {
   if(leg!==displayedLeg){
     document.querySelector('.route')!.innerHTML=(outbound?'Seabrook':destination)+' <i>'+icon('plane')+'</i> '+(outbound?destination:'Seabrook')
     document.querySelector('.code')!.textContent=tail?'SB '+String(tail.id).padStart(3,'0'):'—';displayedLeg=leg
+  }
+  const condition=el('liveCondition')
+  if(!el('live').hidden&&el('office').hasAttribute('open')){
+    setText(condition,tail?tail.condition+'% condition · '+(tail.shop?'Service booked':tail.condition<50?'Maintenance recommended':models[tail.model].seats?models[tail.model].seats+' seats':'60 t capacity'):'No aircraft assigned')
+    setText(el('liveGate'),'Gate '+selectedGate+' upgrades')
   }
   const op=eligibleOp(s,selectedGate)
   setHidden(button('boost'),!op)
@@ -217,7 +222,7 @@ function update(fromTick=false) {
   if(settingsOnly||!panel.open||fromTick&&panelCash===s.cash)return
   panelCash=s.cash
   const gap=shortfall(s.cash,UPGRADE)
-  el('offer').textContent=s.level===1?'Add a permanent arrivals lane and boarding lane. Terminal A stands support at least 180 seats. '+(gap||'After build · '+money(s.cash-UPGRADE)):'Both permanent lanes are open. Fit out concourse bays to add specialist capacity.'
+  el('offer').textContent=s.level===1?'Two extra passengers per second each way. '+(gap||'Cash after upgrade · '+money(s.cash-UPGRADE)):'Both lanes open. Add facilities to serve more passengers.'
   const arrivals=2*(arrivalLanes(s,terminalCrew(s,false).baggage)),boarding=2*(s.level+roomCount(s,'kiosk')+terminalCrew(s,false).checkin)
   el('capacity').textContent=s.level===1?`${arrivals} → ${arrivals+2} arriving / ${boarding} → ${boarding+2} boarding per sec`:arrivals+' arriving / '+boarding+' boarding per sec'
   button('buy').disabled=s.level===2||s.cash<UPGRADE
@@ -231,12 +236,19 @@ button('guideReplay').onclick=()=>{panel.close();replayOnboarding(s);persist();u
 button('guideClaim').onclick=()=>{const total=claimOnboarding(s);if(total){persist();update();notify('Guide reward · +'+money(total))}}
 button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notify('Passenger hall open · +2 arrivals/s and +2 boarding/s')}}
 function start(){
-  const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay,(category,g,section)=>officeCtrl.inspect(category,g,section),presets[prefs.quality].ratio)
+  const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay,(category,g,section)=>officeCtrl.inspect(category,g,section),presets[prefs.quality].ratio,{
+    flight(gate){selectedGate=gate;officeCtrl.open('Live');update()},
+    depot(key){officeCtrl.depot(key)}
+  })
   focusConcourse=world.focusConcourse
   const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true),world.focusSound,world.focusCrown,()=>planner.selectBay(0,'C'))
   refreshOffice=officeCtrl.refresh
   button('liveOps').onclick=()=>button('opsOpen').click()
-  button('liveFleet').onclick=()=>officeCtrl.open('Fleet')
+  button('liveFleet').onclick=()=>officeCtrl.manage(selectedGate)
+  button('liveGate').onclick=()=>officeCtrl.inspect('Gates',selectedGate)
+  button('liveFocus').onclick=()=>{(el('office') as HTMLDialogElement).close();world.focusGate(selectedGate)}
+  el('office').addEventListener('click',()=>{if(!el('live').hidden)update(true)})
+  button('officeOpen').addEventListener('click',()=>update(true))
   button('stripWorks').onclick=()=>officeCtrl.inspect('Runways')
   button('gateWorks').onclick=()=>officeCtrl.inspect('Gates',selectedGate)
   button('hallWorks').onclick=()=>officeCtrl.inspect('Terminals')

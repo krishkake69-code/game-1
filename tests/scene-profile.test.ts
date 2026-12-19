@@ -216,3 +216,34 @@ it('restores the exact day and night capture airports without a fallback',async(
     }
   }
 })
+
+it('picks moving aircraft and each built depot without triggering purchases',()=>{
+  const noop=()=>{},flight=vi.fn(),depot=vi.fn(),site=vi.fn()
+  const handlers=new Map<string,(e:Partial<PointerEvent>)=>void>()
+  vi.stubGlobal('window',{addEventListener:noop})
+  vi.stubGlobal('location',{search:''})
+  vi.stubGlobal('devicePixelRatio',1)
+  vi.stubGlobal('document',{querySelector:()=>null,createElement:()=>({getContext:()=>({fillText:noop,clearRect:noop})})})
+  try{
+    const canvas={clientWidth:1440,clientHeight:900,style:{},
+      getBoundingClientRect:()=>({left:0,top:0,width:1440,height:900}),
+      addEventListener:(name:string,fn:(e:Partial<PointerEvent>)=>void)=>handlers.set(name,fn)} as unknown as HTMLCanvasElement
+    function tap(x:number,y:number,z:number){
+      const p=new T.Vector3(x,y,z).project(camera)
+      const event={pointerId:1,isPrimary:true,button:0,clientX:720*(1+p.x),clientY:450*(1-p.y)}
+      handlers.get('pointerdown')!(event);handlers.get('pointerup')!(event)
+    }
+    const starter=initial(),small=createWorld(canvas,noop,noop,site,1,{flight,depot})
+    for(let i=0;i<90;i++)tick(starter)
+    small.draw(starter,0)
+    const plane=scene.children.find(o=>o instanceof T.Group&&o.visible&&o.position.z===5)!
+    tap(plane.position.x,plane.position.y+1,5)
+    expect(flight).toHaveBeenCalledExactlyOnceWith('A1')
+    const s=maximum(),large=createWorld(canvas,noop,noop,site,1,{flight,depot}),save=JSON.stringify(s)
+    large.draw(s,0)
+    tap(169,3,-31);tap(182,3,-31)
+    expect(depot.mock.calls).toEqual([['hangar'],['warehouse']])
+    expect(site).not.toHaveBeenCalled()
+    expect(JSON.stringify(s)).toBe(save)
+  }finally{vi.unstubAllGlobals()}
+})

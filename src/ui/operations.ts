@@ -33,7 +33,7 @@ export function setupOperations(
     const lowCond=open.map(g=>atGate(s,g)).find(a=>a&&a.condition<50)
     if(arrivals<boarding)return `Bottleneck: Baggage claim (${arrivals} vs ${boarding} pax/s boarding).`
     if(boarding<arrivals)return `Bottleneck: Boarding (${boarding} vs ${arrivals} pax/s arrivals).`
-    if(waitingMove>0)return 'Runway queue active: another aircraft is using the movement area.'
+    if(waitingMove>0)return 'Runway busy. Waiting aircraft move automatically.'
     if(lowCond)return `SB ${String(lowCond.id).padStart(3,'0')} is at ${lowCond.condition}% condition — consider maintenance.`
     return `Terminal A lanes balanced (${arrivals} pax/s arrivals & boarding).`
   }
@@ -75,7 +75,7 @@ export function setupOperations(
         const pct=Math.round(100*(phases.indexOf(f.phase)+progress(s,0,f))/phases.length)
         const net=a?quote(s,a).net:0
         const title=a?`SB ${String(a.id).padStart(3,'0')} · ${models[a.model].name}`:'Stand available'
-        const route=a?`${routes[a.route].name} · +${money(net)} est.`:'Assign in Flight office'
+        const route=a?`${routes[a.route].name} · +${money(net)} est.`:'Assign in Flights'
         const opBtn=op
           ?`<button data-op="${g}:${op}">${OP_ACTIONS[op].label} <small>${OP_ACTIONS[op].benefit}</small></button>`
           :(a?`<button disabled>${f.phase==='DEPARTED'?'Between flights':'Action used'}</button>`:'')

@@ -54,7 +54,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   }
   panel.addEventListener('cancel',e=>{if(commit){e.preventDefault();cancel()}})
   function review(){
-    return 'Treasury '+cash(s.cash)+' → '+cash(s.cash-reviewCost)
+    return 'Cash '+cash(s.cash)+' → '+cash(s.cash-reviewCost)
   }
   function ask(cost:number,message:string,action:()=>void){
     reviewCost=cost
@@ -66,7 +66,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   confirm.onclick=e=>{const choice=(e.target as HTMLElement).closest('button')?.dataset.act;if(!choice)return
     const fn=commit;cancel();if(choice==='yes')fn?.()}
   function result(ok:boolean,message:string){
-    $('officeFeedback').textContent=ok?message:'Operation unavailable. Check the stand, flight status and treasury.'
+    $('officeFeedback').textContent=ok?message:'Operation unavailable. Check your gate, flight status and cash.'
     if(ok){
       changed(message)
       if(!document.documentElement.classList.contains('reducedMotion')&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -102,7 +102,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     return '<div class="tailList">'+s.fleet.map(v=>act('tail-'+v.id,sum(v)+' · '+models[v.model].name,v.id===a.id?'Selected':'')).join('')+'</div>'+
       '<div class="tailHero"><img src="'+portrait(a.model)+'" alt="'+models[a.model].shape+'"><div><small>'+sum(a)+' · '+status+'</small><h3>'+models[a.model].name+'</h3><p>'+(a.model==='titan'?'60 t capacity':models[a.model].seats+' seats')+' · '+a.condition+'% condition</p></div></div>'+
       line('Projected departure net',cash(quote(s,a).net))+line('Lifetime operating profit',cash(a.profit))+line('Completed flights',String(a.flights))+(a.shop?line('Maintenance',busy?'Booked after departure':'<span id="shopSeconds">'+Math.ceil(a.shop/10)+'</span> simulation seconds remaining'):'')+(a.condition<35?'<p>Low condition raises upkeep and extends ground service.</p>':'')+line('Assigned service',(a.gate??'Hangar')+' · '+routes[a.route].name)+
-      (a.model==='titan'?act('cargoTab','Manage freight contract'):(runwayLevel(s)<models[a.model].grade?'<p>Dispatch requires '+runways[models[a.model].grade].name+'.</p>':'')+'<fieldset '+(locked?'disabled':'')+'><legend>Dispatch assignment</legend><label>Gate<select id="assignGate">'+
+      (a.model==='titan'?act('cargoTab','Manage freight contract'):(runwayLevel(s)<models[a.model].grade?'<p>Dispatch requires '+runways[models[a.model].grade].name+'.</p>':'')+'<fieldset '+(locked?'disabled':'')+'><legend>Flight schedule</legend><label>Gate<select id="assignGate">'+
       ['Hangar',...gateIds.filter(g=>built(s,g))].map(g=>'<option '+((a.gate??'Hangar')===g?'selected ':'')+(g!=='Hangar'&&(runwayLevel(s)<models[a.model].grade||gateGrade(s,g as Gate)<models[a.model].grade||!!atGate(s,g as Gate)&&atGate(s,g as Gate)!==a)?'disabled':'')+'>'+g+'</option>').join('')+'</select></label>'+
       '<label>Route<select id="assignRoute">'+s.unlocked.filter(r=>compatible(a.model,r)).map(r=>'<option value="'+r+'" '+(a.route===r?'selected':'')+'>'+routes[r].name+'</option>').join('')+'</select></label>'+
       '<label>Frequency<select id="interval"><option value="1">Normal</option><option value="2" '+(a.interval===2?'selected':'')+'>Extended layover</option></select></label>'+act('assign','Apply schedule')+'</fieldset>')+(a.model!=='titan'&&s.unlocked.some(international)?'<p>International dispatch requires a Crown gate and immigration desks.</p>':'')+
@@ -114,11 +114,11 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const c=s.cargo,tails=s.fleet.filter(a=>a.model==='titan'),a=tails.find(t=>t.id===id)??tails[0]
     const dep=(key:Depot)=>{
       const level=c?.[key]??0,d=depots[key],lock=depotLock(s,key)
-      return '<article class="routeRow"><div><h3>'+d.name+' · '+level+'/3</h3><p>'+
+      return '<article class="routeRow" id="depot-'+key+'"><div><h3>'+d.name+' · '+level+'/3</h3><p>'+
         (key==='warehouse'?'60 / 90 / 120 t reserved capacity. Faster loading each level. $350 per level per load.':'Adds 25% repair speed per level, with normal maintenance costs.')+
         '</p></div><div>'+(level<3?act('depot-'+key,(level?'Upgrade':'Build')+' · '+cash(d.prices[level]),lock):'')+esc(lock)+'</div></article>'
     }
-    const summary='<h3>Seabrook freight · C4 / C5</h3>'+act('intlWorks','Crown land')+act('freightStand','Fit out '+freightGate)+act('viewCrown','View site')+
+    const summary='<h3>Seabrook freight · C4 / C5</h3>'+act('intlWorks','Crown land')+act('freightStand','Upgrade '+freightGate)+act('viewCrown','View site')+
       line('In storage','<span id="stored">'+inventory(s)+'</span> t · '+reserved(s)+' / '+storage(s)+' t reserved')+
       line('Delivered',(c?.deliveries??0)+(c?.deliveries===1?' contract · ':' contracts · ')+(c?.tonnes??0)+' t')+line('Clearance under 40s',String(c?.onTime??0))+
       line('Operating net',cash(c?.net??0))+dep('warehouse')+dep('hangar')+
@@ -138,7 +138,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   }
   function network(){
     const a=selected().model==='titan'?s.fleet.find(t=>t.model!=='titan')!:selected()
-    return '<p>Forecast for '+sum(a)+' · '+models[a.model].name+'. Assign an unlocked route from Fleet.</p>'+
+    return '<p>Estimates for '+sum(a)+' · '+models[a.model].name+'. Change routes in Fleet.</p>'+
       (Object.keys(routes) as Route[]).map(r=>{
         const v=routes[r],owned=s.unlocked.includes(r),can=compatible(a.model,r),lock=routeRequirement(s,r)
         const tail={...a,gate:international(r)?gateIds.find(g=>stands[g].terminal==='C'&&gateGrade(s,g)>=models[a.model].grade)??'C1':a.gate,event:undefined,route:r,crew:terminalCrew(s,international(r)?'C':site(a.gate)),demandPct:demandPercent(s.reputation.score)}
@@ -147,7 +147,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
         const aircraft=(Object.keys(models) as Model[]).filter(m=>m!=='titan'&&compatible(m,r)).map(m=>models[m].name).join(', ')
 
         return '<article class="routeRow"><div><h3>'+v.name+'</h3>'+status(owned?s.suspended.includes(r)?'Suspended':'Open':lock?'Locked':'Available',owned?!s.suspended.includes(r):!lock)+'<small>'+(international(r)?'International · Crown immigration · Gate '+overseas[r].gate+' · ':'Domestic · ')+v.km.toLocaleString()+' km · '+v.demand+' travelers · '+cash(v.fare)+' fare</small><p>'+
-          (can?q.pax+' pax · '+cash(q.revenue)+' gross − '+cash(q.expenses)+' expenses = '+cash(q.net)+' estimated net · ~'+estimatedRotation(s,tail)+'s before traffic holds':'Outside this aircraft’s range or capacity class')+'</p><small>'+terms+'<br>'+aircraft+' · Latest net: '+(recent?cash(recent.amount):'No recent flight')+'</small></div><div>'+
+          (can?q.pax+' pax · '+cash(q.revenue)+' gross − '+cash(q.expenses)+' expenses = '+cash(q.net)+' estimated net · ~'+estimatedRotation(s,tail)+'s before traffic holds':'Outside this aircraft’s range or capacity class')+'</p><details><summary>Requirements &amp; results</summary><small>'+terms+'<br>'+aircraft+' · Latest net '+(recent?cash(recent.amount):'No recent flight')+'</small></details></div><div>'+
           (international(r)?act('intlWorks','Crown requirements'):'')+(owned?act('viewFleet','Manage assignment')+act('hold-'+r,s.suspended.includes(r)?'Resume route':'Suspend route'):act('route-'+r,'Unlock · '+cash(v.price),lock))+(owned?'':esc(lock))+'</div></article>'
       }).join('')
   }
@@ -239,13 +239,13 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       body+=line('Level '+level,runways[level].name)+traffic('main')
       if(next){
         const plan=runways[next],lock=s.infrastructure.runwayOrder?'Paid · opens after '+(holder(s,'main')??'traffic')+' clears':shortfall(s.cash,plan.price)
-        body+=line('Length (world units)',(62+2*runways[level].extension)+' → '+(62+2*plan.extension))+line('Operational benefit',plan.service)+
+        body+=line('Runway length',(62+2*runways[level].extension)+' → '+(62+2*plan.extension))+line('New aircraft',plan.service)+
           '<div class="stripPreview" aria-label="Both thresholds extend by seven units"></div>'+act('runway-'+next,'Extend · '+cash(plan.price),lock)+' '+esc(lock)
       }
       body+=soundPanel()
     }
     if(category==='Terminals')body='<h3>Terminal A · Level '+s.level+'</h3>'+line('Permanent lanes per service',s.level===1?'1 → 2':'2')+line('Terminal share of existing overhead','$80 per departure')+line('Extension',s.level===1?cash(UPGRADE):'Complete')+act('hall','Inspect passenger hall')
-    if(category==='Facilities')body='<h3>Terminal A concourse</h3>'+line('Occupied bays',roomCount(s)+' / '+availableBays(s))+line('East pier',s.pier?'Open':'4 → 8 bays · '+cash(PIER_COST))+(!s.pier?'<p>Fit out two bays to extend the pier.</p>':'')+act('bays','Plan facility placement')
+    if(category==='Facilities')body='<h3>Terminal A concourse</h3>'+line('Occupied bays',roomCount(s)+' / '+availableBays(s))+line('East pier',s.pier?'Open':'4 → 8 bays · '+cash(PIER_COST))+(!s.pier?'<p>Build two facilities to expand.</p>':'')+act('bays','Plan facility placement')
     if(category==='Gates'){
       const g=selectedStand,tail=atGate(s,g)
       body='<div class="infraCategories">'+gateIds.map(id=>'<button data-act="stand-'+id+'" aria-pressed="'+(id===g)+'" class="'+(built(s,id)?'builtStand':'futureStand')+'">'+id+'</button>').join('')+'</div><h3>Stand '+g+'</h3>'+status(built(s,g)?'Operational':'Planned',built(s,g))
@@ -254,7 +254,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
         const grade=gateGrade(s,g),next=gateWorks[grade+1]
         body+=line(gateWorks[grade].name,'Up to '+gateWorks[grade].capacity+' seats')
         if(next)body+=line(next.name,gateWorks[grade].capacity+' → '+next.capacity+' seats')+
-          line('Base service work / tick',(s.infrastructure.grades?.[g]??1)+' → '+(grade+1))+
+          line('Base service speed',(s.infrastructure.grades?.[g]??1)+'× → '+(grade+1)+'×')+
           act('improve-'+g,'Upgrade · '+cash(next.cost),shortfall(s.cash,next.cost))+' '+shortfall(s.cash,next.cost)
       }
       else if(g==='B2')body+=line('Shuttle package',cash(GATE_COST))+line('Requirement','One completed flight')+act('bays','Plan west gate')
@@ -340,7 +340,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       const t=a.model==='titan'?a:s.fleet.find(t=>t.model==='titan')
       if(t){id=t.id;result(dispatch(s,id,freightGate,arg as Route),'Contract assigned · '+routes[arg as Job].name)}
     }
-    if(cmd==='improve'){const g=arg as Gate,n=gateGrade(s,g)+1;ask(gateWorks[n].cost,'Fit out '+g+' for '+cash(gateWorks[n].cost)+'?',()=>result(improveStand(s,g,n),g+' · '+gateWorks[n].name+' · '+gateWorks[n].capacity+' seats'))}
+    if(cmd==='improve'){const g=arg as Gate,n=gateGrade(s,g)+1;ask(gateWorks[n].cost,'Upgrade '+g+' for '+cash(gateWorks[n].cost)+'?',()=>result(improveStand(s,g,n),g+' · '+gateWorks[n].name+' · '+gateWorks[n].capacity+' seats'))}
     if(cmd==='crown'){
       const p=arg as CrownProject,plan=crownWorks[p]
       ask(plan.cost,plan.label+' for '+cash(plan.cost)+'?',()=>result(buildCrown(s,p),plan.label+' · complete'))
@@ -379,7 +379,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(cmd==='ground'&&a.gate&&!a.shop){a.grounded=!a.grounded;result(true,a.grounded?'Ground order recorded':'Schedule resumed')}
     if(cmd==='assign'){
       const val=(k:string)=>($(k) as HTMLSelectElement).value,g=val('assignGate')
-      result(dispatch(s,a.id,g==='Hangar'?null:g as Gate,val('assignRoute') as Route,Number(val('interval')) as 1|2),'Dispatch assignment saved')
+      result(dispatch(s,a.id,g==='Hangar'?null:g as Gate,val('assignRoute') as Route,Number(val('interval')) as 1|2),'Flight schedule saved')
     }
     if(cmd==='repair'){const cost=repairCost(a);ask(cost,'Book maintenance for '+sum(a)+' at '+cash(repairCost(a))+'? The aircraft stays grounded after service.',()=>{
       result(repair(s,a.id,cost),'Maintenance booked · '+sum(a))
@@ -406,5 +406,14 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   }
   $('expandOpen').onclick=()=>inspect('Land')
   $('officeClose').onclick=()=>panel.close();panel.onclose=cancel
-  return {refresh,open,inspect}
+  function manage(g:Gate){
+    const tail=atGate(s,g)
+    if(tail)id=tail.id
+    open('Fleet')
+  }
+  function depot(key:Depot){
+    open('Cargo')
+    $('depot-'+key).scrollIntoView({block:'start'})
+  }
+  return {refresh,open,inspect,manage,depot}
 }

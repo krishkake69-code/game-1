@@ -1,5 +1,9 @@
 # Project progress
 
+## F4C D/E · 0.4.0
+
+Map taps now select projected aircraft and built freight or maintenance buildings. Live shows condition, gate upgrades, location and the matching fleet entry. Shorter cash, facility, service and route labels. 16 focused tests and types passed. Next is guided interaction and feedback.
+
 ## F4C B/C · 0.4.0 · QA pending
 
 P1 crowding and discovery audit in PLAYTEST.md. Cash, reputation, clock and four actions replace the dock and permanent text panels. Flights contains Live, Build opens construction, Upgrade opens the terminal, Goals contains claims. Camera controls collapse. Added safe-area sheets and drawers. 15 focused tests and build passed. Next is direct aircraft and depot selection.

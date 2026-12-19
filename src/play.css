@@ -130,3 +130,7 @@ body{overflow:hidden}
 #stats{flex-wrap:wrap}
 #stats b{display:block}
 #game #officeNav button{font-size:clamp(11px,1.6vw,13px)}
+#liveCondition{padding:10px 2px 0;font-size:14px;font-weight:700;color:#22534d}
+.routeRow summary{display:flex;align-items:center;cursor:pointer;color:var(--sea);font-size:13px;font-weight:700}
+.routeRow summary:before{content:'＋';padding-right:5px}
+.routeRow [open] summary:before{content:'−'}
