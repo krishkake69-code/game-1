@@ -1,3 +1,4 @@
+import {serviceAtGate} from './ui/worldActions'
 import {setupSuggestion} from './ui/suggestion'
 import {picture} from './ui/cards'
 import {present,panelHistory} from './ui/dom'
@@ -17,7 +18,7 @@ import {recordAchievements} from './simulation/achievements'
 import {readPreferences,storePreferences,presets,type Quality} from './platform/preferences'
 import {soundscape} from './platform/sound'
 import {built,clock,gateIds,parcelCost,stands,type Gate} from './simulation/infrastructure'
-import {atGate,compatible,gateGrade,manifest,models,routes} from './simulation/fleet'
+import {atGate,compatible,repairCost,gateGrade,manifest,models,routes} from './simulation/fleet'
 import './style.css'
 import './play.css'
 import {office} from './ui/office'
@@ -187,8 +188,8 @@ function update(fromTick=false) {
   setText(el('level'),'LV. '+s.level)
   const current=clock(s,selectedGate)
   const tail=atGate(s,selectedGate)
-  setText(planeInfo,tail?models[tail.model].name+' · '+(tail.model==='titan'?'Freight':manifest(tail)+' passengers'):'Assign an aircraft in Flights → Fleet')
-  setText(el('phase'),!tail?'Stand available':current.phase==='DEPARTED'&&tail.shop?'Under maintenance':current.phase==='DEPARTED'&&tail.grounded?'Grounded':current.phase==='DEPARTED'&&s.suspended.includes(tail.route)?'Route suspended':tail.model==='titan'?freightStatus(current.phase)??labels[current.phase]:labels[current.phase])
+  setText(planeInfo,tail?models[tail.model].name+' · '+(tail.model==='titan'?'Freight':manifest(tail)+' passengers'):'Choose a plane in My planes')
+  setText(el('phase'),!tail?'Gate available':current.phase==='DEPARTED'&&tail.shop?'Under maintenance':current.phase==='DEPARTED'&&tail.grounded?'Grounded':current.phase==='DEPARTED'&&s.suspended.includes(tail.route)?'Route suspended':tail.model==='titan'?freightStatus(current.phase)??labels[current.phase]:labels[current.phase])
   const completion=100*(phases.indexOf(current.phase)+progress(s,0,current))/phases.length
   if(Math.round(barProgress)!==Math.round(completion))el('bar').parentElement!.setAttribute('aria-valuenow',String(Math.round(completion)))
   if(barProgress!==completion){barProgress=completion;el('bar').style.width=completion+'%'}
@@ -200,6 +201,13 @@ function update(fromTick=false) {
   }
   const condition=el('liveCondition')
   if(!el('live').hidden&&el('office').hasAttribute('open')){
+    const service=button('liveRepair')
+    setHidden(service,!tail||!serviceAtGate(s,tail))
+    if(!service.hidden&&tail){
+      const price=repairCost(tail)
+      setDisabled(service,s.cash<price)
+      setText(service,shortfall(s.cash,price)||'Service plane · '+money(price))
+    }
     setText(condition,tail?tail.condition+'% condition · '+(tail.shop?'Service booked':tail.condition<50?'Maintenance recommended':models[tail.model].seats?models[tail.model].seats+' seats':'60 t capacity'):'No aircraft assigned')
     setText(el('liveGate'),'Gate '+selectedGate+' upgrades')
   }
@@ -211,7 +219,7 @@ function update(fromTick=false) {
     if(boost.title!==action.benefit)boost.title=action.benefit
     setText(el('serviceBenefit'),action.benefit)
   }
-  setDisabled(button('switchFlight'),!s.secondGate);setText(button('switchFlight'),('GATE '+selectedGate)+(s.secondGate?' ⇄':''))
+  setDisabled(button('switchFlight'),!s.secondGate);setText(button('switchFlight'),('Gate '+selectedGate)+(s.secondGate?' · Next →':''))
   const runway=s.infrastructure.runway??1
   refreshSuggestion(!fromTick||s.cash!==badgeCash||s.flights!==badgeFlights||runway!==badgeRunway)
   if(!fromTick||s.cash!==badgeCash||s.flights!==badgeFlights||runway!==badgeRunway){
@@ -277,13 +285,14 @@ function start(){
   const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true),world.focusSound,world.focusCrown,()=>planner.selectBay(0,'C'))
   const suggestion=setupSuggestion(s,a=>{
     if(a.room)planner.selectBay(a.room.slot,a.room.terminal==='A'?false:a.room.terminal)
-    else if(a.key==='shop')officeCtrl.open('Dealership')
-    else if(a.key==='assign')officeCtrl.open('Fleet')
-    else if(a.key==='repair'&&a.gate)officeCtrl.manage(a.gate)
+    else if(a.key==='shop')officeCtrl.buyAt(a.gate)
+    else if(a.key==='assign'&&a.tail)officeCtrl.assignReady(a.tail,a.gate)
+    else if(a.key==='repair'&&a.gate)officeCtrl.serviceHere(a.gate)
     else officeCtrl.quick(a.key)
   },world)
   refreshSuggestion=suggestion.sample
   refreshOffice=officeCtrl.refresh
+  button('liveRepair').onclick=()=>officeCtrl.serviceHere(selectedGate)
   button('liveOps').onclick=()=>button('opsOpen').click()
   button('liveFleet').onclick=()=>officeCtrl.manage(selectedGate)
   button('liveGate').onclick=()=>officeCtrl.inspect('Gates',selectedGate)

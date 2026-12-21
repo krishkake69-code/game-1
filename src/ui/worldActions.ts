@@ -1,3 +1,4 @@
+import {choices} from './planes'
 import type {Airport} from '../simulation/airport'
 import {atGate,manifest,models,repairCost,routes,type Tail} from '../simulation/fleet'
 import {built,clock,gateIds,runwayLevel,stands,type Gate} from '../simulation/infrastructure'
@@ -44,8 +45,8 @@ export function worldActions(s:Airport):Action[]{
     list.push({key,label,icon:p.art==='runway'?'landing':p.art==='terminal'?'terminal':'hammer',cost:p.price,...point})
   }
   if(free){
-    const idle=s.fleet.find(a=>!a.gate&&!a.shop&&a.model!=='titan')
-    list.push({key:idle?'assign':'shop',tail:idle?.id,gate:free,label:idle?'Start flights':'Buy plane',icon:'airliner',
+    const idle=s.fleet.find(a=>!a.gate&&!a.shop&&a.model!=='titan'&&choices(s,a.model,free).some(p=>p.gate===free))
+    if(idle||choices(s,'sparrow',free).some(p=>p.gate===free))list.push({key:idle?'assign':'shop',tail:idle?.id,gate:free,label:idle?'Start flights':'Buy plane',icon:'airliner',
       x:stands[free].x,z:stands[free].z,cost:idle?undefined:models.sparrow.price})
   }
   if(demand&&!s.secondGate)project('build-B2','Build gate B2')

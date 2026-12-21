@@ -1,3 +1,5 @@
+import {choices,confirmPlan,planeStatus,type FlightPlan} from './planes'
+import {serviceAtGate} from './worldActions'
 import {preview,priceLabel,jumpLabel,expansionPath} from './projects'
 import {projectCard,advanced} from './cards'
 import {present} from './dom'
@@ -13,7 +15,7 @@ import {demandPercent} from '../simulation/reputation'
 import {gateWorks,improveStand} from '../simulation/stands'
 import {runways,type RunwayLevel} from '../config/runway'
 import {clock,built,construct,buildHarbor,harborProjects,orderRunway,runwayLevel,gateIds,stands,parcelCost,type ExpansionGate} from '../simulation/infrastructure'
-import {routeRequirement,allocate,terminalCrew,suspendRoute,changeStaff,repair,repairCost,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,purchase,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
+import {routeRequirement,allocate,terminalCrew,suspendRoute,changeStaff,repair,repairCost,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
 import {availableBays,openGate,PIER_COST,arrivalLanes,roomCount} from '../simulation/concourse'
 import {estimatedRotation,UPGRADE,type Airport} from '../simulation/airport'
 import {syncOnboarding} from '../simulation/onboarding'
@@ -36,7 +38,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   let freightGate:Gate='C4'
   let category:Category='Land',selectedStand:Gate='A1'
   const nav=$('officeNav')
-  const tabButton=(t:Tab)=>'<button data-tab="'+t+'">'+(t==='Dealership'?'Shop':t)+'</button>'
+  const tabButton=(t:Tab)=>'<button data-tab="'+t+'">'+(t==='Dealership'?'Buy planes':t==='Fleet'?'My planes':t==='Expansion'?'Expand':t)+'</button>'
   nav.innerHTML=tabs.slice(0,4).map(tabButton).join('')+'<button id="moreFlights" aria-expanded="false" aria-controls="otherTabs">More</button><div id="otherTabs" hidden>'+tabs.slice(4).map(tabButton).join('')+'</div>'
   function more(show:boolean){
     $('moreFlights').setAttribute('aria-expanded',String(show))
@@ -46,10 +48,11 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(panel.dataset.project!==key)panel.dataset.project=key
   }
   function switchTab(t:Tab){
-    tab=t;cancel();delete panel.dataset.quick
+    preferred=undefined;tab=t;cancel();delete panel.dataset.quick
     more(tabs.indexOf(t)>=4)
     framing('')
     $('live').hidden=tab!=='Live'
+    if(tab==='Live')$('live').querySelector('details')!.open=false
     content.hidden=tab==='Live'
     nav.hidden=tab==='Expansion'&&panel.dataset.source==='site'
     setText($('officeTitle'),tab==='Expansion'?'Build':'Flights')
@@ -59,7 +62,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   nav.onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElement>('button');if(b?.dataset.tab)switchTab(b.dataset.tab as Tab);else if(b)more($('otherTabs').hidden)}
   let reviewCost=0,origin=''
   function cancel(){
-    confirm.hidden=true;commit=null;content.inert=nav.inert=$('buildMenu').inert=false
+    confirm.hidden=true;commit=null;$('live').inert=content.inert=nav.inert=$('buildMenu').inert=false
     if(panel.open&&origin)content.querySelector<HTMLElement>('[data-act="'+origin+'"]')?.focus({preventScroll:true})
     origin=''
   }
@@ -70,7 +73,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   function ask(cost:number,message:string,action:()=>void){
     reviewCost=cost
     origin=(document.activeElement as HTMLElement)?.dataset.act??''
-    commit=action;content.inert=nav.inert=$('buildMenu').inert=true;confirm.hidden=false
+    commit=action;$('live').inert=content.inert=nav.inert=$('buildMenu').inert=true;confirm.hidden=false
     confirm.innerHTML='<b id="reviewTitle">'+esc(message)+'<small id="reviewBalance">'+review()+'</small></b>'+act('cancel','Cancel')+act('yes','Confirm')
     confirm.querySelector('button')?.focus()
   }
@@ -108,19 +111,78 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       line('Est. best net',bestRoute!==undefined?cash(bestRoute)+' / flight':'Unlock compatible route')+
       line('Base maintenance',cash(p.upkeep)+' / flight')+line('Gate',grades[p.grade]),m)+'</section></article>'
   }).join('')+'</div>'}
+  let preferred:Gate|undefined
+  function picker(planes:Tail[],current:Tail){
+    return '<div class="planePicker" role="group" aria-label="Choose a plane">'+planes.map(t=>
+      '<button aria-pressed="'+(current===t)+'" data-act="tail-'+t.id+'"><img alt="" src="'+portrait(t.model)+'"><b>'+models[t.model].name+
+      '</b><small>'+sum(t)+' · '+(t.gate??'Hangar')+'</small><span>'+planeStatus(s,t)+'</span>'+(current===t?'<i aria-hidden="true">✓</i>':'')+'</button>').join('')+'</div>'
+  }
+  function service(a:Tail,here=false){
+    const cost=repairCost(a)
+    ask(cost,'Service '+sum(a)+' for '+cash(cost)+'? Tap Resume flying after repairs.',()=>{
+      const ok=(!here||serviceAtGate(s,a))&&repair(s,a.id,cost)
+      result(ok,'Service booked · '+sum(a))
+      if(ok&&here)panel.close()
+    })
+  }
+  function plan(m:Model,gate?:Gate,owned?:Tail){
+    const plans=choices(s,m,gate),expected=owned?.id??s.nextId,price=owned?0:models[m].price
+    if(owned&&!plans.length)return
+    let chosen=plans[0] as FlightPlan|undefined
+    const name=models[m].name
+    ask(price,owned?'Fly '+sum(owned)+'?':'Buy '+name+' for '+cash(price)+'?',()=>{
+      const ok=confirmPlan(s,m,expected,!owned,chosen)
+      if(ok)id=expected
+      result(ok,chosen?name+' · '+routes[chosen.route].name+' from '+chosen.gate:name+' delivered to hangar')
+    })
+    const title=$('reviewTitle')
+    if(!chosen){
+      title.insertAdjacentHTML('beforeend','<small>'+(m==='titan'?'Hangar only · Choose a contract in Cargo.':'Hangar only · No free gate with a usable route.')+'</small>')
+      return
+    }
+    const options=[...new Set(plans.map(p=>p.route))]
+    title.insertAdjacentHTML('afterend','<div class="flightPlan"><label>Destination<select id="planRoute">'+options.map(r=>'<option value="'+r+'">'+routes[r].name+'</option>').join('')+
+      (owned?'':'<option value="">Hangar only</option>')+'</select></label><label>Gate<select id="planGate"></select></label></div>')
+    const route=$('planRoute') as HTMLSelectElement,select=$('planGate') as HTMLSelectElement
+    const pick=()=>{chosen=plans.find(p=>p.route===route.value&&p.gate===select.value)}
+    route.onchange=()=>{
+      select.disabled=!route.value
+      select.innerHTML=plans.filter(p=>p.route===route.value).map(p=>'<option>'+p.gate+'</option>').join('')||'<option>None</option>'
+      pick()
+    }
+    select.onchange=pick
+    route.dispatchEvent(new Event('change'))
+    route.focus()
+  }
+  function buyAt(g?:Gate){open('Dealership');preferred=g}
+  function assignReady(tail:number,g?:Gate){
+    id=tail;open('Fleet')
+    if(selected().id===tail)plan(selected().model,g,selected())
+  }
+  function serviceHere(g:Gate){
+    const a=atGate(s,g)
+    if(!a)return
+    if(tab!=='Live'||!panel.open)manage(g)
+    if(serviceAtGate(s,a))service(a,true)
+  }
   function fleet(){
     const a=selected(),busy=active(s,a),locked=busy||a.shop>0
-    const status=a.shop?(busy?'Service on return':'In maintenance'):s.suspended.includes(a.route)&&!busy?'Route suspended':a.grounded?(busy?'Ground after landing cycle':'Grounded'):busy?'In service':'Between flights'
-    return '<div class="tailList">'+s.fleet.map(v=>act('tail-'+v.id,sum(v)+' · '+models[v.model].name,v.id===a.id?'Selected':'')).join('')+'</div>'+
-      '<div class="tailHero"><img src="'+portrait(a.model)+'" alt="'+models[a.model].shape+'"><div><small>'+sum(a)+' · '+status+'</small><h3>'+models[a.model].name+'</h3><p>'+(a.model==='titan'?'60 t capacity':models[a.model].seats+' seats')+' · '+a.condition+'% condition</p></div></div>'+
-      advanced(line('Est. profit per flight',cash(quote(s,a).net))+line('Lifetime operating profit',cash(a.profit))+line('Completed flights',String(a.flights)),'fleet')+(a.shop?line('Maintenance',busy?'Booked after departure':'<span id="shopSeconds">'+Math.ceil(a.shop/10)+'</span> simulation seconds remaining'):'')+(a.condition<35?'<p>Low condition raises upkeep and extends ground service.</p>':'')+line('Assigned service',(a.gate??'Hangar')+' · '+routes[a.route].name)+
-      (a.model==='titan'?act('cargoTab','Manage freight contract'):(runwayLevel(s)<models[a.model].grade?'<p>Dispatch requires '+runways[models[a.model].grade].name+'.</p>':'')+'<fieldset '+(locked?'disabled':'')+'><legend>Flight schedule</legend><label>Gate<select id="assignGate">'+
+    const ready=!a.gate&&!locked&&a.model!=='titan',serviceDue=a.condition<50&&!a.shop
+    const primary=a.shop?line('Service',busy?'After this flight':'<span id="shopSeconds">'+Math.ceil(a.shop/10)+'</span> seconds left'):
+      serviceDue?act('repair',(serviceAtGate(s,a)?'Service plane':'Book service')+' · '+cash(repairCost(a)),shortfall(s.cash,repairCost(a)))+
+        (s.cash<repairCost(a)?'<p>'+shortfall(s.cash,repairCost(a))+'</p>':busy&&!serviceAtGate(s,a)?'<p>Repairs start after this flight.</p>':''):''
+    return picker(s.fleet,a)+'<section class="planeSummary"><b>'+sum(a)+' · '+(a.gate?'Gate '+a.gate+' → '+routes[a.route].name:'Hangar')+'</b>'+
+      '<p>'+(a.model==='titan'?'60 tonnes':models[a.model].seats+' seats')+' · '+a.condition+'% condition</p>'+primary+
+      (a.grounded&&a.gate&&!a.shop?act('ground','Resume flying'):'')+
+      (a.model==='titan'?act('cargoTab','Cargo contracts'):ready?(choices(s,a.model).length?act('fly','Start flying'):act('findGate','Find a gate')):'')+'</section>'+
+      advanced(line('Est. profit per flight',cash(quote(s,a).net))+line('Lifetime operating profit',cash(a.profit))+line('Completed flights',String(a.flights))+(a.condition<35?'<p>Low condition raises upkeep and extends ground service.</p>':'')+line('Assigned service',(a.gate??'Hangar')+' · '+routes[a.route].name)+
+      (a.model==='titan'?'':(runwayLevel(s)<models[a.model].grade?'<p>Dispatch requires '+runways[models[a.model].grade].name+'.</p>':'')+'<fieldset '+(locked?'disabled':'')+'><legend>Flight schedule</legend><label>Gate<select id="assignGate">'+
       ['Hangar',...gateIds.filter(g=>built(s,g))].map(g=>'<option '+((a.gate??'Hangar')===g?'selected ':'')+(g!=='Hangar'&&(runwayLevel(s)<models[a.model].grade||gateGrade(s,g as Gate)<models[a.model].grade||!!atGate(s,g as Gate)&&atGate(s,g as Gate)!==a)?'disabled':'')+'>'+g+'</option>').join('')+'</select></label>'+
       '<label>Route<select id="assignRoute">'+s.unlocked.filter(r=>compatible(a.model,r)).map(r=>'<option value="'+r+'" '+(a.route===r?'selected':'')+'>'+routes[r].name+'</option>').join('')+'</select></label>'+
       '<label>Frequency<select id="interval"><option value="1">Normal</option><option value="2" '+(a.interval===2?'selected':'')+'>Extended layover</option></select></label>'+act('assign','Apply schedule')+'</fieldset>')+(a.model!=='titan'&&s.unlocked.some(international)?'<p>International dispatch requires a Crown gate and immigration desks.</p>':'')+
       (a.id===1?'<p>The founding Sparrow stays with Seabrook. It can always return to service.</p>':'')+(busy?'<p>Ground this aircraft to hold it after its current flight. Move the previous occupant to the hangar to free a gate.</p>':'')+
-      '<div class="officeButtons">'+act('ground',a.grounded?'Resume flying':'Ground aircraft',!a.gate?'Assign a gate first':a.shop?(busy?'Service on return':'In maintenance'):'')+
-      act('repair','Service · '+cash(repairCost(a)),a.condition===100?'Aircraft at full condition':a.shop?'Service already booked':s.cash<repairCost(a)?'Not enough money':'')+act('sell','Sell · '+cash(Math.floor(models[a.model].price*.55)),a.id===1?'Founding aircraft':!a.grounded||locked?'Ground and finish the current flight':'')+'</div>'
+      '<div class="officeButtons">'+(a.grounded?'':act('ground','Ground aircraft',!a.gate?'Assign a gate first':a.shop?(busy?'Service on return':'In maintenance'):''))+
+      (serviceDue||a.shop||a.condition===100?'':act('repair','Service · '+cash(repairCost(a)),shortfall(s.cash,repairCost(a))))+act('sell','Sell · '+cash(Math.floor(models[a.model].price*.55)),a.id===1?'Founding aircraft':!a.grounded||locked?'Ground and finish the current flight':'')+'</div>','fleet','Advanced management')
   }
   function cargoPanel(){
     const c=s.cargo,tails=s.fleet.filter(a=>a.model==='titan'),a=tails.find(t=>t.id===id)??tails[0]
@@ -136,10 +198,10 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const summary='<h3>Seabrook freight · C4 / C5</h3>'+act('intlWorks','Crown land')+act('freightStand','Upgrade '+freightGate)+act('viewCrown','View site')+
       line('In storage','<span id="stored">'+inventory(s)+'</span> t · '+reserved(s)+' / '+storage(s)+' t reserved')+
       line('Delivered',(c?.deliveries??0)+(c?.deliveries===1?' contract · ':' contracts · ')+(c?.tonnes??0)+' t')+advanced(line('Loads under 40s',String(c?.onTime??0))+line('Operating profit',cash(c?.net??0)),'cargo')+dep('warehouse')+dep('hangar')+
-      '<p>Assign a recurring load to a heavy stand. Each takeoff pays once. Ground the Titan in Fleet to switch or release its slot.</p>'+
+      '<p>Assign a recurring load to a heavy stand. Each takeoff pays once. Ground the Titan in My planes to switch or release its slot.</p>'+
       act('freightGate-C4','C4',freightGate==='C4'?'Selected':'')+act('freightGate-C5','C5',freightGate==='C5'?'Selected':'')+
-      act('freighter','Dealership')+act('viewFleet','Fleet')+act('freightRoutes','Routes')+
-      '<div class="tailList">'+tails.map(t=>act('tail-'+t.id,sum(t)+' · '+(t.gate?t.gate+' / '+routes[t.route].name:'Hangar'),t===a?'Selected':'')).join('')+'</div>'
+      act('freighter','Dealership')+act('viewFleet','My planes')+act('freightRoutes','Routes')+
+      (a?picker(tails,a):'')
     const sample=a??newTail(0,'titan',null,'greenfield')
     return summary+(a?.gate?act('release-'+a.id,'Release stand',active(s,a)||a.shop?'Finish current rotation and service':''):'')+
       (Object.keys(jobs) as Job[]).map(r=>{
@@ -284,7 +346,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(!panel.open)return
     setText($('officeCash'),cash(s.cash))
     if(commit)setText($('reviewBalance'),review())
-    const a=selected(),top=s.book.recent[0],key=[tab,s.infrastructure.sound,s.infrastructure.soundOrder,category==='Runways'&&tab==='Expansion'?Math.floor(s.elapsed/20):0,runwayLevel(s),s.infrastructure.runwayOrder,id,s.cash,s.flights,s.level,s.pier,s.secondGate,s.nextId,s.unlocked.length,s.fleet.length,a.grounded,a.shop>0,active(s,a),a.gate,a.route,a.interval,s.book.recent.length,top?.at??-1,top?.label??''].join('/')
+    const a=selected(),top=s.book.recent[0],key=[tab,tab==='Fleet'||tab==='Cargo'?s.fleet.map(t=>planeStatus(s,t)).join():0,s.infrastructure.sound,s.infrastructure.soundOrder,category==='Runways'&&tab==='Expansion'?Math.floor(s.elapsed/20):0,runwayLevel(s),s.infrastructure.runwayOrder,id,s.cash,s.flights,s.level,s.pier,s.secondGate,s.nextId,s.unlocked.length,s.fleet.length,a.grounded,a.shop>0,active(s,a),a.gate,a.route,a.interval,s.book.recent.length,top?.at??-1,top?.label??''].join('/')
     if(tab==='Cargo'&&$('stored'))setText($('stored'),String(inventory(s)))
     const shopTime=$('shopSeconds')
     if(shopTime)setText(shopTime,String(Math.ceil(a.shop/10)))
@@ -302,7 +364,13 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     $('buildMenu').hidden=tab!=='Expansion'||category!=='Facilities'
     if(tab==='Live')return
     const opened=new Set(Array.from(content.querySelectorAll<HTMLDetailsElement>('details[open][data-extra]'),el=>el.dataset.extra))
+    const scroll=content.querySelector('.planePicker')?.scrollLeft??0
     content.innerHTML=tab==='Cargo'?cargoPanel():tab==='Fleet'?fleet():tab==='Dealership'?dealer():tab==='Routes'?network():tab==='Staff'?staffing():tab==='Expansion'?expansion():finance()
+    const strip=content.querySelector('.planePicker')
+    if(strip){
+      strip.scrollLeft=scroll
+      if(force)strip.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
+    }
     if(opened.size)content.querySelectorAll<HTMLDetailsElement>('details[data-extra]').forEach(d=>{d.open=opened.has(d.dataset.extra)})
     if(panel.dataset.quick){
       const target=$('work-'+panel.dataset.quick)
@@ -375,7 +443,9 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       ask(land?parcelCost:stands[plot].cost,(land?'Expand the east island':'Open gate '+plot)+' for '+cash(land?parcelCost:stands[plot].cost)+'?',()=>result(construct(s,plot),land?'East apron connected':'Gate '+plot+' ready for assignment'))
     }
     if(cmd==='viewFleet')switchTab('Fleet')
-    if(cmd==='buy'){const m=arg as Model,expected=s.nextId;ask(models[m].price,'Buy '+models[m].name+' for '+cash(models[m].price)+'?',()=>{const ok=purchase(s,m,expected);if(ok)id=expected;result(ok,'Aircraft delivered to the hangar')})}
+    if(cmd==='buy')plan(arg as Model,preferred)
+    if(cmd==='fly')plan(a.model,undefined,a)
+    if(cmd==='findGate')inspect('Gates')
     if(cmd==='route'){const r=arg as Route;ask(routes[r].price,'Unlock '+routes[r].name+' for '+cash(routes[r].price)+'?',()=>result(unlock(s,r),'Route unlocked · '+routes[r].name))}
     if(cmd==='hold'){const r=arg as Route,hold=!s.suspended.includes(r);result(suspendRoute(s,r,hold),routes[r].name+(hold?' suspended after active flights':' resumed'))}
     if(cmd==='ground'&&a.gate&&!a.shop){a.grounded=!a.grounded;result(true,a.grounded?'Ground order recorded':'Schedule resumed')}
@@ -383,9 +453,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       const val=(k:string)=>($(k) as HTMLSelectElement).value,g=val('assignGate')
       result(dispatch(s,a.id,g==='Hangar'?null:g as Gate,val('assignRoute') as Route,Number(val('interval')) as 1|2),'Flight schedule saved')
     }
-    if(cmd==='repair'){const cost=repairCost(a);ask(cost,'Book maintenance for '+sum(a)+' at '+cash(repairCost(a))+'? The aircraft stays grounded after service.',()=>{
-      result(repair(s,a.id,cost),'Maintenance booked · '+sum(a))
-    })}
+    if(cmd==='repair')service(a)
     if(cmd==='toB'||cmd==='toA'){const role=arg as 'checkin'|'baggage'|'ground',n=s.harborStaff?.[role]??0;result(allocate(s,role,n+(cmd==='toB'?1:-1),n),'Roster updated for future dispatches')}
     if(cmd==='hire'||cmd==='dismiss'){
       const role=arg as Role,expected=s.staff[role],hire=cmd==='hire'
@@ -458,5 +526,5 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       panel.dataset.quick=key;content.replaceChildren(target);panel.scrollTop=0
     }
   }
-  return {refresh,open,inspect,manage,depot,jump,quick}
+  return {refresh,open,inspect,serviceHere,buyAt,assignReady,manage,depot,jump,quick}
 }

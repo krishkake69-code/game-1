@@ -67,6 +67,7 @@ test('four map actions open one dismissible panel and retain access to facilitie
       }
       if(label==='Flights'){
         await expect(page.locator('#live')).toBeVisible()
+        await page.locator('#live summary').tap()
         await page.locator('#liveOps').tap()
         await expect(panel).toHaveCount(1)
         await expect(panel).toHaveId('opsPanel')
