@@ -1,3 +1,4 @@
+import {finishWork} from './build-wait'
 import {openUpgrade} from './upgrade-path'
 import {test,expect} from '@playwright/test'
 import {KEY} from '../src/platform/save'
@@ -49,7 +50,7 @@ for(const [name,setup] of [['starter',initial],['developed',hub],['maximum',maxi
     if(name==='starter'){
       await page.setViewportSize({width:1440,height:900})
       await openUpgrade(page)
-      await page.locator('#buy').click()
+      await page.locator('#buy').click();await finishWork(page)
       await expect(page.locator('#level')).toHaveText('LV. 2')
       await capture('construction')
       await world.hover({position:{x:648,y:463}})

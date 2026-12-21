@@ -29,7 +29,7 @@ export function worldActions(s:Airport):Action[]{
   const visiting=s.fleet.find(a=>a.visit&&a.visit.stage!=='queue')
   if(visiting?.gate){
     list.push({key:visiting.visit!.stage==='ready'?'return':'visit',tail:visiting.id,gate:visiting.gate,
-      label:visitStatus(visiting),icon:'wrench',x:bay.x,z:bay.z})
+      label:visiting.visit!.stage==='cleared'&&s.suspended.includes(visiting.route)?'Resume route':visitStatus(visiting),icon:'wrench',x:bay.x,z:bay.z})
   }
   for(const a of s.fleet){
     if(serviceAtGate(s,a)){

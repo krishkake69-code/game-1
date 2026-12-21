@@ -19,7 +19,7 @@ function reclaimedLand(){
   serviceRoad(k,34,-23.6,59,-23.6)
   for(const g of ['A2','A3'] as const){
     const {x,z}=stands[g];k.box('#b8b7a3',x,.06,z,10,.1,8)
-    for(const dx of [-4.4,4.4])for(const dz of [-3.5,3.5])k.cyl('#dbad54',x+dx,.37,z+dz,.15,.65)
+    for(const dx of [-4.4,4.4])for(const dz of [-3.5,3.5])k.cyl('#dbad54',x+dx,.12,z+dz,.15,.015)
   }
   for(const [x,z] of [[60,-18],[60,-10],[34,-18],[47,-17]]){
     if(!clearForPlanting(x,z,1.1))continue

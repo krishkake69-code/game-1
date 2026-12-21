@@ -1,4 +1,4 @@
-import {beginBuild,jobAt,buildSeconds} from '../simulation/building'
+import {beginBuild,jobAt,buildSeconds,conflictsWithBuild} from '../simulation/building'
 import {present} from './dom'
 import {shortfall} from './guidance'
 import {setHidden,setText} from './dom'
@@ -140,9 +140,10 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
       const build=btn('construct');build.disabled=!!jobAt(s,bayId(slot))||protect||(!room&&(s.cash<catalog[kind].cost||!!lock))
       build.textContent=room?(demolish?'Confirm removal':'Remove · +'+money(refund(room))):'Build · '+money(catalog[kind].cost)
       const gate=btn('gate');gate.disabled=!!jobAt(s,'build-B2')||s.secondGate||s.flights<1||s.cash<GATE_COST
-      gate.textContent=s.secondGate?'B2 operational':'Open B2 · '+money(GATE_COST)+' · 8s'+(s.flights<1?' · Finish one flight':' '+shortfall(s.cash,GATE_COST))
-      const pier=btn('pier');pier.disabled=!!jobAt(s,pierId())||layout().pier||roomCount(layout())<2||s.cash<PIER_COST
-      pier.textContent=layout().pier?'Pier open':'Extend · '+money(PIER_COST)+' · 20s'+(roomCount(layout())<2?' · Build two facilities':' '+shortfall(s.cash,PIER_COST))
+      gate.textContent=s.secondGate?'B2 operational':'Open B2 · '+money(GATE_COST)+' · '+buildSeconds('build-B2')+'s'+(s.flights<1?' · Finish one flight':' '+shortfall(s.cash,GATE_COST))
+      const wait=conflictsWithBuild(s,pierId())
+      const pier=btn('pier');pier.disabled=wait||!!jobAt(s,pierId())||layout().pier||roomCount(layout())<2||s.cash<PIER_COST
+      pier.textContent=layout().pier?'Pier open':wait?'Finish gate work first':'Extend · '+money(PIER_COST)+' · '+buildSeconds(pierId())+'s'+(roomCount(layout())<2?' · Build two facilities':' '+shortfall(s.cash,PIER_COST))
     }
     const current=jobAt(s,bayId(slot))
     if(current)setText(btn('construct'),'Building · '+Math.ceil(current.left/10)+'s')

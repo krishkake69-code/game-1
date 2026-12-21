@@ -3,11 +3,13 @@ import {freightBase} from './hub'
 import {tick,decode,onMovementArea} from '../src/simulation/airport'
 import {clock,gateIds} from '../src/simulation/infrastructure'
 import {conflicts,holder,fundSound} from '../src/simulation/traffic'
-import {dispatch,purchase,unlock,allocate,changeStaff,repair,manifest,atGate,models} from '../src/simulation/fleet'
+import {dispatch,purchase,unlock,allocate,changeStaff,repair,repairCost,manifest,atGate,models} from '../src/simulation/fleet'
 import {fitDepot,inventory,storage} from '../src/simulation/logistics'
 import {place,upgradeRoom} from '../src/simulation/concourse'
 
-it('reconciles 72 hours of mixed operations through hourly reloads',async()=>{
+import {bookVisit,movingVisit,release} from '../src/simulation/visits'
+
+async function soak(physical:boolean){
   let s=freightBase()
   fundSound(s,'heavy')
   for(const key of ['hangar','warehouse'] as const)fitDepot(s,key,s.cargo![key])
@@ -30,6 +32,7 @@ it('reconciles 72 hours of mixed operations through hourly reloads',async()=>{
       const f=clock(s,g)
       if(onMovementArea(f)){if(f.strip)sound++;else main++}
     }
+    if(physical&&movingVisit(s)&&(main||sound))throw Error('unsafe tow')
     if(main>1||sound>1||(sound&&main&&conflicts(holder(s,'main')!,holder(s,'sound')!)))throw Error('conflicting movements')
     let pending=s.flights-before
     if(pending){
@@ -51,12 +54,13 @@ it('reconciles 72 hours of mixed operations through hourly reloads',async()=>{
       const count=inventory(s)
       if(count<0||count>storage(s)||!Number.isSafeInteger(s.cash)||s.cash<0)throw Error('invalid state')
       for(const a of s.fleet){
-        if(a.condition<70&&!a.shop){
+        if(physical&&a.visit?.stage==='ready')release(s,a.id)
+        if(a.condition<70&&!a.shop&&!a.visit){
           const cash=s.cash
-          if(!repair(s,a.id))throw Error('repair')
+          if(!(physical?bookVisit(s,a.id,repairCost(a)):repair(s,a.id)))throw Error('repair')
           net-=cash-s.cash;repairs++
         }
-        if(!a.shop&&a.grounded)a.grounded=false
+        if(!a.shop&&a.grounded&&!a.visit)a.grounded=false
       }
     }
     if(n%36000===0){
@@ -70,10 +74,12 @@ it('reconciles 72 hours of mixed operations through hourly reloads',async()=>{
       expect(s.delivered-initialPax).toBe(pax);expect(s.flights-initialFlights).toBe(legs)
       expect(s.cargo!.tonnes).toBe(tonnes);expect(s.cargo!.deliveries).toBe(deliveries)
       expect(s.book.recent.length).toBeLessThanOrEqual(40);expect(s.reputation.history.length).toBeLessThanOrEqual(12)
-      if([12,24,72].includes(n/36000))console.info('Mixed soak',n/36000,legs,pax,tonnes,deliveries,repairs,peak,Math.round(performance.now()-begin))
+      if([12,24,72].includes(n/36000))console.info(physical?'Physical soak':'Mixed soak',n/36000,legs,pax,tonnes,deliveries,repairs,peak,Math.round(performance.now()-begin))
     }
   }
   console.info('Rotations',s.fleet.map(a=>a.flights).join('/'))
   expect(s.internationalFlights).toBeGreaterThan(100)
   expect(Math.min(...s.fleet.map(a=>a.flights))).toBeGreaterThan(200)
-},180000)
+}
+it('reconciles 72 hours of mixed operations through hourly reloads',()=>soak(false),180000)
+it('reconciles 72 hours with serialized physical servicing',()=>soak(true),180000)

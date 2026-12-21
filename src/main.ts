@@ -1,4 +1,4 @@
-import {beginBuild,buildSeconds,jobAt} from './simulation/building'
+import {beginBuild,buildSeconds,jobAt,conflictsWithBuild} from './simulation/building'
 import {visitStatus} from './simulation/visits'
 import {configure} from './ui/choice'
 import {leagueAction} from './ui/league'
@@ -280,8 +280,9 @@ function update(fromTick=false) {
   const arrivals=2*(arrivalLanes(s,terminalCrew(s,false).baggage)),boarding=2*(s.level+roomCount(s,'kiosk')+terminalCrew(s,false).checkin)
   el('capacity').textContent=s.level===1?`${arrivals} → ${arrivals+2} arriving / ${boarding} → ${boarding+2} boarding per sec`:arrivals+' arriving / '+boarding+' boarding per sec'
   const hallJob=jobAt(s,'hall')
-  button('buy').disabled=!!hallJob||s.level===2||s.cash<UPGRADE
-  el('buy').textContent=hallJob?'Building · '+Math.ceil(hallJob.left/10)+'s':s.level===2?'Terminal fully upgraded':'Expand terminal · '+money(UPGRADE)+' · '+buildSeconds('hall')+'s'
+  const wait=conflictsWithBuild(s,'hall')
+  button('buy').disabled=wait||!!hallJob||s.level===2||s.cash<UPGRADE
+  el('buy').textContent=hallJob?'Building · '+Math.ceil(hallJob.left/10)+'s':s.level===2?'Terminal fully upgraded':wait?'Finish gate work first':'Expand terminal · '+money(UPGRADE)+' · '+buildSeconds('hall')+'s'
 }
 function openPanel(){syncOnboarding(s,'inspect');if(!panel.open)present(panel);update()}
 button('guideUpgrade').onclick=openPanel

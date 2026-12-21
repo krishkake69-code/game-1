@@ -6,6 +6,7 @@ import * as T from 'three'
 
 export function serviceBay(k:Kit){
   const {x,z,width,depth,door}=bay
+  k.box('#c9b18e',x,-.57,z,width+.75,1.12,depth+.65)
   k.box('#99aaa7',x,.06,z,width,.12,depth)
   for(const side of [-1,1]){
     k.box(cream,x+side*(width/2+.12),2.05,z,.24,4.1,depth)

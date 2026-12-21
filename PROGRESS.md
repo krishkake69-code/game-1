@@ -1,20 +1,10 @@
 # Project progress
 
-## F4E-G/H · 0.4.0
+## F4E · 0.4.0 · code and simulation verified, browser acceptance pending
 
-Prepaid work sites use 4–75 seconds of simulation time. Jobs wait for live traffic, reserve bays and count toward league value. Optional v6 state survives reload and stays frozen during breaks. 30 focused checks plus fresh timed progression passed. Level 5 at 271.37 minutes, world #1 at 324.57. Build passed. Next revalidate F4D and both 72-hour runs.
+Started after F4D sign-off at d0e308b. Replaced six native selectors and preserved schedule edits across live updates (1422605). Reserved airside clearance and aligned pavement (4771b88). Added condition-based physical service and manual return clearance (bae20a5). Added prepaid, persistent construction jobs (03e7014). Integration fixes connect the starter taxiway to the door, clear stale safety timers on booking and hold a cleared return on a paused route.
 
-## F4E-D/E/F · 0.4.0
-
-One physical service bay, serialized ferry and tow, shutter, paid repair clock and explicit return clearance. Existing upkeep covers a minimum safety check at zero condition. Legacy paid jobs retain their previous clock. 150 tests passed including reloads, model bounds and the existing 72-hour reconciliation. Browser acceptance pending. Next add timed construction.
-
-## F4E-C · 0.4.0
-
-Reserve maximum airfield and hangar approaches before planting. Repaint and align taxi surfaces, apron joins and landside roads. Typecheck and 13 focused scene/model tests passed, including generated tree positions. Raster inspection pending. Next implement physical servicing.
-
-## F4E-A/B · 0.4.0
-
-F4D signed off at d0e308b. Six game selectors replace native menus. Fleet updates retain live schedule controls, drafts and scroll. Baseline 143 unit tests passed, 47 browser cases discovered. Typecheck, build and 15 focused tests passed. Added two mobile scroll tests. Browser preview blocked by listen EPERM 127.0.0.1:4173. Next check airfield clearance.
+156 unit tests passed, including two 72-hour reconciliations. Typecheck and build passed. Timed fresh play reached level 5 at 271.37 simulated minutes and world #1 at 324.57. Playwright discovered 52 cases but preview could not bind to loopback. Next run browser acceptance on an authorized host and inspect the captures listed in TEST_REPORT.md. Prior human and device results cover F4D only.
 
 ## F4C4 · Airport Billionaire 0.4.0 · full acceptance signed off · 2026-12-21
 

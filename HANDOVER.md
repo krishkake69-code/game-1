@@ -1,3 +1,12 @@
+# F4E · Airport Billionaire 0.4.0 · browser QA pending
+
+F4D was signed off at d0e308b. All five F4E code checkpoints are implemented. Next run `npm run build && npm run test:browser -- --list && npm run test:browser` on an authorized machine with Chromium. Use isolated Playwright profiles. Preserve any earlier test-results before running. Inspect all 14 viewports and service captures, then repeat physical mobile and fullscreen checks. See TEST_REPORT.md for the sandbox error and time-based test expectations.
+
+- Save version 6 adds optional `construction[]` (project ID, prepaid cost, ticks left) and fleet `visit` (stage, ticks, booking tick). Old saves need neither. The loader checks project prices, dependencies, duplicate locations, bay ownership and movement state. Existing paid shop jobs and unassigned aircraft retain bench service. The previous-save backup remains in use.
+- Use `beginBuild` for player orders and `bookVisit` for paid service. Existing immediate commands validate quotes and finish prepaid work. A prepaid project counts toward league value during work. The flight and repair ledgers remain separate from construction.
+- One 100 ms clock drives work, service and approvals at the selected speed. Pause and hidden tabs freeze it. Fullscreen changes leave the clock intact. Offline earnings remain separate. An unconfirmed request expires or disappears on reload without spending. After 12 seconds a completed aircraft still awaits manual return. A suspended route must resume before a cleared tow can start.
+- Runway and gate work waits for affected traffic. A single service ferry or tow holds both strips. Other traffic can run while the shutter is closed. Existing engineering and hangar bonuses reduce shop time. At zero condition, routine upkeep covers a 10-second safety check restoring just 5% before another cycle. No automatic paid repair.
+
 # F4C4 · Airport Billionaire 0.4.0 · UI/UX acceptance signed off · 2026-12-21
 
 Fullscreen now promotes #game and closes Settings after success. The previous fullscreen request left the modal open, triggering the rule hiding the HUD. Check the fix on Android.

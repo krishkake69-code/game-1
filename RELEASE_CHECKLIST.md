@@ -1,6 +1,13 @@
 # Release Checklist — Airport Billionaire v0.4.0
 
-## Verified functionality
+## F4E revalidation
+
+- [x] 156 unit tests, typecheck, production build, two 72-hour reconciliations, timed level 5 and Tycoon League rank #1.
+- [ ] Run all 52 browser cases on an authorized preview host. Check the 14 responsive sizes, 44 px targets, fullscreen entry and exit, Back, focus, saved schedules, plan assignments and world actions.
+- [ ] Inspect taxi paths, vegetation, shutter travel, construction and timers. Recheck reloads, repeated approval attempts and offline rewards on throwaway saves.
+- [ ] Repeat human and hardware checks on desktop and physical mobile. The earlier 60 FPS desktop and 30+ FPS mobile reports predate F4E.
+
+## F4D historical verification
 - `npm test`: 143/143 unit tests pass across 27 files (fullscreen transitions, external exit/rejection, live v6 migration at three airport sizes, flight settlement across rank thresholds, asset valuation, capped growth, offline time, permanent titles).
 - `npm run typecheck`: passes, 0 errors.
 - `npm run build`: passes (794.21 kB raw / 229.03 kB gzip).
@@ -29,7 +36,7 @@
 - Human playtesting acceptance: PASSED per user report (all eight criteria).
 
 ## Release readiness verdict
-**READY FOR RELEASE** — all automated and human acceptance criteria are supported by actual evidence. Physical mobile performance acceptance remains pending until actual device measurements are supplied.
+**F4E acceptance pending.** Prior F4D approval applies only to d0e308b. Recheck the changed flows before release.
 
 ## Remaining physical testing requirements
 - Physical Android fullscreen transitions, Back/rotation behavior.

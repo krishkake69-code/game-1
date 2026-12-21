@@ -27,7 +27,7 @@ export function clearForPlanting(x:number,z:number,r:number){
 }
 
 // A continuous 4.5-wide taxi spine. Each parcel ends exactly at the next seam.
-export const spine={east:[17.9,57.5],harbor:[57.5,91],bank:[91,96],crown:[96,161],logistics:[161,192]} as const
+export const spine={base:[-7.9,bay.x+bay.width/2],east:[bay.x+bay.width/2,57.5],harbor:[57.5,91],bank:[91,96],crown:[96,161],logistics:[161,192]} as const
 export function paveSpine(k:Kit,[a,b]:readonly [number,number]){
   k.box(pavement.taxi,(a+b)/2,.09,-3.7,b-a,.12,4.5)
   k.box(pavement.guide,(a+b)/2,.17,-3.7,b-a,.025,.14)

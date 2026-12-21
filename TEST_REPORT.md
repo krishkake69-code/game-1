@@ -1,3 +1,18 @@
+# F4E · 0.4.0 · 2026-12-21
+
+Baseline d0e308b had 143 unit and 47 browser cases. Final `npm test` passed 156/156 in 31 files. `npm run typecheck` and `npm run build` passed. Vite reported 235.38 kB total gzip for HTML, CSS and both JS chunks. The 505.46 kB uncompressed Three.js chunk triggers the size advisory.
+
+| 72 simulated hours | Flights | Passengers | Tonnes | Deliveries | Repair orders | Largest hourly save |
+|---|---:|---:|---:|---:|---:|---:|
+| Original bench-service scenario | 10,387 | 314,976 | 73,860 | 1,700 | 646 | 21,025 B |
+| Physical service and explicit releases | 10,179 | 309,576 | 71,550 | 1,645 | 633 | 21,055 B |
+
+Both 12-aircraft runs reconciled receipts, expenses, cash and traffic totals through 72 hourly reloads each. No tested movement reservation conflict. The physical run checked both strips each tick and recorded at least 723 flights per aircraft. Separate geometry tests cover generated tree locations at three airport sizes, pavement seams, six airframe bounds, shutter clearance and continuous return positions for twelve gates. These checks cannot establish visual clearance in rendered play.
+
+The self-funded timed run reached airport levels 2–5 at 21.03, 57.70, 153.13 and 271.37 simulated minutes. Rival passes occurred at 2.37, 11.77, 29.57, 92.10, 208.87 and 324.57 minutes. This scripted run includes service bookings, releases and reloads. It does not measure human play.
+
+`npm run test:browser -- --list` discovered 52 cases across eight files, including all 47 previous cases. `npm run test:browser` stopped before any browser case ran. Vite reported `Error: listen EPERM: operation not permitted 127.0.0.1:4173`. On a host allowing local preview run `npm run build && npm run test:browser -- --list && npm run test:browser`. Some tests wait for actual construction and service timers. Compare prior F4D presentation captures against new starter, developed and maximum images. Review gate-390, gate-640, apron-and-taxiway, entering, countdown, leaving, in-progress and complete PNGs in test-results. Earlier captures were preserved. No F4E browser captures, rendered layout acceptance or fresh hardware measurements are available.
+
 # F4C4 · Airport Billionaire 0.4.0 · UI/UX acceptance signed off · 2026-12-21 · macOS arm64 · Node 22.14.0
 
 - `npm test` passed 143/143 across 27 files. Tests include mocked repeated fullscreen transitions, external exit and rejection, live v6 migration at three airport sizes, flight settlement across rank thresholds, asset valuation, capped growth, offline time and permanent titles. Mixed 72-hour soak with hourly reloads reconciled 10,288 flights, 312,192 passengers, 73,034 tonnes, 1,681 deliveries and 636 repairs. Six fresh strategies reached #1 and airport level 5. See BALANCE.md for timings.

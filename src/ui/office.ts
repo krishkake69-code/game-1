@@ -189,7 +189,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   function fleet(){
     const a=selected(),busy=active(s,a),locked=busy||a.shop>0||!!a.visit
     const ready=!a.gate&&!locked&&a.model!=='titan',serviceDue=a.condition<50&&!a.shop
-    const primary=a.visit?line('Service',visitStatus(a))+(a.visit.stage==='ready'?act('return','Return to gate'):''):a.shop?line('Service',busy?'After this flight':'<span id="shopSeconds">'+Math.ceil(a.shop/10)+'</span> seconds left'):
+    const primary=a.visit?line('Service',visitStatus(a))+(a.visit.stage==='cleared'&&s.suspended.includes(a.route)?act('hold-'+a.route,'Resume route'):'')+(a.visit.stage==='ready'?act('return','Return to gate'):''):a.shop?line('Service',busy?'After this flight':'<span id="shopSeconds">'+Math.ceil(a.shop/10)+'</span> seconds left'):
       serviceDue?act('repair',(serviceAtGate(s,a)?'Service plane':'Book service')+' · '+cash(repairCost(a)),shortfall(s.cash,repairCost(a)))+
         (s.cash<repairCost(a)?'<p>'+shortfall(s.cash,repairCost(a))+'</p>':busy&&!serviceAtGate(s,a)?'<p>Repairs start after this flight.</p>':''):''
     return picker(s.fleet,a)+'<section class="planeSummary"><b>'+sum(a)+' · '+(a.gate?'Gate '+a.gate+' → '+routes[a.route].name:'Hangar')+'</b>'+

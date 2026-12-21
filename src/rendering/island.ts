@@ -1,6 +1,6 @@
 import {serviceBay} from './service'
 import {bay} from '../simulation/visits'
-import {clearForPlanting,pavement,serviceRoad} from './airside'
+import {clearForPlanting,pavement,serviceRoad,spine} from './airside'
 import * as T from 'three'
 import {Kit,skylight,navy,cream,glass,orange} from './models'
 const turf='#92bc7a', {runway:asphalt,taxi,guide:paint}=pavement
@@ -73,11 +73,13 @@ export function airfield() {
     const number=lettering(sign===1?'27':'09','#fff6dc',2.55,1.75)
     number.rotation.order='YXZ';number.rotation.y=sign*Math.PI/2;number.rotation.x=-Math.PI/2;number.position.set(sign*25.3,.16,5);end.add(number);end.add(marks.finish());ends.push(end);group.add(end)
   }
-  k.box(taxi,16,.09,.4,3.8,.12,3.7);k.box(taxi,5,.09,-3.7,25.8,.12,4.5)
+  const [left,right]=spine.base
+  k.box(taxi,16,.09,.4,3.8,.12,3.7)
+  k.box(taxi,(left+right)/2,.09,-3.7,right-left,.12,4.5)
   k.box(pavement.apron,-3,.06,-6.65,17,.1,1.4)
   k.box(pavement.apron,bay.x,.065,-7.525,bay.width,.11,3.15)
   k.box(paint,bay.x,.18,-6.4,.12,.015,5.4)
-  k.box(paint,16,.16,.65,.13,.015,8.7);k.box(paint,8.95,.16,-3.7,17.9,.015,.13)
+  k.box(paint,16,.16,.65,.13,.015,8.7);k.box(paint,right/2,.17,-3.7,right,.015,.13)
   k.box(paint,16,.16,1.85,3.2,.02,.15);k.box('#303c3c',16,.16,2.05,3.2,.02,.1)
   for(let x=14.6;x<17.6;x+=.58)k.box(paint,x,.175,2.24,.36,.02,.12)
   for(const side of [-1,1]){

@@ -1,3 +1,4 @@
+import {finishWork} from './build-wait'
 import {expect,test,type Page} from '@playwright/test'
 import {decode,initial,tick,upgrade,type Airport} from '../src/simulation/airport'
 import {openGate} from '../src/simulation/concourse'
@@ -72,6 +73,7 @@ test('expand the island from the map, then open A2 without buying a plane',async
     await expect(page.locator('#office')).toBeHidden()
     expect((await saved(page)).cash).toBe(before-amount)
     await expect(pin).toBeHidden()
+    await finishWork(page)
   }
   expect((await saved(page)).fleet).toHaveLength(2)
   await page.locator('#expandOpen').tap()
@@ -141,4 +143,54 @@ test('paid service lands, uses the bay and waits for permission after the countd
   await page.screenshot({path:info.outputPath('leaving.png')})
   await expect(visit).toHaveCount(0,{timeout:15000})
   expect((await saved(page)).cash).toBe(s.cash)
+})
+
+import {openUpgrade} from './upgrade-path'
+
+test('work site freezes on pause and hands over a paid terminal exactly once',async({page},info)=>{
+  await start(page,initial(),1440,900)
+  await page.screenshot({path:info.outputPath('apron-and-taxiway.png')})
+  await openUpgrade(page,true)
+  await expect(page.locator('#buy')).toContainText('20s')
+  await page.locator('#buy').tap()
+  const marker=page.locator('.worldPin[data-action=building-hall]')
+  await expect(marker).toContainText('Building · 20s')
+  await page.waitForTimeout(1200)
+  await expect(marker).toContainText('Building · 20s')
+  const paid=await saved(page)
+  expect(paid.level).toBe(1)
+  expect(paid.cash).toBe(6500)
+  expect(paid.construction).toEqual([{id:'hall',cost:3500,left:200}])
+  await page.locator('#speed').tap()
+  await page.locator('#pause').tap()
+  await expect(marker).toContainText('Building · 1',{timeout:10000})
+  await page.screenshot({path:info.outputPath('in-progress.png')})
+  await finishWork(page)
+  await expect(marker).toHaveCount(0)
+  await expect(page.locator('#level')).toHaveText('LV. 2')
+  await page.screenshot({path:info.outputPath('complete.png')})
+  await page.reload()
+  const done=await saved(page)
+  expect(done.level).toBe(2)
+  expect(done.book.recent.filter(e=>e.amount===-3500)).toHaveLength(1)
+})
+
+test('a missed maintenance request costs nothing and can be reopened',async({page})=>{
+  test.setTimeout(60000)
+  const s=initial()
+  for(let n=0;n<220;n++)tick(s)
+  s.fleet[0].condition=35
+  await start(page,s,390,844)
+  await page.locator('#speed').tap()
+  await page.locator('.worldPin[data-action=repair] button').first().tap()
+  await expect(page.locator('#reviewBalance')).toHaveText('Confirm within 12s')
+  await page.locator('#pause').evaluate((b:HTMLButtonElement)=>b.click())
+  await expect(page.locator('#officeConfirm')).toBeHidden({timeout:30000})
+  await page.locator('#pause').evaluate((b:HTMLButtonElement)=>b.click())
+  const state=await saved(page)
+  expect(state.cash).toBe(s.cash)
+  expect(state.fleet[0].visit).toBeUndefined()
+  await page.locator('#officeClose').tap()
+  await page.locator('.worldPin[data-action=repair] button').first().tap()
+  await expect(page.locator('#officeConfirm')).toBeVisible()
 })

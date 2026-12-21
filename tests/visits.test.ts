@@ -112,3 +112,22 @@ it('clears the shutter with each real model and reaches all twelve stands withou
     }
   }
 })
+
+it('resets an interrupted critical check and respects a paused route without locking traffic',()=>{
+  const s=initial(),a=s.fleet[0]
+  s.phase='DEPARTED';s.ticks=88;a.condition=0
+  expect(bookVisit(s,a.id,repairCost(a))).toBe(true)
+  for(let n=0;n<1100;n++)tick(s)
+  expect(a.visit?.stage).toBe('ready')
+  expect(decode(structuredClone(s))).toEqual(s)
+  s.suspended.push(a.route)
+  expect(release(s,a.id)).toBe(true)
+  for(let n=0;n<160;n++)tick(s)
+  expect(a.visit?.stage).toBe('cleared')
+  expect(worldActions(s)[0].label).toBe('Resume route')
+  expect(s.flights).toBe(0)
+  s.suspended=[]
+  for(let n=0;n<160;n++)tick(s)
+  expect(a.visit).toBeUndefined()
+  expect(a.grounded).toBe(false)
+})

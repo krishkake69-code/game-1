@@ -1,3 +1,4 @@
+import {finishWork} from './build-wait'
 import {openUpgrade} from './upgrade-path'
 import {expect,test} from '@playwright/test'
 
@@ -56,7 +57,7 @@ test('follows a locked expansion to a real upgrade and discovers the first gate'
   await expect(east.locator('[data-act=inspectEast]')).toBeVisible()
   await east.locator('[data-act=jump-hall]').click()
   await expect(page.locator('#capacity')).toContainText('2 → 4')
-  await page.locator('#buy').click()
+  await page.locator('#buy').click();await finishWork(page)
   await page.locator('#expandOpen').click()
   await east.locator('[data-act=jump-build-B2]').click()
   await expect(page.locator('[data-act=build-B2]')).toBeDisabled()

@@ -15,7 +15,11 @@ export function bookVisit(s:Airport,id:number,cost:number){
   if(!a||a.visit||!repair(s,id,cost))return false
   if(a.gate){
     a.visit={stage:'queue',ticks:0,booked:s.elapsed}
-    if(!active(s,a))delete clock(s,a.gate).queued
+    if(!active(s,a)){
+      // A serviced aircraft no longer needs its old layover or runway request.
+      const f=clock(s,a.gate)
+      f.ticks=0;delete f.queued
+    }
   }
   return true
 }
@@ -44,7 +48,8 @@ export function needsTaxi(s:Airport){
   let waiting=false
   for(const a of s.fleet){
     if(!a.visit)continue
-    if(a.visit.stage!=='queue')return !['work','ready'].includes(a.visit.stage)
+    if(a.visit.stage==='cleared')return !s.suspended.includes(a.route)
+    if(a.visit.stage!=='queue')return a.visit.stage==='in'||a.visit.stage==='out'
     if(!active(s,a))waiting=true
   }
   return waiting
@@ -60,7 +65,7 @@ export function advanceVisits(s:Airport){
     }
     if(v.stage==='ready'){if(v.ticks)v.ticks--;return}
     if(v.stage==='cleared'){
-      if(!s.construction?.some(j=>j.id==='runway')&&!holder(s,'main')&&!holder(s,'sound')){v.stage='out';v.ticks=towTime(a.gate)}
+      if(!s.suspended.includes(a.route)&&!s.construction?.some(j=>j.id==='runway')&&!holder(s,'main')&&!holder(s,'sound')){v.stage='out';v.ticks=towTime(a.gate)}
       return
     }
     if(v.stage==='work'){

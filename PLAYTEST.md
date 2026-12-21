@@ -1,5 +1,11 @@
 # Airport Billionaire v0.4.0 · Human Playtesting Plan · 2026-12-17
 
+## F4E · new playtest pending
+
+Reported issues included native menu styling, lost scroll position, trees and mismatched pavement on movement paths, invisible maintenance, unclear repair timing and instant construction. F4D feedback is historical.
+
+Ask the player to change a route, gate, hangar and frequency during a flight without losing their place. Have them build a gate, find its clock and check when it becomes usable. Have them request service, let one quote expire, approve a new quote, follow the aircraft into the bay and return it after the countdown. Repeat on touch in both orientations, including fullscreen Back. Record confusion, clipping, missed taps, unexpected charges and observed device performance. No F4E human results yet.
+
 ## F4C4 · Human usability acceptance passed · 2026-12-21
 
 F4C3 usability passed 8/8 per the supplied report. A subsequent Android report describes an airport with missing controls after entering fullscreen from Settings. No new physical results are available.

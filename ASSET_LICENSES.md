@@ -2,6 +2,7 @@
 
 | Material | Source |
 |---|---|
+| F4E service bay, shutter, work barriers and road markings | Original procedural geometry in src/rendering, using existing project materials and icons. |
 | Tycoon League shields | Seven original inline SVG illustrations in src/ui/league.ts, drawn for this project. |
 | F4C3 service wrench and plane cards | Original inline SVG in src/ui/icons.ts and cached views of the existing procedural plane models |
 | Aircraft, architecture, terrain, vegetation, vehicles, equipment, waterfront, people | Procedural geometry authored in src/rendering for this project |

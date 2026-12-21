@@ -1,5 +1,11 @@
 # Milestone queue
 
+## F4E · implementation done, acceptance open
+
+- [x] Game selectors and stable schedules, airport clearance, physical hangar visits, timed construction, save validation and deterministic regression.
+- [ ] Run all 52 browser cases against the build. Inspect selector, taxiway, shutter and work-site captures at starter, developed and maximum sizes. Repeat the 14-layout and F4D input, fullscreen, save and league checks.
+- [ ] Collect fresh child-friendly usability feedback and hardware results before release approval.
+
 ## F4C4 · 0.4.0 · signed off · 2026-12-21
 
 - [x] Fullscreen root, modal dismissal and navigation handling.
