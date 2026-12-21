@@ -60,7 +60,7 @@ export function advanceVisits(s:Airport){
     }
     if(v.stage==='ready'){if(v.ticks)v.ticks--;return}
     if(v.stage==='cleared'){
-      if(!holder(s,'main')&&!holder(s,'sound')){v.stage='out';v.ticks=towTime(a.gate)}
+      if(!s.construction?.some(j=>j.id==='runway')&&!holder(s,'main')&&!holder(s,'sound')){v.stage='out';v.ticks=towTime(a.gate)}
       return
     }
     if(v.stage==='work'){
@@ -77,7 +77,7 @@ export function advanceVisits(s:Airport){
     a.grounded=false
     return a
   }
-  if(candidate&&!holder(s,'main')&&!holder(s,'sound')&&!s.infrastructure.runwayOrder){
+  if(candidate&&!s.construction?.some(j=>j.id==='runway')&&!holder(s,'main')&&!holder(s,'sound')&&!s.infrastructure.runwayOrder){
     candidate.visit!.stage='in';candidate.visit!.ticks=inboundTime
   }
 }

@@ -1,3 +1,4 @@
+import {beginBuild,buildSeconds,jobAt,blocked} from '../simulation/building'
 import {bookVisit,permissionTicks,release,visitStatus} from '../simulation/visits'
 import {choiceField,configure,field} from './choice'
 import {financeSummary,leagueBoard,refreshLeague} from './league'
@@ -8,18 +9,18 @@ import {projectCard,advanced} from './cards'
 import {present} from './dom'
 import {shortfall} from './guidance'
 import {setText} from './dom'
-import {jobs,cargoStand,cargoLock,depots,depotLock,fitDepot,inventory,reserved,storage,type Depot,type Job} from '../simulation/logistics'
+import {jobs,cargoStand,cargoLock,depots,depotLock,inventory,reserved,storage,type Depot,type Job} from '../simulation/logistics'
 import {newTail} from '../simulation/fleet'
 import {borderGate,international,overseas} from '../simulation/international'
 import {site} from '../simulation/terminals'
-import {crownWorks,buildCrown,type CrownProject} from '../simulation/infrastructure'
-import {strips,holder,eligible,fundSound,soundWorks,type Project,type Strip} from '../simulation/traffic'
+import {crownWorks,type CrownProject} from '../simulation/infrastructure'
+import {strips,holder,eligible,soundWorks,type Project,type Strip} from '../simulation/traffic'
 import {demandPercent} from '../simulation/reputation'
 import {gateWorks,improveStand} from '../simulation/stands'
 import {runways,type RunwayLevel} from '../config/runway'
-import {clock,built,construct,buildHarbor,harborProjects,orderRunway,runwayLevel,gateIds,stands,parcelCost,type ExpansionGate} from '../simulation/infrastructure'
+import {clock,built,harborProjects,runwayLevel,gateIds,stands,parcelCost,type ExpansionGate} from '../simulation/infrastructure'
 import {routeRequirement,allocate,terminalCrew,suspendRoute,changeStaff,repairCost,repairTicks,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
-import {availableBays,openGate,PIER_COST,arrivalLanes,roomCount} from '../simulation/concourse'
+import {availableBays,PIER_COST,arrivalLanes,roomCount} from '../simulation/concourse'
 import {estimatedRotation,UPGRADE,type Airport} from '../simulation/airport'
 import {syncOnboarding} from '../simulation/onboarding'
 
@@ -237,6 +238,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const c=s.cargo,tails=s.fleet.filter(a=>a.model==='titan'),a=tails.find(t=>t.id===id)??tails[0]
     const dep=(key:Depot)=>{
       const level=c?.[key]??0,d=depots[key],lock=depotLock(s,key)
+      if(jobAt(s,'depot-'+key))return '<section id="depot-'+key+'"><b>'+d.name+'</b> · <strong data-timer="depot-'+key+'"></strong></section>'
       const amount=key==='warehouse'?[0,60,90,120]:[0,25,50,75]
       const benefit=amount[level]+(level<3?' → '+amount[level+1]:'')+(key==='warehouse'?' t storage':'% faster repairs')
       const reason=level===3?'':lock.replace('Earn Tier 4 and reclaim the logistics district','Reach airport level 4 and expand the cargo area').replace('Insufficient funds',shortfall(s.cash,d.prices[level]))
@@ -314,13 +316,22 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
         act('hire-'+r,'Hire · $250',s.staff[r]>=3?'Roster full':s.cash<recruitment?'Not enough money':'')+
         act('dismiss-'+r,'Dismiss',s.staff[r]===0?'Base crew retained':'')+'</div></article>').join('')
   }
+  function order(id:string,price:number,name:string){
+    if(jobAt(s,id))return
+    ask(price,name+' · '+cash(price)+' · '+buildSeconds(id)+'s',()=>{
+      const ok=beginBuild(s,id,price)
+      result(ok,'Building · '+name)
+      if(!ok)$('officeFeedback').textContent='Check cash and finish related work first.'
+    })
+  }
   function card(id:string,state:string,details='',extra='',title=''){
     const p=preview(s,id)
+    if(jobAt(s,id))return '<section id="work-'+id+'">'+projectCard(p.art,p.name,'Building',p.benefit,'<strong data-timer="'+id+'"></strong>')+'</section>'
     const cmd=id==='runway'?'runway-'+(runwayLevel(s)+1):id
     const next=p.next||(p.reason.startsWith('Need $')?'live':'')
     const shortcut=next?act('jump-'+next,next==='live'&&s.flights?'Earn from flights →':jumpLabel(s,next)+' →'):extra
     return '<section id="work-'+id+'">'+projectCard(p.art,title||p.name,state+(p.complete?' · Complete':p.reason.startsWith('Paid')?' · Building':p.reason?' · Locked':' · Ready'),
-      p.benefit,p.complete?'':act(cmd,priceLabel(p),p.reason),details,p.reason,shortcut)+(next?extra:'')+'</section>'
+      p.benefit+(p.complete?'':' · '+buildSeconds(id)+'s'),p.complete?'':act(cmd,priceLabel(p),p.reason),details,p.reason,shortcut)+(next?extra:'')+'</section>'
   }
   function land(){
     const east=card('build-east','Island expansion','Connects the runway to two plots. Gates and planes are sold separately. '+act('inspectEast','View in 3D'))
@@ -401,7 +412,14 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       $('officeFeedback').textContent='No charge · Tap service to try again.'
     }
     if(commit)setText($('reviewBalance'),review())
-    const a=selected(),top=s.book.recent[0],key=[tab,tab==='Fleet'||tab==='Cargo'?s.fleet.map(t=>planeStatus(s,t)).join():0,s.infrastructure.sound,s.infrastructure.soundOrder,category==='Runways'&&tab==='Expansion'?Math.floor(s.elapsed/20):0,runwayLevel(s),s.infrastructure.runwayOrder,id,s.cash,s.flights,s.level,s.pier,s.secondGate,s.nextId,s.unlocked.length,s.fleet.length,a.grounded,a.shop>0,active(s,a),a.gate,a.route,a.interval,s.book.recent.length,top?.at??-1,top?.label??''].join('/')
+    const timers=()=>{
+      if(s.construction)content.querySelectorAll<HTMLElement>('[data-timer]').forEach(el=>{
+        const j=jobAt(s,el.dataset.timer!)
+        if(j)setText(el,(blocked(s,j.id)?'Waiting for traffic · ':'Building · ')+Math.ceil(j.left/10)+'s')
+      })
+    }
+    if(s.construction&&s.elapsed%10===0)timers()
+    const a=selected(),top=s.book.recent[0],key=[tab,s.construction?.length,tab==='Fleet'||tab==='Cargo'?s.fleet.map(t=>planeStatus(s,t)).join():0,s.infrastructure.sound,s.infrastructure.soundOrder,category==='Runways'&&tab==='Expansion'?Math.floor(s.elapsed/20):0,runwayLevel(s),s.infrastructure.runwayOrder,id,s.cash,s.flights,s.level,s.pier,s.secondGate,s.nextId,s.unlocked.length,s.fleet.length,a.grounded,a.shop>0,active(s,a),a.gate,a.route,a.interval,s.book.recent.length,top?.at??-1,top?.label??''].join('/')
     if(tab==='Cargo'&&$('stored'))setText($('stored'),String(inventory(s)))
     const shopTime=$('shopSeconds')
     if(shopTime)setText(shopTime,String(Math.ceil(a.shop/10)))
@@ -426,6 +444,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const opened=new Set(Array.from(content.querySelectorAll<HTMLDetailsElement>('details[open][data-extra]'),el=>el.dataset.extra))
     const scroll=content.querySelector('.planePicker')?.scrollLeft??0
     content.innerHTML=tab==='Cargo'?cargoPanel():tab==='Fleet'?fleet():tab==='Dealership'?dealer():tab==='Routes'?network():tab==='Staff'?staffing():tab==='Expansion'?expansion():finance()
+    timers()
     if(tab==='Fleet')schedule(a)
     const strip=content.querySelector('.planePicker')
     if(strip){
@@ -459,16 +478,17 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(cmd==='release')result(dispatch(s,+arg,null,'greenfield'),'Freight slot released')
     if(cmd==='depot'){
       const key=arg as Depot,expected=s.cargo?.[key]??0,d=depots[key]
-      ask(d.prices[expected],d.name+' · Level '+(expected+1)+' for '+cash(d.prices[expected])+'?',()=>result(fitDepot(s,key,expected),d.name+' operational'))
+      order('depot-'+key,d.prices[expected],d.name+' · Level '+(expected+1))
     }
     if(cmd==='job'){
       const t=a.model==='titan'?a:s.fleet.find(t=>t.model==='titan')
       if(t){id=t.id;result(dispatch(s,id,freightGate,arg as Route),'Contract assigned · '+routes[arg as Job].name)}
     }
-    if(cmd==='improve'){const g=arg as Gate,n=gateGrade(s,g)+1;ask(gateWorks[n].cost,'Upgrade '+g+' for '+cash(gateWorks[n].cost)+'?',()=>result(improveStand(s,g,n),g+' · '+gateWorks[n].name+' · '+gateWorks[n].capacity+' seats'))}
-    if(cmd==='crown'){
-      const p=arg as CrownProject,plan=crownWorks[p]
-      ask(plan.cost,preview(s,'crown-'+p).verb+' for '+cash(plan.cost)+'?',()=>result(buildCrown(s,p),plan.label+' · complete'))
+    if(['improve','crown','sound','runway','harbor','build'].includes(cmd)){
+      const id=cmd==='runway'?'runway':b.dataset.act!
+      const p=preview(s,id)
+      if(!p.complete&&!p.reason)order(id,p.price,p.verb+' · '+p.name)
+      return
     }
     if(cmd==='viewCrown'){panel.close();focusCrown()}
     if(cmd==='crownBays'){panel.close();crownBays()}
@@ -478,12 +498,6 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     }
     if(cmd==='intlWorks'){category='Terminals';switchTab('Expansion')}
     if(cmd==='viewSound'){panel.close();focusSound()}
-    if(cmd==='sound'){
-      const p=arg as Project
-      ask(soundWorks[p],preview(s,'sound-'+p).verb+' for '+cash(soundWorks[p])+'?',()=>result(fundSound(s,p),p==='heavy'?'Extension queued':p==='pave'?'Runway 09R / 27L open':'Sound Bank reclaimed'))
-    }
-    if(cmd==='runway'){const n=Number(arg) as RunwayLevel;ask(runways[n].price,'Extend to '+runways[n].name+' for '+cash(runways[n].price)+' after movement clears?',()=>result(orderRunway(s,n),'Paid · '+runways[n].name+' opens when traffic clears'))}
-    if(cmd==='harbor'){const p=arg as keyof typeof harborProjects;ask(harborProjects[p],preview(s,'harbor-'+p).verb+' for '+cash(harborProjects[p])+'?',()=>result(buildHarbor(s,p),'Harbor '+p+' complete'))}
     if(cmd==='harborBays'){panel.close();harborBays()}
     if(cmd==='inspectHarbor'){panel.close();focusHarbor()}
     if(cmd==='category'){framing('');category=arg as Category;if(category==='Gates'&&!s.secondGate)selectedStand='B2';refresh(true);panel.scrollTop=0}
@@ -493,15 +507,6 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(cmd==='hall'||cmd==='bays'){panel.close();$(cmd==='hall'?'guideUpgrade':'buildMenu').click()}
     if(cmd==='tail'){id=Number(arg);refresh(true)}
     if(cmd==='inspectEast'){panel.close();focusEast()}
-    if(cmd==='build'&&arg==='B2'){
-      const p=preview(s,'build-B2')
-      ask(p.price,'Open gate B2 with a plane for '+cash(p.price)+'?',()=>result(openGate(s),'Gate B2 open · Lakeside flights started'))
-      return
-    }
-    if(cmd==='build'){
-      const plot=arg as ExpansionGate|'east',land=plot==='east'
-      ask(land?parcelCost:stands[plot].cost,(land?'Expand the east island':'Open gate '+plot)+' for '+cash(land?parcelCost:stands[plot].cost)+'?',()=>result(construct(s,plot),land?'Island expanded · Build gate A2':'Gate '+plot+' ready · Add a plane'))
-    }
     if(cmd==='viewFleet')switchTab('Fleet')
     if(cmd==='buy')plan(arg as Model,preferred)
     if(cmd==='fly')plan(a.model,undefined,a)

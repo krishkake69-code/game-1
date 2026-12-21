@@ -1,3 +1,4 @@
+import {worksites} from './sites'
 import {placeServicePlane} from './service'
 import {createProfile} from './profile'
 import {presets} from '../platform/preferences'
@@ -118,6 +119,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     lamps.count=n;lamps.instanceMatrix.needsUpdate=true;lamps.instanceColor!.needsUpdate=true
     lamps.computeBoundingSphere()
   }
+  const sites=worksites(scene)
   const hall=concourse();scene.add(hall.group)
   const crown=crownDistrict();scene.add(crown.group)
   let previewCrown=false,crownLand=false,crownLevel=0,crownPier=false
@@ -493,6 +495,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     const hallLevel=s.infrastructure.terminalB?.level??0
     if(hallLevel!==lastHall){announceSite(77,-35);lastHall=hallLevel}
     if(!ownsHarbor&&s.infrastructure.harbor)announceSite(77,-10)
+    sites(s)
     extendRunway(runways[level].extension);runwayEnd=31+runways[level].extension
     crownLand=!!s.infrastructure.crown;crownPier=!!s.infrastructure.terminalC?.pier
     const nextLevel=s.infrastructure.terminalC?.level??0

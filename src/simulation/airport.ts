@@ -1,3 +1,4 @@
+import {advanceBuilding,validBuilding,type BuildJob} from './building'
 import {advanceVisits,movingVisit,validVisits} from './visits'
 import {recordLeague,standing} from './league'
 import {cargoWork,validLogistics} from './logistics'
@@ -24,6 +25,7 @@ export const CAPACITY = 24
 export const PAYOUT = 1260
 export interface Flight {strip?:"sound";queued?:number;phase:Phase;ticks:number}
 export interface Airport extends Flight,Layout,Airline {
+  construction?:BuildJob[]
   leagueBest?:number
   offer?:Offer
   offline?:Offline
@@ -102,7 +104,7 @@ function startCycle(s:Airport,a:Tail,g:Gate){
 }
 function advance(s:Airport,g:Gate){
   const f=clock(s,g)
-  const a=atGate(s,g);if(!a||(f.phase==='DEPARTED'&&(a.grounded||a.shop||s.suspended.includes(a.route))))return
+  const a=atGate(s,g);if(!a||(f.phase==='DEPARTED'&&(a.grounded||a.shop||s.construction?.some(j=>j.id==='improve-'+g)||s.suspended.includes(a.route))))return
   // Routine line maintenance is already included in flight upkeep. A critical
   // aircraft must wait for a safety patch before taking a new rotation. This
   // never books a full overhaul or charges cash, even for a stranded starter.
@@ -140,6 +142,7 @@ export function performOp(s:Airport,g:Gate,kind:OpKind){return runOperation(s,g,
 export function tick(s:Airport){
   const previous=s.flights
   s.elapsed++;serviceHangar(s);track(s)
+  advanceBuilding(s)
   const returned=advanceVisits(s)
   if(returned?.gate){
     const f=clock(s,returned.gate)
@@ -211,7 +214,7 @@ export function valid(value:unknown):value is Airport {
     typeof s.pier==='boolean'&&Number.isInteger(s.grants)&&s.grants>=0&&s.grants<=goals.length&&
     Array.isArray(s.rooms)&&s.rooms.length===8&&s.rooms.every((r,i)=>r===null||((s.pier||i<4)&&validRoom(r)))&&
     gateIds.every(g=>!built(s,g)||validFlight(clock(s,g),atGate(s,g)))&&
-    validTraffic(s)&&validVisits(s)
+    validTraffic(s)&&validVisits(s)&&validBuilding(s)
 }
 function withOnboarding(candidate:Record<string,unknown>):Airport|null{
   const flights=Number(candidate.flights??0),grants=Number(candidate.grants??0),level=Number(candidate.level??1)

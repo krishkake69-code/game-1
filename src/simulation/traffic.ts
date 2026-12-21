@@ -50,6 +50,7 @@ export function holder(s:Airport,strip:Strip){
   }
 }
 function available(s:Airport,g:Gate,a:Tail,strip:Strip){
+  if(s.construction?.some(j=>j.id===(strip==='main'?'runway':'sound-heavy')))return false
   if(needsTaxi(s)||!eligible(s,g,a,strip)||(strip==='main'?s.infrastructure.runwayOrder:s.infrastructure.soundOrder))return false
   for(const k of gateIds){
     if(k===g||!built(s,k))continue

@@ -1,3 +1,4 @@
+import {beginBuild,jobAt,buildSeconds} from '../simulation/building'
 import {present} from './dom'
 import {shortfall} from './guidance'
 import {setHidden,setText} from './dom'
@@ -6,7 +7,7 @@ import {hall,terminalId,type Selection} from '../simulation/terminals'
 import {built,clock,stands,gateIds} from '../simulation/infrastructure'
 import {manifest} from '../simulation/fleet'
 import {aircraftFor} from '../simulation/airport'
-import {refund,overhead,capacity,upgradePrice,upgradeRoom,availableBays,catalog,claim,expand,GATE_COST,goals,moveRoom,openGate,PIER_COST,place,remove,roomCount,type Facility} from '../simulation/concourse'
+import {refund,overhead,capacity,upgradePrice,availableBays,catalog,claim,GATE_COST,goals,moveRoom,PIER_COST,remove,roomCount,type Facility} from '../simulation/concourse'
 import {progress,settlement,type Airport} from '../simulation/airport'
 import {icon} from './icons'
 const money=(v:number)=>'$'+v.toLocaleString('en-US')
@@ -55,12 +56,14 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
   let harbor:Selection=false
   const layout=()=>hall(s,harbor)!
   let slot=0,kind:Facility='kiosk',turn=0,demolish=false,moving=false,previous=''
+  const bayId=(i:number)=>'bay-'+terminalId(harbor)+'-'+i
+  const pierId=()=>'pier-'+terminalId(harbor)
   const cells:HTMLButtonElement[]=[]
   for(let i=0;i<8;i++){
     const cell=document.createElement('button');cell.className='bay';cell.style.gridRow=i%2?'3':'1';cell.style.gridColumn=String(1+Math.floor(i/2))
     cell.onclick=()=>{
       if(moving){
-        if(!moveRoom(layout(),slot,i)){get('buildResult').textContent='Choose an empty unlocked bay.';return}
+        if(jobAt(s,bayId(i))||jobAt(s,bayId(slot))||!moveRoom(layout(),slot,i)){get('buildResult').textContent='Choose an empty unlocked bay.';return}
         moving=false;slot=i;finish(true,'Facility moved');return
       }
       slot=i;turn=0;demolish=false;refresh(true)
@@ -81,18 +84,18 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
     setText(get('planCash'),money(s.cash))
     setHidden(get('gate').parentElement!,!!harbor)
     setText(get('planner').querySelector('h2')!,harbor==='C'?'Crown concourse · C':harbor?'Harbor concourse · B':'Concourse works · A')
-    const key=JSON.stringify([harbor,layout().rooms,s.cash,s.flights,layout().pier,s.secondGate,slot,kind,turn,demolish])
+    const key=JSON.stringify([s.construction?.length,harbor,layout().rooms,s.cash,s.flights,layout().pier,s.secondGate,slot,kind,turn,demolish])
     if(force||previous!==key){
       previous=key
       const room=layout().rooms[slot],free=availableBays(layout())
       cells.forEach((b,i)=>{
-        const current=layout().rooms[i],locked=i>=free,bayName='Bay '+String(i+1).padStart(2,'0')
+        const current=layout().rooms[i],locked=i>=free||!!jobAt(s,bayId(i)),bayName='Bay '+String(i+1).padStart(2,'0')
         b.disabled=locked;b.classList.toggle('selected',i===slot);b.classList.toggle('leased',!!current)
         b.replaceChildren()
         const cap=document.createElement('small');cap.textContent=bayName.toUpperCase();b.append(cap)
         const art=current?roomArt(current.kind,current.turn):(!locked&&i===slot?roomArt(kind,turn):undefined)
         if(art){if(!current)art.className='ghost';b.append(art)}
-        const title=document.createElement('span');title.textContent=locked?'Future pier':current?catalog[current.kind].name:i===slot?'Preview':'＋';b.append(title)
+        const title=document.createElement('span');title.textContent=jobAt(s,bayId(i))?'Building':locked?'Future pier':current?catalog[current.kind].name:i===slot?'Preview':'＋';b.append(title)
         b.setAttribute('aria-label',bayName+' '+(current?catalog[current.kind].name:locked?'locked':'available'))
         b.setAttribute('aria-pressed',String(i===slot))
       })
@@ -107,10 +110,12 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
       if(!room&&(shown==='cafe'||shown==='lounge'))get('bayEffect').textContent+=' · ~'+(shown==='cafe'?8:7)+' full 24-seat flights to pay back on its own'
       const up=btn('roomUpgrade');up.hidden=!room||!overhead(shown)||shown==='restroom'||(room.level??1)>=3
       if(room&&!up.hidden){up.textContent='Level '+((room.level??1)+1)+' · '+money(upgradePrice(room));up.disabled=s.cash<upgradePrice(room)}
-      btn('moveBay').hidden=!room
+      if(jobAt(s,bayId(slot)))up.disabled=true
+      btn('moveBay').hidden=!room||!!jobAt(s,bayId(slot))
       btn('moveBay').textContent=moving?'Cancel move':'Move'
-      btn('turn').disabled=moving
+      btn('turn').disabled=moving||!!jobAt(s,bayId(slot))
       setText(get('bayBenefit'),benefit(shown)+(room?' · Level '+(room.level??1):''))
+      if(!room||!up.hidden)get('bayBenefit').textContent+=' · '+buildSeconds('room-')+'s'
       const lock=(shown==='immigration'||shown==='duty')&&harbor!=='C'?'Build at Terminal C':shown==='duty'&&(s.tier??1)<4?'Reach airport level 4':shown==='premium'&&(s.tier??1)<2?'Reach airport level 2':''
       const protect=room?.kind==='immigration'&&roomCount(layout(),'immigration')===1&&s.fleet.some(a=>a.gate&&international(a.route))
       setText(get('bayNeed'),protect?'Move overseas flights before removing the last desk.':room?(up.hidden?'':shortfall(s.cash,upgradePrice(room))):[lock,shortfall(s.cash,catalog[kind].cost)].filter(Boolean).join(' · '))
@@ -132,12 +137,18 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
           }
         }
       }
-      const build=btn('construct');build.disabled=protect||(!room&&(s.cash<catalog[kind].cost||!!lock))
+      const build=btn('construct');build.disabled=!!jobAt(s,bayId(slot))||protect||(!room&&(s.cash<catalog[kind].cost||!!lock))
       build.textContent=room?(demolish?'Confirm removal':'Remove · +'+money(refund(room))):'Build · '+money(catalog[kind].cost)
-      const gate=btn('gate');gate.disabled=s.secondGate||s.flights<1||s.cash<GATE_COST
-      gate.textContent=s.secondGate?'B2 operational':'Open B2 · '+money(GATE_COST)+(s.flights<1?' · Finish one flight':' '+shortfall(s.cash,GATE_COST))
-      const pier=btn('pier');pier.disabled=layout().pier||roomCount(layout())<2||s.cash<PIER_COST
-      pier.textContent=layout().pier?'Pier open':'Extend · '+money(PIER_COST)+(roomCount(layout())<2?' · Build two facilities':' '+shortfall(s.cash,PIER_COST))
+      const gate=btn('gate');gate.disabled=!!jobAt(s,'build-B2')||s.secondGate||s.flights<1||s.cash<GATE_COST
+      gate.textContent=s.secondGate?'B2 operational':'Open B2 · '+money(GATE_COST)+' · 8s'+(s.flights<1?' · Finish one flight':' '+shortfall(s.cash,GATE_COST))
+      const pier=btn('pier');pier.disabled=!!jobAt(s,pierId())||layout().pier||roomCount(layout())<2||s.cash<PIER_COST
+      pier.textContent=layout().pier?'Pier open':'Extend · '+money(PIER_COST)+' · 20s'+(roomCount(layout())<2?' · Build two facilities':' '+shortfall(s.cash,PIER_COST))
+    }
+    const current=jobAt(s,bayId(slot))
+    if(current)setText(btn('construct'),'Building · '+Math.ceil(current.left/10)+'s')
+    for(const [button,id] of [['gate','build-B2'],['pier',pierId()]]){
+      const j=jobAt(s,id)
+      if(j)setText(btn(button),'Building · '+Math.ceil(j.left/10)+'s')
     }
     setText(get('flightValue'),harbor==='C'?'Terminal C · $220 overhead per flight':harbor?'Terminal B · $160 overhead per flight':money(settlement(s))+' / flight')
     const serving=gateIds.find(g=>built(s,g)&&stands[g].terminal===terminalId(harbor)&&['BOARDING','DISEMBARKING'].includes(clock(s,g).phase))
@@ -166,16 +177,23 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
     if(room){room.turn=(room.turn+1)%4;finish(true,'Facility rotated')}
     else{turn=(turn+1)%4;refresh(true)}
   }
-  btn('roomUpgrade').onclick=()=>{const room=layout().rooms[slot];if(room)finish(upgradeRoom(s,slot,room.level??1,harbor),'Bay upgraded')}
+  function order(id:string,cost:number){
+    finish(beginBuild(s,id,cost),'Building · '+buildSeconds(id)+'s')
+  }
+  btn('roomUpgrade').onclick=()=>{
+    const room=layout().rooms[slot]
+    if(room)order('upgrade-'+terminalId(harbor)+'-'+slot,upgradePrice(room))
+  }
   btn('construct').onclick=()=>{
     moving=false
+    if(jobAt(s,bayId(slot)))return
     if(layout().rooms[slot]){
       if(!demolish){demolish=true;refresh(true);return}
       demolish=false;finish(remove(s,slot,harbor),'Bay cleared · 50% refunded')
-    }else finish(place(s,slot,kind,turn,harbor),catalog[kind].name+' · '+catalog[kind].effect)
+    }else order(['room',terminalId(harbor),slot,kind,turn].join('-'),catalog[kind].cost)
   }
-  btn('gate').onclick=()=>finish(openGate(s),'Gate B2 open · Lakeside shuttle scheduled')
-  btn('pier').onclick=()=>finish(expand(s,harbor),'East pier open · Four new bays')
+  btn('gate').onclick=()=>order('build-B2',GATE_COST)
+  btn('pier').onclick=()=>order(pierId(),PIER_COST)
   btn('bonus').onclick=()=>{const reward=goals[s.grants]?.reward;if(claim(s)){changed('Development grant · +'+money(reward));refresh(true)}}
   btn('buildMenu').onclick=()=>{harbor=false;slot=Math.max(0,s.rooms.findIndex((v,i)=>!v&&i<availableBays(s)));moving=false;demolish=false;present(panel);get('buildResult').textContent='';refresh(true)}
   btn('inspect').onclick=()=>{panel.close();focus(harbor)}

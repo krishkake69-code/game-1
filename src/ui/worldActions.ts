@@ -1,3 +1,4 @@
+import {blocked,jobAt} from '../simulation/building'
 import {bay,visitStatus} from '../simulation/visits'
 import {choices} from './planes'
 import type {Airport} from '../simulation/airport'
@@ -36,6 +37,11 @@ export function worldActions(s:Airport):Action[]{
       list.push({key:'repair',tail:a.id,gate:g,label:'Service plane',icon:'wrench',cost:repairCost(a),x:stands[g].x,z:stands[g].z})
       break
     }
+  }
+  for(const j of s.construction??[]){
+    if(list.length===3)break
+    const point=projectPoint(j.id)
+    if(point)list.push({key:'building-'+j.id,label:(blocked(s,j.id)?'Waiting · ':'Building · ')+Math.ceil(j.left/10)+'s',icon:'hammer',...point})
   }
   const ob=s.onboarding
   if(!ob.done||ob.pending.length){
@@ -93,7 +99,7 @@ export function worldActions(s:Airport):Action[]{
     const h=hall(s,terminal)
     if(!h)continue
     const slot=h.rooms.findIndex(r=>r&&overhead(r.kind)&&r.kind!=='restroom'&&(r.level??1)<3)
-    if(slot<0)continue
+    if(slot<0||jobAt(s,'bay-'+terminal+'-'+slot))continue
     const r=h.rooms[slot]!
     list.push({key:'facility',label:'Upgrade '+catalog[r.kind].name,room:{terminal,slot},icon:'upgrade',cost:upgradePrice(r),
       x:terminals[terminal].offset-8+6*Math.floor(slot/2),z:-28.25+6.5*(slot%2)})

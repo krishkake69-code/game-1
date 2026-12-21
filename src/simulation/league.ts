@@ -28,6 +28,7 @@ export function rivalValue(r:Rival,ticks:number){
 export function airlineValue(s:Airport){
   const i=s.infrastructure
   let value=s.cash
+  if(s.construction)for(const j of s.construction)value+=j.cost
   for(const a of s.fleet)value+=models[a.model].price
   for(const route of s.unlocked)value+=routes[route].price
   if(s.level===2)value+=UPGRADE

@@ -1,3 +1,4 @@
+import {jobAt,conflictsWithBuild} from '../simulation/building'
 import {UPGRADE,type Airport} from '../simulation/airport'
 import {GATE_COST} from '../simulation/concourse'
 import {built,stands,plotRequirement,runwayLevel,parcelCost,harborProjects,crownWorks,crownRequirement,type Gate,type CrownProject} from '../simulation/infrastructure'
@@ -12,6 +13,8 @@ import {shortfall} from './cards'
 export function preview(s:Airport,id:string){
   const i=s.infrastructure
   function item(art:Art,name:string,benefit:string,price:number,verb:string,needs='',next='',complete=false){
+    if(jobAt(s,id))needs='Paid · Building'
+    else if(conflictsWithBuild(s,id))needs='Finish nearby gate or terminal work first'
     const gap=complete||needs.startsWith('Paid')?'':shortfall(s.cash,price)
     return {id,art,name,benefit,price,verb,complete,next:complete?'':next,
       reason:complete?'':[needs,gap].filter(Boolean).join(' · ')}
@@ -87,16 +90,4 @@ export function jumpLabel(s:Airport,id:string){
   return p.id==='hall'?'Upgrade Terminal A':p.verb
 }
 
-export function projectPoint(id:string){
-  if(id.startsWith('build-')&&id!=='build-east'){
-    const g=stands[id.slice(6) as Gate]
-    return {x:g.x,z:g.z}
-  }
-  if(id==='hangar'||id==='warehouse')return {x:id==='hangar'?169:182,z:-31}
-  if(id==='hall')return {x:-4,z:-10}
-  if(id==='runway')return {x:16,z:5}
-  if(id==='build-east')return {x:34,z:-10}
-  if(id.startsWith('harbor-'))return {x:id==='harbor-land'?66:77,z:id==='harbor-land'?-12:-35}
-  if(id.startsWith('sound-'))return {x:id==='sound-bank'?80:110,z:22}
-  if(id.startsWith('crown-'))return {x:id==='crown-logistics'?174:id==='crown-crown'?104:141,z:id.startsWith('crown-t')||id==='crown-hall'?-34:-24}
-}
+export {projectPoint} from '../config/sites'

@@ -96,7 +96,7 @@ export function setupSuggestion(s:Airport,open:(action:Action)=>void,world:Proje
   }
   function sample(force:boolean){
     // Track changes at the gate between receipts, including the end of repairs.
-    let phase=''
+    let phase=s.construction?s.construction.length+'/'+Math.floor(s.elapsed/10):''
     for(const a of s.fleet)if(a.gate&&(a.condition<50||a.grounded))phase+=a.id+':'+clock(s,a.gate).phase+!!a.shop+(a.visit?visitStatus(a):'')
     if(force||lastPhase!==phase){lastPhase=phase;refresh()}
   }

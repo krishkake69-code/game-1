@@ -1,5 +1,9 @@
 # Project progress
 
+## F4E-G/H · 0.4.0
+
+Prepaid work sites use 4–75 seconds of simulation time. Jobs wait for live traffic, reserve bays and count toward league value. Optional v6 state survives reload and stays frozen during breaks. 30 focused checks plus fresh timed progression passed. Level 5 at 271.37 minutes, world #1 at 324.57. Build passed. Next revalidate F4D and both 72-hour runs.
+
 ## F4E-D/E/F · 0.4.0
 
 One physical service bay, serialized ferry and tow, shutter, paid repair clock and explicit return clearance. Existing upkeep covers a minimum safety check at zero condition. Legacy paid jobs retain their previous clock. 150 tests passed including reloads, model bounds and the existing 72-hour reconciliation. Browser acceptance pending. Next add timed construction.

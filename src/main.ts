@@ -1,3 +1,4 @@
+import {beginBuild,buildSeconds,jobAt} from './simulation/building'
 import {visitStatus} from './simulation/visits'
 import {configure} from './ui/choice'
 import {leagueAction} from './ui/league'
@@ -32,7 +33,7 @@ import {arrivalLanes,roomCount} from './simulation/concourse'
 import {setupPlanner} from './ui/planner'
 import {createWorld} from './rendering/world'
 import {load,save} from './platform/save'
-import {boostGate,performOp,TICK,UPGRADE,phases,progress,tick,upgrade,passengers,type Phase} from './simulation/airport'
+import {boostGate,performOp,TICK,UPGRADE,phases,progress,tick,passengers,type Phase} from './simulation/airport'
 import {claimOnboarding,ONBOARDING_REWARDS,replayOnboarding,skipOnboarding,syncOnboarding} from './simulation/onboarding'
 import {eligibleOp,OP_ACTIONS} from './simulation/operations'
 import {setupOperations} from './ui/operations'
@@ -271,14 +272,16 @@ function update(fromTick=false) {
   setHidden(button('liveNext'),!hint||ob.step<3||ob.done)
   if(hint&&ob.step>=3&&!ob.done)setText(el('liveNext'),hint.text)
   planner.refresh();refreshOffice();refreshOps();refreshMissions()
-  if(settingsOnly||!panel.open||fromTick&&panelCash===s.cash)return
+  if(settingsOnly||!panel.open)return
+  if(fromTick&&panelCash===s.cash&&s.elapsed%10!==0)return
   panelCash=s.cash
   const gap=shortfall(s.cash,UPGRADE)
   el('offer').textContent=s.level===1?'Faster arrivals and boarding. '+(gap||'Cash after upgrade · '+money(s.cash-UPGRADE)):'Both lanes open. Add facilities to serve more people.'
   const arrivals=2*(arrivalLanes(s,terminalCrew(s,false).baggage)),boarding=2*(s.level+roomCount(s,'kiosk')+terminalCrew(s,false).checkin)
   el('capacity').textContent=s.level===1?`${arrivals} → ${arrivals+2} arriving / ${boarding} → ${boarding+2} boarding per sec`:arrivals+' arriving / '+boarding+' boarding per sec'
-  button('buy').disabled=s.level===2||s.cash<UPGRADE
-  el('buy').textContent=s.level===2?'Terminal fully upgraded':'Expand terminal · '+money(UPGRADE)
+  const hallJob=jobAt(s,'hall')
+  button('buy').disabled=!!hallJob||s.level===2||s.cash<UPGRADE
+  el('buy').textContent=hallJob?'Building · '+Math.ceil(hallJob.left/10)+'s':s.level===2?'Terminal fully upgraded':'Expand terminal · '+money(UPGRADE)+' · '+buildSeconds('hall')+'s'
 }
 function openPanel(){syncOnboarding(s,'inspect');if(!panel.open)present(panel);update()}
 button('guideUpgrade').onclick=openPanel
@@ -287,7 +290,7 @@ button('boost').onclick=()=>{const op=eligibleOp(s,selectedGate);if(op&&performO
 button('guideSkip').onclick=()=>{skipOnboarding(s);persist();update()}
 button('guideReplay').onclick=()=>{panel.close();replayOnboarding(s);persist();update();notify('Airport guide restarted')}
 button('guideClaim').onclick=()=>{const total=claimOnboarding(s);if(total){persist();update();notify('Guide reward · +'+money(total))}}
-button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notify('Terminal upgraded · 2 more passengers each way per second')}}
+button('buy').onclick=()=>{if(beginBuild(s,'hall',UPGRADE)){persist();update();panel.close();notify('Expanding Terminal A')}}
 function start(){
   const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay,(category,g,section)=>officeCtrl.inspect(category,g,section),presets[prefs.quality].ratio,{
     flight(gate){selectedGate=gate;officeCtrl.open('Live',true);update()},
@@ -303,6 +306,14 @@ function start(){
   focusConcourse=world.focusConcourse
   const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true),world.focusSound,world.focusCrown,()=>planner.selectBay(0,'C'))
   function openAction(a:Action){
+    if(a.key.startsWith('building-')){
+      const id=a.key.slice(9),[kind,site,slot]=id.split('-')
+      if(!jobAt(s,id))return
+      if(kind==='depot')officeCtrl.depot(site as 'warehouse'|'hangar')
+      else if(['room','upgrade','pier'].includes(kind))planner.selectBay(Number(slot??0),site==='C'?'C':site==='B')
+      else officeCtrl.quick(id)
+      return
+    }
     if(a.key==='firstRoom')planner.firstDesk()
     else if(a.key==='return'&&a.tail)officeCtrl.returnToGate(a.tail)
     else if((a.key==='resume'||a.key==='visit')&&a.gate)officeCtrl.manage(a.gate)
@@ -398,6 +409,8 @@ function start(){
         persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'First flight complete · ':receipts.length>1?'Flights complete · ':receipts[0]?.receipt?.tonnes?'Freight delivered · ':'Flight complete · ')+(settlement>=0?'+':'')+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):'')+(milestone?' · Airport reputation reached '+milestone:''))
         const gate=receipts.length===1?s.fleet.find(a=>a.id===receipts[0].receipt?.tail)?.gate:null
         floatIncome(settlement,gate?world.project(stands[gate].x,stands[gate].z):undefined)
+      }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Complete ·')){
+        persist();notify('Construction complete · '+s.book.recent[0].label.slice(11))
       }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Service complete')){
         persist();notify(s.book.recent[0].label+' · My planes')
       }

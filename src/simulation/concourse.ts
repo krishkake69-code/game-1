@@ -1,5 +1,6 @@
+import {jobAt} from './building'
 import {international} from './international'
-import {hall,type Selection} from './terminals'
+import {hall,terminalId,type Selection} from './terminals'
 import {advanceTier} from './tiers'
 import {commission,logCash} from './fleet'
 import type {Airport} from './airport'
@@ -63,6 +64,8 @@ export function moveRoom(s:Pick<Layout,'rooms'|'pier'>,from:number,to:number){
 }
 export function remove(s:Airport,slot:number,terminalB:Selection=false){
   const layout=hall(s,terminalB);if(!layout)return false
+  const terminal=terminalId(terminalB)
+  if(jobAt(s,'bay-'+terminal+'-'+slot)||jobAt(s,'pier-'+terminal)&&roomCount(layout)<=2)return false
   const room=layout.rooms[slot];if(!room)return false
   if(room.kind==='immigration'&&roomCount(layout,'immigration')===1&&s.fleet.some(a=>a.gate&&international(a.route)))return false
   logCash(s,'Bay refund',refund(room));layout.rooms[slot]=null;return true
