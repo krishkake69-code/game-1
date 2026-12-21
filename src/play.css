@@ -363,3 +363,26 @@ body{overflow:hidden}
 @media(orientation:portrait) and (max-width:1024px){
   #game #office[open][data-league]:not(:has(details[open])){max-height:73dvh}
 }
+
+/* Game choices share the same controls in Settings, plans and schedules. */
+#game dialog button.choice, .choiceList [role=option] {
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:44px;
+  min-height:46px;padding:8px 10px;border-radius:11px;color:var(--ink);text-align:left;
+  font-size:14px;font-weight:700;line-height:1.2;white-space:normal;overflow-wrap:anywhere
+}
+#game dialog button.choice{background:var(--paper);border:1px solid #70988b;max-width:100%}
+#game dialog button.choice[aria-expanded=true]{outline:3px solid #ed982f}
+#game .choice svg,#game .choiceList svg{width:20px;height:20px;flex:none;color:#186657}
+#game .choice i{margin-left:auto;font-style:normal;font-size:18px}
+#officeContent fieldset label{display:grid;font-size:13px;gap:4px;margin-bottom:9px}
+#game .choiceList{
+  box-sizing:border-box;position:fixed;inset:auto;z-index:20;margin:0;padding:5px;
+  border:2px solid #186657;border-radius:16px;background:var(--paper);overflow:auto;
+  overscroll-behavior:contain;box-shadow:0 6px 20px #102f3944;touch-action:pan-y
+}
+.choiceList [role=option]{cursor:pointer}
+#game .choiceList [aria-selected=true]{background:#c5f0dd}
+.choiceList [aria-selected=true]::after{content:'✓';margin-left:auto;font-size:20px}
+#game .choiceList [aria-disabled=true]{color:#4f6365;background:#e7e9df;cursor:default}
+#game .choiceList small{display:block;font-size:12px;font-weight:500;color:inherit}
+#game .choiceList [role=option]:is(:hover,:focus-visible){outline:2px solid #c45f15;outline-offset:-2px}

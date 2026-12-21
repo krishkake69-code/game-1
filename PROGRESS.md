@@ -1,5 +1,9 @@
 # Project progress
 
+## F4E-A/B · 0.4.0
+
+F4D signed off at d0e308b. Six game selectors replace native menus. Fleet updates retain live schedule controls, drafts and scroll. Baseline 143 unit tests passed, 47 browser cases discovered. Typecheck, build and 15 focused tests passed. Added two mobile scroll tests. Browser preview blocked by listen EPERM 127.0.0.1:4173. Next check airfield clearance.
+
 ## F4C4 · Airport Billionaire 0.4.0 · full acceptance signed off · 2026-12-21
 
 P1 congestion/action-discovery fixes verified at checkpoint 8b95c98. All F4C4 code committed (0d7c605, e126567, 711f9a9, a6167c4). No simulation, economy, save schema or version changes.

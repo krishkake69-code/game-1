@@ -1,3 +1,4 @@
+import {configure} from './ui/choice'
 import {leagueAction} from './ui/league'
 import type {Action} from './ui/worldActions'
 import {passMessage,recordLeague} from './simulation/league'
@@ -48,8 +49,8 @@ const s=load(),panel=el('panel') as HTMLDialogElement
 const prefs=readPreferences(matchMedia('(prefers-reduced-motion: reduce)').matches)
 const audio=soundscape(prefs)
 const input=(id:string)=>el(id) as HTMLInputElement
-const quality=el('quality') as HTMLSelectElement
-quality.value=prefs.quality
+const quality=button('quality')
+configure(quality,()=>Object.keys(presets).map(value=>({value})),prefs.quality,'camera')
 const preferences=el('preferences') as HTMLDetailsElement
 const fps=el('fps')
 let sampleStart=0,rendered=0

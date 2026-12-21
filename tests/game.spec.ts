@@ -86,7 +86,7 @@ test('reclaims land, opens A2, assigns a hangared aircraft and settles a new-gat
   await page.getByRole('button',{name:'My planes',exact:true}).click()
   await page.getByRole('button',{name:/Coastal Falcon.*SB 003/}).click()
   await page.locator('[data-extra=fleet] summary').click()
-  await page.locator('#assignGate').selectOption('A2');await page.getByRole('button',{name:'Apply schedule'}).click()
+  await page.locator('#assignGate').click();await page.locator('[role=option][data-value=A2]').click();await page.getByRole('button',{name:'Apply schedule'}).click()
   await page.reload();await page.locator('#speed').click()
   await expect.poll(async()=>page.evaluate(key=>{
     const s=JSON.parse(localStorage.getItem(key)!);return s.fleet.find((a:{gate:string})=>a.gate==='A2')?.flights??0
@@ -135,11 +135,11 @@ test('restores terminal sound and display controls on mobile',async({page})=>{
     await page.locator('#preferences summary').click()
   }
   await settings()
-  await page.getByLabel('Airport audio').check();await page.getByLabel('Graphics').selectOption('Low')
+  await page.getByLabel('Airport audio').check();await page.getByLabel('Graphics').click();await page.getByRole('option',{name:'Low'}).click()
   await page.getByLabel('Reduced motion').check()
   await page.reload();await settings()
   await expect(page.getByLabel('Airport audio')).toBeChecked()
-  await expect(page.getByLabel('Graphics')).toHaveValue('Low')
+  await expect(page.getByLabel('Graphics')).toHaveJSProperty('value','Low')
   await expect(page.locator('html')).toHaveClass(/reducedMotion/)
 })
 
@@ -392,7 +392,7 @@ test.describe('Direct display settings',()=>{
     }
     const canvas=page.locator('#world')
     for(const [quality,ratio] of [['Low',1],['High',1.5],['Medium',1.25]] as const){
-      await page.getByLabel('Graphics').selectOption(quality)
+      await page.getByLabel('Graphics').click();await page.getByRole('option',{name:quality}).click()
       await expect.poll(()=>canvas.evaluate(c=>{
         const gl=(c as HTMLCanvasElement).getContext('webgl2')!
         return [gl.drawingBufferWidth/c.clientWidth,gl.drawingBufferHeight/c.clientHeight,c.dataset.shadows]
