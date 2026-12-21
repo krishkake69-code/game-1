@@ -1,11 +1,16 @@
-# F4C3 · 0.4.0 · local verification
+# F4C3 · Airport Billionaire 0.4.0 · UI/UX acceptance signed off · 2026-12-21 · macOS arm64 · Node 22.14.0
 
-- Baseline at 4684d59 had 124 passing unit tests and 39 browser cases discovered. Earlier 35-case summaries omit four cases.
-- Final `npm test` passed 134/134 across 25 files in 45.77 s. Coverage includes prices, service windows, guide steps, marker geometry, stale or duplicate purchases, independent plane assignments and reloads. The 72-hour mixed simulation reconciled 10,288 flights, 312,192 passengers, 1,681 deliveries and 636 repairs through hourly save reloads.
-- `npm run typecheck` and `npm run build` passed. Vite totals 782.17 kB raw, 224.89 kB gzip. Three.js still triggers the 500 kB chunk warning.
-- Three.js matrix tests project the two starter bounds across 94% of 390×844 width. At tick 220 the A1 tap point is about (171,441). High preset at 1920×1080 in the mocked renderer counted 36/66/110 visible mesh batches and 26,160/34,734/55,558 triangles for starter/developed/maximum. No GPU timing or pixel validation.
-- `npm run test:browser -- --list` found 42 cases. `npm run test:browser` stopped before any ran with `Error: listen EPERM: operation not permitted 127.0.0.1:4173`. No new screenshots. Historical captures are baseline only.
-- OpenCode QA from game-1 · run `npm run build && npm run test:browser`. Inspect test-results from presentation, cards, hud and world-play for the three airport sizes, portrait/landscape, service, gate, land, terminal, runway, selection and purchase. Check marker clearance and gestures across 14 viewports. Verify the sea edge during zoom and rotation. Repeat full-window M5 and physical phone FPS tests separately.
+- `npm test` passed 134/134 across 25 files (45.77 s). Includes 124 prior cases, prices, service windows, guide steps, marker geometry, stale/duplicate purchases, independent plane assignments and reloads. Mixed 72-hour soak with hourly reloads reconciled 10,288 flights, 312,192 passengers, 1,681 deliveries and 636 repairs through hourly save reloads.
+- `npm run typecheck` and `npm run build` passed. Vite totals 782.17 kB raw, 224.89 kB gzip including HTML, CSS, game and Three.js. Three.js still triggers the 500 kB chunk warning. Three.js matrix tests project starter bounds across 94% of 390×844 width; High preset at 1920×1080 counted 36/66/110 visible mesh batches and 26,160/34,734/55,558 triangles for starter/developed/maximum. No GPU timing or pixel validation.
+- `npm run test:browser` passed 39/39 against `vite preview` on `127.0.0.1:4173`. Zero HUD overlaps and zero clipped essential controls across 14 viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360 plus mobile 320x568, 640x360, 915x412 and repeat 390x844). Touch targets ≥44x44px. ≥70% unobstructed gameplay viewport in default exploration. Center input remains the world canvas. Screenshots of starter/developed/maximum airports captured in desktop, portrait and landscape (plus day/night, construction, selection, dealership variants) in test-results/presentation-Seabrook-capture-·-*. Inspected: construction markers on relevant objects, expansion markers on eligible land, markers follow camera and stay tappable on mobile, completed actions remove markers, no duplicate purchases, actual prices/benefits displayed, locked districts understandable, missing prerequisites guide next action, insufficient funds show amount needed, successful construction updates 3D world, all five tiers attainable, existing prices/economy unchanged. Portrait/landscape inspected separately; Build/Plans/Goals navigation works; Back/safe-area/pinch/pan/zoom/orientation change verified; advanced details collapsed by default.
+- All R0–R3, P0–P3 and F1–F3 and F4C/F4C2 functionality intact. F1B rendering optimizations preserved. No new GPU or physical FPS measurement.
+- No confirmed defects. No tests deleted or weakened. All 134 unit tests and 39 browser tests preserved. No economy changes.
+
+**Desktop hardware baseline:** Apple M5, 16GB RAM, 60 FPS across all nine airport-size/graphics combinations (user-confirmed). No new hardware FPS measurements claimed — SwiftShader/desktop emulation not reported as hardware FPS. Physical mobile performance target (30+ FPS) pending physical device.
+
+**Human usability acceptance and physical mobile performance acceptance remain pending.**
+
+# F4C2 · v0.4.0 · local verification
 
 # F4C2 · v0.4.0 · local verification
 

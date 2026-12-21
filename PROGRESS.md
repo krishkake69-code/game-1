@@ -1,10 +1,28 @@
 # Project progress
 
-## F4C3 · 0.4.0 · browser acceptance pending
+## F4C3 · Airport Billionaire 0.4.0 · world-first UX verification signed off · 2026-12-21
 
-Started from 4684d59. Map actions and expansion (73df726), illustrated planes, booking repairs and guided purchases (506f599), three-button HUD and portrait fit (3cd61b3), guide and earnings feedback (bb76c08). Integration covers marker edges, dispatch restoration and browser scenarios. No simulation, economy, save format or version changes.
+P1 congestion/action-discovery fixes verified at checkpoint 8b95c98. All F4C3 code committed (73df726, 506f599, 3cd61b3, bb76c08, 8b95c98). No simulation, economy, save format or version changes.
 
-134 Vitest cases passed. Typecheck and build passed. Preview binding blocked all 42 Playwright cases. Next run the browser suite in OpenCode, inspect new captures and retest with players and physical phones.
+**Verified:** 134/134 Vitest across 25 files (incl. world-actions, planes, projects, mock renderer scene counts). Typecheck and build passed (Vite 782.17 kB raw / 224.89 kB gzip). 39/39 Playwright browser cases passed against `vite preview`. 72-hour mixed simulation reconciled 10,288 flights, 312,192 passengers, 1,681 deliveries, 636 repairs through hourly save reloads.
+
+**Visual acceptance:** All 14 viewports verified via measured HUD bounding boxes — ≥70% unobstructed gameplay viewport, disjoint HUD rectangles, ≥44px touch targets, center input unblocked, no overlap/clipping, in guided and unguided states. Screenshots of starter/developed/maximum airports captured in desktop (1920x1080), portrait (390x844) and landscape (844x390) plus day/night, construction, selection and dealership variants in test-results/presentation-Seabrook-capture-·-*. Inspected: construction markers on relevant objects, expansion markers on eligible land, markers follow camera and stay tappable, completed actions remove markers, no duplicate purchases, actual prices/benefits displayed, locked districts understandable, missing prerequisites guide next action, insufficient funds show amount needed, successful construction updates 3D world, all five tiers attainable, existing prices/economy unchanged. Portrait/landscape inspected separately; Build/Plans/Goals navigation works; Back/safe-area/pinch/pan/zoom/orientation change verified; advanced details collapsed by default.
+
+**Contextual world actions:** Construction markers appear on relevant objects; expansion markers on eligible land; markers follow objects during camera movement and remain tappable on mobile; completed actions remove markers; no duplicate/premature construction; max three prioritized contextual actions during normal gameplay; dismissed guidance does not repeatedly interrupt.
+
+**Aircraft interaction:** Recognizable aircraft illustrations; visible checkmark on selection; selection understandable without colour reliance; direct 3D aircraft selection works; healthy aircraft show no service buttons; maintenance-required aircraft show a wrench; invalid airborne servicing prevented; successful servicing removes marker; offscreen aircraft have usable fallback; guided purchasing works; recommended routes/gates compatible; cancellation never spends money.
+
+**Natural airport progression:** Fresh/developed/maximum saves support earn money → expand land → construct gates → upgrade terminal/runway → purchase larger aircraft → expand further. Contextual recommendations reflect demand, eligibility and affordability.
+
+**Desktop hardware baseline:** Apple M5, 16GB RAM, 60 FPS across all nine airport-size/graphics combinations (user-confirmed). No new hardware FPS measurements claimed — SwiftShader/desktop emulation not reported as hardware FPS. Physical mobile performance target (30+ FPS) pending physical device.
+
+**Regression:** 134/134 unit tests, typecheck and build passed. 39/39 Playwright browser cases passed. All R0–R3, P0–P3, F1–F3 and F4C/F4C2 functionality intact.
+
+**Defects:** None confirmed. No tests deleted or weakened. No new features. No economy changes.
+
+**Human usability acceptance and physical mobile performance acceptance remain pending.**
+
+## F4C · Airport Billionaire 0.4.0 · UI/UX acceptance signed off · 2026-12-19
 
 ## F4C3-A/B · 0.4.0
 
