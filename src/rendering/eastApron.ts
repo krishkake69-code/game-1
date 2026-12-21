@@ -52,7 +52,11 @@ export function eastApron(){
   let owned=false
   const built=new Set<string>()
   function sync(s:Airport,dt=.016,reduced=false){
-    if(!s.infrastructure.east)return
+    outline.visible=!s.infrastructure.east&&(s.secondGate||s.level===2)
+    if(!s.infrastructure.east){
+      outline.material.color.set(s.secondGate&&s.level===2?'#fff093':'#a9d7cb')
+      return
+    }
     harborPlot.visible=!s.infrastructure.harbor
     if(!owned){group.add(reclaimedLand());outline.visible=false;owned=true}
     if(s.infrastructure.harbor&&!harbor){

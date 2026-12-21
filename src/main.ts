@@ -156,7 +156,7 @@ button('awayClaim').onclick=()=>{
 }
 let focusConcourse: (harbor:import('./simulation/terminals').Selection)=>void=()=>{}
 const planner=setupPlanner(s,message=>{persist();update();notify(message)},harbor=>focusConcourse(harbor))
-let refreshSuggestion=()=>{},refreshOffice=()=>{},refreshOps=()=>{},refreshMissions=()=>{}
+let refreshSuggestion=(_force:boolean)=>{},refreshOffice=()=>{},refreshOps=()=>{},refreshMissions=()=>{}
 let selectedGate:Gate='A1',displayedLeg=''
 button('switchFlight').onclick=()=>{const open=gateIds.filter(g=>built(s,g));selectedGate=open[(open.indexOf(selectedGate)+1)%open.length];update()}
 let highlighted:HTMLElement|undefined
@@ -213,8 +213,9 @@ function update(fromTick=false) {
   }
   setDisabled(button('switchFlight'),!s.secondGate);setText(button('switchFlight'),('GATE '+selectedGate)+(s.secondGate?' ⇄':''))
   const runway=s.infrastructure.runway??1
+  refreshSuggestion(!fromTick||s.cash!==badgeCash||s.flights!==badgeFlights||runway!==badgeRunway)
   if(!fromTick||s.cash!==badgeCash||s.flights!==badgeFlights||runway!==badgeRunway){
-    refreshSuggestion()
+
     badgeCash=s.cash;badgeFlights=s.flights;badgeRunway=runway
     const office=String(officeAffordable()),expand=String(expandAffordable())
     if(el('officeOpen').dataset.badge!==office)el('officeOpen').dataset.badge=office
@@ -274,8 +275,14 @@ function start(){
   for(const dialog of [panel,officePanel])frameDialog.observe(dialog,{attributes:true,attributeFilter:['open','data-project']})
   focusConcourse=world.focusConcourse
   const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true),world.focusSound,world.focusCrown,()=>planner.selectBay(0,'C'))
-  const suggestion=setupSuggestion(s,officeCtrl.jump,world.project)
-  refreshSuggestion=suggestion.refresh
+  const suggestion=setupSuggestion(s,a=>{
+    if(a.room)planner.selectBay(a.room.slot,a.room.terminal==='A'?false:a.room.terminal)
+    else if(a.key==='shop')officeCtrl.open('Dealership')
+    else if(a.key==='assign')officeCtrl.open('Fleet')
+    else if(a.key==='repair'&&a.gate)officeCtrl.manage(a.gate)
+    else officeCtrl.quick(a.key)
+  },world)
+  refreshSuggestion=suggestion.sample
   refreshOffice=officeCtrl.refresh
   button('liveOps').onclick=()=>button('opsOpen').click()
   button('liveFleet').onclick=()=>officeCtrl.manage(selectedGate)

@@ -46,7 +46,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(panel.dataset.project!==key)panel.dataset.project=key
   }
   function switchTab(t:Tab){
-    tab=t;cancel()
+    tab=t;cancel();delete panel.dataset.quick
     more(tabs.indexOf(t)>=4)
     framing('')
     $('live').hidden=tab!=='Live'
@@ -79,6 +79,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   function result(ok:boolean,message:string){
     $('officeFeedback').textContent=ok?message:'Operation unavailable. Check your gate, flight status and cash.'
     if(ok){
+      if(panel.dataset.quick)panel.close()
       changed(message)
       if(!document.documentElement.classList.contains('reducedMotion')&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
         $('officeCash').animate([{transform:'scale(1.08)',color:'#fff5bc'},{transform:'scale(1)'}],{duration:260})
@@ -209,15 +210,16 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       p.benefit,p.complete?'':act(cmd,priceLabel(p),p.reason),details,p.reason,shortcut)+(next?extra:'')+'</section>'
   }
   function land(){
-    return card('build-east','Island expansion','Connects the runway to two plots. Gates and planes are sold separately. '+act('inspectEast','View in 3D'))+
-      (['A2','A3'] as const).map(g=>card('build-'+g,'Terminal A','Up to 180 seats · '+cash(stands[g].overhead)+' per departure')).join('')+
+    const east=card('build-east','Island expansion','Connects the runway to two plots. Gates and planes are sold separately. '+act('inspectEast','View in 3D'))
+    const district=(['A2','A3'] as const).map(g=>card('build-'+g,'Terminal A','Up to 180 seats · '+cash(stands[g].overhead)+' per departure')).join('')+
       '<div id="works-harbor">'+card('harbor-land','Island expansion',act('inspectHarbor','View in 3D'))+'</div>'
+    return east+(s.infrastructure.east?district:advanced(district,'east','Future gates & harbor'))
   }
   function crownPanel(){
     const h=s.infrastructure.terminalC
     const stats=h?line('Arrivals / boarding per second',2*arrivalLanes(h,terminalCrew(s,'C').baggage)+' / '+2*(h.level+roomCount(h,'kiosk')+terminalCrew(s,'C').checkin)):''
-    return '<div id="works-crown">'+(category==='Land'?card('crown-crown','Crown apron',act('crown-crown','Reclaim Crown apron · $32,000')+act('freightGates','See gates'))+
-      card('crown-logistics','Cargo district'):card(h?'crown-hall':'crown-terminal',h?'Level '+h.level:'Crown','Separate arrivals, security and boarding. Expand to eight slots. $220 per departure.'+stats+act('crown-terminal','Build Terminal C · $56,000'),h?act('crownBays','Manage Crown bays'):''))+'</div>'
+    return '<div id="works-crown">'+(category==='Land'?card('crown-crown','Crown apron',act('viewCrown','View Crown site')+act('freightGates','See gates'))+
+      card('crown-logistics','Cargo district'):card(h?'crown-hall':'crown-terminal',h?'Level '+h.level:'Crown','Separate arrivals, security and boarding. Expand to eight slots. $220 per departure.'+stats+act('viewCrown','View Crown site'),h?act('crownBays','Manage Crown bays'):''))+'</div>'
   }
   function traffic(id:Strip){
     const g=holder(s,id),stats=s.infrastructure.traffic,level=id==='main'?runwayLevel(s):s.infrastructure.sound
@@ -240,7 +242,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       '<button data-act="category-'+c+'" aria-pressed="'+(category===c)+'">'+c+'</button>').join('')+'</nav>'
     const h=s.infrastructure.terminalB
     let body=''
-    if(category==='Land')body=land()+soundPanel()+crownPanel()
+    if(category==='Land')body=land()+(h?soundPanel():advanced(soundPanel(),'sound','Second runway'))+(s.infrastructure.sound?crownPanel():advanced(crownPanel(),'crown','Future islands'))
     if(category==='Runways'){
       const level=runwayLevel(s),next=level<3?runways[(level+1) as RunwayLevel]:null
       body=card('runway','Level '+level+' · '+runways[level].name,
@@ -302,6 +304,10 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const opened=new Set(Array.from(content.querySelectorAll<HTMLDetailsElement>('details[open][data-extra]'),el=>el.dataset.extra))
     content.innerHTML=tab==='Cargo'?cargoPanel():tab==='Fleet'?fleet():tab==='Dealership'?dealer():tab==='Routes'?network():tab==='Staff'?staffing():tab==='Expansion'?expansion():finance()
     if(opened.size)content.querySelectorAll<HTMLDetailsElement>('details[data-extra]').forEach(d=>{d.open=opened.has(d.dataset.extra)})
+    if(panel.dataset.quick){
+      const target=$('work-'+panel.dataset.quick)
+      if(target)content.replaceChildren(target)
+    }
     if(focused){
       const next=content.querySelector<HTMLButtonElement>('[data-act="'+focused+'"]')
       if(next&&!next.disabled)next.focus({preventScroll:true})
@@ -439,9 +445,18 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     framing(key)
     const card=$('work-'+key)??(key.startsWith('sound-')?$('works-sound'):null)
     if(card){
+      const group=card.closest('details');if(group)group.open=true
       card.tabIndex=-1;card.focus({preventScroll:true})
       card.scrollIntoView({block:'start'})
     }
   }
-  return {refresh,open,inspect,manage,depot,jump}
+  function quick(key:string){
+    jump(key)
+    if(!panel.open||tab!=='Expansion')return
+    const target=$('work-'+key)
+    if(target){
+      panel.dataset.quick=key;content.replaceChildren(target);panel.scrollTop=0
+    }
+  }
+  return {refresh,open,inspect,manage,depot,jump,quick}
 }

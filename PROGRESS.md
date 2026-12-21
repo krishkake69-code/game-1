@@ -1,5 +1,9 @@
 # Project progress
 
+## F4C3-A/B · 0.4.0
+
+Replaced the single suggestion with three pooled map actions. Eligibility uses the existing flight, gate, project, demand, facility and reward data. Short project sheets reuse normal purchase checks. 17 focused tests and typecheck passed. Next connect plane cards and guided dispatch.
+
 ## F4C · Airport Billionaire 0.4.0 · UI/UX acceptance signed off · 2026-12-19
 
 P1 congestion and action discovery drove the redesign. Map controls replace the permanent management stack. Portrait sheets and short landscape drawers share the same dialogs. Confirmation blocks competing Build actions. The recommended mission owns its claim button. Aircraft and depot picking reuse existing scene objects. No economy, simulation, save schema or version changes.

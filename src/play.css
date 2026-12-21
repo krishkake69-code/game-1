@@ -261,3 +261,17 @@ body{overflow:hidden}
   #game .projectHead p{font-size:13px}
   #game .purchaseRow{margin-top:4px}
 }
+
+/* Map pins have fixed hit boxes so placement never needs a per-frame layout read. */
+#game .worldPin{left:0;top:0;position:absolute;z-index:1;background:#123c40;color:var(--paper);height:50px;width:152px;gap:0;padding:2px;border-radius:15px}
+#game #suggest.worldPin{width:198px}
+#game .worldPin button:first-child{display:grid;flex:1;grid-template-columns:23px 1fr;column-gap:5px;row-gap:0;align-content:center;text-align:left;padding:1px 5px;font-size:12px;line-height:1.12}
+#game .worldPin button i{grid-row:1/3;align-self:center}
+#game .worldPin button small{font-size:11px;line-height:1.12}
+#game .worldPin button small:empty{display:none}
+#game .worldPin button span{overflow-wrap:anywhere}
+#game .worldPin.onMap:after{content:'';position:absolute;top:100%;left:var(--tip);margin-left:-7px;border:7px solid transparent;border-top-color:#123c40}
+#game .worldPin.onMap.below:after{top:auto;bottom:100%;transform:rotate(180deg)}
+#game .worldPin[data-action=repair] i{color:#ffbb73}
+#game #suggest[data-action=repair] i{color:#144346}
+#game #office[data-quick] .projectCard{margin:0}

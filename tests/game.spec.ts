@@ -74,6 +74,7 @@ test('reclaims land, opens A2, assigns a hangared aircraft and settles a new-gat
   await page.getByRole('button',{name:'Flights',exact:true}).click();await page.locator('#moreFlights').click();await page.getByRole('button',{name:'Expansion',exact:true}).click()
   await page.getByRole('button',{name:'Expand island · $12,000'}).click()
   await page.getByRole('button',{name:'Cancel',exact:true}).click()
+  await page.locator('[data-extra=east] summary').first().click()
   await expect(page.getByRole('button',{name:'Build A2'})).toBeDisabled()
   for(const name of ['Expand island · $12,000','Build A2 · $7,500']){
     await page.getByRole('button',{name}).click();await page.getByRole('button',{name:'Confirm',exact:true}).click()

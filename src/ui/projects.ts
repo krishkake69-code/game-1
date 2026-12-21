@@ -95,8 +95,8 @@ export function projectPoint(id:string){
   if(id==='hangar'||id==='warehouse')return {x:id==='hangar'?169:182,z:-31}
   if(id==='hall')return {x:-4,z:-10}
   if(id==='runway')return {x:16,z:5}
-  if(id==='build-east')return {x:28,z:-9}
-  if(id.startsWith('harbor-'))return {x:id==='harbor-land'?60:77,z:-18}
+  if(id==='build-east')return {x:34,z:-10}
+  if(id.startsWith('harbor-'))return {x:id==='harbor-land'?66:77,z:id==='harbor-land'?-12:-35}
   if(id.startsWith('sound-'))return {x:id==='sound-bank'?80:110,z:22}
-  if(id.startsWith('crown-'))return {x:id==='crown-logistics'?174:id==='crown-crown'?104:141,z:-24}
+  if(id.startsWith('crown-'))return {x:id==='crown-logistics'?174:id==='crown-crown'?104:141,z:id.startsWith('crown-t')||id==='crown-hall'?-34:-24}
 }

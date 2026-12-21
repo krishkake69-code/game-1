@@ -1,4 +1,5 @@
 const icons:Record<string,string>={
+  wrench:'<path d="M14 3a6 6 0 0 0-5 8L2 18l4 4 7-7a6 6 0 0 0 8-7l-4 4-4-4 4-4Z"/>',
   hammer:'<path d="M14 4 20 10 18 12 16 10 6 21 3 18 14 8 11 5 6 6 10 3Z"/>',
   star:'<path d="m12 2 3 6.5 7 .9-5.1 5 1.3 7.1-6.2-3.4-6.2 3.4 1.3-7.1-5.1-5 7-.9Z"/>',
   airliner:'<path d="M10 9V4a2 2 0 0 1 4 0v5l8 5v2l-8-2v4l3 2v2l-5-1-5 1v-2l3-2v-4l-8 2v-2Z"/>',
