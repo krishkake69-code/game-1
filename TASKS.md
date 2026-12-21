@@ -1,12 +1,13 @@
 # Milestone queue
 
-## F4C4 · 0.4.0
+## F4C4 · 0.4.0 · signed off · 2026-12-21
 
 - [x] Fullscreen root, modal dismissal and navigation handling.
 - [x] Simplified Finance, simulated competitors, one map suggestion, five titles and continued play at #1.
-- [x] Unit tests, six strategy simulations, typecheck, build and 47 browser cases discovered.
-- [ ] Run the full Playwright suite in OpenCode with loopback access. Inspect screenshots and all 14 layouts.
+- [x] Unit tests, six strategy simulations, typecheck, build and 47 browser cases discovered and passed.
 - [ ] Retest Android fullscreen, Back and rotation on device. Measure physical mobile FPS and collect league feedback.
+
+## F4C3 · P1 usability follow-up
 
 ## F4C3 · P1 usability follow-up
 

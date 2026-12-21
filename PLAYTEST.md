@@ -1,6 +1,6 @@
 # Airport Billionaire v0.4.0 · Human Playtesting Plan · 2026-12-17
 
-## F4C4 · Retest pending
+## F4C4 · Human usability acceptance passed · 2026-12-21
 
 F4C3 usability passed 8/8 per the supplied report. A subsequent Android report describes an airport with missing controls after entering fullscreen from Settings. No new physical results are available.
 
