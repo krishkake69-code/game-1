@@ -24,7 +24,7 @@ export function validAirline(s:Airport){
   const ids=new Set<number>(),gates=new Set<string>()
   for(const a of s.fleet){
     if(!a||!nat(a.id)||a.id<1||ids.has(a.id)||a.id>=s.nextId||!Object.hasOwn(models,a.model)||!s.unlocked.includes(a.route)||
-      !compatible(a.model,a.route)||!nat(a.condition)||a.condition>100||!nat(a.shop)||a.shop>300||!nat(a.flights)||!nat(a.cycle)||(a.cycle!==a.flights&&a.cycle!==a.flights+1)||
+      !compatible(a.model,a.route)||!nat(a.condition)||a.condition>100||!nat(a.shop)||a.shop>900||!nat(a.flights)||!nat(a.cycle)||(a.cycle!==a.flights&&a.cycle!==a.flights+1)||
       !Number.isSafeInteger(a.profit)||!staff(a.crew)||typeof a.grounded!=='boolean'||![1,2].includes(a.interval))return false
     if(a.demandPct!==undefined&&(!nat(a.demandPct)||a.demandPct<97||a.demandPct>112))return false
     if([a.holdTicks,a.processingTicks,a.arrivalHold].some(n=>n!==undefined&&!nat(n)))return false

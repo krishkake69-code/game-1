@@ -44,7 +44,7 @@ export function cargoLock(s:Airport,a:Tail,g:Gate,r:Route){
   if(!s.unlocked.includes(r)||s.suspended.includes(r))return 'Open the route in Routes'
   if((s.cargo?.warehouse??0)<jobs[r].level)return 'Requires warehouse level '+jobs[r].level
   if(reserved(s,a)+jobs[r].tonnes>storage(s))return 'Increase storage or release another contract'
-  if(a.shop||active(s,a))return 'Wait for the aircraft to return'
+  if(a.visit||a.shop||active(s,a))return 'Wait for the aircraft to return'
   if(atGate(s,g)&&atGate(s,g)!==a)return 'Occupied stand'
   if(a.gate===g&&a.route===r)return 'Assigned'
   return ''

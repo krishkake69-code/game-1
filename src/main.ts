@@ -1,3 +1,4 @@
+import {visitStatus} from './simulation/visits'
 import {configure} from './ui/choice'
 import {leagueAction} from './ui/league'
 import type {Action} from './ui/worldActions'
@@ -207,7 +208,7 @@ function update(fromTick=false) {
   const current=clock(s,selectedGate)
   const tail=atGate(s,selectedGate)
   setText(planeInfo,tail?models[tail.model].name+' · '+(tail.model==='titan'?'Freight':manifest(tail)+' passengers'):'Choose a plane in My planes')
-  setText(el('phase'),!tail?'Gate available':current.phase==='DEPARTED'&&tail.shop?'Under maintenance':current.phase==='DEPARTED'&&tail.grounded?'Grounded':current.phase==='DEPARTED'&&s.suspended.includes(tail.route)?'Route suspended':tail.model==='titan'?freightStatus(current.phase)??labels[current.phase]:labels[current.phase])
+  setText(el('phase'),!tail?'Gate available':tail.visit&&current.phase==='DEPARTED'?visitStatus(tail):current.phase==='DEPARTED'&&tail.shop?'Under maintenance':current.phase==='DEPARTED'&&tail.grounded?'Grounded':current.phase==='DEPARTED'&&s.suspended.includes(tail.route)?'Route suspended':tail.model==='titan'?freightStatus(current.phase)??labels[current.phase]:labels[current.phase])
   const completion=100*(phases.indexOf(current.phase)+progress(s,0,current))/phases.length
   if(Math.round(barProgress)!==Math.round(completion))el('bar').parentElement!.setAttribute('aria-valuenow',String(Math.round(completion)))
   if(barProgress!==completion){barProgress=completion;el('bar').style.width=completion+'%'}
@@ -226,7 +227,7 @@ function update(fromTick=false) {
       setDisabled(service,s.cash<price)
       setText(service,shortfall(s.cash,price)||'Service plane · '+money(price))
     }
-    setText(condition,tail?tail.condition+'% condition · '+(tail.shop?'Service booked':tail.condition<50?'Maintenance recommended':models[tail.model].seats?models[tail.model].seats+' seats':'60 t capacity'):'No aircraft assigned')
+    setText(condition,tail?tail.condition+'% condition · '+(tail.visit?visitStatus(tail):tail.shop?'Service booked':tail.condition<50?'Maintenance recommended':models[tail.model].seats?models[tail.model].seats+' seats':'60 t capacity'):'No aircraft assigned')
     setText(el('liveGate'),'Gate '+selectedGate+' upgrades')
   }
   const op=eligibleOp(s,selectedGate)
@@ -303,7 +304,8 @@ function start(){
   const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true),world.focusSound,world.focusCrown,()=>planner.selectBay(0,'C'))
   function openAction(a:Action){
     if(a.key==='firstRoom')planner.firstDesk()
-    else if(a.key==='resume'&&a.gate)officeCtrl.manage(a.gate)
+    else if(a.key==='return'&&a.tail)officeCtrl.returnToGate(a.tail)
+    else if((a.key==='resume'||a.key==='visit')&&a.gate)officeCtrl.manage(a.gate)
     else if(a.key==='falcon')officeCtrl.buyAt(a.gate,'falcon')
     else if(a.room)planner.selectBay(a.room.slot,a.room.terminal==='A'?false:a.room.terminal)
     else if(a.key==='shop')officeCtrl.buyAt(a.gate)
@@ -397,7 +399,7 @@ function start(){
         const gate=receipts.length===1?s.fleet.find(a=>a.id===receipts[0].receipt?.tail)?.gate:null
         floatIncome(settlement,gate?world.project(stands[gate].x,stands[gate].z):undefined)
       }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Service complete')){
-        persist();notify(s.book.recent[0].label+' · My planes → Resume flying')
+        persist();notify(s.book.recent[0].label+' · My planes')
       }
       else if(soundOrder&&!s.infrastructure.soundOrder){persist();notify('Sound Bank · heavy runway operational')}
       else if(runwayOrder&&!s.infrastructure.runwayOrder){persist();notify('Runway 09 / 27 open · '+runways[runwayOrder].service)}

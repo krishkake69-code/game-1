@@ -1,3 +1,4 @@
+import {visitStatus} from '../simulation/visits'
 import type {Airport} from '../simulation/airport'
 import {clock,type Gate} from '../simulation/infrastructure'
 import {setHidden,setText} from './dom'
@@ -96,7 +97,7 @@ export function setupSuggestion(s:Airport,open:(action:Action)=>void,world:Proje
   function sample(force:boolean){
     // Track changes at the gate between receipts, including the end of repairs.
     let phase=''
-    for(const a of s.fleet)if(a.gate&&(a.condition<50||a.grounded))phase+=a.id+':'+clock(s,a.gate).phase+!!a.shop
+    for(const a of s.fleet)if(a.gate&&(a.condition<50||a.grounded))phase+=a.id+':'+clock(s,a.gate).phase+!!a.shop+(a.visit?visitStatus(a):'')
     if(force||lastPhase!==phase){lastPhase=phase;refresh()}
   }
   function place(){

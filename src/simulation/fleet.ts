@@ -1,3 +1,4 @@
+import type {Visit} from './visits'
 import {jobs,cargoLock,cargoStand,freightRoute,type Cargo} from './logistics'
 import {overseas} from '../config/overseas'
 import {international,borderReady,borderGate,type Clearance} from './international'
@@ -43,6 +44,7 @@ export type Role=keyof typeof roles
 export type Staff=Record<Role,number>
 export const baseStaff=():Staff=>({checkin:0,baggage:0,engineer:0,ground:0})
 export interface Tail{
+  visit?:Visit
   clearance?:Clearance
   id:number;model:Model;gate:Gate|null;route:Route;grounded:boolean;condition:number;shop:number
   repairedAt?:number;screening?:number;demandPct?:number;holdTicks?:number;arrivalHold?:number;processingTicks?:number
@@ -184,7 +186,7 @@ export function purchase(s:Airport,m:Model,expectedId:number){
 }
 export function dispatch(s:Airport,id:number,g:Gate|null,r:Route,interval:1|2=1){
   const a=s.fleet.find(t=>t.id===id)
-  if(!a||a.shop||active(s,a)||!s.unlocked.includes(r)||!compatible(a.model,r)||![1,2].includes(interval))return false
+  if(!a||a.visit||a.shop||active(s,a)||!s.unlocked.includes(r)||!compatible(a.model,r)||![1,2].includes(interval))return false
   if(g!==null){
     if(a.model==='titan'&&cargoLock(s,a,g,r))return false
     const occupant=atGate(s,g)
@@ -198,7 +200,7 @@ export function dispatch(s:Airport,id:number,g:Gate|null,r:Route,interval:1|2=1)
 }
 export function sell(s:Airport,id:number){
   const a=s.fleet.find(t=>t.id===id)
-  if(!a||a.id===1||!a.grounded||a.shop||active(s,a))return false
+  if(!a||a.id===1||a.visit||!a.grounded||a.shop||active(s,a))return false
   if(a.gate){clock(s,a.gate).ticks=0;delete clock(s,a.gate).queued}
   s.fleet.splice(s.fleet.indexOf(a),1);logCash(s,'Sale · '+models[a.model].name,Math.floor(models[a.model].price*.55));return true
 }
@@ -219,11 +221,13 @@ export function repairCost(a:Tail){
   return models[a.model].upkeep+Math.ceil((100-a.condition)*models[a.model].upkeep/25)
 }
 export function repairTicks(s:Airport,a:Tail){
-  return Math.ceil((100+2*(100-a.condition))/((1+s.staff.engineer)*(1+.25*(s.cargo?.hangar??0))))
+  const wear=100-a.condition
+  const ticks=wear<=20?50+2*wear:wear<=50?90+5*(wear-20):wear<=80?240+7*(wear-50):450+15*(wear-80)
+  return Math.ceil(ticks*(1+.08*(models[a.model].grade-1))/((1+s.staff.engineer)*(1+.25*(s.cargo?.hangar??0))))
 }
 export function repair(s:Airport,id:number,quotedCost?:number){
   const a=s.fleet.find(t=>t.id===id)
-  if(!a||a.shop||a.condition===100)return false
+  if(!a||a.visit||a.shop||a.condition===100)return false
   const cost=repairCost(a)
   if(s.cash<cost||(quotedCost!==undefined&&quotedCost!==cost))return false
   a.shop=repairTicks(s,a);a.grounded=true
@@ -232,7 +236,7 @@ export function repair(s:Airport,id:number,quotedCost?:number){
 }
 export function serviceHangar(s:Airport){
   for(const a of s.fleet){
-    if(a.shop===0||active(s,a))continue
+    if(a.visit||a.shop===0||active(s,a))continue
     a.shop--
     if(a.shop===0){
       a.repairedAt=s.reputation.score;a.condition=100

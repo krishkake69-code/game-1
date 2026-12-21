@@ -1,3 +1,4 @@
+import {visitStatus} from '../simulation/visits'
 import type {Airport} from '../simulation/airport'
 import {atGate,compatible,dispatch,gateGrade,models,purchase,routes,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
 import {clock,gateIds,runwayLevel} from '../simulation/infrastructure'
@@ -5,6 +6,7 @@ import {borderGate} from '../simulation/international'
 
 export function planeStatus(s:Airport,a:Tail){
   const phase=a.gate?clock(s,a.gate).phase:'DEPARTED'
+  if(a.visit)return visitStatus(a)
   if(a.shop)return phase==='DEPARTED'?'Servicing':'Service booked'
   if(a.condition<50)return 'Needs service'
   if(!a.gate)return 'In hangar'

@@ -1,3 +1,5 @@
+import {serviceBay} from './service'
+import {bay} from '../simulation/visits'
 import {clearForPlanting,pavement,serviceRoad} from './airside'
 import * as T from 'three'
 import {Kit,skylight,navy,cream,glass,orange} from './models'
@@ -73,8 +75,8 @@ export function airfield() {
   }
   k.box(taxi,16,.09,.4,3.8,.12,3.7);k.box(taxi,5,.09,-3.7,25.8,.12,4.5)
   k.box(pavement.apron,-3,.06,-6.65,17,.1,1.4)
-  k.box(pavement.apron,14.5,.065,-8,10.5,.11,4.1)
-  k.box(paint,14.5,.16,-6.8,.12,.015,6.2)
+  k.box(pavement.apron,bay.x,.065,-7.525,bay.width,.11,3.15)
+  k.box(paint,bay.x,.18,-6.4,.12,.015,5.4)
   k.box(paint,16,.16,.65,.13,.015,8.7);k.box(paint,8.95,.16,-3.7,17.9,.015,.13)
   k.box(paint,16,.16,1.85,3.2,.02,.15);k.box('#303c3c',16,.16,2.05,3.2,.02,.1)
   for(let x=14.6;x<17.6;x+=.58)k.box(paint,x,.175,2.24,.36,.02,.12)
@@ -117,11 +119,8 @@ export function airfield() {
   k.cyl(cream,-14,6.55,-9,1.78,.33,8)
   k.cyl(navy,-14,6.81,-9,1.05,.23,8)
   k.cyl('#586e70',-14,7.53,-9,.055,1.4);k.oval(orange,-14,8.25,-9,.23,.23,.23)
-  // Hangar with ribbed roof and inset rolling door.
-  k.box('#d9dfd7',13,1.48,-12.45,7,2.96,4.7)
-  k.box(navy,13,1.34,-10.07,5.9,2.47,.12)
-  for(let i=0;i<8;i++) k.box('#85a8a6',13,.27+i*.3,-9.98,5.6,.22,.12)
-  for(let i=0;i<9;i++) k.box('#f1ecdc',9.55+i*.86,3.08,-12.45,.84,.28,5.1,0,.07)
+  const shutter=serviceBay(k)
+  group.add(shutter)
   // Access road, parked cars and service vehicles.
   serviceRoad(k,-21,-15.4,8,-15.4)
   for(let i=0;i<8;i++){
@@ -195,5 +194,5 @@ export function airfield() {
     ctx.fillText('SEABROOK · '+name.toUpperCase(),384,69,740)
     texture.needsUpdate=true;signLevel=level
   }
-  return {group,breeze,annex,verge,extendRunway,setAirportClass}
+  return {group,shutter,breeze,annex,verge,extendRunway,setAirportClass}
 }

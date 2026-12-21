@@ -1,3 +1,4 @@
+import {bookVisit,permissionTicks,release,visitStatus} from '../simulation/visits'
 import {choiceField,configure,field} from './choice'
 import {financeSummary,leagueBoard,refreshLeague} from './league'
 import {choices,confirmPlan,planeStatus,type FlightPlan} from './planes'
@@ -17,7 +18,7 @@ import {demandPercent} from '../simulation/reputation'
 import {gateWorks,improveStand} from '../simulation/stands'
 import {runways,type RunwayLevel} from '../config/runway'
 import {clock,built,construct,buildHarbor,harborProjects,orderRunway,runwayLevel,gateIds,stands,parcelCost,type ExpansionGate} from '../simulation/infrastructure'
-import {routeRequirement,allocate,terminalCrew,suspendRoute,changeStaff,repair,repairCost,repairTicks,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
+import {routeRequirement,allocate,terminalCrew,suspendRoute,changeStaff,repairCost,repairTicks,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
 import {availableBays,openGate,PIER_COST,arrivalLanes,roomCount} from '../simulation/concourse'
 import {estimatedRotation,UPGRADE,type Airport} from '../simulation/airport'
 import {syncOnboarding} from '../simulation/onboarding'
@@ -65,14 +66,15 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     $('officeFeedback').textContent=''
   }
   nav.onclick=e=>{const b=(e.target as Element).closest<HTMLButtonElement>('button');if(b?.dataset.tab)switchTab(b.dataset.tab as Tab);else if(b)more($('otherTabs').hidden)}
-  let reviewCost=0,origin=''
+  let deadline=0,reviewCost=0,origin=''
   function cancel(){
-    confirm.hidden=true;commit=null;$('live').inert=content.inert=nav.inert=$('buildMenu').inert=false
+    deadline=0;confirm.hidden=true;commit=null;$('live').inert=content.inert=nav.inert=$('buildMenu').inert=false
     if(panel.open&&origin)content.querySelector<HTMLElement>('[data-act="'+origin+'"]')?.focus({preventScroll:true})
     origin=''
   }
   panel.addEventListener('cancel',e=>{if(commit){e.preventDefault();cancel()}})
   function review(){
+    if(deadline)return 'Confirm within '+Math.ceil((deadline-s.elapsed)/10)+'s'
     return 'Cash '+cash(s.cash)+' → '+cash(s.cash-reviewCost)
   }
   function ask(cost:number,message:string,action:()=>void){
@@ -127,12 +129,17 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const cost=repairCost(a)
     if(cost>s.cash){$('officeFeedback').textContent=shortfall(s.cash,cost);return}
     const timing=(active(s,a)?'After this flight · ':'')+Math.ceil(repairTicks(s,a)/10)+'s'
-    ask(cost,'Service '+sum(a)+' for '+cash(cost)+'? '+timing+' · Resume flying after repairs.',()=>{
-      const ok=(!here||serviceAtGate(s,a))&&repair(s,a.id,cost)
+    ask(cost,'Service '+sum(a)+' · '+a.condition+'% · '+cash(cost)+' · '+timing+' repair',()=>{
+      const ok=(!here||serviceAtGate(s,a))&&bookVisit(s,a.id,cost)
       if(ok&&here)panel.close()
       result(ok,'Service booked · '+sum(a))
       if(!ok&&here)$('officeFeedback').textContent='Plane has left the gate. Book service in My planes.'
     })
+    deadline=s.elapsed+permissionTicks
+    setText($('reviewBalance'),review())
+  }
+  function returnToGate(id:number){
+    result(release(s,id),'Cleared to return')
   }
   function plan(m:Model,gate?:Gate,owned?:Tail){
     const plans=choices(s,m,gate),expected=owned?.id??s.nextId,price=owned?0:models[m].price
@@ -179,14 +186,14 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(serviceAtGate(s,a))service(a,true)
   }
   function fleet(){
-    const a=selected(),busy=active(s,a),locked=busy||a.shop>0
+    const a=selected(),busy=active(s,a),locked=busy||a.shop>0||!!a.visit
     const ready=!a.gate&&!locked&&a.model!=='titan',serviceDue=a.condition<50&&!a.shop
-    const primary=a.shop?line('Service',busy?'After this flight':'<span id="shopSeconds">'+Math.ceil(a.shop/10)+'</span> seconds left'):
+    const primary=a.visit?line('Service',visitStatus(a))+(a.visit.stage==='ready'?act('return','Return to gate'):''):a.shop?line('Service',busy?'After this flight':'<span id="shopSeconds">'+Math.ceil(a.shop/10)+'</span> seconds left'):
       serviceDue?act('repair',(serviceAtGate(s,a)?'Service plane':'Book service')+' · '+cash(repairCost(a)),shortfall(s.cash,repairCost(a)))+
         (s.cash<repairCost(a)?'<p>'+shortfall(s.cash,repairCost(a))+'</p>':busy&&!serviceAtGate(s,a)?'<p>Repairs start after this flight.</p>':''):''
     return picker(s.fleet,a)+'<section class="planeSummary"><b>'+sum(a)+' · '+(a.gate?'Gate '+a.gate+' → '+routes[a.route].name:'Hangar')+'</b>'+
       '<p>'+(a.model==='titan'?'60 tonnes':models[a.model].seats+' seats')+' · '+a.condition+'% condition</p>'+primary+
-      (a.grounded&&a.gate&&!a.shop?act('ground','Resume flying'):'')+
+      (a.grounded&&a.gate&&!a.visit&&!a.shop?act('ground','Resume flying'):'')+
       (a.model==='titan'?act('cargoTab','Cargo contracts'):ready?(choices(s,a.model).length?act('fly','Start flying'):act('findGate','Find a gate')):'')+'</section>'+
       advanced(line('Est. profit per flight',cash(quote(s,a).net))+line('Lifetime operating profit',cash(a.profit))+line('Completed flights',String(a.flights))+(a.condition<35?'<p>Low condition raises upkeep and extends ground service.</p>':'')+line('Assigned service',(a.gate??'Hangar')+' · '+routes[a.route].name)+
       (a.model==='titan'?'':(runwayLevel(s)<models[a.model].grade?'<p>Dispatch requires '+runways[models[a.model].grade].name+'.</p>':'')+'<fieldset '+(locked?'disabled':'')+'><legend>Flight schedule</legend>'+
@@ -245,7 +252,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       act('freighter','Dealership')+act('viewFleet','My planes')+act('freightRoutes','Routes')+
       (a?picker(tails,a):'')
     const sample=a??newTail(0,'titan',null,'greenfield')
-    return summary+(a?.gate?act('release-'+a.id,'Release stand',active(s,a)||a.shop?'Finish current rotation and service':''):'')+
+    return summary+(a?.gate?act('release-'+a.id,'Release stand',active(s,a)||a.visit||a.shop?'Finish current rotation and service':''):'')+
       (Object.keys(jobs) as Job[]).map(r=>{
         const j=jobs[r],lock=a?cargoLock(s,a,freightGate,r):'Purchase a Titan'
         const tail={...sample,gate:freightGate,route:r,crew:terminalCrew(s,'C')}
@@ -389,6 +396,10 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   function refresh(force=false){
     if(!panel.open)return
     setText($('officeCash'),cash(s.cash))
+    if(deadline&&s.elapsed>=deadline){
+      cancel()
+      $('officeFeedback').textContent='No charge · Tap service to try again.'
+    }
     if(commit)setText($('reviewBalance'),review())
     const a=selected(),top=s.book.recent[0],key=[tab,tab==='Fleet'||tab==='Cargo'?s.fleet.map(t=>planeStatus(s,t)).join():0,s.infrastructure.sound,s.infrastructure.soundOrder,category==='Runways'&&tab==='Expansion'?Math.floor(s.elapsed/20):0,runwayLevel(s),s.infrastructure.runwayOrder,id,s.cash,s.flights,s.level,s.pier,s.secondGate,s.nextId,s.unlocked.length,s.fleet.length,a.grounded,a.shop>0,active(s,a),a.gate,a.route,a.interval,s.book.recent.length,top?.at??-1,top?.label??''].join('/')
     if(tab==='Cargo'&&$('stored'))setText($('stored'),String(inventory(s)))
@@ -497,7 +508,8 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(cmd==='findGate')inspect('Gates')
     if(cmd==='route'){const r=arg as Route;ask(routes[r].price,'Unlock '+routes[r].name+' for '+cash(routes[r].price)+'?',()=>result(unlock(s,r),'Route unlocked · '+routes[r].name))}
     if(cmd==='hold'){const r=arg as Route,hold=!s.suspended.includes(r);result(suspendRoute(s,r,hold),routes[r].name+(hold?' suspended after active flights':' resumed'))}
-    if(cmd==='ground'&&a.gate&&!a.shop){a.grounded=!a.grounded;result(true,a.grounded?'Ground order recorded':'Schedule resumed')}
+    if(cmd==='return')returnToGate(a.id)
+    if(cmd==='ground'&&a.gate&&!a.visit&&!a.shop){a.grounded=!a.grounded;result(true,a.grounded?'Ground order recorded':'Schedule resumed')}
     if(cmd==='assign'){
       const val=(k:string)=>field(k).value,g=val('assignGate')
       result(dispatch(s,a.id,g==='Hangar'?null:g as Gate,val('assignRoute') as Route,Number(val('interval')) as 1|2),'Flight schedule saved')
@@ -581,5 +593,5 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       panel.dataset.quick=key;content.replaceChildren(target);panel.scrollTop=0
     }
   }
-  return {refresh,open,inspect,serviceHere,buyAt,assignReady,manage,depot,jump,quick}
+  return {refresh,open,inspect,returnToGate,serviceHere,buyAt,assignReady,manage,depot,jump,quick}
 }

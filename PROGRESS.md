@@ -1,5 +1,9 @@
 # Project progress
 
+## F4E-D/E/F · 0.4.0
+
+One physical service bay, serialized ferry and tow, shutter, paid repair clock and explicit return clearance. Existing upkeep covers a minimum safety check at zero condition. Legacy paid jobs retain their previous clock. 150 tests passed including reloads, model bounds and the existing 72-hour reconciliation. Browser acceptance pending. Next add timed construction.
+
 ## F4E-C · 0.4.0
 
 Reserve maximum airfield and hangar approaches before planting. Repaint and align taxi surfaces, apron joins and landside roads. Typecheck and 13 focused scene/model tests passed, including generated tree positions. Raster inspection pending. Next implement physical servicing.

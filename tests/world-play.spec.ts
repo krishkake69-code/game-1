@@ -115,3 +115,30 @@ test('choose a destination, confirm a free gate and manage the selected plane',a
   await expect(page.locator('#assignGate')).toBeVisible()
   await expect(page.locator('#interval')).toBeVisible()
 })
+
+import {bookVisit} from '../src/simulation/visits'
+
+test('paid service lands, uses the bay and waits for permission after the countdown',async({page},info)=>{
+  test.setTimeout(100000)
+  const s=initial(),a=s.fleet[0]
+  a.condition=40;s.phase='DEPARTED'
+  expect(bookVisit(s,1,repairCost(a))).toBe(true)
+  for(let i=0;i<116;i++)tick(s)
+  await start(page,s,1440,900)
+  const visit=page.locator('.worldPin[data-action=visit]')
+  await expect(visit).toContainText('To hangar')
+  await page.locator('#pause').tap()
+  await page.waitForTimeout(2400)
+  await page.screenshot({path:info.outputPath('entering.png')})
+  await expect(visit).toContainText('Servicing',{timeout:20000})
+  await page.screenshot({path:info.outputPath('countdown.png')})
+  await page.locator('#speed').tap()
+  const ready=page.locator('.worldPin[data-action=return] button').first()
+  await expect(ready).toContainText('Ready to return',{timeout:50000})
+  await expect(ready).not.toContainText('s',{timeout:16000})
+  await ready.tap()
+  await page.waitForTimeout(1100)
+  await page.screenshot({path:info.outputPath('leaving.png')})
+  await expect(visit).toHaveCount(0,{timeout:15000})
+  expect((await saved(page)).cash).toBe(s.cash)
+})

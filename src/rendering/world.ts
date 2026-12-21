@@ -1,3 +1,4 @@
+import {placeServicePlane} from './service'
 import {createProfile} from './profile'
 import {presets} from '../platform/preferences'
 import {layoutAt,terminals,terminalId,type Selection} from '../simulation/terminals'
@@ -87,7 +88,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   const sun=new T.DirectionalLight('#fff1d2',2.15);sun.position.set(-35,55,25);sun.castShadow=true
   Object.assign(sun.shadow.camera,{left:-47,right:47,top:43,bottom:-43,far:140});sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.035;sun.shadow.bias=-.0002;scene.add(sun)
-  const {group,breeze,annex,verge,extendRunway,setAirportClass}=airfield();scene.add(group)
+  const {group,shutter,breeze,annex,verge,extendRunway,setAirportClass}=airfield();scene.add(group)
   // One unlit batch for dusk markers. No lights, blending passes or shadow casters.
   const lamps=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),180)
   lamps.visible=false;scene.add(lamps)
@@ -504,6 +505,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     for(let n=2;n<gateIds.length;n++)if(built(s,gateIds[n]))plots|=1<<n
     const peopleCap=opts?.maxPeople??maxPeople
     let visible=0,shades=0,trucks=0,loads=0,movingPlane=false
+    shutter.visible=true;shutter.scale.y=1;shutter.position.y=0
     function drawFlight(f:Flight,index:number){
       const id=gateIds[index],stand=stands[id],tail=atGate(s,id)
       const useSound=f.strip==='sound',grade=useSound?s.infrastructure.sound!:level
@@ -524,8 +526,15 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
         view.topology=topology
       }
       const {plane}=view,path=view.paths.get(f.phase)
-      if(plane.visible!==(f.phase!=='DEPARTED'))dirty=true
-      plane.visible=f.phase!=='DEPARTED'
+      const tow=tail.visit?.stage==='in'||tail.visit?.stage==='out'
+      if(plane.visible!==(tow||f.phase!=='DEPARTED'))dirty=true
+      plane.visible=tow||f.phase!=='DEPARTED'
+      if(tow){
+        movingPlane=!paused
+        const lift=placeServicePlane(plane,tail.visit!,id,level,alpha)
+        shutter.visible=lift<1;shutter.position.y=lift*3.9;shutter.scale.y=1-lift
+        return
+      }
       if(!plane.visible)return
       const serving=f.phase==='BOARDING'||f.phase==='DISEMBARKING'
       const p=path||serving?progress(s,alpha,f):0

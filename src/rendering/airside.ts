@@ -1,3 +1,4 @@
+import {bay} from '../simulation/visits'
 import {gateIds,stands} from '../config/airfield'
 import {runways} from '../config/runway'
 import {taxiGraph} from '../simulation/taxiway'
@@ -16,7 +17,7 @@ for(const [id,links] of graph.links)for(const {to} of links)
 const end=31+runways[3].extension
 lane(-end,5,end,5)
 lane(65,22,155,22)
-lane(15,-3.7,15,-14,5.6)
+lane(bay.x,-3.7,bay.x,bay.z,5.7)
 for(const g of gateIds){
   const {x,z}=stands[g]
   lane(x,z,x,z)

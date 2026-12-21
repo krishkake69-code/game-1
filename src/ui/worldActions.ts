@@ -1,3 +1,4 @@
+import {bay,visitStatus} from '../simulation/visits'
 import {choices} from './planes'
 import type {Airport} from '../simulation/airport'
 import {atGate,manifest,models,repairCost,routes,routeRequirement,compatible,type Route,type Tail} from '../simulation/fleet'
@@ -13,7 +14,7 @@ export interface Action {
   cost?:number; gate?:Gate; tail?:number; room?:{terminal:Terminal;slot:number}
 }
 export function serviceAtGate(s:Airport,a:Tail){
-  if(!a.gate||a.shop||a.condition>=50)return false
+  if(!a.gate||a.visit||a.shop||a.condition>=50)return false
   const phase=clock(s,a.gate).phase
   return phase==='PARKED'||phase==='DISEMBARKING'||phase==='SERVICING'||phase==='BOARDING'
 }
@@ -24,6 +25,11 @@ export function caption(a:Action,cash:number){
 // Pure suggestions, never authority to spend. Reuse the actual project locks and receipts.
 export function worldActions(s:Airport):Action[]{
   const list:Action[]=[]
+  const visiting=s.fleet.find(a=>a.visit&&a.visit.stage!=='queue')
+  if(visiting?.gate){
+    list.push({key:visiting.visit!.stage==='ready'?'return':'visit',tail:visiting.id,gate:visiting.gate,
+      label:visitStatus(visiting),icon:'wrench',x:bay.x,z:bay.z})
+  }
   for(const a of s.fleet){
     if(serviceAtGate(s,a)){
       const g=a.gate!
@@ -42,7 +48,7 @@ export function worldActions(s:Airport):Action[]{
     return list
   }
   if(!s.flights&&ob.skipped)return list
-  const ready=s.fleet.find(a=>a.grounded&&a.gate&&!a.shop&&clock(s,a.gate).phase==='DEPARTED'&&!s.suspended.includes(a.route))
+  const ready=s.fleet.find(a=>a.grounded&&a.gate&&!a.visit&&!a.shop&&clock(s,a.gate).phase==='DEPARTED'&&!s.suspended.includes(a.route))
   if(ready?.gate)list.push({key:'resume',label:'Resume flying',icon:'airliner',gate:ready.gate,x:stands[ready.gate].x,z:stands[ready.gate].z})
   const i=s.infrastructure,traffic=i.traffic
   const gates=gateIds.filter(g=>built(s,g)),free=gates.find(g=>!atGate(s,g))

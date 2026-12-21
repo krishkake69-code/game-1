@@ -1,3 +1,4 @@
+import {needsTaxi} from './visits'
 import {advanceTier} from './tiers'
 import {atGate,logCash,models,routes,type Tail} from './fleet'
 import {built,clock,gateIds,runwayLevel,stands,type Gate} from './infrastructure'
@@ -49,7 +50,7 @@ export function holder(s:Airport,strip:Strip){
   }
 }
 function available(s:Airport,g:Gate,a:Tail,strip:Strip){
-  if(!eligible(s,g,a,strip)||(strip==='main'?s.infrastructure.runwayOrder:s.infrastructure.soundOrder))return false
+  if(needsTaxi(s)||!eligible(s,g,a,strip)||(strip==='main'?s.infrastructure.runwayOrder:s.infrastructure.soundOrder))return false
   for(const k of gateIds){
     if(k===g||!built(s,k))continue
     const f=clock(s,k)

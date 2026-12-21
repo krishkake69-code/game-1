@@ -1,3 +1,4 @@
+import {advanceVisits,movingVisit,validVisits} from './visits'
 import {recordLeague,standing} from './league'
 import {cargoWork,validLogistics} from './logistics'
 import {international,heavyCrown,clearGroup} from './international'
@@ -49,12 +50,14 @@ export function settlement(s:Airport){
   const a=s.fleet.find(t=>t.gate!==null);return a?quote(s,a).net:0
 }
 export function aircraftFor(s:Airport,f:Flight){const g=gateForClock(s,f);return g?atGate(s,g):undefined}
+function layover(a:Tail){return (25+Math.floor((routes[a.route].km-200)/8))*a.interval}
 function duration(f:Flight,a?:Tail){
   if(a){
     if(a.model==='titan'&&processing(f.phase))return cargoWork(a,f.phase)
     if(processing(f.phase))return 5*manifest(a)
     if(f.phase==='SERVICING')return 35+Math.floor((100-a.condition)/3)
-    if(f.phase==='DEPARTED')return (25+Math.floor((routes[a.route].km-200)/8))*a.interval
+    if(f.phase==='DEPARTED'&&a.condition===0)return Math.max(100,layover(a))
+    if(f.phase==='DEPARTED')return layover(a)
   }
   return times[f.phase]
 }
@@ -88,9 +91,26 @@ function rate(s:Airport,f:Flight,own:Gate,a?:Tail){
   }
   return f.phase==='BOARDING'?layout.level+roomCount(layout,'kiosk')+(crew?.checkin??0):arrivalLanes(layout,crew?.baggage??0)+prep
 }
+function startCycle(s:Airport,a:Tail,g:Gate){
+  delete a.screening
+  if(a.model!=='titan')dispatchEvent(s,a)
+  a.demandPct=demandPercent(s.reputation.score)
+  a.processingTicks=0;a.holdTicks=a.arrivalHold??0;delete a.arrivalHold
+  a.crew=dispatchCrew(s,g)
+  if(a.model==='titan')a.crew.checkin=a.crew.baggage=0
+  a.cycle=a.flights+1
+}
 function advance(s:Airport,g:Gate){
   const f=clock(s,g)
   const a=atGate(s,g);if(!a||(f.phase==='DEPARTED'&&(a.grounded||a.shop||s.suspended.includes(a.route))))return
+  // Routine line maintenance is already included in flight upkeep. A critical
+  // aircraft must wait for a safety patch before taking a new rotation. This
+  // never books a full overhaul or charges cash, even for a stranded starter.
+  if(f.phase==='DEPARTED'&&a.condition===0){
+    if(++f.ticks<100)return
+    a.condition=5;f.ticks=0
+    return
+  }
   const limit=duration(f,a)
   if(processing(f.phase))a.processingTicks=(a.processingTicks??0)+1
   const work=rate(s,f,g,a)
@@ -112,7 +132,7 @@ function advance(s:Airport,g:Gate){
   }
   if(f.phase==='TAKEOFF'){settle(s,a);delete a.clearance}
   if(f.phase==='TAKEOFF'||f.phase==='TAXI_TO_GATE')delete f.strip
-  if(f.phase==='DEPARTED'){delete a.screening;if(a.model!=='titan')dispatchEvent(s,a);a.demandPct=demandPercent(s.reputation.score);a.processingTicks=0;a.holdTicks=a.arrivalHold??0;delete a.arrivalHold;a.crew=dispatchCrew(s,g);if(a.model==='titan')a.crew.checkin=a.crew.baggage=0;a.cycle=a.flights+1}
+  if(f.phase==='DEPARTED')startCycle(s,a,g)
   f.phase=phases[(phases.indexOf(f.phase)+1)%phases.length];f.ticks=0
 }
 export function boostGate(s:Airport,g:Gate){return boostTurnaround(s,g,duration)}
@@ -120,7 +140,13 @@ export function performOp(s:Airport,g:Gate,kind:OpKind){return runOperation(s,g,
 export function tick(s:Airport){
   const previous=s.flights
   s.elapsed++;serviceHangar(s);track(s)
-  if(s.infrastructure.runwayOrder&&!holder(s,'main')){
+  const returned=advanceVisits(s)
+  if(returned?.gate){
+    const f=clock(s,returned.gate)
+    startCycle(s,returned,returned.gate)
+    f.phase='SERVICING';f.ticks=0
+  }
+  if(s.infrastructure.runwayOrder&&!holder(s,'main')&&!movingVisit(s)){
     s.infrastructure.runway=s.infrastructure.runwayOrder;delete s.infrastructure.runwayOrder;advanceTier(s)
   }
   const start=gateIds.indexOf(s.infrastructure.next)
@@ -185,7 +211,7 @@ export function valid(value:unknown):value is Airport {
     typeof s.pier==='boolean'&&Number.isInteger(s.grants)&&s.grants>=0&&s.grants<=goals.length&&
     Array.isArray(s.rooms)&&s.rooms.length===8&&s.rooms.every((r,i)=>r===null||((s.pier||i<4)&&validRoom(r)))&&
     gateIds.every(g=>!built(s,g)||validFlight(clock(s,g),atGate(s,g)))&&
-    validTraffic(s)
+    validTraffic(s)&&validVisits(s)
 }
 function withOnboarding(candidate:Record<string,unknown>):Airport|null{
   const flights=Number(candidate.flights??0),grants=Number(candidate.grants??0),level=Number(candidate.level??1)
