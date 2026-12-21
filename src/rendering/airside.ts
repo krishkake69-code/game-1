@@ -64,9 +64,18 @@ export function homePad(k:Kit,west:boolean){
   const center=west?stands.B2.x:stands.A1.x,turn=west?ground.west:east
   slab(k,pavement.apron,west?turn-halfLane:split,west?split:7,apronBack,apronFront)
   slab(k,pavement.taxi,turn-halfLane,turn+halfLane,west?apronFront:spineZ+halfLane,ground.mainZ-halfLane)
-  lead(k,turn,spineZ,turn,3)
+  lead(k,turn,spineZ+2.65,turn,3)
   hold(k,turn,1.12);bend(k,turn,ground.mainZ,west?1:-1)
-  lead(k,center,spineZ,west?turn:7,spineZ)
+  const toward=west?1:-1
+  let a=turn+toward*2.65,b:number=spineZ
+  if(west)lead(k,center,spineZ,a,b)
+  else lead(k,center,spineZ,7,spineZ)
+  for(let i=1;i<=7;i++){
+    const t=i/7,u=turn+toward*2.65*(1-t)**2,v=spineZ+2.65*t*t
+    lead(k,a,b,u,v)
+    if(!west)lead(k,2*turn-a,b,2*turn-u,v)
+    a=u;b=v
+  }
   for(const side of [-1,1]){
     k.box('#fff4dc',center+side*5.9,.174,spineZ,.09,.015,8.4)
     k.box('#fff4dc',center,.174,spineZ+side*4.2,11.8,.015,.09)

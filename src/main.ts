@@ -98,7 +98,8 @@ function transactionSound(){
   const entry=s.book.recent[0]
   if(entry&&entry!==lastTransaction){
     lastTransaction=entry
-    if(entry.amount!==0)audio.cue(entry.amount>0?'reward':'build')
+    if(entry.label.startsWith('Complete ·'))audio.cue('reward')
+    else if(entry.amount!==0)audio.cue(entry.amount>0?'reward':'build')
   }
 }
 let noticeTimer=0,incomeTimer=0

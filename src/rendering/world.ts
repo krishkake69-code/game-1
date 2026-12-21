@@ -1,3 +1,5 @@
+import {workSite} from '../config/sites'
+import type {BuildJob} from '../simulation/building'
 import {ground} from '../config/airfield'
 import {worksites} from './sites'
 import {placeServicePlane} from './service'
@@ -129,6 +131,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     lamps.computeBoundingSphere()
   }
   const sites=worksites(scene)
+  const introduced=new WeakSet<BuildJob>()
   const hall=concourse();scene.add(hall.group)
   const crown=crownDistrict();scene.add(crown.group)
   let previewCrown=false,crownLand=false,crownLevel=0,crownPier=false
@@ -160,14 +163,14 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     announceSite(st.x,st.z);addedGrades.set(g,level)
     if(level<=1)return
     for(let n=Math.max(2,last+1);n<=level;n++){
-      const side=n===2?-1:1
+      const side=n===2?-1:1,bridgeZ=st.z-(st.parcel==='seabrook'?.72:0)
       kit.box(n===2?orange:navy,st.x+side*5.55,.177,st.z,.44,.015,6.6)
       kit.box('#f3dc99',st.x+side*5.4,.20,st.z,.1,.04,6)
-      kit.box(n===2?orange:navy,st.x+side*4.35,2.51,st.z-5.4,1.18,.14,2.18)
-      kit.box(navy,st.x+side*4.35,1,st.z-5.1,.3,1.8,.4)
-      kit.box(cream,st.x+side*4.35,2.05,st.z-5.4,1.1,.8,2.1)
-      kit.box(n===2?'#f5b74f':'#57b8c6',st.x+side*4.35,2.53,st.z-4.48,1.22,.24,.45)
-      kit.box('#559ca0',st.x+side*4.35,2.12,st.z-4.32,.82,.39,.07)
+      kit.box(n===2?orange:navy,st.x+side*4.35,2.51,bridgeZ-5.4,1.18,.14,2.18)
+      kit.box(navy,st.x+side*4.35,1,bridgeZ-5.1,.3,1.8,.4)
+      kit.box(cream,st.x+side*4.35,2.05,bridgeZ-5.4,1.1,.8,2.1)
+      kit.box(n===2?'#f5b74f':'#57b8c6',st.x+side*4.35,2.53,bridgeZ-4.48,1.22,.24,.45)
+      kit.box('#559ca0',st.x+side*4.35,2.12,bridgeZ-4.32,.82,.39,.07)
     }
     scene.add(kit.finish())
   }
@@ -460,6 +463,21 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
         camera.zoom=.8;camera.updateProjectionMatrix()
       }
     }
+    // Follow new remote orders once. Panning, reset and restored saves retain control.
+    if(s.construction)for(const job of s.construction){
+      if(introduced.has(job))continue
+      introduced.add(job)
+      if(!initialized)continue
+      const site=workSite(s,job.id)
+      if(site.kind==='room'||job.id==='hall')continue
+      if(job.id==='build-east')previewEast=true
+      if(job.id==='harbor-land')previewHarbor=true
+      if(job.id==='sound-bank')previewSound=true
+      if(job.id==='crown-crown')previewCrown=true
+      if(site.kind==='land'||site.kind==='structure'||!inView(site.x,site.z,2)){
+        focus(site.x,site.z,20,62,58,site.kind==='land'?.94:1.5)
+      }
+    }
     controls.minZoom=crownLand||previewCrown?.27:hasBank||previewSound?.32:.52
     if(focusing){
       const end=reducedMotion||camera.position.distanceToSquared(eye)<.001
@@ -468,7 +486,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       camera.zoom+=(focusZoom-camera.zoom)*blend;camera.updateProjectionMatrix();focusing=!end
     }
     controls.update()
-    correction.set(clamp(controls.target.x,-runwayEnd,crownLand||previewCrown?192:hasBank||previewSound?162:ownsHarbor||previewHarbor?95:(ownsEast||previewEast)?60:26)-controls.target.x,-controls.target.y,clamp(controls.target.z,previewCrown||crownLand?-43:ownsHarbor?-39:-32,hasBank||previewSound?33:15)-controls.target.z)
+    correction.set(clamp(controls.target.x,-runwayEnd,crownLand||previewCrown?192:hasBank||previewSound?162:ownsHarbor||previewHarbor?95:(ownsEast||previewEast)?60:26)-controls.target.x,-controls.target.y,clamp(controls.target.z,previewCrown||crownLand||previewHarbor||ownsHarbor?-45:-32,hasBank||previewSound?33:15)-controls.target.z)
     controls.target.add(correction);camera.position.add(correction)
     camera.updateMatrixWorld()
     if(positionCard){
@@ -486,6 +504,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     const paused=!!opts?.paused
     if(paused&&wasPaused&&!resized&&!lightingChanged&&!changed&&!qualityChanged&&pulseAge>=1&&animationLeft===0&&
       !wasMoving&&clip.equals(lastView))return false
+    const viewChanged=!!s.construction&&!clip.equals(lastView)
     wasPaused=paused;resized=false;lastView.copy(clip)
     frustum.setFromProjectionMatrix(clip)
     const levelChanged=lastRunway!==(s.infrastructure.runway??1)
@@ -505,7 +524,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     const hallLevel=s.infrastructure.terminalB?.level??0
     if(hallLevel!==lastHall){announceSite(77,-40);lastHall=hallLevel}
     if(!ownsHarbor&&s.infrastructure.harbor)announceSite(77,-10)
-    sites(s)
+    sites(s,alpha,opts?.maxPeople,reduced,inView,viewChanged)
     extendRunway(runways[level].extension);runwayEnd=31+runways[level].extension
     crownLand=!!s.infrastructure.crown;crownPier=!!s.infrastructure.terminalC?.pier
     const nextLevel=s.infrastructure.terminalC?.level??0
@@ -600,7 +619,8 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
         const journey=p*2.15-i/(count-1)*1.15
         if(journey<0||journey>1)continue
         const t=f.phase==='BOARDING'?1-journey:journey
-        const x=index>1?stand.x+2.8*t:index?-15.6+4.5*t:1.8-7*t,z=(index>1?stand.z-.65:-4.25)-2.95*t+.35*Math.sin(t*Math.PI)+(i%2)*.17
+        const x=index>1?stand.x-1.27-3.41*t:index?-11.7+.4*t:-2.35-1.65*t
+        const z=(index>1?stand.z-2.57-.9*t:-4.95-3.35*t)+(i%2)*.17
         const bob=reduced?0:Math.abs(Math.sin(t*34+i))*.065
         legs.setMatrixAt(visible,matrix.makeTranslation(x,.31+bob,z));coat.setMatrixAt(visible,matrix.makeTranslation(x,.67+bob,z));head.setMatrixAt(visible,matrix.makeTranslation(x,1.05+bob,z));visible++
       }

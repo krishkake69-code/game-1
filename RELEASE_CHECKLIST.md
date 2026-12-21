@@ -1,5 +1,11 @@
 # Release Checklist — Airport Billionaire v0.4.0
 
+## F4E-L · 2026-12-21
+
+**Release hold for F4E-L supersedes the earlier F4E verdict below.** Unit, typecheck, production build and both 72-hour simulations passed.
+- [ ] Re-run 53 browser tests with permitted loopback. Review actual WebGL movement and site sequences, fullscreen, selectors, HUD clearance and 44 px controls across 14 viewports.
+- [ ] Repeat desktop and physical mobile performance checks with simultaneous jobs. Collect fresh player feedback before sign-off.
+
 ## F4E revalidation · signed off · 2026-12-21
 
 - [x] 156 unit tests, typecheck, production build, two 72-hour reconciliations, timed level 5 and Tycoon League rank #1.

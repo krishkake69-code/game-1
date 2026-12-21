@@ -1,3 +1,19 @@
+# F4E-L · Airport Billionaire 0.4.0 · 2026-12-21
+
+**Implementation verified in Vitest. Browser acceptance pending.** Starting point 953e65c had 156 unit and 52 OpenCode browser passes. The earlier results below cover that revision only.
+
+- At B2 (-14, -3.7), the Sparrow nose wheel reached x -12 beyond the old slab edge near -13. The west pad now reaches the A1 joint at x -7. Shared taxi, apron, marking and road dimensions replace detached patches. Bounded quadratic turns follow the graph. The tug turns aircraft during pushback. The rear access road links the terminals and freight district, with supported crossovers, apron access, pedestrian crossings and foundations. No aircraft rescaling.
+- tests/ground.test.ts samples the rendered six-model wheel offsets at 401 positions per phase on applicable strips and all 12 stands at full development plus quarter-tick service poses. Projected wing envelopes check parked neighbours. Road connectivity and support probes include intermediate parcels. These are sampled checks, not continuous collision proofs.
+- tests/worksites.test.ts checks blocked jobs, charging, completion, concurrent builds, reload, paused draws, two ticks per frame, moving hook, reduced motion and quality levels. Two reusable instance buffers draw preparation, fill or framing, assembly and cleanup. Reclamation uses a supported pontoon. Runway crews lay asphalt and markings. Terminal sections and depot roofs use separate stages. Countdown markers, barricade gauges and the existing completion cue follow job state.
+- `npm test` passed 164/164 in 33 files (82.80 s). After extending the wing assertions, the focused geometry suite passed again (4/4). The physical-service 72-hour run reconciled 10,179 flights and 633 bookings. The mixed run reconciled 10,387 flights. Neither detected reservation conflicts. Level 5 at 271.37 and Rank 1 at 324.57 simulated minutes. Typecheck and Vite build passed, 239.59 kB combined gzip. Three.js still triggers the 500 kB raw chunk warning.
+- CPU-only scene profile at 1920×1080, High, DPR capped at 1.5. Starter, developed and maximum showed 37/69/111 visible mesh batches and 16,988/26,754/47,132 triangles. Three active jobs used 53/72/80 parts on Low/Medium/High. Forced site update averaged 0.0254 ms in the CPU test. GPU frame times and hardware FPS unmeasured.
+
+### Pending browser review
+
+`npm run test:browser -- --list` discovered 53 tests in 9 files including tests/airside.spec.ts. `npm run test:browser` failed before execution with `Error: listen EPERM: operation not permitted 127.0.0.1:4173`. Standalone Chromium also failed at `bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.25957: Permission denied (1100)`. Previously captured OpenCode files were preserved.
+
+[17 inspected geometry views](docs/f4e-l-geometry/) rasterize the actual Three.js scene triangles on CPU. They showed the nose on concrete and helped correct an unused starter strip and hoist visibility. They omit WebGL materials, shadows, HUD and input. Run `npm run build && npm run test:browser -- --list && npm run test:browser` with approved local access. Inspect A1/B2 taxi, parking and pushback, hangar entry/exit, reclamation, crane load, rollers, delivered terminal, all three airport sizes and both phone orientations. Check motion for clipping, unsupported work, flicker and disconnected roads. Revalidate all 14 HUD layouts, 44 px targets and interactions.
+
 # F4E · Airport Billionaire 0.4.0 · realism and timed operations signed off · 2026-12-21 · macOS arm64 · Node 22.14.0
 
 Baseline d0e308b had 143 unit and 47 browser cases. Final `npm test` passed 156/156 in 31 files. `npm run typecheck` and `npm run build` passed. Vite reported 235.38 kB total gzip for HTML, CSS and both JS chunks. The 505.46 kB uncompressed Three.js chunk triggers the size advisory.

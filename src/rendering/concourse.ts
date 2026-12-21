@@ -1,4 +1,4 @@
-import {homePad} from './airside'
+import {homePad,pavement} from './airside'
 import * as T from 'three'
 import {Kit,cream,glass,navy,orange} from './models'
 import type {Airport} from '../simulation/airport'
@@ -77,6 +77,7 @@ function section(x:number){
 function westStand(){
   const gate=new Kit()
   homePad(gate,true)
+  gate.box(pavement.apron,-11.75,.06,-8.95,9.5,.1,1.3)
   gate.box(cream,-11.3,1.34,-9.1,4,1.42,1.2);gate.box(glass,-11.3,1.43,-8.47,3.65,.66,.11)
   gate.box(navy,-11.3,2.11,-9.1,4.2,.14,1.4)
   return gate.finish()

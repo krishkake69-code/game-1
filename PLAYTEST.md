@@ -1,5 +1,11 @@
 # Airport Billionaire v0.4.0 · Human Playtesting Plan · 2026-12-17
 
+## F4E-L · 2026-12-21
+
+The reported blue aircraft on grass at B2 was reproduced numerically. The new [parked view](docs/f4e-l-geometry/BPARKED.png) shows concrete under the nose. This is a CPU geometry check. Human acceptance is pending.
+
+Ask players to follow the blue plane through pushback, request service, watch it return, then buy land and a building. Check that they can find the active crew, tell waiting from building, recognize completion and resume play on both phone orientations. Record any obstruction, clipping, unexpected camera movement or confusing timing.
+
 ## F4E · automated acceptance passed · human retest pending
 
 Reported issues included native menu styling, lost scroll position, trees and mismatched pavement on movement paths, invisible maintenance, unclear repair timing and instant construction. F4E fixes verified via automated tests (156/156 unit, 52/52 browser): game-native selectors with stable scroll/drafts, reserved airside clearance (no trees on pavement), physical hangar lifecycle with shutter/countdown/return permission, timed construction (rooms 4 s … pave 75 s, max ≤90 s). F4D feedback is historical. No F4E human results yet — repeat the unaided exercise below on desktop and physical mobile before human acceptance.

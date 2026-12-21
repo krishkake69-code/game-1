@@ -116,7 +116,7 @@ export function airfield() {
   deck(k,-4,-17,36,3.1)
   serviceRoad(k,-21,-17.35,14,-17.35)
   k.box('#e3d4ac',-4,.105,-18.32,14,.19,.32)
-  k.box(pavement.apron,-5,.06,-8.95,23,.1,1.3)
+  k.box(pavement.apron,-.25,.06,-8.95,13.5,.1,1.3)
   for(let i=0;i<8;i++){
     const x=-9+i*2.1
     k.box(taxi,x,.07,-15.85,2.1,.13,1.38);k.box(cream,x-.96,.15,-15.85,.06,.02,1.38)

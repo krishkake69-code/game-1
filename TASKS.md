@@ -1,5 +1,10 @@
 # Milestone queue
 
+## F4E-L · 2026-12-21
+
+- [x] Align home stands, district routes, maintenance access and land support. Animate construction from existing jobs. 164 tests, typecheck and build passed.
+- [ ] OpenCode to run `npm run build && npm run test:browser -- --list && npm run test:browser` with permitted loopback and Chromium. EPERM blocked all 53 here. Review the captures in TEST_REPORT.md, all 14 layouts, mobile interaction and hardware performance. Hold F4F.
+
 ## F4E · implementation done, acceptance signed off · 2026-12-21
 
 - [x] Game selectors and stable schedules, airport clearance, physical hangar visits, timed construction, save validation and deterministic regression.

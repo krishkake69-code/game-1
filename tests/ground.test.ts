@@ -1,6 +1,6 @@
 import {expect,it,vi} from 'vitest'
 import * as T from 'three'
-import {gateIds,stands,ground} from '../src/config/airfield'
+import {gateIds,stands,ground,type Gate} from '../src/config/airfield'
 import {pavement} from '../src/rendering/airside'
 import {airfield} from '../src/rendering/island'
 import {concourse} from '../src/rendering/concourse'
@@ -13,7 +13,9 @@ import {placeServicePlane} from '../src/rendering/service'
 import {inboundTime,towTime} from '../src/simulation/visits'
 import {initial,tick,type Airport} from '../src/simulation/airport'
 import {models,type Model} from '../src/simulation/fleet'
-import {hub} from './hub'
+import {hub,port} from './hub'
+import {construct} from '../src/simulation/infrastructure'
+import {fundSound} from '../src/simulation/traffic'
 import {maximum} from './maximum'
 
 type Rect={l:number,r:number,b:number,f:number,color:string}
@@ -82,8 +84,20 @@ it('samples actual six-model landing gear on both strips, all stands, turns and 
   const wheels=(Object.keys(models) as Model[]).flatMap(tires)
   const pose=new T.Object3D(),tangent=new T.Vector3()
   const gates=gateIds.filter(g=>g!=='A1'&&g!=='B2')
-  function check(label:string){
+  function check(g:Gate,label:string){
     const {x,z}=pose.position,cos=Math.cos(pose.rotation.y),sin=Math.sin(pose.rotation.y)
+    // Project the largest airframe onto both pairs of axes, including tug turns.
+    const yaw=pose.rotation.y
+    for(const id of gateIds){
+      if(id===g)continue
+      const other=stands[id],dx=x-other.x,dz=z-other.z
+      if(dx*dx+dz*dz>169)continue
+      const separate=[yaw,yaw+Math.PI/2,other.heading,other.heading+Math.PI/2].some(axis=>{
+        const radius=(a:number)=>4.8*Math.abs(Math.cos(a-axis))+4.15*Math.abs(Math.sin(a-axis))
+        return Math.abs(dx*Math.cos(axis)-dz*Math.sin(axis))>radius(yaw)+radius(other.heading)
+      })
+      if(!separate)throw Error(label+' wing conflict at '+id)
+    }
     for(const w of wheels){
       const u=x+w.x*cos+w.z*sin,v=z-w.x*sin+w.z*cos
       if(!all.some(r=>contains(r,u,v)))throw Error(label+' unpaved wheel '+u+','+v)
@@ -98,7 +112,7 @@ it('samples actual six-model landing gear on both strips, all stands, turns and 
           c.getPointAt(p,pose.position)
           if(pose.position.y>.16001)continue
           pose.rotation.y=groundHeading(phase,stands[g].heading,p,c.getTangentAt(p,tangent))
-          check(g+phase+' '+i)
+          check(g,g+phase+' '+i)
         }
       }
     }
@@ -106,7 +120,7 @@ it('samples actual six-model landing gear on both strips, all stands, turns and 
       const total=stage==='in'?inboundTime:towTime(g)
       for(let i=0;i<=total*4;i++){
         placeServicePlane(pose,{stage,booked:0,ticks:total-i/4},g,3,0)
-        if(pose.position.y<=.16001)check(g+stage+' '+i)
+        if(pose.position.y<=.16001)check(g,g+stage+' '+i)
       }
     }
   }
@@ -125,5 +139,16 @@ it('connects service road and taxiway edges as the districts open',()=>{
 })
 
 it('supports pavement corners and centers with shore, reclaimed ground or decking',()=>{
-  for(const setup of [initial,hub,maximum])plan(setup(),true)
+  const start=initial()
+  plan(start,true)
+  start.cash=50000;start.level=2;start.secondGate=true
+  expect(construct(start,'east')).toBe(true)
+  plan(start,true)
+  const developed=hub()
+  plan(developed,true)
+  expect(fundSound(developed,'bank')).toBe(true)
+  plan(developed,true)
+  expect(fundSound(developed,'pave')).toBe(true)
+  plan(developed,true)
+  plan(port(),true);plan(maximum(),true)
 })

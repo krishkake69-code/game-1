@@ -1,3 +1,4 @@
+import {workSite} from '../config/sites'
 import {blocked,jobAt} from '../simulation/building'
 import {bay,visitStatus} from '../simulation/visits'
 import {choices} from './planes'
@@ -40,7 +41,7 @@ export function worldActions(s:Airport):Action[]{
   }
   for(const j of s.construction??[]){
     if(list.length===3)break
-    const point=projectPoint(j.id)
+    const point=workSite(s,j.id)
     if(point)list.push({key:'building-'+j.id,label:(blocked(s,j.id)?'Waiting · ':'Building · ')+Math.ceil(j.left/10)+'s',icon:'hammer',...point})
   }
   const ob=s.onboarding

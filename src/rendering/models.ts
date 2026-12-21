@@ -159,3 +159,13 @@ function airliner(model:Exclude<Model,'sparrow'>,paint:string){
 export function disposeAircraft(group:T.Group){
   group.traverse(obj=>{if(obj instanceof T.InstancedMesh)obj.dispose()})
 }
+
+// Moving construction parts reuse the static kit's paint and box buffers.
+export function siteBatch(capacity:number,wheels=false){
+  const key='8/1'
+  if(wheels&&!round.has(key))round.set(key,new T.CylinderGeometry(1,1,1,8))
+  const mesh=new T.InstancedMesh(wheels?round.get(key)!:boxGeo,paint,capacity)
+  mesh.count=0;mesh.visible=false
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  return mesh
+}

@@ -1,5 +1,11 @@
 # Project progress
 
+## F4E-L · 2026-12-21
+
+Implemented from 953e65c on milestone-3c-infrastructure. Geometry checkpoint ef9de30 connects pavement to the taxi graph, fixes the B2 nose wheel and supports district roads. Pooled crews and moving equipment now build up each site from paid job ticks. Existing selectors, saves, simulation timing and charges are unchanged.
+
+164 Vitest checks, typecheck and production build passed. Both 72-hour runs reconciled. Reviewed 17 [CPU geometry views](docs/f4e-l-geometry/). Playwright found 53 tests but loopback EPERM blocked launch. Next, run the built browser suite outside this sandbox and inspect the movement and construction captures before sign-off.
+
 ## F4E · 0.4.0 · realism and timed operations signed off · 2026-12-21
 
 Started after F4D sign-off at d0e308b. Replaced six native selectors and preserved schedule edits across live updates (1422605). Reserved airside clearance and aligned pavement (4771b88). Added condition-based physical service and manual return clearance (bae20a5). Added prepaid, persistent construction jobs (03e7014). Integration fixes connect the starter taxiway to the door, clear stale safety timers on booking and hold a cleared return on a paused route.
