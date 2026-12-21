@@ -13,7 +13,7 @@ import {taxiRoute} from '../simulation/taxiway'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {concourse} from './concourse'
-import {airfield} from './island'
+import {airfield,shore} from './island'
 import {Kit,aircraft,disposeAircraft,navy,cream,orange} from './models'
 import {onMovementArea,progress,type Airport,type Flight,type Phase} from '../simulation/airport'
 
@@ -79,7 +79,9 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate=false
   const scene=new T.Scene();scene.background=new T.Color('#78b9bd');scene.fog=new T.FogExp2('#7ebdbe',.0024)
-  const ocean=new T.Mesh(new T.PlaneGeometry(1400,1400),new T.MeshStandardMaterial({color:'#76babd',roughness:1}))
+  // Water uses the same day/night clear colour everywhere, even beyond the clip planes.
+  // Only shadows need a receiver. Keep the coast and ripples in the island batch.
+  const ocean=new T.Mesh(new T.PlaneGeometry(1400,1400),new T.ShadowMaterial({color:'#143f53',opacity:.24,fog:false,depthWrite:false}))
   ocean.rotation.x=-Math.PI/2;ocean.position.y=-1.16;ocean.receiveShadow=true;scene.add(ocean)
   const hemi=new T.HemisphereLight('#fff9e9','#b9d7bf',2.05);scene.add(hemi)
   const sun=new T.DirectionalLight('#fff1d2',2.15);sun.position.set(-35,55,25);sun.castShadow=true
@@ -157,7 +159,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     }
     scene.add(kit.finish())
   }
-  let runwayEnd=31
+  let runwayEnd=31,pierOpen=false
   let ownsHarbor=false,hasHarborHall=false,harborPier=false,previewHarbor=false,ownsEast=false,previewEast=false
   // Pooled ground service vehicles (one per gate), driven by SERVICING/BOARDING phase.
   const truckBody=new T.InstancedMesh(new T.BoxGeometry(1.05,.52,.65),new T.MeshStandardMaterial({color:'#efbc57',roughness:.8}),gateIds.length*2)
@@ -193,6 +195,21 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   function focus(x:number,z:number,dx:number,dy:number,dz:number,zoom:number){
     overview=false;aim.set(x,0,z);eye.set(x+dx,dy,z+dz);focusZoom=zoom;focusing=true
   }
+  function fitHome(){
+    // Project the built shoreline, runway and open concourse onto the camera's right axis.
+    // The long runway runs up the phone. An unbuilt district has no influence on scale.
+    const rightX=12/Math.hypot(68,12),rightZ=-68/Math.hypot(68,12)
+    let low=Infinity,high=-Infinity
+    function include(x:number,z:number){
+      const u=rightX*x+rightZ*z
+      low=Math.min(low,u);high=Math.max(high,u)
+    }
+    for(const [x,z] of shore)include(x*1.065,z*1.065)
+    include(-runwayEnd,8);include(runwayEnd,2)
+    include(pierOpen?13:1,-31.5)
+    controls.target.z=(high+low)/(2*rightZ)
+    return 77*.94/(high-low)
+  }
   function reset(){
     overview=true;focusing=false
     previewCrown=false;previewSound=false;previewHarbor=false;previewEast=false
@@ -200,11 +217,11 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     // Turn the long coast towards the long edge of a phone. Keep both thresholds in reach.
     if(!portrait)camera.position.set(30,52,74)
     else if(crownLand||hasBank)camera.position.set(63,70,51)
-    else camera.position.set(68,88,18)
-    camera.position.add(controls.target)
+    else camera.position.set(68,98,12)
     controls.minZoom=crownLand?.27:hasBank?.32:.52
-    camera.zoom=portrait?(crownLand?.37:hasBank?.41:ownsHarbor?.68:ownsEast?.9:1.36):
+    camera.zoom=portrait?(crownLand?.37:hasBank?.41:ownsHarbor?.68:ownsEast?.9:fitHome()):
       crownLand?.29:hasBank?.35:ownsHarbor?.52:ownsEast?.71:1
+    camera.position.add(controls.target)
     camera.updateProjectionMatrix();controls.update()
   }
   let resized=true,positionCard=false
@@ -251,7 +268,6 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   function focusConcourse(harbor:Selection=false){
     focus(terminals[terminalId(harbor)].offset,-24,13,65,-48,2.4)
   }
-  let pierOpen=false
   const floorPlane=new T.Plane(new T.Vector3(0,1,0),-.32),hit=new T.Vector3()
   // One frame for every selectable footprint. Only repainted when the hit changes.
   const frame=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial({color:'#fff2a1',depthTest:false,transparent:true,opacity:.94,depthWrite:false}),8)
@@ -424,6 +440,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
     if(!initialized){
       ownsEast=s.infrastructure.east;ownsHarbor=!!s.infrastructure.harbor
       crownLand=!!s.infrastructure.crown;hasBank=!!s.infrastructure.bank
+      runwayEnd=31+runways[s.infrastructure.runway??1].extension;pierOpen=s.pier
       reset();resize()
       // Include the incoming Sparrow from the opening frame, before it reaches the strip.
       if(!portrait&&!ownsEast&&!s.flights&&s.phase==='APPROACH'){

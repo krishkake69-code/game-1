@@ -232,13 +232,14 @@ function update(fromTick=false) {
   const ob=s.onboarding,pendingTotal=ob.pending.reduce((sum,step)=>sum+(ONBOARDING_REWARDS[step]?.amount??0),0)
   setHidden(el('guide'),ob.done&&!pendingTotal)
   const hint=el('guide').hidden?undefined:guideStep(s,op)
-  if(hint?.target!==highlighted?.id){
+  const hintId=hint?.target==='details'?'guideUpgrade':hint?.target
+  if(hintId!==highlighted?.id){
     highlighted?.classList.remove('guideTarget')
     button('officeOpen').classList.toggle('guideTarget',hint?.target==='boost')
-    button('expandOpen').classList.toggle('guideTarget',hint?.target==='buildMenu'||hint?.target==='gate')
+    button('expandOpen').classList.toggle('guideTarget',hint?.target==='buildMenu'||hint?.target==='gate'||hint?.target==='details')
     button('construct').classList.toggle('guideTarget',hint?.target==='buildMenu')
     button('buy').classList.toggle('guideTarget',hint?.target==='details')
-    highlighted=hint?el(hint.target):undefined
+    highlighted=hintId?el(hintId):undefined
     highlighted?.classList.add('guideTarget')
   }
   if(hint){
@@ -251,7 +252,6 @@ function update(fromTick=false) {
   setHidden(button('liveNext'),!hint||ob.step<3||ob.done)
   if(hint&&ob.step>=3&&!ob.done)setText(el('liveNext'),hint.text)
   planner.refresh();refreshOffice();refreshOps();refreshMissions()
-  el('details').classList.toggle('canUpgrade',s.level===1&&s.cash>=UPGRADE)
   if(settingsOnly||!panel.open||fromTick&&panelCash===s.cash)return
   panelCash=s.cash
   const gap=shortfall(s.cash,UPGRADE)
@@ -263,7 +263,7 @@ function update(fromTick=false) {
 }
 function openPanel(){syncOnboarding(s,'inspect');if(!panel.open)present(panel);update()}
 button('guideUpgrade').onclick=openPanel
-button('details').onclick=openPanel;button('close').onclick=()=>panel.close()
+button('close').onclick=()=>panel.close()
 button('boost').onclick=()=>{const op=eligibleOp(s,selectedGate);if(op&&performOp(s,selectedGate,op)){persist();update();notify(`${OP_ACTIONS[op].label} · ${OP_ACTIONS[op].benefit}`)}}
 button('guideSkip').onclick=()=>{skipOnboarding(s);persist();update()}
 button('guideReplay').onclick=()=>{panel.close();replayOnboarding(s);persist();update();notify('Airport guide restarted')}
@@ -271,7 +271,7 @@ button('guideClaim').onclick=()=>{const total=claimOnboarding(s);if(total){persi
 button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notify('Passenger hall open · +2 arrivals/s and +2 boarding/s')}}
 function start(){
   const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay,(category,g,section)=>officeCtrl.inspect(category,g,section),presets[prefs.quality].ratio,{
-    flight(gate){selectedGate=gate;officeCtrl.open('Live');update()},
+    flight(gate){selectedGate=gate;officeCtrl.open('Live',true);update()},
     depot(key){officeCtrl.depot(key)}
   })
   panelHistory()
@@ -367,7 +367,7 @@ function start(){
         persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'First flight complete · ':receipts.length>1?'Flights complete · ':receipts[0]?.receipt?.tonnes?'Freight delivered · ':'Flight complete · ')+(settlement>=0?'+':'')+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):'')+(milestone?' · Airport reputation reached '+milestone:''))
         floatIncome(settlement)
       }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Service complete')){
-        persist();notify(s.book.recent[0].label+' · Fleet → Resume flying')
+        persist();notify(s.book.recent[0].label+' · My planes → Resume flying')
       }
       else if(soundOrder&&!s.infrastructure.soundOrder){persist();notify('Sound Bank · heavy runway operational')}
       else if(runwayOrder&&!s.infrastructure.runwayOrder){persist();notify('Runway 09 / 27 open · '+runways[runwayOrder].service)}

@@ -260,6 +260,14 @@ it('fills more of a tall phone, reframes a selected gate and restores the view o
     const world=createWorld(canvas as unknown as HTMLCanvasElement,noop,noop,noop)
     const s=initial()
     world.draw(s,0,{paused:true})
+    const pad=world.project(1,-31.5).x,coast=world.project(-16*1.065,14*1.065).x
+    expect((pad-coast)/2).toBeGreaterThanOrEqual(.8)
+    expect((pad-coast)/2).toBeLessThanOrEqual(.95)
+    expect(Math.max(Math.abs(pad),Math.abs(coast))).toBeLessThan(1)
+    for(let i=0;i<220;i++)tick(s)
+    world.draw(s,0,{paused:true})
+    const plane=world.planePoint('A1')!
+    expect(Math.hypot((1+plane.x)*195-171,(1-plane.y)*422-441)).toBeLessThan(2)
     const near=world.project(-31,5).clone(),far=world.project(31,5).clone()
     expect(Math.abs(near.y-far.y)).toBeGreaterThan(.72)
     for(const p of [near,far,new T.Vector3(-46,7,5).project(camera)]){

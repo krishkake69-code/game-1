@@ -54,8 +54,8 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     $('live').hidden=tab!=='Live'
     if(tab==='Live')$('live').querySelector('details')!.open=false
     content.hidden=tab==='Live'
-    nav.hidden=tab==='Expansion'&&panel.dataset.source==='site'
-    setText($('officeTitle'),tab==='Expansion'?'Build':'Flights')
+    nav.hidden=(tab==='Expansion'||tab==='Live')&&panel.dataset.source==='site'
+    setText($('officeTitle'),tab==='Expansion'?'Build':tab==='Live'?'Flight':'Planes')
     refresh(true);panel.scrollTop=0
     $('officeFeedback').textContent=''
   }
@@ -214,7 +214,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   }
   function network(){
     const a=selected().model==='titan'?s.fleet.find(t=>t.model!=='titan')!:selected()
-    return '<p>Estimates for '+sum(a)+' · '+models[a.model].name+'. Change routes in Fleet.</p>'+
+    return '<p>Estimates for '+sum(a)+' · '+models[a.model].name+'. Choose routes in My planes.</p>'+
       (Object.keys(routes) as Route[]).map(r=>{
         const v=routes[r],owned=s.unlocked.includes(r),can=compatible(a.model,r),lock=routeRequirement(s,r)
         const tail={...a,gate:international(r)?gateIds.find(g=>stands[g].terminal==='C'&&gateGrade(s,g)>=models[a.model].grade)??'C1':a.gate,event:undefined,route:r,crew:terminalCrew(s,international(r)?'C':site(a.gate)),demandPct:demandPercent(s.reputation.score)}
@@ -430,7 +430,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(cmd==='plot'){selectedStand=arg as Gate;framing('build-'+selectedStand);category='Gates';refresh(true);panel.scrollTop=0}
     if(cmd==='stand'){selectedStand=arg as Gate;framing('build-'+selectedStand);refresh(true);panel.scrollTop=0}
     if(cmd==='inspectStand'){panel.close();focusGate(selectedStand)}
-    if(cmd==='hall'||cmd==='bays'){panel.close();$(cmd==='hall'?'details':'buildMenu').click()}
+    if(cmd==='hall'||cmd==='bays'){panel.close();$(cmd==='hall'?'guideUpgrade':'buildMenu').click()}
     if(cmd==='tail'){id=Number(arg);refresh(true)}
     if(cmd==='inspectEast'){panel.close();focusEast()}
     if(cmd==='build'&&arg==='B2'){
@@ -499,7 +499,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       }
       return
     }
-    if(key==='hall'){$('details').click();return}
+    if(key==='hall'){$('guideUpgrade').click();return}
     const p=preview(s,key)
     if(p.art==='gate'){
       const gate=key.split('-')[1] as Gate

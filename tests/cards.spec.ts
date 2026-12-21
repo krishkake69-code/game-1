@@ -1,3 +1,4 @@
+import {openUpgrade} from './upgrade-path'
 import {expect,test} from '@playwright/test'
 
 const screens=[[1920,1080],[390,844],[844,390],[640,360]]
@@ -12,8 +13,9 @@ test('review build, flights, upgrade, goals, locked land and payment',async({pag
       await page.screenshot({path:info.outputPath(width+'-'+name+'.png'),animations:'disabled'})
     }
     await shot('map')
-    for(const [id,label] of [['expandOpen','build'],['officeOpen','flights'],['details','upgrade'],['missionsOpen','goals']]){
-      await page.locator('#'+id).click()
+    for(const [id,label] of [['expandOpen','build'],['officeOpen','flights'],['terminal','upgrade'],['missionsOpen','goals']]){
+      if(id==='terminal')await openUpgrade(page)
+      else await page.locator('#'+id).click()
       await expect(page.locator('dialog[open]')).toHaveCount(1)
       await shot(label)
       if(label==='build'){

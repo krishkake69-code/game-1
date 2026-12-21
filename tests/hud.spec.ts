@@ -1,3 +1,4 @@
+import {openUpgrade} from './upgrade-path'
 import {expect,test} from '@playwright/test'
 import {initial,tick} from '../src/simulation/airport'
 import {KEY} from '../src/platform/save'
@@ -46,13 +47,14 @@ test('measures HUD area, touch targets and clear center before and after rotatio
   }
 })
 
-test('four map actions open one dismissible panel and retain access to facilities',async({page})=>{
+test('three map actions and a terminal upgrade open one dismissible panel and retain access to facilities',async({page})=>{
   test.setTimeout(120000)
   await page.goto('/')
   for(const [width,height] of [[320,568],[640,360],[915,412],[768,1024]]){
     await page.setViewportSize({width,height})
-    for(const [label,id] of [['Build','office'],['Flights','office'],['Upgrade','panel'],['Goals','missionsPanel']]){
-      await page.getByRole('button',{name:label,exact:true}).tap()
+    for(const [label,id] of [['Build','office'],['Planes','office'],['Upgrade','panel'],['Goals','missionsPanel']]){
+      if(label==='Upgrade')await openUpgrade(page,true)
+      else await page.getByRole('button',{name:label,exact:true}).tap()
       const panel=page.locator('dialog[open]')
       await expect(panel).toHaveCount(1)
       await expect(panel).toHaveId(id)
@@ -65,7 +67,7 @@ test('four map actions open one dismissible panel and retain access to facilitie
         await page.locator('#backBuild').tap()
         await expect(panel).toHaveId('office')
       }
-      if(label==='Flights'){
+      if(label==='Planes'){
         await expect(page.locator('#live')).toBeVisible()
         await page.locator('#live summary').tap()
         await page.locator('#liveOps').tap()
@@ -89,7 +91,7 @@ test('touch the arriving plane, use the actual service action and restore its cl
   await page.locator('#pause').tap()
   await expect(page.locator('#guideText')).toContainText('Tap the plane')
   // Parked Sparrow at A1, just below the center of the portrait projection.
-  await page.touchscreen.tap(100, 100)
+  await page.touchscreen.tap(171,441)
   await expect(page.locator('#live')).toBeVisible()
   await expect(page.locator('#switchFlight')).toContainText('A1')
   await page.locator('#boost').tap()

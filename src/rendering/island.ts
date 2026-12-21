@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {Kit,skylight,navy,cream,glass,orange} from './models'
 const turf='#92bc7a', asphalt='#46545b', taxi='#707f80', paint='#ffdc80'
-const shore=[[-35,-9],[-31,-16],[-23,-20],[-8,-19],[4,-22],[20,-21],[24,-18],[30,-17],[32,-11],[31,-5],[36,0],[36,7],[32,11],[24,12],[18,14],[6,12],[-4,15],[-16,14],[-23,11],[-33,11],[-37,5],[-36,-2]]
+export const shore=[[-35,-9],[-31,-16],[-23,-20],[-8,-19],[4,-22],[20,-21],[24,-18],[30,-17],[32,-11],[31,-5],[36,0],[36,7],[32,11],[24,12],[18,14],[6,12],[-4,15],[-16,14],[-23,11],[-33,11],[-37,5],[-36,-2]]
 function island(group:T.Group,scale:number,y:number,h:number,color:string) {
   const shape=new T.Shape()
   shore.forEach(([x,z],i)=>i?shape.lineTo(x*scale,-z*scale):shape.moveTo(x*scale,-z*scale));shape.closePath()

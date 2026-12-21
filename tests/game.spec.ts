@@ -1,10 +1,11 @@
+import {openUpgrade} from './upgrade-path'
 import {test,expect} from '@playwright/test'
 test('runs the first rotation, upgrades, and restores the terminal',async({page})=>{
   test.setTimeout(150000)
   const errors:string[]=[]
   page.on('pageerror',e=>errors.push(e.message));page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())})
   await page.goto('/');await expect(page.locator('#phase')).toHaveText('Final approach')
-  await page.getByRole('button',{name:'Upgrade',exact:true}).click()
+  await openUpgrade(page)
   await page.getByRole('button',{name:/Expand terminal/}).click()
   await expect(page.locator('#cash')).toHaveText('$6,500')
   await page.reload();await expect(page.locator('#level')).toHaveText('LV. 2')
@@ -15,7 +16,7 @@ test('phone layout keeps management and camera controls accessible',async({page}
   await page.setViewportSize({width:390,height:844});await page.goto('/')
   await page.locator('#cameraToggle').click()
   await page.getByRole('button',{name:'Rotate camera'}).click();await page.getByRole('button',{name:'Reset camera'}).click()
-  await page.getByRole('button',{name:'Upgrade',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible()
+  await openUpgrade(page);await expect(page.getByRole('dialog')).toBeVisible()
   await expect(page.locator('#fatal')).toBeHidden()
 })
 test('fits out a bay, collects the grant and preserves the layout',async({page})=>{
@@ -40,7 +41,7 @@ test('fits out a bay, collects the grant and preserves the layout',async({page})
   await expect(page.getByRole('button',{name:'Bay 03 Harbor café'})).toBeVisible()
 })
 test('buys an aircraft, inspects its hangar assignment and records the sale',async({page})=>{
-  await page.goto('/');await page.getByRole('button',{name:'Flights',exact:true}).click()
+  await page.goto('/');await page.getByRole('button',{name:'Planes',exact:true}).click()
   await page.getByRole('button',{name:'Buy planes',exact:true}).click()
   await page.getByRole('button',{name:'Buy · $8,000',exact:true}).click()
   await page.getByRole('button',{name:'Confirm',exact:true}).click()
@@ -54,7 +55,7 @@ test('buys an aircraft, inspects its hangar assignment and records the sale',asy
 })
 test('hires a crew member on a phone and shows the dispatch payroll',async({page})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('/')
-  await page.getByRole('button',{name:'Flights',exact:true}).click()
+  await page.getByRole('button',{name:'Planes',exact:true}).click()
   await page.locator('#moreFlights').click();await page.getByRole('button',{name:'Staff',exact:true}).click()
   await page.getByRole('button',{name:'Hire · $250'}).first().click()
   await page.getByRole('button',{name:'Confirm',exact:true}).click()
@@ -72,7 +73,7 @@ test('reclaims land, opens A2, assigns a hangared aircraft and settles a new-gat
   const seed=initial();seed.cash=100000;seed.flights=1;upgrade(seed);openGate(seed);purchase(seed,'falcon',seed.nextId)
   await page.addInitScript(({key,state})=>{if(!localStorage.getItem(key))localStorage.setItem(key,state)},{key:KEY,state:JSON.stringify(seed)})
   await page.setViewportSize({width:390,height:844});await page.goto('/')
-  await page.getByRole('button',{name:'Flights',exact:true}).click();await page.locator('#moreFlights').click();await page.getByRole('button',{name:'Expand',exact:true}).click()
+  await page.getByRole('button',{name:'Planes',exact:true}).click();await page.locator('#moreFlights').click();await page.getByRole('button',{name:'Expand',exact:true}).click()
   await page.getByRole('button',{name:'Expand island · $12,000'}).click()
   await page.getByRole('button',{name:'Cancel',exact:true}).click()
   await page.locator('[data-extra=east] summary').first().click()
@@ -128,7 +129,7 @@ test('opens missions and contracts modal and accepts a flight contract',async({p
 test('restores terminal sound and display controls on mobile',async({page})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('/')
   async function settings(){
-    await page.getByRole('button',{name:'Upgrade',exact:true}).click()
+    await openUpgrade(page)
     await page.locator('#preferences summary').click()
   }
   await settings()
@@ -162,7 +163,7 @@ test('renders four operating gates and eight fitted bays with reachable phone se
     await page.locator('#switchFlight').click();await expect(page.locator('#switchFlight')).toContainText(gate)
   }
   await page.locator('#officeClose').click()
-  await page.locator('#details').click();await page.locator('#preferences summary').click()
+  await openUpgrade(page);await page.locator('#preferences summary').click()
   for(const id of ['quality','volume','audioEnabled','reduceMotion','dayCycle']){
     const box=await page.locator('#'+id).boundingBox()
     expect(box?.height).toBeGreaterThanOrEqual(44);expect(box?.width).toBeGreaterThanOrEqual(44)
@@ -249,7 +250,7 @@ test('keeps primary HUD actions clear across nine viewport sizes',async({page})=
   for(const [width,height] of [[1920,1080],[1440,900],[1366,768],[1280,720],[390,844],[360,800],[412,915],[844,390],[800,360]]){
     await page.setViewportSize({width,height})
     const issues=await page.evaluate(()=>{
-      const controls=['pause','speed','cameraToggle','settingsOpen','officeOpen','expandOpen','opsOpen','missionsOpen','guideSkip','guideText','details'].map(id=>document.getElementById(id)!)
+      const controls=['pause','speed','cameraToggle','settingsOpen','officeOpen','expandOpen','opsOpen','missionsOpen','guideSkip','guideText'].map(id=>document.getElementById(id)!)
       const boxes=controls.map(el=>el.getBoundingClientRect()),issues:string[]=[]
       controls.forEach((el,i)=>{
         const r=boxes[i],hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
@@ -409,7 +410,7 @@ test.describe('Direct display settings',()=>{
     await expect(page.getByLabel('Master volume')).toHaveValue('0')
     await expect(page.getByLabel('Reduced motion')).toBeChecked()
     await page.keyboard.press('Escape')
-    await page.locator('#details').tap()
+    await openUpgrade(page,true)
     await page.locator('#preferences summary').tap()
     await expect(page.getByLabel('Airport audio')).toBeChecked()
     await page.getByLabel('Live FPS counter').uncheck()
@@ -431,7 +432,7 @@ test('uses the live guide action and keeps the next reward accessible across HUD
     await page.setViewportSize({width,height})
     const issues=await page.evaluate(()=>{
       const failures:string[]=[]
-      const nodes=document.querySelectorAll<HTMLElement>('#guideSkip,#guideClaim,#missionsOpen,#settingsOpen,#details,#expandOpen,#guideText')
+      const nodes=document.querySelectorAll<HTMLElement>('#guideSkip,#guideClaim,#missionsOpen,#settingsOpen,#officeOpen,#expandOpen,#guideText')
       for(const node of nodes){
         const r=node.getBoundingClientRect()
         if(r.width<44||r.height<44||r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight||

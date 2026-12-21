@@ -1,3 +1,4 @@
+import {openUpgrade} from './upgrade-path'
 import {test,expect} from '@playwright/test'
 import {KEY} from '../src/platform/save'
 import {initial,tick,decode} from '../src/simulation/airport'
@@ -47,7 +48,7 @@ for(const [name,setup] of [['starter',initial],['developed',hub],['maximum',maxi
     await capture('844x390')
     if(name==='starter'){
       await page.setViewportSize({width:1440,height:900})
-      await page.locator('#details').click()
+      await openUpgrade(page)
       await page.locator('#buy').click()
       await expect(page.locator('#level')).toHaveText('LV. 2')
       await capture('construction')

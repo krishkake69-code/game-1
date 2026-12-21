@@ -19,8 +19,7 @@
 <span class="incomeMarker" id="income" hidden></span><div id="notice" role="status"></div>
 <nav id="actions" data-hud aria-label="Airport actions">
   <button id="expandOpen" aria-label="Build" aria-haspopup="dialog" aria-controls="office"><i data-icon="hammer"></i>Build</button>
-  <button id="officeOpen" aria-label="Flights" aria-haspopup="dialog" aria-controls="office"><i data-icon="airliner"></i>Flights</button>
-  <button id="details" aria-label="Upgrade" aria-haspopup="dialog" aria-controls="panel"><i data-icon="upgrade"></i>Upgrade</button>
+  <button id="officeOpen" aria-label="Planes" aria-haspopup="dialog" aria-controls="office"><i data-icon="airliner"></i>Planes</button>
   <button id="missionsOpen" aria-label="Goals" aria-haspopup="dialog" aria-controls="missionsPanel"><i data-icon="trophy"></i>Goals</button>
 </nav>
 <div id="cameraTools" data-hud>
@@ -48,8 +47,8 @@
 
 <div class="buildActions"><div><b id="bayTitle"></b><span id="bayBenefit"></span><span id="bayNeed"></span><button id="bayUnlock" hidden></button></div><button id="moveBay" hidden>Move</button><button id="roomUpgrade" hidden>Upgrade</button><button id="turn">Rotate ↻</button><button id="construct"></button></div><p id="buildResult" role="status"></p>
 <button id="guideUpgrade" hidden>Next → Upgrade terminal</button><details class="extra" id="bayMore"><summary>Advanced details</summary><small id="bayEffect"></small></details><p class="planHint">Choose a facility for the selected slot.</p><div id="catalog"></div><div class="expansions"><div><b>Gate B2</b><small>Includes a plane to Lakeside</small><button id="gate"></button></div><div><b>East pier</b><small>4 more slots</small><button id="pier"></button></div></div></div></dialog>
-<dialog id="office" aria-labelledby="officeTitle"><div class="plannerHead"><div><small>SBK &nbsp;/&nbsp; AIRLINE OPERATIONS</small><h2 id="officeTitle">Flights</h2></div><strong id="officeCash"></strong><button id="officeClose" aria-label="Close flight office">×</button></div>
-<nav id="officeNav" aria-label="Flight office sections"></nav>
+<dialog id="office" aria-labelledby="officeTitle"><div class="plannerHead"><div><small>SEABROOK</small><h2 id="officeTitle">Planes</h2></div><strong id="officeCash"></strong><button id="officeClose" aria-label="Close plane controls">×</button></div>
+<nav id="officeNav" aria-label="Plane controls"></nav>
 <section id="live" hidden><article class="flight"><div class="eyebrow"><span class="pulse"></span> LIVE FLIGHT <span class="code">SB 101</span></div><div class="route">Greenfield <i data-icon="plane"></i> Seabrook</div><div class="planeinfo">Regional Sparrow <span>•</span> 24 seats</div><div class="track" role="progressbar" aria-label="Flight progress" aria-valuemin="0" aria-valuemax="100"><div id="bar"></div></div><div class="flightfoot"><span id="phase"></span><button id="boost" hidden>Boost service</button><button id="switchFlight" title="Switch the live flight between open gates" disabled>GATE A1</button></div></article>
 <p id="serviceBenefit" hidden></p><button id="liveRepair" hidden></button><button id="liveNext" hidden></button><details class="extra"><summary>Advanced details</summary><div id="liveCondition"></div><div class="quickLinks"><button id="liveGate">View gate</button><button id="liveFocus">Locate gate</button><button id="liveOps">Operations</button><button id="liveFleet">My planes</button></div></details>
 </section>
