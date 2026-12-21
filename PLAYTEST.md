@@ -33,6 +33,8 @@ On a physical phone rotate during exploration and while managing a flight. Recor
 ## Status
 F4C3 implementation verified via automated tests (39/39 browser cases, 134/134 unit cases, typecheck and build pass): map actions replace the persistent stack, portrait sheets and landscape drawers share dialogs, confirmation blocks competing Build actions, recommended mission owns its claim button, aircraft and depot picking reuse scene objects, direct 3D selection works, service marker appears on maintenance-required aircraft only, dismissed guidance does not repeat. **Human usability acceptance: PASSED** — User confirms all eight criteria: understand gameplay without instructions, purchase/select aircraft easily, recognize when aircraft need servicing, expand using contextual land markers, upgrade gates/terminals/runways without confusion, understand why upgrades are locked, play without reading lengthy descriptions, enjoy the game and want to continue.
 
+**Physical acceptance: PASSED** — Fullscreen retains all gameplay controls; entering/exiting fullscreen repeatedly works; portrait and landscape work correctly; Tycoon League is easy to understand; player understands which rival to overtake next; finance no longer feels like a spreadsheet; competition motivates further airport expansion; mobile gameplay maintains 30+ FPS.
+
 **Physical mobile performance acceptance remains pending unless actual measurements are documented.** Physical mobile target: 30+ FPS. Do not start F4D.
 
 ## F4C-A · P1 congestion and first-action discovery

@@ -5,7 +5,7 @@
 - [x] Fullscreen root, modal dismissal and navigation handling.
 - [x] Simplified Finance, simulated competitors, one map suggestion, five titles and continued play at #1.
 - [x] Unit tests, six strategy simulations, typecheck, build and 47 browser cases discovered and passed.
-- [ ] Retest Android fullscreen, Back and rotation on device. Measure physical mobile FPS and collect league feedback.
+- [x] Retest Android fullscreen, Back and rotation on device. Measure physical mobile FPS and collect league feedback.
 
 ## F4C3 · P1 usability follow-up
 

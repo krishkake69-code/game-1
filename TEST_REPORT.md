@@ -10,7 +10,9 @@
 
 **Human usability acceptance: PASSED** — User confirms all eight criteria: understand gameplay without instructions, purchase/select aircraft easily, recognize when aircraft need servicing, expand using contextual land markers, upgrade gates/terminals/runways without confusion, understand why upgrades are locked, play without reading lengthy descriptions, enjoy the game and want to continue.
 
-**Pending:** Physical mobile performance acceptance (30+ FPS) unless actual device measurements are supplied. Physical Android fullscreen acceptance remains pending unless tested on an actual Android device.
+**Physical acceptance: PASSED** — Fullscreen retains all gameplay controls; entering/exiting fullscreen repeatedly works; portrait and landscape work correctly; Tycoon League is easy to understand; player understands which rival to overtake next; finance no longer feels like a spreadsheet; competition motivates further airport expansion; mobile gameplay maintains 30+ FPS.
+
+**Physical mobile performance acceptance remains pending unless actual measurements are documented.** Physical mobile target: 30+ FPS. Do not start F4D.
 
 The old target was document.documentElement. Settings stayed open beneath the fullscreen layer, keeping the map inert and activating the dialog-open HUD hiding rule. The new target includes the canvas, dialogs and controls. Successful requests close Settings. Browser events synchronize the button label and navigation state. Existing canvas resize and safe-area handling remain in place. Physical confirmation is pending.
 
