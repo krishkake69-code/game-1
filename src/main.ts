@@ -1,3 +1,4 @@
+import {setupFullscreen} from './ui/fullscreen'
 import {serviceAtGate} from './ui/worldActions'
 import {setupSuggestion} from './ui/suggestion'
 import {picture} from './ui/cards'
@@ -73,20 +74,7 @@ button('settingsOpen').onclick=()=>{
   present(panel);panel.scrollTop=0
 }
 panel.addEventListener('close',()=>{if(settingsOnly)settingsView(false)})
-const fullscreen=button('fullscreen')
-if(document.fullscreenEnabled){
-  fullscreen.hidden=false
-  const syncFullscreen=()=>setText(fullscreen,document.fullscreenElement?'Exit fullscreen':'Enter fullscreen')
-  document.addEventListener('fullscreenchange',syncFullscreen)
-  syncFullscreen()
-  fullscreen.onclick=async()=>{
-    try{
-      setText(el('displayStatus'),'')
-      if(document.fullscreenElement)await document.exitFullscreen()
-      else await document.documentElement.requestFullscreen()
-    }catch{setText(el('displayStatus'),'Fullscreen is unavailable in this window.')}
-  }
-}
+setupFullscreen(el('game'),panel,button('fullscreen'),el('displayStatus'))
 input('volume').value=String(prefs.volume);input('audioEnabled').checked=!prefs.muted
 input('reduceMotion').checked=prefs.reducedMotion;input('dayCycle').checked=prefs.dayCycle
 document.documentElement.classList.toggle('reducedMotion',prefs.reducedMotion)

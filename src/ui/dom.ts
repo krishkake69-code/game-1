@@ -30,19 +30,27 @@ export function panelHistory(){
       try{history.pushState({seabrookPanel:token},'')}catch{/* embedding host owns navigation */}
     }
   }
+  const full=()=>document.fullscreenElement===document.getElementById('game')
   function sync(){
     if(closing)return
-    if(active())enter()
+    if(active()||full())enter()
     else if(ownsEntry()){
       closing=true
       history.back()
     }
   }
+  // Keep the sheet's entry during fullscreen so closing Settings does not
+  // immediately navigate back out of the game on mobile.
+  document.addEventListener('fullscreenchange',sync)
   const observer=new MutationObserver(sync)
   document.querySelectorAll('dialog').forEach(dialog=>observer.observe(dialog,{attributes:true,attributeFilter:['open']}))
   window.addEventListener('popstate',()=>{
     if(closing){closing=false;if(active())enter();return}
     const dialog=active()
+    if(!dialog&&full()&&!ownsEntry()){
+      void document.exitFullscreen().catch(sync)
+      return
+    }
     if(dialog&&!ownsEntry()){
       if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close()
       else enter()

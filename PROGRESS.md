@@ -1,5 +1,9 @@
 # Project progress
 
+## F4C4-A · 0.4.0
+
+Fullscreen now promotes #game, closes Settings on success and keeps its Back entry until exit. 11 focused tests and build passed. Native Playwright blocked by listen EPERM at 127.0.0.1:4173. Baseline discovery found 42 cases including three world-play cases. Next implement league valuation and simplified finance.
+
 ## F4C3 · Airport Billionaire 0.4.0 · world-first UX verification signed off · 2026-12-21
 
 P1 congestion/action-discovery fixes verified at checkpoint 8b95c98. All F4C3 code committed (73df726, 506f599, 3cd61b3, bb76c08, 8b95c98). No simulation, economy, save format or version changes.

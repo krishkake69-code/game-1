@@ -300,3 +300,8 @@ body{overflow:hidden}
 #game .worldPin button:first-child{width:100%;min-width:0;flex-direction:row}
 #game #suggest.worldPin button:first-child{min-width:44px;padding-inline:6px}
 #game .worldPin i svg{height:21px;width:21px}
+
+/* Fill the browser's fullscreen viewport. The canvas resize observer updates
+   the WebGL buffer and projection from these same CSS dimensions. */
+#game:fullscreen{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;max-width:none;max-height:none}
+#game::backdrop{background:#78b9bd}
