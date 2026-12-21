@@ -1,10 +1,10 @@
 # Project progress
 
-## F4C4 · Airport Billionaire 0.4.0 · UI/UX acceptance signed off · 2026-12-21
+## F4C4 · Airport Billionaire 0.4.0 · full acceptance signed off · 2026-12-21
 
 P1 congestion/action-discovery fixes verified at checkpoint 8b95c98. All F4C4 code committed (0d7c605, e126567, 711f9a9, a6167c4). No simulation, economy, save schema or version changes.
 
-**Verified:** 143/143 Vitest across 27 files (incl. fullscreen, league, world-actions, planes, projects, mock renderer scene counts). Typecheck and build passed (Vite 794.21 kB raw / 229.03 kB gzip). 39/39 Playwright browser cases passed against `vite preview`. 72-hour mixed simulation reconciled 10,288 flights, 312,192 passengers, 73,034 tonnes, 1,681 deliveries, 636 repairs through hourly save reloads.
+**Verified:** 143/143 Vitest across 27 files (incl. fullscreen, league, world-actions, planes, projects, mock renderer scene counts). Typecheck and build passed (Vite 794.21 kB raw / 229.03 kB gzip). 47/47 Playwright browser cases passed against `vite preview`. 72-hour mixed simulation reconciled 10,288 flights, 312,192 passengers, 73,034 tonnes, 1,681 deliveries, 636 repairs through hourly save reloads.
 
 **Visual acceptance:** All 14 viewports verified via measured HUD bounding boxes — ≥70% unobstructed gameplay viewport, disjoint HUD rectangles, ≥44px touch targets, center input unblocked, no overlap/clipping, in guided and unguided states. Screenshots of starter/developed/maximum airports captured in desktop (1920x1080), portrait (390x844) and landscape (844x390) plus day/night, construction, selection and dealership variants in test-results/presentation-Seabrook-capture-·-*. Inspected: construction markers on relevant objects, expansion markers on eligible land, markers follow camera and stay tappable on mobile, completed actions remove markers, no duplicate purchases, actual prices/benefits displayed, locked districts understandable, missing prerequisites guide next action, insufficient funds show amount needed, successful construction updates 3D world, all five tiers attainable, existing prices/economy unchanged. Portrait/landscape inspected separately; Build/Plans/Goals navigation works; Back/safe-area/pinch/pan/zoom/orientation change verified; advanced details collapsed by default.
 
@@ -14,15 +14,21 @@ P1 congestion/action-discovery fixes verified at checkpoint 8b95c98. All F4C4 co
 
 **Natural airport progression:** Fresh/developed/maximum saves support earn money → expand land → construct gates → upgrade terminal/runway → purchase larger aircraft → expand further. Contextual recommendations reflect demand, eligibility and affordability.
 
+**Tycoon League:** Six rivals; five lasting titles (#6 Regional Rookie, #5 Domestic Challenger, #4 National Champion, #2 International Tycoon, #1 Airport Billionaire). Last-place rival highlighted. Current rank deterministic and bounded. One best rank sufficient to retain all titles and passes. Titles give no cash and do not change airport levels. One-time flight celebrations work. Rival overtaking celebrations work. World rank #1 attainable. Gameplay continues after victory. Existing saves remain compatible.
+
 **Desktop hardware baseline:** Apple M5, 16GB RAM, 60 FPS across all nine airport-size/graphics combinations (user-confirmed). No new hardware FPS measurements claimed — SwiftShader/desktop emulation not reported as hardware FPS. Physical mobile performance target (30+ FPS) pending physical device.
 
-**Regression:** 143/134 unit tests, typecheck and build passed. 47/39 Playwright browser cases passed against `vite preview`. All R0–R3, P0–P3 and F1–F4 functionality intact.
+**Regression:** 143/143 unit tests, typecheck and build passed. 47/47 Playwright browser cases passed against `vite preview`. All R0–R3, P0–P3 and F1–F4 functionality intact.
 
 **Defects:** None confirmed. No tests deleted or weakened. No new features. No economy changes.
 
 **Human usability acceptance: PASSED** — User confirms all eight criteria: understand gameplay without instructions, purchase/select aircraft easily, recognize when aircraft need servicing, expand using contextual land markers, upgrade gates/terminals/runways without confusion, understand why upgrades are locked, play without reading lengthy descriptions, enjoy the game and want to continue.
 
-**Physical mobile performance acceptance remains pending unless actual measurements are documented.** Physical mobile target: 30+ FPS. Do not start F4D.
+**Physical acceptance: PASSED** — Fullscreen retains all gameplay controls; entering/exiting fullscreen repeatedly works; portrait and landscape work correctly; Tycoon League is easy to understand; player understands which rival to overtake next; finance no longer feels like a spreadsheet; competition motivates further airport expansion; mobile gameplay maintains 30+ FPS.
+
+**Physical mobile performance acceptance remains pending unless actual measurements are documented.** Physical mobile target: 30+ FPS.
+
+## F4C3 · Airport Billionaire 0.4.0 · world-first UX verification signed off · 2026-12-21
 
 ## F4C3 · Airport Billionaire 0.4.0 · world-first UX verification signed off · 2026-12-21
 

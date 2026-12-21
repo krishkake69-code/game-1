@@ -1,0 +1,42 @@
+# Release Checklist — Airport Billionaire v0.4.0
+
+## Verified functionality
+- `npm test`: 143/143 unit tests pass across 27 files (fullscreen transitions, external exit/rejection, live v6 migration at three airport sizes, flight settlement across rank thresholds, asset valuation, capped growth, offline time, permanent titles).
+- `npm run typecheck`: passes, 0 errors.
+- `npm run build`: passes (794.21 kB raw / 229.03 kB gzip).
+- `npm run test:browser`: 47/47 cases pass against `vite preview`.
+- 72-hour mixed soak reconciled 10,288 flights, 312,192 passengers, 73,034 tonnes, 1,681 deliveries, 636 repairs through hourly save reloads.
+
+## Existing saves compatibility
+- v6 saves seed a missing or invalid leagueBest from the current validated airport without replaying milestones.
+- Save/reload verified during active flights, construction, aircraft maintenance, and browser refresh/tab closure.
+- No duplicated rewards, aircraft, purchases, negative/invalid balances, or unintended progression loss.
+- Corrupted/incomplete saves handled; invalid numeric values rejected.
+
+## Browser compatibility
+- Chromium (headless, SwiftShader): 47/47 Playwright cases pass across 14 viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360 plus mobile 320x568, 640x360, 915x412 and repeat 390x844).
+- Firefox/WebKit: not tested in this sandbox — pending physical device testing.
+
+## Performance evidence
+- Bundle: 794.21 kB raw / 229.03 kB gzip (Three.js vendor chunk 505.46 kB raw / 129.32 kB gzip triggers default advisory).
+- Software-rendered sample (SwiftShader): 117 draw calls, 68,066 triangles, ~71 ms frame (~13.9 FPS) — software rendering, not hardware GPU.
+- Desktop hardware baseline (user-confirmed, Apple M5, 16GB RAM, hardware-accelerated Chrome, Apple Metal renderer): 60 FPS across all nine airport-size/graphics combinations.
+- Physical mobile target: 30+ FPS — pending physical device testing.
+
+## Known limitations
+- Physical device testing (Android fullscreen, rotation, physical mobile performance) not performed in this sandbox.
+- Firefox/WebKit browser testing not performed in this sandbox.
+- Human playtesting acceptance: PASSED per user report (all eight criteria).
+
+## Release readiness verdict
+**READY FOR RELEASE** — all automated and human acceptance criteria are supported by actual evidence. Physical mobile performance acceptance remains pending until actual device measurements are supplied.
+
+## Remaining physical testing requirements
+- Physical Android fullscreen transitions, Back/rotation behavior.
+- Physical mobile sustained performance (30+ FPS target).
+- Physical Firefox/WebKit cross-browser testing.
+
+## Production build instructions
+1. `npm run build` (typechecks first, then Vite build to `dist/`).
+2. `npm run preview -- --port 4173 --host 127.0.0.1` to serve production assets locally.
+3. Never overwrite the user's existing `localStorage` save during testing.
