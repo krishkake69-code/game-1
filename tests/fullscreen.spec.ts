@@ -1,3 +1,5 @@
+import {initial,tick,decode} from '../src/simulation/airport'
+import {KEY} from '../src/platform/save'
 import {test,expect} from '@playwright/test'
 
 test.use({hasTouch:true,deviceScaleFactor:2})
@@ -31,4 +33,34 @@ test('fullscreen keeps the airport, touch controls and modal navigation together
     await expect(page.locator('#settingsOpen')).toBeVisible()
     await expect(page.locator('#cash')).toHaveText(cash!)
   }
+})
+
+test('fullscreen keeps map service, Escape and browser Back usable without spending',async({page})=>{
+  const s=initial()
+  for(let i=0;i<220;i++)tick(s)
+  s.onboarding.done=true;s.onboarding.step=6;s.onboarding.pending=[]
+  s.fleet[0].condition=42
+  expect(decode(structuredClone(s))).not.toBeNull()
+  await page.addInitScript(({key,data})=>localStorage.setItem(key,data),{key:KEY,data:JSON.stringify(s)})
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/')
+  await page.locator('#pause').tap()
+  const full=()=>page.evaluate(()=>document.fullscreenElement?.id==='game')
+  async function enter(){
+    await page.locator('#settingsOpen').tap()
+    await page.getByRole('button',{name:'Enter fullscreen'}).tap()
+    await expect.poll(full).toBe(true)
+  }
+  await enter()
+  await page.locator('.worldPin[data-action=repair] button').first().tap()
+  await expect(page.locator('[data-act=yes]')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('[data-act=yes]')).toBeHidden()
+  await page.locator('#officeClose').tap()
+  if(!await full())await enter()
+  await page.evaluate(()=>history.back())
+  await expect.poll(full).toBe(false)
+  await expect(page.locator('#pause')).toBeVisible()
+  await expect(page.locator('#cash')).toHaveText('$10,000')
+  await expect(page.locator('.worldPin[data-action=repair] button').first()).toBeVisible()
 })

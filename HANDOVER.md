@@ -1,3 +1,11 @@
+# F4C4 · Airport Billionaire 0.4.0 · native QA pending
+
+Continue on milestone-3c-infrastructure. Fullscreen now promotes #game and closes Settings after success. The previous fullscreen request left the modal open, triggering the rule hiding the HUD. Check the fix on Android.
+
+Goals → Tycoon League and Planes → More → Finance share the ranking. Detailed accounting is under Advanced finances. Formula, rival caps and measured pass times are in BALANCE.md. Existing v6 saves seed a missing or invalid leagueBest from the current validated airport without replaying milestones. Positions can fall. The fixed rival order makes one best rank sufficient to retain all titles and passes. Titles start at #6 Regional Rookie, #5 Domestic Challenger, #4 National Champion, #2 International Tycoon and #1 Airport Billionaire. They give no cash and do not change airport levels.
+
+143 unit tests, typecheck and build passed. Run `npm run build && npm run test:browser -- --list && npm run test:browser` in OpenCode from the project root with local preview permitted. Expect 47 cases including three world-play tests. See TEST_REPORT.md for the listener error and PLAYTEST.md for the physical retest. Preserve previous captures before rerunning Playwright.
+
 # F4C3 · Airport Billionaire 0.4.0 · UI/UX acceptance signed off · 2026-12-21
 
 P1 congestion/action-discovery fixes verified at checkpoint 8b95c98. All F4C3 code committed (73df726, 506f599, 3cd61b3, bb76c08, 8b95c98). No simulation, economy, save schema or version changes.

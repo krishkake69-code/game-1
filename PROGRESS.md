@@ -1,16 +1,12 @@
 # Project progress
 
-## F4C4-E/F/G/H · 0.4.0
+## F4C4 · 0.4.0 · implementation complete, browser acceptance pending
 
-Goals and Finance open Tycoon League. Seven illustrated cards, one map action, permanent personal-best titles and first-pass feedback share the existing game screens. First place keeps the airport running. Typecheck and 39 focused tests passed. Next run final regression and native browser QA.
-
-## F4C4-B/C/D · 0.4.0
-
-Finance now opens with league progress and hides the original ledger behind Advanced finances. Six deterministic simulated rivals use existing ticks. Version 6 accepts optional best rank. 44 focused tests and all six self-funded strategy tests passed. First place took 196.07–320.31 simulated minutes. Next add the interactive league, titles and feedback.
-
-## F4C4-A · 0.4.0
-
-Fullscreen now promotes #game, closes Settings on success and keeps its Back entry until exit. 11 focused tests and build passed. Native Playwright blocked by listen EPERM at 127.0.0.1:4173. Baseline discovery found 42 cases including three world-play cases. Next implement league valuation and simplified finance.
+- 0d7c605 targets the whole game for fullscreen and releases the Settings modal on success.
+- e126567 adds asset valuation, capped tick-based competition and simplified Finance.
+- 711f9a9 adds Goals → Tycoon League, six fictional rivals, five lasting titles, shared map actions and sandbox goals after victory.
+- 143/143 unit tests, typecheck and production build passed. Six self-funded strategies reached #1 in 196.07–320.31 game minutes. See BALANCE.md.
+- 47 browser tests discovered. Preview failed with listen EPERM on 127.0.0.1:4173. Next run Playwright in OpenCode, review screenshots across 14 layouts and repeat Android fullscreen checks. Physical mobile FPS remains unverified.
 
 ## F4C3 · Airport Billionaire 0.4.0 · world-first UX verification signed off · 2026-12-21
 

@@ -1,5 +1,13 @@
 # Airport Billionaire v0.4.0 · Human Playtesting Plan · 2026-12-17
 
+## F4C4 · Retest pending
+
+F4C3 usability passed 8/8 per the supplied report. A subsequent Android report describes an airport with missing controls after entering fullscreen from Settings. No new physical results are available.
+
+- On Android, enter and exit fullscreen three times. Rotate both ways. Check cash, reputation, pause, speed, navigation, map markers and dialogs. Cancel a service order, use Back and verify that cash and the active flight remain correct. Check Escape on desktop.
+- Ask a player to find Tycoon League through Goals, name their next simulated rival, explain how to pass it and choose a map action. Check that they can find advanced finances and continue playing after first place.
+- Record device, browser, orientation, airport size, preset and sustained FPS. The physical mobile target is 30+ FPS. Automated progression does not measure comprehension or enjoyment.
+
 ## F4C3 · P1 findings and pending retest
 
 Reported after F4C2 · Children struggled with complexity, reading, extra controls, plane selection, finding service and expanding. Portrait showed a small airport, excess ocean and a horizontal color boundary.

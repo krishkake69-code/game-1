@@ -1,3 +1,13 @@
+# F4C4 · Airport Billionaire 0.4.0 · local verification
+
+- `npm test` passed 143/143 in 27 files (46.12 s). Tests include mocked repeated fullscreen transitions, external exit and rejection, live v6 migration at three airport sizes, flight settlement across rank thresholds, asset valuation, capped growth, offline time and permanent titles.
+- The 72-hour mixed soak with hourly reloads reconciled 10,288 flights, 312,192 passengers, 73,034 tonnes, 1,681 deliveries and 636 repairs. Six fresh strategies reached #1 and airport level 5. See BALANCE.md for timings.
+- `npm run typecheck` and `npm run build` passed. Vite reported 794.21 kB raw and 229.03 kB gzip total, with the existing 505.46 kB Three.js chunk warning.
+- **Discovery discrepancy.** At f851e9a, cards (4), game (27), hud (4) and presentation (4) total 39. The same discovery command included three world-play cases for 42 total. The old run summary has no case list, so the 39/39 report cannot establish whether those three ran. No exclusions were added. Two fullscreen and three league cases now give **47** in seven files via `npm run test:browser -- --list`.
+- **Browser verification blocked.** `npm run test:browser` stopped before execution with `[WebServer] Error: listen EPERM: operation not permitted 127.0.0.1:4173`. No F4C4 browser screenshots or hardware measurements were obtained. Run the commands in HANDOVER.md with preview access. Inspect all 14 sizes and the fullscreen, portrait, landscape, finance, next-rival, player-row, overtake and first-place captures in test-results. Verify Android Back, Escape on desktop, safe areas, map input and repeated transitions manually.
+
+The old target was document.documentElement. Settings stayed open beneath the fullscreen layer, keeping the map inert and activating the dialog-open HUD hiding rule. The new target includes the canvas, dialogs and controls. Successful requests close Settings. Browser events synchronize the button label and navigation state. Existing canvas resize and safe-area handling remain in place. Physical confirmation is pending.
+
 # F4C3 · Airport Billionaire 0.4.0 · UI/UX acceptance signed off · 2026-12-21 · macOS arm64 · Node 22.14.0
 
 - `npm test` passed 134/134 across 25 files (45.77 s). Includes 124 prior cases, prices, service windows, guide steps, marker geometry, stale/duplicate purchases, independent plane assignments and reloads. Mixed 72-hour soak with hourly reloads reconciled 10,288 flights, 312,192 passengers, 1,681 deliveries and 636 repairs through hourly save reloads.

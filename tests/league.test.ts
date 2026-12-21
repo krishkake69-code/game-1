@@ -124,3 +124,24 @@ it('renders seven illustrated cards, a strict next target and one existing airpo
   expect(board).toContain('Seabrook Air')
   expect(board).toContain('Next rival')
 })
+
+it('records a pass on departure and reloads without repeating the transaction',()=>{
+  for(const rival of [5,0]){
+    const s=initial()
+    s.onboarding.done=true;s.onboarding.step=6
+    for(let n=0;n<800&&(s.phase!=='TAKEOFF'||s.ticks<65);n++)tick(s)
+    expect(s.phase).toBe('TAKEOFF')
+    s.cash=rivalValue(rivals[rival],s.elapsed)-8100
+    s.leagueBest=standing(s).rank
+    expect(s.leagueBest).toBe(rival+2)
+    const loaded=decode(JSON.parse(JSON.stringify(s)))!
+    for(let n=0;n<80&&!loaded.flights;n++)tick(loaded)
+    expect(loaded.flights).toBe(1)
+    expect(loaded.leagueBest).toBe(rival+1)
+    const again=decode(structuredClone(loaded))!
+    tick(again)
+    expect(again.book).toEqual(loaded.book)
+    expect(again.cash).toBe(loaded.cash)
+    expect(recordLeague(again)).toBe(false)
+  }
+})

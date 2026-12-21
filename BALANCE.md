@@ -1,5 +1,31 @@
 # Fleet and airport balance · v0.3
 
+## F4C4 · Tycoon League · 0.4.0
+
+Seabrook Air starts at $18,000 ($10,000 cash and the $8,000 Sparrow). Airline value adds cash and the catalog value of the fleet, unlocked routes, land, constructed gates, buildings, piers, facilities, depots and purchased upgrades. Paid runway orders count once, including while queued. The B2 package contributes its plane and route without counting the bundle again. Inherited land, automatic grades, staff and upkeep have no separate asset value. No changes to prices, earnings or rewards.
+
+Rival value in dollars = base + floor(min(elapsed ticks, 216000) × rate / 600). Rates are dollars per simulated minute. Growth stops after 360 minutes and follows game speed. Paused or offline time adds no ticks. Collecting offline cash increases value once. A tie stays with the rival until Seabrook leads by at least $1.
+
+| Simulated airline | Base | Rate | Final cap |
+|---|---:|---:|---:|
+| SkySwift | $25,000 | $55 | $44,800 |
+| CloudJet | $50,000 | $120 | $93,200 |
+| AeroNova | $100,000 | $220 | $179,200 |
+| Horizon Air | $250,000 | $630 | $476,800 |
+| Atlas Airways | $500,000 | $1,700 | $1,112,000 |
+| Titan Global | $1,000,000 | $4,500 | $2,620,000 |
+
+First passes in simulated minutes, measured in six self-funded 480-minute runs of tests/empire.test.ts. Each reached airport level 5 and rank #1 without offline claims or extra cash. Player timing will vary.
+
+| Investment preference | SkySwift | CloudJet | AeroNova | Horizon | Atlas | Titan |
+|---|---:|---:|---:|---:|---:|---:|
+| Staff | 4.78 | 20.46 | 53.44 | 127.65 | 214.15 | 296.34 |
+| Commercial | 4.66 | 12.78 | 27.47 | 76.16 | 149.46 | 215.64 |
+| Fleet | 3.79 | 16.59 | 42.07 | 82.95 | 137.10 | 196.07 |
+| Infrastructure | 3.79 | 16.41 | 42.55 | 107.26 | 182.70 | 258.72 |
+| International | 3.79 | 16.41 | 42.55 | 107.26 | 182.70 | 226.97 |
+| Cargo | 3.79 | 16.41 | 42.55 | 107.26 | 203.37 | 320.31 |
+
 | Aircraft | Price | Seats | Range km | Fuel units/100 km | Base upkeep/flight |
 |---|---:|---:|---:|---:|---:|
 | Regional Sparrow | $8,000 | 24 | 800 | 8 | $80 |
