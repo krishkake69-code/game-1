@@ -1,3 +1,4 @@
+import {clearForPlanting,paveSpine,serviceRoad,spine} from './airside'
 import * as T from 'three'
 import {Kit,skylight,cream,navy,glass,orange} from './models'
 import {stand} from './eastApron'
@@ -15,14 +16,14 @@ function platform(left:number,right:number){
   const k=new Kit(),mid=(left+right)/2,width=right-left
   k.box('#c9b18e',mid,-.64,-19.5,width,1.08,43)
   k.box('#96bc79',mid,-.08,-19.5,width,.13,42)
-  k.box('#869394',mid,.09,-3.7,width,.12,4.5)
-  k.box('#ffda81',mid,.17,-3.7,width,.025,.14)
-  for(const z of [-21,-39]){
-    k.box('#51656b',mid,.03,z,width,.1,2)
-    for(let x=left+1;x<right;x+=3)k.box(cream,x,.11,z,1,.03,.12)
-  }
+  paveSpine(k,left===96?spine.crown:spine.logistics)
+  if(left===96)k.box('#bfa984',94.5,-.55,-38.5,3,1.1,2.25)
+  serviceRoad(k,left===96?93:left,-38.5,right,-38.5)
   for(let x=left+4;x<right;x+=7){
-    k.box(navy,x,1.55,-19,.11,3,.11);k.box('#ffefaf',x,3,-19,.7,.24,.4)
+    if(clearForPlanting(x,-19,1)){
+      k.box(navy,x,1.55,-19,.11,3,.11)
+      k.box('#ffefaf',x,3,-19,.7,.24,.4)
+    }
     k.cyl('#4c8669',x,1,-40.5,.9,2,7,.2)
   }
   return k.finish()

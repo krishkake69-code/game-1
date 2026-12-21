@@ -1,3 +1,4 @@
+import {clearForPlanting,paveSpine,pavement,serviceRoad,spine} from './airside'
 import * as T from 'three'
 import {lettering} from './island'
 import {concourse} from './concourse'
@@ -5,7 +6,7 @@ import {Kit,skylight,navy,cream,glass} from './models'
 import {stands,type ExpansionGate} from '../simulation/infrastructure'
 import type {Airport} from '../simulation/airport'
 
-const coast=[[29,-2],[30,-16],[36,-23],[51,-24],[60,-21],[64,-15],[63,-5],[58,1],[45,2],[34,2]]
+const coast=[[29,-2],[30,-16],[33,-25],[51,-26],[60,-25],[64,-15],[63,-5],[58,1],[45,2],[34,2]]
 function reclaimedLand(){
   const group=new T.Group(),shape=new T.Shape()
   coast.forEach(([x,z],i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));shape.closePath()
@@ -14,21 +15,21 @@ function reclaimedLand(){
   const top=new T.ShapeGeometry(shape);top.rotateX(-Math.PI/2)
   const grass=new T.Mesh(top,new T.MeshStandardMaterial({color:'#92bc7a'}));grass.position.y=-.055;grass.receiveShadow=true;group.add(grass)
   const k=new Kit()
-  k.box('#869394',37,.09,-3.7,41,.12,4.5);k.box('#ffda81',36.5,.17,-3.7,37,.025,.14)
-  k.box('#546569',44,.09,-20,27,.12,2)
-  for(let x=32;x<58;x+=3)k.box(cream,x,.16,-20,1.3,.03,.1)
+  paveSpine(k,spine.east)
+  serviceRoad(k,34,-23.6,59,-23.6)
   for(const g of ['A2','A3'] as const){
     const {x,z}=stands[g];k.box('#b8b7a3',x,.06,z,10,.1,8)
     for(const dx of [-4.4,4.4])for(const dz of [-3.5,3.5])k.cyl('#dbad54',x+dx,.37,z+dz,.15,.65)
   }
-  for(const [x,z] of [[60,-18],[60,-10],[34,-18],[48,-22]]){
+  for(const [x,z] of [[60,-18],[60,-10],[34,-18],[47,-17]]){
+    if(!clearForPlanting(x,z,1.1))continue
     k.cyl('#896c50',x,.64,z,.17,1.3);k.cyl('#478665',x,1.7,z,1.1,2.1,7,.08)
   }
   group.add(k.finish());return group
 }
 export function stand(id:ExpansionGate){
   const k=new Kit(),{x,z}=stands[id]
-  k.box('#899898',x,.13,-11.3,10,.13,14.9);k.box('#ffdb81',x,.21,-9.25,.15,.025,11.1)
+  k.box(pavement.apron,x,.085,-12.35,10,.12,12.8);k.box('#ffdb81',x,.21,-9.25,.15,.025,11.1)
   for(const side of [-1,1]){
     k.box(cream,x+side*4.68,.209,-12.2,.12,.02,11.7)
     k.box('#ffdb81',x+side*1.75,.212,z+.9,3.1,.023,.13)
@@ -44,7 +45,7 @@ export function stand(id:ExpansionGate){
 export function eastApron(){
   const group=new T.Group(),line=new T.BufferGeometry().setFromPoints(coast.map(([x,z])=>new T.Vector3(x,-1.04,z)))
   const outline=new T.LineLoop(line,new T.LineDashedMaterial({color:'#a9d7cb',dashSize:1,gapSize:.8}));outline.computeLineDistances();group.add(outline)
-  const edge=[[57,-2],[63,-4],[63,-26],[68,-38],[88,-39],[94,-35],[96,-27],[94,0],[84,3],[62,2]]
+  const edge=[[57,-2],[64,-4],[61,-26],[62,-40],[90,-41],[94,-39],[96,-27],[94,0],[84,3],[62,2]]
   const plotLine=new T.BufferGeometry().setFromPoints(edge.map(([x,z])=>new T.Vector3(x,-1.01,z)))
   const harborPlot=new T.LineLoop(plotLine,outline.material)
   harborPlot.computeLineDistances();group.add(harborPlot);harborPlot.visible=false
@@ -67,12 +68,16 @@ export function eastApron(){
       const shore=new T.Mesh(rock,new T.MeshStandardMaterial({color:'#b9a589'}));shore.position.y=-1.16;group.add(shore)
       const sod=new T.ShapeGeometry(shape);sod.rotateX(-Math.PI/2)
       const grass=new T.Mesh(sod,new T.MeshStandardMaterial({color:'#91b67f'}));grass.receiveShadow=true;group.add(grass)
-      for(const [x,z] of [[65,-13],[92,-9],[92,-22],[68,-33]]){
+      for(const [x,z] of [[65,-13],[92,-9],[92,-22],[65,-30]]){
+        if(!clearForPlanting(x,z,.8))continue
         k.cyl('#8f7458',x,.55,z,.14,1.2);k.cyl('#588d72',x,1.5,z,.8,1.9,7,.15)
       }
-      k.box('#869394',73,.09,-3.7,36,.12,4.5);k.box('#ffda81',72,.17,-3.7,34,.025,.14)
-      k.box('#657879',75,.10,-31.8,39,.1,2)
-      for(let x=58;x<94;x+=3)k.box(cream,x,.17,-31.8,1,.02,.1)
+      k.box('#baac8b',62.25,-.54,-3.7,6.5,1,4.9)
+      paveSpine(k,spine.harbor)
+      k.box('#baac8b',60.65,-.52,-23.6,4.7,1,2)
+      serviceRoad(k,59,-23.6,63.8,-23.6)
+      serviceRoad(k,63,-24.4,63,-37.7)
+      serviceRoad(k,62.2,-38.5,93,-38.5)
       group.add(k.finish());harbor=true
     }
     const b=s.infrastructure.terminalB

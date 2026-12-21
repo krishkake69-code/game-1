@@ -1,3 +1,4 @@
+import {pavement} from './airside'
 import * as T from 'three'
 import {Kit,cream,glass,navy,orange} from './models'
 import type {Airport} from '../simulation/airport'
@@ -75,7 +76,7 @@ function section(x:number){
 }
 function westStand(){
   const gate=new Kit()
-  gate.box('#889899',-19,.085,-3.7,12,.15,5.8);gate.box('#778788',-23,.09,.67,3.4,.15,8.72)
+  gate.box(pavement.apron,-19,.09,-3.7,12,.12,5.8);gate.box(pavement.taxi,-23,.09,.725,3.4,.12,3.05)
   gate.box(yellow,-23,.18,.65,.12,.02,8.7);gate.box(yellow,-18.55,.18,-3.7,9,.02,.13)
   for(let i=-2;i<=2;i++)gate.box(yellow,-23+i*.54,.19,1.7,.38,.025,.15)
   gate.box(yellow,-23,.19,1.43,3,.025,.12)

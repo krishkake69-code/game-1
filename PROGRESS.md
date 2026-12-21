@@ -1,5 +1,9 @@
 # Project progress
 
+## F4E-C · 0.4.0
+
+Reserve maximum airfield and hangar approaches before planting. Repaint and align taxi surfaces, apron joins and landside roads. Typecheck and 13 focused scene/model tests passed, including generated tree positions. Raster inspection pending. Next implement physical servicing.
+
 ## F4E-A/B · 0.4.0
 
 F4D signed off at d0e308b. Six game selectors replace native menus. Fleet updates retain live schedule controls, drafts and scroll. Baseline 143 unit tests passed, 47 browser cases discovered. Typecheck, build and 15 focused tests passed. Added two mobile scroll tests. Browser preview blocked by listen EPERM 127.0.0.1:4173. Next check airfield clearance.
