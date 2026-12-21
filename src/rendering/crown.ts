@@ -1,4 +1,5 @@
-import {clearForPlanting,paveSpine,serviceRoad,spine} from './airside'
+import {ground,districts} from '../config/airfield'
+import {clearForPlanting,paveSpine,serviceRoad,spine,frontage,slab,pavement} from './airside'
 import * as T from 'three'
 import {Kit,skylight,cream,navy,glass,orange} from './models'
 import {stand} from './eastApron'
@@ -8,23 +9,28 @@ import {gateIds,stands,type ExpansionGate} from '../config/airfield'
 import type {Airport} from '../simulation/airport'
 
 function outline(left:number,right:number){
-  const line=new T.LineLoop(new T.BufferGeometry().setFromPoints([[left,-41],[left,2],[right,2],[right,-41]].map(([x,z])=>new T.Vector3(x,-1,z))),
+  const line=new T.LineLoop(new T.BufferGeometry().setFromPoints([[left,-45],[left,2],[right,2],[right,-45]].map(([x,z])=>new T.Vector3(x,-1,z))),
     new T.LineDashedMaterial({color:'#c4e8d9',dashSize:1,gapSize:.8}))
   line.computeLineDistances();return line
 }
 function platform(left:number,right:number){
   const k=new Kit(),mid=(left+right)/2,width=right-left
-  k.box('#c9b18e',mid,-.64,-19.5,width,1.08,43)
-  k.box('#96bc79',mid,-.08,-19.5,width,.13,42)
+  k.box('#c9b18e',mid,-.64,-21.5,width,1.08,47)
+  k.box('#96bc79',mid,-.08,-21.5,width,.13,46.9)
   paveSpine(k,left===96?spine.crown:spine.logistics)
-  if(left===96)k.box('#bfa984',94.5,-.55,-38.5,3,1.1,2.25)
-  serviceRoad(k,left===96?93:left,-38.5,right,-38.5)
+  serviceRoad(k,left,ground.accessZ,right,ground.accessZ)
+  frontage(k,left,right)
+  if(left===districts.logistics[0]){
+    serviceRoad(k,190,-22.05,190,-42.85)
+    slab(k,pavement.apron,163,188,-25.5,-22.06)
+    for(let x=165;x<188;x+=3)k.box(cream,x,.17,-23.9,.08,.02,2.7)
+  }
   for(let x=left+4;x<right;x+=7){
     if(clearForPlanting(x,-19,1)){
       k.box(navy,x,1.55,-19,.11,3,.11)
       k.box('#ffefaf',x,3,-19,.7,.24,.4)
     }
-    k.cyl('#4c8669',x,1,-40.5,.9,2,7,.2)
+    if(x<117||x>164&&x<188)k.cyl('#4c8669',x,1,-40.5,.9,2,7,.2)
   }
   return k.finish()
 }
@@ -84,15 +90,15 @@ export function crownDistrict(){
       else hangar=level
     }
     if(!h)return
-    if(!hall){hall=concourse();hall.group.position.x=142;group.add(hall.group,crownHall())}
+    if(!hall){hall=concourse(false);hall.group.position.set(142,0,ground.concourseShift);const main=crownHall();main.position.z=ground.concourseShift;group.add(hall.group,main)}
     hall.sync({rooms:h.rooms,pier:h.pier,secondGate:false},dt,reduced)
     if(h.level===2&&!wing){
       const k=new Kit()
-      for(const x of [121,160]){
+      for(const x of [121.5,159.5]){
         k.box(cream,x,2,-34,5,4,5);k.box(glass,x,2,-31.44,4.5,3,.24)
         k.box(navy,x,4.1,-34,5.6,.38,5.7);k.box(orange,x,4.45,-34,3,.4,3)
       }
-      group.add(k.finish());wing=true
+      const extension=k.finish();extension.position.z=ground.concourseShift;group.add(extension);wing=true
     }
   }
   return {group,sync}

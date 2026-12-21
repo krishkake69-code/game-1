@@ -3,12 +3,14 @@ import {active,repair,logCash,type Tail} from './fleet'
 import {clock,stands,type Gate} from './infrastructure'
 import {holder} from './traffic'
 
-export const bay={x:19.5,z:-14.6,door:-9.1,width:10.4,depth:11}
+// Keep the original timed route reference for visits already in v6 saves.
+const towJunction=19.5
+export const bay={x:20.9,z:-14.6,door:-9.1,width:10.4,depth:11}
 export const permissionTicks=120
 export type Visit={stage:'queue'|'in'|'work'|'ready'|'cleared'|'out';ticks:number;booked:number}
 // One arrival without passengers, then a tow to the bay. Taxi back uses the
 // owner's stand. Keep both strips clear while crossing the common spine.
-export function towTime(g:Gate){return 60+Math.ceil((g==='B2'?82:Math.abs(stands[g].x-bay.x)+Math.abs(stands[g].z+3.7))*1.15)}
+export function towTime(g:Gate){return 60+Math.ceil((g==='B2'?82:Math.abs(stands[g].x-towJunction)+Math.abs(stands[g].z+3.7))*1.15)}
 export const inboundTime=175
 export function bookVisit(s:Airport,id:number,cost:number){
   const a=s.fleet.find(t=>t.id===id)

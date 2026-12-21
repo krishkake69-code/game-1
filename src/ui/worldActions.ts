@@ -5,7 +5,7 @@ import type {Airport} from '../simulation/airport'
 import {atGate,manifest,models,repairCost,routes,routeRequirement,compatible,type Route,type Tail} from '../simulation/fleet'
 import {built,clock,gateIds,runwayLevel,stands,type Gate} from '../simulation/infrastructure'
 import {catalog,goals,overhead,upgradePrice} from '../simulation/concourse'
-import {hall,terminals,type Terminal} from '../simulation/terminals'
+import {hall,type Terminal} from '../simulation/terminals'
 import {nextMission,missionValue} from '../simulation/missions'
 import {preview,projectPoint} from './projects'
 import {dollars,shortfall} from './cards'
@@ -102,7 +102,7 @@ export function worldActions(s:Airport):Action[]{
     if(slot<0||jobAt(s,'bay-'+terminal+'-'+slot))continue
     const r=h.rooms[slot]!
     list.push({key:'facility',label:'Upgrade '+catalog[r.kind].name,room:{terminal,slot},icon:'upgrade',cost:upgradePrice(r),
-      x:terminals[terminal].offset-8+6*Math.floor(slot/2),z:-28.25+6.5*(slot%2)})
+      ...projectPoint('upgrade-'+terminal+'-'+slot)!})
     break
   }
   if(s.secondGate&&list.length<3){

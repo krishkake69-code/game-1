@@ -1,4 +1,4 @@
-import {pavement} from './airside'
+import {homePad} from './airside'
 import * as T from 'three'
 import {Kit,cream,glass,navy,orange} from './models'
 import type {Airport} from '../simulation/airport'
@@ -76,22 +76,19 @@ function section(x:number){
 }
 function westStand(){
   const gate=new Kit()
-  gate.box(pavement.apron,-19,.09,-3.7,12,.12,5.8);gate.box(pavement.taxi,-23,.09,.725,3.4,.12,3.05)
-  gate.box(yellow,-23,.18,.65,.12,.02,8.7);gate.box(yellow,-18.55,.18,-3.7,9,.02,.13)
-  for(let i=-2;i<=2;i++)gate.box(yellow,-23+i*.54,.19,1.7,.38,.025,.15)
-  gate.box(yellow,-23,.19,1.43,3,.025,.12)
-  gate.box(cream,-11.3,1.34,-7.1,4,1.42,1.2);gate.box(glass,-11.3,1.43,-6.47,3.65,.66,.11)
-  gate.box(navy,-11.3,2.11,-7.1,4.2,.14,1.4)
+  homePad(gate,true)
+  gate.box(cream,-11.3,1.34,-9.1,4,1.42,1.2);gate.box(glass,-11.3,1.43,-8.47,3.65,.66,.11)
+  gate.box(navy,-11.3,2.11,-9.1,4.2,.14,1.4)
   return gate.finish()
 }
-export function concourse(){
+export function concourse(starter=true){
   const group=new T.Group()
   group.add(section(-5))
   let pier:T.Group|undefined,stand:T.Group|undefined
   const bridge=new Kit()
   bridge.box(cream,-4,3.34,-16,2.05,.23,7.5);bridge.box(glass,-4,4.02,-16,1.9,1.22,7.5)
   bridge.box(navy,-4,4.7,-16,2.22,.15,7.8)
-  bridge.box(cream,-4,2.27,-20.1,2.1,4,1.7);group.add(bridge.finish())
+  bridge.box(cream,-4,2.27,-20.1,2.1,4,1.7);if(starter)group.add(bridge.finish())
   const rooms=new Map<string,T.Group>()
   const placed:(T.Group|null)[]=Array(8).fill(null), keys:string[]=Array(8).fill(''), anim:number[]=Array(8).fill(1)
   let initialized=false

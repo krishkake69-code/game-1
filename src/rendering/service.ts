@@ -1,5 +1,5 @@
 import {bay,inboundTime,towTime,type Visit} from '../simulation/visits'
-import {stands,type Gate} from '../config/airfield'
+import {ground,stands,type Gate} from '../config/airfield'
 import {runways,type RunwayLevel} from '../config/runway'
 import {Kit,cream,navy,orange} from './models'
 import * as T from 'three'
@@ -22,7 +22,7 @@ export function serviceBay(k:Kit){
   group.position.set(x,0,door)
   return group
 }
-const half=Math.PI/2
+const half=Math.PI/2,{east,west}=ground
 // Time-keyed tow poses keep the entire airframe clear of the doorway while turning.
 // The service ferry uses the main strip and east exit. B2 returns via the west turn.
 type Pose=[number,number,number,number,number]
@@ -32,7 +32,7 @@ function inbound(level:RunwayLevel){
   if(old)return old
   const offset=runways[level].extension
   const points:Pose[]=[[0,-49-offset,8,5,0],[40,-28-offset,.16,5,0],[96,16,.16,5,0],
-    [107,16,.16,-1,half],[116,bay.x,.16,-3.7,0],[125,bay.x,.16,-3.7,half],[165,bay.x,.16,bay.z,half]]
+    [99,east-.5,.16,4.5,half/2],[102,east,.16,3,half],[109,east,.16,-1,half],[116,bay.x,.16,-3.7,half],[125,bay.x,.16,-3.7,half],[165,bay.x,.16,bay.z,half]]
   arrivals.set(level,points)
   return points
 }
@@ -41,7 +41,7 @@ function outbound(g:Gate){
   if(old)return old
   const {x,z,heading}=stands[g],end=towTime(g)
   const points:Pose[]=[[0,bay.x,.16,bay.z,half],[10,bay.x,.16,bay.z,half],[32,bay.x,.16,-3.7,half]]
-  if(g==='B2')points.push([39,16,.16,-3.7,0],[50,16,.16,5,-half],[58,16,.16,5,-Math.PI],[end-40,-23,.16,5,-Math.PI],[end-32,-23,.16,5,-Math.PI*1.5],[end-21,-23,.16,-3.7,-Math.PI*1.5],[end-12,-23,.16,-3.7,-2*Math.PI])
+  if(g==='B2')points.push([39,east,.16,-3.7,0],[44,east,.16,-2,-half],[51,east,.16,3,-half],[55,east-.5,.16,4.5,-half*1.5],[58,16,.16,5,-Math.PI],[end-40,-22,.16,5,-Math.PI],[end-36,west+.5,.16,4.5,-half*2.5],[end-32,west,.16,3,-half*3],[end-24,west,.16,-1.7,-half*3],[end-20,west+.5,.16,-3.2,-half*3.5],[end-15,-22,.16,-3.7,-2*Math.PI])
   else if(g!=='A1')points.push([40,bay.x,.16,-3.7,0],[end-20,x,.16,-3.7,0],[end-14,x,.16,-3.7,half])
   else points.push([40,bay.x,.16,-3.7,Math.PI])
   points.push([end,x,.16,z,g==='B2'?-2*Math.PI:heading])
