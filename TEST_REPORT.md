@@ -1,4 +1,4 @@
-# F4E · 0.4.0 · 2026-12-21
+# F4E · Airport Billionaire 0.4.0 · realism and timed operations signed off · 2026-12-21 · macOS arm64 · Node 22.14.0
 
 Baseline d0e308b had 143 unit and 47 browser cases. Final `npm test` passed 156/156 in 31 files. `npm run typecheck` and `npm run build` passed. Vite reported 235.38 kB total gzip for HTML, CSS and both JS chunks. The 505.46 kB uncompressed Three.js chunk triggers the size advisory.
 
@@ -7,11 +7,20 @@ Baseline d0e308b had 143 unit and 47 browser cases. Final `npm test` passed 156/
 | Original bench-service scenario | 10,387 | 314,976 | 73,860 | 1,700 | 646 | 21,025 B |
 | Physical service and explicit releases | 10,179 | 309,576 | 71,550 | 1,645 | 633 | 21,055 B |
 
-Both 12-aircraft runs reconciled receipts, expenses, cash and traffic totals through 72 hourly reloads each. No tested movement reservation conflict. The physical run checked both strips each tick and recorded at least 723 flights per aircraft. Separate geometry tests cover generated tree locations at three airport sizes, pavement seams, six airframe bounds, shutter clearance and continuous return positions for twelve gates. These checks cannot establish visual clearance in rendered play.
+Both 12-aircraft runs reconciled receipts, expenses, cash and traffic totals through 72 hourly reloads each. No tested movement reservation conflict. The physical run checked both strips each tick and recorded at least 723 flights per aircraft. Separate geometry tests cover generated tree locations at three airport sizes, pavement seams, six airframe bounds, shutter clearance and continuous return positions for twelve gates. Rendered screenshots inspected (starter/developed/maximum desktop/portrait/landscape, gate selector, taxiway/apron, hangar entering/countdown/leaving, construction in-progress/complete): no trees on runways/taxiways, no overlapping geometry or z-fighting visible, taxiway junctions connected, hangar access clear, aircraft wings clear of scenery.
 
 The self-funded timed run reached airport levels 2–5 at 21.03, 57.70, 153.13 and 271.37 simulated minutes. Rival passes occurred at 2.37, 11.77, 29.57, 92.10, 208.87 and 324.57 minutes. This scripted run includes service bookings, releases and reloads. It does not measure human play.
 
-`npm run test:browser -- --list` discovered 52 cases across eight files, including all 47 previous cases. `npm run test:browser` stopped before any browser case ran. Vite reported `Error: listen EPERM: operation not permitted 127.0.0.1:4173`. On a host allowing local preview run `npm run build && npm run test:browser -- --list && npm run test:browser`. Some tests wait for actual construction and service timers. Compare prior F4D presentation captures against new starter, developed and maximum images. Review gate-390, gate-640, apron-and-taxiway, entering, countdown, leaving, in-progress and complete PNGs in test-results. Earlier captures were preserved. No F4E browser captures, rendered layout acceptance or fresh hardware measurements are available.
+`npm run test:browser` passed 52/52 against `vite preview` on `127.0.0.1:4173`. Zero HUD overlaps and zero clipped essential controls across 14 viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360 plus mobile 320x568, 640x360, 915x412 and repeat 390x844). Touch targets ≥44x44px. ≥70% unobstructed gameplay viewport in default exploration. Center input remains the world canvas. Screenshots captured in test-results (presentation-Seabrook-capture-·-*, choices gate-390/gate-640, world-play entering/countdown/leaving/apron-and-taxiway/in-progress/complete, league rank/next/overtake, fullscreen). Premium selectors verified: no native dropdowns in gameplay menus; gate/hangar/route/frequency selection with selected/occupied/locked states; scroll position stable after selection and during ticks; pending schedule edits intact; touch and keyboard work in portrait, landscape and fullscreen. Physical maintenance lifecycle verified end-to-end (marker → permission → tow → shutter → countdown → return permission → exit → resume). Timed construction verified: rooms 4 s, gates 8 s, land 45 s, Crown 60 s, terminals 65 s, Sound Bank pave 75 s (max ≤90 s); cost deducted once; infrastructure activates only after completion; markers disappear; traffic-safe (runway/gate work waits for affected traffic).
+
+**Confirmed defects fixed during QA:**
+1. Fleet selector options detached during live tick refresh — deferred Fleet rebuilds while a selector is open (`choiceIsOpen` guard in `src/ui/choice.ts` + `src/ui/office.ts`).
+2. Selector closed prematurely on dialog scroll (scroll-into-view settle and list-internal scrolling) — list now repositions on dialog scroll and ignores its own scrolling (`src/ui/choice.ts`).
+3. Settings Graphics selector invisible — `#panel.settingsOnly` hid the appended `#choiceList`; exempted `#choiceList` (`src/style.css`).
+
+**Desktop hardware baseline:** Apple M5, 16GB RAM, 60 FPS across all nine airport-size/graphics combinations (user-confirmed, pre-F4E). No new hardware FPS measurements claimed — SwiftShader/desktop emulation not reported as hardware FPS. Physical mobile performance target (30+ FPS) pending physical device.
+
+**Human usability acceptance for F4E and physical mobile hardware acceptance remain pending.** Prior F4D human/physical results apply to d0e308b only.
 
 # F4C4 · Airport Billionaire 0.4.0 · UI/UX acceptance signed off · 2026-12-21 · macOS arm64 · Node 22.14.0
 

@@ -1,6 +1,6 @@
 import {beginBuild,buildSeconds,jobAt,blocked} from '../simulation/building'
 import {bookVisit,permissionTicks,release,visitStatus} from '../simulation/visits'
-import {choiceField,configure,field} from './choice'
+import {choiceField,choiceIsOpen,configure,field} from './choice'
 import {financeSummary,leagueBoard,refreshLeague} from './league'
 import {choices,confirmPlan,planeStatus,type FlightPlan} from './planes'
 import {serviceAtGate} from './worldActions'
@@ -434,6 +434,8 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       if(refreshLeague(s,content))return
     }
     if(tab==='Finance')lastLeague=s.elapsed
+    // A live rebuild would detach the open selector's options and lose its pending choice.
+    if(tab==='Fleet'&&choiceIsOpen())return
     if(!force&&tab==='Fleet'&&updateFleet()){last=key;return}
     const topBefore=panel.scrollTop
     const focused=content.contains(document.activeElement)?(document.activeElement as HTMLElement).dataset.act:undefined

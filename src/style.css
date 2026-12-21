@@ -121,7 +121,7 @@ html.reducedMotion .incomeMarker{display:none}
 #speed{align-content:center;gap:1px;padding:0}
 #fps{font:700 9px/11px ui-monospace,monospace;color:#306c61;white-space:nowrap}
 #close{display:grid;place-items:center}
-#panel.settingsOnly>:not(#close,#settingsTitle,#preferences),.settingsOnly #preferences summary{display:none}
+#panel.settingsOnly>:not(#close,#settingsTitle,#preferences,#choiceList),.settingsOnly #preferences summary{display:none}
 #settingsTitle{margin:0 36px 10px 0}
 #preferences input[type=range]{width:min(135px,40vw)}
 @media(max-width:440px){

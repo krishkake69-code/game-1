@@ -9,6 +9,7 @@ export function field(id:string){return document.getElementById(id) as HTMLButto
 // Keep the list inside the owning modal, including when #game is fullscreen.
 // The manual top-layer popover escapes scroll clipping without a second dialog.
 let dismiss:(()=>void)|undefined
+export const choiceIsOpen=()=>!!dismiss
 export function configure(button:HTMLButtonElement,options:()=>Choice[],value:string,symbol:string,change?:()=>void){
   const label=button.getAttribute('aria-label')!
   function select(item:Choice){
@@ -58,14 +59,17 @@ export function configure(button:HTMLButtonElement,options:()=>Choice[],value:st
     dismiss=close
     dialog.append(list);list.showPopover?.()
     button.ariaExpanded='true';button.setAttribute('aria-controls',list.id)
-    const rect=button.getBoundingClientRect(),width=Math.min(286,innerWidth-32)
-    const below=innerHeight-rect.bottom-16,above=rect.top-16
-    const down=below>=Math.min(220,list.scrollHeight)||below>=above
-    Object.assign(list.style,{
-      width:width+'px',left:Math.max(16,Math.min(rect.left,innerWidth-width-16))+'px',
-      maxHeight:Math.min(320,Math.max(80,down?below:above))+'px',
-      [down?'top':'bottom']:(down?rect.bottom+4:innerHeight-rect.top+4)+'px'
-    })
+    function place(){
+      const rect=button.getBoundingClientRect(),width=Math.min(286,innerWidth-32)
+      const below=innerHeight-rect.bottom-16,above=rect.top-16
+      const down=below>=Math.min(220,list.scrollHeight)||below>=above
+      Object.assign(list.style,{
+        width:width+'px',left:Math.max(16,Math.min(rect.left,innerWidth-width-16))+'px',
+        maxHeight:Math.min(320,Math.max(80,down?below:above))+'px',
+        [down?'top':'bottom']:(down?rect.bottom+4:innerHeight-rect.top+4)+'px'
+      })
+    }
+    place()
     let index=Math.max(0,items.findIndex(o=>o.value===button.value))
     function focus(i:number){
       index=(i+rows.length)%rows.length
@@ -91,7 +95,11 @@ export function configure(button:HTMLButtonElement,options:()=>Choice[],value:st
     }
     dialog.addEventListener('cancel',e=>{e.preventDefault();e.stopImmediatePropagation();close()},{capture:true,signal})
     dialog.addEventListener('close',()=>close(false),{signal})
-    dialog.addEventListener('scroll',()=>close(),{signal})
+    dialog.addEventListener('scroll',e=>{
+      // Follow the button while the dialog scrolls; ignore the list's own scrolling.
+      if(e.target===list||signal.aborted)return
+      place()
+    },{signal})
     window.addEventListener('resize',()=>close(),{signal})
     document.addEventListener('pointerdown',e=>{
       if(!list.contains(e.target as Node)&&!button.contains(e.target as Node))close(false)

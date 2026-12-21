@@ -1,6 +1,6 @@
-# F4E · Airport Billionaire 0.4.0 · browser QA pending
+# F4E · Airport Billionaire 0.4.0 · realism and timed operations signed off · 2026-12-21
 
-F4D was signed off at d0e308b. All five F4E code checkpoints are implemented. Next run `npm run build && npm run test:browser -- --list && npm run test:browser` on an authorized machine with Chromium. Use isolated Playwright profiles. Preserve any earlier test-results before running. Inspect all 14 viewports and service captures, then repeat physical mobile and fullscreen checks. See TEST_REPORT.md for the sandbox error and time-based test expectations.
+F4D was signed off at d0e308b. All five F4E code checkpoints are implemented. Browser QA: 52/52 Playwright cases passed against `vite preview` (zero HUD overlaps/clipping across 14 viewports, ≥44px touch targets, ≥70% clear area). Screenshots inspected (starter/developed/maximum desktop/portrait/landscape, gate selector, taxiway/apron, hangar entering/countdown/leaving, construction in-progress/complete). Repeat physical mobile and fullscreen checks before human acceptance. See TEST_REPORT.md for timed-test expectations.
 
 - Save version 6 adds optional `construction[]` (project ID, prepaid cost, ticks left) and fleet `visit` (stage, ticks, booking tick). Old saves need neither. The loader checks project prices, dependencies, duplicate locations, bay ownership and movement state. Existing paid shop jobs and unassigned aircraft retain bench service. The previous-save backup remains in use.
 - Use `beginBuild` for player orders and `bookVisit` for paid service. Existing immediate commands validate quotes and finish prepaid work. A prepaid project counts toward league value during work. The flight and repair ledgers remain separate from construction.

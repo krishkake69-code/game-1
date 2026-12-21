@@ -1,8 +1,8 @@
 # Airport Billionaire v0.4.0 · Human Playtesting Plan · 2026-12-17
 
-## F4E · new playtest pending
+## F4E · automated acceptance passed · human retest pending
 
-Reported issues included native menu styling, lost scroll position, trees and mismatched pavement on movement paths, invisible maintenance, unclear repair timing and instant construction. F4D feedback is historical.
+Reported issues included native menu styling, lost scroll position, trees and mismatched pavement on movement paths, invisible maintenance, unclear repair timing and instant construction. F4E fixes verified via automated tests (156/156 unit, 52/52 browser): game-native selectors with stable scroll/drafts, reserved airside clearance (no trees on pavement), physical hangar lifecycle with shutter/countdown/return permission, timed construction (rooms 4 s … pave 75 s, max ≤90 s). F4D feedback is historical. No F4E human results yet — repeat the unaided exercise below on desktop and physical mobile before human acceptance.
 
 Ask the player to change a route, gate, hangar and frequency during a flight without losing their place. Have them build a gate, find its clock and check when it becomes usable. Have them request service, let one quote expire, approve a new quote, follow the aircraft into the bay and return it after the countdown. Repeat on touch in both orientations, including fullscreen Back. Record confusion, clipping, missed taps, unexpected charges and observed device performance. No F4E human results yet.
 

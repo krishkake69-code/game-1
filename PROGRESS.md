@@ -1,10 +1,14 @@
 # Project progress
 
-## F4E · 0.4.0 · code and simulation verified, browser acceptance pending
+## F4E · 0.4.0 · realism and timed operations signed off · 2026-12-21
 
 Started after F4D sign-off at d0e308b. Replaced six native selectors and preserved schedule edits across live updates (1422605). Reserved airside clearance and aligned pavement (4771b88). Added condition-based physical service and manual return clearance (bae20a5). Added prepaid, persistent construction jobs (03e7014). Integration fixes connect the starter taxiway to the door, clear stale safety timers on booking and hold a cleared return on a paused route.
 
-156 unit tests passed, including two 72-hour reconciliations. Typecheck and build passed. Timed fresh play reached level 5 at 271.37 simulated minutes and world #1 at 324.57. Playwright discovered 52 cases but preview could not bind to loopback. Next run browser acceptance on an authorized host and inspect the captures listed in TEST_REPORT.md. Prior human and device results cover F4D only.
+**Verified:** 156 unit tests passed, including two 72-hour reconciliations (physical service run: 10,179 flights, 309,576 passengers, 71,550 tonnes, 1,645 deliveries, 633 service bookings; no movement/reservation conflicts; financial reconciliation through hourly reloads). Typecheck and build passed. Timed fresh play reached level 5 at 271.37 simulated minutes and world #1 at 324.57. Browser suite: 52/52 Playwright cases passed against `vite preview` (zero HUD overlaps/clipping across 14 viewports, ≥44px touch targets, ≥70% clear area). Screenshots inspected: starter/developed/maximum airports in desktop/portrait/landscape plus gate selector, taxiway/apron, hangar entering/countdown/leaving, construction in-progress/complete. Prior human and device results cover F4D only; F4E human playtest and physical mobile/desk hardware re-measurements remain pending.
+
+**Confirmed defects fixed during QA:** (1) Fleet selector options detached during live refresh — deferred Fleet rebuilds while a selector is open (`src/ui/choice.ts`: `choiceIsOpen`; `src/ui/office.ts` guard). (2) Selector closed prematurely on dialog scroll — list now repositions on dialog scroll instead of closing, ignoring its own internal scrolling (`src/ui/choice.ts`). (3) Settings Graphics selector invisible — `#panel.settingsOnly` rule hid the appended `#choiceList`; exempted `#choiceList` (`src/style.css`). Regression coverage: existing mobile gate-assignment, choices, and display-settings browser tests now pass.
+
+## F4C4 · Airport Billionaire 0.4.0 · full acceptance signed off · 2026-12-21
 
 ## F4C4 · Airport Billionaire 0.4.0 · full acceptance signed off · 2026-12-21
 
