@@ -1,3 +1,4 @@
+import {financeSummary,refreshLeague} from './league'
 import {choices,confirmPlan,planeStatus,type FlightPlan} from './planes'
 import {serviceAtGate} from './worldActions'
 import {preview,priceLabel,jumpLabel,expansionPath} from './projects'
@@ -55,7 +56,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     if(tab==='Live')$('live').querySelector('details')!.open=false
     content.hidden=tab==='Live'
     nav.hidden=(tab==='Expansion'||tab==='Live')&&panel.dataset.source==='site'
-    setText($('officeTitle'),tab==='Expansion'?'Build':tab==='Live'?'Flight':'Planes')
+    setText($('officeTitle'),tab==='Expansion'?'Build':tab==='Live'?'Flight':tab==='Finance'?'Tycoon League':'Planes')
     refresh(true);panel.scrollTop=0
     $('officeFeedback').textContent=''
   }
@@ -239,7 +240,8 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   function finance(){
     const b=s.book,profit=b.revenue-b.expenses,flights=b.trend
     const max=Math.max(1,...flights.map(r=>Math.abs(r.net))),best=Object.entries(b.byRoute).sort((a,c)=>c[1]-a[1])[0]
-    return '<div class="officeStats">'+line('Revenue',cash(b.revenue))+line('Operating expenses',cash(b.expenses))+line('Operating profit',cash(profit))+line('Per simulation minute','<span id="perMinute">'+cash(s.elapsed?Math.round(profit*600/s.elapsed):0)+'</span>')+'</div>'+
+    return financeSummary(s)+advanced('<p>Your value includes cash, planes, routes, land and buildings. Profit counts flight earnings minus operating and repair costs.</p>'+
+      '<div class="officeStats">'+line('Revenue',cash(b.revenue))+line('Operating expenses',cash(b.expenses))+line('Operating profit',cash(profit))+line('Per simulation minute','<span id="perMinute">'+cash(s.elapsed?Math.round(profit*600/s.elapsed):0)+'</span>')+'</div>'+
       line('Top route by flight profit',best?routes[best[0] as Route].name+' · '+cash(best[1]):'Awaiting a departure')+
       '<h3>Recent flight profits</h3><div class="profitChart">'+(flights.length?flights.map(r=>'<i title="'+routes[r.route].name+' · '+cash(r.net)+'" style="height:'+Math.max(3,Math.abs(r.net)*95/max)+'%"></i>').join(''):'First receipt on departure')+'</div>'+
       advanced('<h3>Profit by aircraft</h3>'+s.fleet.map(a=>line(sum(a)+' · '+models[a.model].name,cash(a.profit))).join(''),'profits')+
@@ -247,7 +249,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       b.recent.map(e=>{
         const r=e.receipt,title=esc(e.label)+' <b>'+cash(e.amount)+'</b>'
         return r?'<details><summary>'+title+'</summary>'+(r.tonnes?line('Contract · '+r.tonnes+' t',cash(r.freight!)):line('Tickets · '+r.pax+' passengers',cash(r.tickets)))+line('Airport service',cash(r.service))+line('Commercial concessions',cash(r.commercial))+line('Café / lounge',cash(r.cafe)+' / '+cash(r.lounge))+(r.dining||r.premium?line('Dining / premium access',cash(r.dining??0)+' / '+cash(r.premium??0)):'')+(r.duty?line('Duty-free',cash(r.duty)):'')+line('Fuel / maintenance',cash(r.fuel)+' / '+cash(r.maintenance))+line('Staff / airport overhead',cash(r.wages)+' / '+cash(r.operations))+line('Route costs',cash(r.fees))+'</details>':line(esc(e.label),cash(e.amount))
-      }).join('')
+      }).join(''),'finances','Advanced finances')
   }
   function staffing(){
     const crew=terminalCrew(s,false),harbor=terminalCrew(s,true),crown=terminalCrew(s,'C')
@@ -349,7 +351,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       '</ol><small>Suggested order. Build any ready project.</small></details>':''
     return menu+road+body+plan
   }
-  let lastStats=-1
+  let lastStats=-1,lastLeague=-1
   function refresh(force=false){
     if(!panel.open)return
     setText($('officeCash'),cash(s.cash))
@@ -363,7 +365,12 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       lastStats=s.elapsed
       setText(minute,cash(s.elapsed?Math.round((s.book.revenue-s.book.expenses)*600/s.elapsed):0))
     }
-    if(!force&&last===key)return
+    if(!force&&last===key){
+      if(tab!=='Finance'||s.elapsed-lastLeague<10)return
+      lastLeague=s.elapsed
+      if(refreshLeague(s,content))return
+    }
+    if(tab==='Finance')lastLeague=s.elapsed
     const keepSchedule=!force&&tab==='Fleet'&&content.querySelector('fieldset:not(:disabled)')
     const focused=content.contains(document.activeElement)?(document.activeElement as HTMLElement).dataset.act:undefined
     const draft=keepSchedule?Array.from(content.querySelectorAll('select'),select=>[select.id,select.value]):[]

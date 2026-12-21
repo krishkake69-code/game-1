@@ -50,6 +50,8 @@ test('buys an aircraft, inspects its hangar assignment and records the sale',asy
   await page.locator('[data-extra=fleet] summary').click()
   await page.getByRole('button',{name:'Sell · $4,400'}).click();await page.getByRole('button',{name:'Confirm',exact:true}).click()
   await page.locator('#moreFlights').click();await page.getByRole('button',{name:'Finance',exact:true}).click()
+  await expect(page.locator('[data-extra=finances]')).not.toHaveAttribute('open','')
+  await page.locator('[data-extra=finances] > summary').click()
   await expect(page.locator('#officeContent')).toContainText('Sale · Regional Sparrow')
   await expect(page.locator('#officeCash')).toHaveText('$6,400')
 })

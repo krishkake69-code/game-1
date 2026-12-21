@@ -1,5 +1,9 @@
 # Project progress
 
+## F4C4-B/C/D · 0.4.0
+
+Finance now opens with league progress and hides the original ledger behind Advanced finances. Six deterministic simulated rivals use existing ticks. Version 6 accepts optional best rank. 44 focused tests and all six self-funded strategy tests passed. First place took 196.07–320.31 simulated minutes. Next add the interactive league, titles and feedback.
+
 ## F4C4-A · 0.4.0
 
 Fullscreen now promotes #game, closes Settings on success and keeps its Back entry until exit. 11 focused tests and build passed. Native Playwright blocked by listen EPERM at 127.0.0.1:4173. Baseline discovery found 42 cases including three world-play cases. Next implement league valuation and simplified finance.

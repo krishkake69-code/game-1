@@ -1,3 +1,4 @@
+import {recordLeague,standing} from '../src/simulation/league'
 import {satisfaction} from '../src/simulation/satisfaction'
 import {catalog} from '../src/simulation/concourse'
 import {routes,routeRequirement} from '../src/simulation/fleet'
@@ -87,6 +88,7 @@ function invest(s:Airport,mode:string){
 const modes=['staff','commercial','fleet','infrastructure','international','cargo']
 it.each(modes)('measures fresh %s progression without rewards',mode=>{
   const s=initial(),milestones:number[]=[],credits:number[]=[],rows:string[]=[]
+  const passes:number[]=[]
   let payroll=0,maintenance=0,sales=0,investment=0,infrastructure=0,gateTicks=0,assigned=0
   for(let n=1;n<=288000;n++){
     const tier=s.tier,count=s.flights;tick(s)
@@ -112,6 +114,8 @@ it.each(modes)('measures fresh %s progression without rewards',mode=>{
       }
       assigned+=s.fleet.filter(a=>a.gate).length;gateTicks+=gateIds.filter(g=>built(s,g)).length
     }
+    if(n%20===0&&s.leagueBest!==1)recordLeague(s)
+    while(passes.length<7-s.leagueBest!)passes.push(+(n/600).toFixed(2))
     if(tier!==s.tier)milestones.push(+(n/600).toFixed(2))
     if(n===3000||tier!==s.tier){
       const copy=decode(structuredClone(s))!;expect(copy).toBeTruthy()
@@ -131,6 +135,9 @@ it.each(modes)('measures fresh %s progression without rewards',mode=>{
       rows.push([mode,n/600,s.cash,s.book.revenue-s.book.expenses,s.flights,s.delivered,s.cargo?.tonnes??0,s.reputation.score,mean,s.tier,infrastructure,sales,payroll,maintenance,Math.round(t.main*100/(t.age||1)),Math.round(t.sound*100/(t.age||1)),Math.round(100*assigned/gateTicks),s.cargo?.net??0].join(','))
     }
   }
+  console.info('League',mode,passes.join('/'),standing(s).value)
+  expect(passes).toHaveLength(6)
+  expect(standing(s).rank).toBe(1)
   console.info('Empire '+mode+' '+milestones.join('/')+' offline '+credits.join('/')+'\n'+rows.join('\n'))
   expect(s.cash).toBe(10000+s.book.revenue-s.book.expenses-investment)
   expect(s.tier).toBe(5)

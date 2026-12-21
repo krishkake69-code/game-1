@@ -1,3 +1,4 @@
+import {recordLeague,standing} from './league'
 import {cargoWork,validLogistics} from './logistics'
 import {international,heavyCrown,clearGroup} from './international'
 import {layoutAt,validHall} from './terminals'
@@ -22,6 +23,7 @@ export const CAPACITY = 24
 export const PAYOUT = 1260
 export interface Flight {strip?:"sound";queued?:number;phase:Phase;ticks:number}
 export interface Airport extends Flight,Layout,Airline {
+  leagueBest?:number
   offer?:Offer
   offline?:Offline
   tier?:number
@@ -39,7 +41,7 @@ export interface Airport extends Flight,Layout,Airline {
   ticks: number
 }
 export function initial(): Airport {
-  return {...airline(),tier:1,reputation:startingReputation(0),version:6,infrastructure:foundation(),onboarding:freshOnboarding(),operations:freshOperations(),missions:freshMissions(),rooms:Array(8).fill(null),pier:false,secondGate:false,grants:0,secondary:{phase:'DEPARTED',ticks:0},level:1,cash:10000,flights:0,phase:'APPROACH',ticks:0}
+  return {...airline(),leagueBest:7,tier:1,reputation:startingReputation(0),version:6,infrastructure:foundation(),onboarding:freshOnboarding(),operations:freshOperations(),missions:freshMissions(),rooms:Array(8).fill(null),pier:false,secondGate:false,grants:0,secondary:{phase:'DEPARTED',ticks:0},level:1,cash:10000,flights:0,phase:'APPROACH',ticks:0}
 }
 const times: Record<Phase,number> = {APPROACH:55,LANDING:60,TAXI_TO_GATE:90,PARKED:14,DISEMBARKING:120,SERVICING:35,BOARDING:120,PUSHBACK:25,TAXI_TO_RUNWAY:80,TAKEOFF:80,DEPARTED:25}
 export function processing(phase: Phase) { return phase === 'BOARDING' || phase === 'DISEMBARKING' }
@@ -116,6 +118,7 @@ function advance(s:Airport,g:Gate){
 export function boostGate(s:Airport,g:Gate){return boostTurnaround(s,g,duration)}
 export function performOp(s:Airport,g:Gate,kind:OpKind){return runOperation(s,g,kind,duration)}
 export function tick(s:Airport){
+  const previous=s.flights
   s.elapsed++;serviceHangar(s);track(s)
   if(s.infrastructure.runwayOrder&&!holder(s,'main')){
     s.infrastructure.runway=s.infrastructure.runwayOrder;delete s.infrastructure.runwayOrder;advanceTier(s)
@@ -126,6 +129,7 @@ export function tick(s:Airport){
     if(built(s,g))advance(s,g)
   }
   syncOnboarding(s)
+  if(previous!==s.flights)recordLeague(s)
 }
 export function progress(s:Airport,interpolation=0,f:Flight=s){
   const g=gateForClock(s,f)!,a=atGate(s,g)
@@ -156,6 +160,7 @@ function validBase(s:Airport){
 export function valid(value:unknown):value is Airport {
   if(!value||typeof value!=='object')return false
   const s=value as Airport
+  if(s.leagueBest!==undefined&&!validRank(s.leagueBest))return false
   if(s.tier!==undefined&&![1,2,3,4,5].includes(s.tier))return false
   if(!validReputation(s.reputation,s.flights))return false
   if(s.offer!==undefined&&!validOffer(s))return false
@@ -191,7 +196,18 @@ function withOnboarding(candidate:Record<string,unknown>):Airport|null{
   if(!valid(upgraded))return null
   upgraded.infrastructure.runway??=runwayLevel(upgraded);advanceTier(upgraded);return upgraded
 }
+function validRank(rank:unknown){return typeof rank==='number'&&Number.isInteger(rank)&&rank>=1&&rank<=7}
 export function decode(value:unknown):Airport|null{
+  // A missing or damaged optional league field must never erase an airport.
+  if(value&&typeof value==='object'&&'leagueBest' in value&&!validRank(value.leagueBest)){
+    const {leagueBest,...airport}=value
+    value=airport
+  }
+  const airport=decodeAirport(value)
+  if(airport&&airport.leagueBest===undefined)airport.leagueBest=standing(airport).rank
+  return airport
+}
+function decodeAirport(value:unknown):Airport|null{
   if(value&&typeof value==='object'&&'offline' in value&&!validOffline(value.offline as Offline)){
     const recovered={...value};delete recovered.offline
     return decode(recovered)
@@ -223,7 +239,7 @@ export function decode(value:unknown):Airport|null{
   migrated.onboarding=freshOnboarding(progressed)
   if(migrated.flights>0)grantAchievement(migrated,'first_departure')
   if(!valid(migrated))return null
-  advanceTier(migrated);return migrated
+  advanceTier(migrated);recordLeague(migrated);return migrated
 }
 
 export function restore(value:unknown):Airport{ return decode(value)??initial() }

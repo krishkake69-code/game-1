@@ -1,3 +1,4 @@
+import {recordLeague} from './simulation/league'
 import {setupFullscreen} from './ui/fullscreen'
 import {serviceAtGate} from './ui/worldActions'
 import {setupSuggestion} from './ui/suggestion'
@@ -124,7 +125,7 @@ function notify(message:string){
   else if(notice.parentElement!==el('game'))el('game').append(notice)
   notice.classList.toggle('celebration',message.startsWith('Airport level')||message.startsWith('Achievement')||message.includes('complete')||message.includes('reward'))
   el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
-function persist(){recordProjects(s);recordAchievements(s);recordSession();markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
+function persist(){recordLeague(s);recordProjects(s);recordAchievements(s);recordSession();markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
 const awayPanel=el('awayPanel') as HTMLDialogElement
 function showAway(){
   if(!s.offline?.pending)return
@@ -141,10 +142,11 @@ function resumeAirport(){
 }
 button('awayOpen').onclick=showAway
 button('awayClaim').onclick=()=>{
-  const previous={...s.offline!},cash=s.cash,recent=s.book.recent.slice()
+  const previous={...s.offline!},cash=s.cash,best=s.leagueBest,recent=s.book.recent.slice()
   const amount=collectAway(s)
   if(!amount)return
-  if(!save(s)){s.cash=cash;s.offline=previous;s.book.recent=recent;el('awaySummary').textContent='Could not save collection. Reload before retrying.';return}
+  recordLeague(s)
+  if(!save(s)){s.leagueBest=best;s.cash=cash;s.offline=previous;s.book.recent=recent;el('awaySummary').textContent='Could not save collection. Reload before retrying.';return}
   transactionSound();awayPanel.close();button('awayOpen').hidden=true;update();notify('Offline earnings collected · '+money(amount))
 }
 let focusConcourse: (harbor:import('./simulation/terminals').Selection)=>void=()=>{}

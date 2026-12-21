@@ -305,3 +305,18 @@ body{overflow:hidden}
    the WebGL buffer and projection from these same CSS dimensions. */
 #game:fullscreen{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;max-width:none;max-height:none}
 #game::backdrop{background:#78b9bd}
+
+/* The player's league ticket and chase progress share the finance view. */
+.leagueHero{background:#133f43;color:var(--paper);padding:16px;border-radius:17px;font-size:14px;overflow-wrap:anywhere}
+.leagueHeading,.nextRival,.leagueHeading strong{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.leagueHeading strong{color:#ffd087}
+.leagueHeading span{font-size:12px;color:#b5e5db}
+.leagueValue{margin:15px 0 8px}
+.leagueValue b{display:block;font-size:clamp(21px,5vw,30px);font-variant-numeric:tabular-nums}
+.leagueStats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 15px}
+.leagueStats span{background:#225559;padding:8px;border-radius:10px;font-size:12px}
+.leagueStats b{display:block;font-size:15px;margin-top:4px}
+.leagueStats svg{display:inline-block;vertical-align:middle;width:16px;height:16px;margin-right:4px;color:#aaead3}
+#leagueMeter{width:100%;height:13px;margin:7px 0;accent-color:var(--apricot);display:block}
+#leagueGap{font-size:14px;color:#ffe0a6}
+#game [data-extra=finances]>summary{min-height:44px}
