@@ -62,3 +62,26 @@ it('separates marker touch rectangles with a gap',()=>{
   expect(intersects(a,{...a,top:54})).toBe(true)
   expect(intersects(a,{...a,left:159})).toBe(false)
 })
+
+it('follows guide progress even when rewards are still awaiting collection',()=>{
+  const s=initial()
+  expect(worldActions(s)).toHaveLength(0)
+  s.flights=1;s.onboarding.step=3;s.onboarding.pending=[1,2];s.cash=20000
+  expect(worldActions(s).map(a=>a.key)).toEqual(['firstRoom'])
+  expect(place(s,0,'kiosk',0)).toBe(true)
+  expect(worldActions(s).map(a=>a.key)).toEqual(['hall'])
+  expect(upgrade(s)).toBe(true)
+  expect(worldActions(s).map(a=>a.key)).toEqual(['build-B2'])
+  expect(openGate(s)).toBe(true)
+  expect(worldActions(s)).toEqual([])
+  expect(s.onboarding.pending).toEqual([1,2,3,4])
+})
+it('offers to resume after repairs only when the aircraft is ready',()=>{
+  const s=regional(),a=s.fleet[0]
+  s.phase='DEPARTED';a.grounded=true;a.shop=100
+  expect(worldActions(s).some(p=>p.key==='resume')).toBe(false)
+  a.shop=0
+  expect(worldActions(s)[0]).toMatchObject({key:'resume',gate:'A1'})
+  a.grounded=false
+  expect(worldActions(s).some(p=>p.key==='resume')).toBe(false)
+})

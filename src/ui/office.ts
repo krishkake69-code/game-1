@@ -121,8 +121,8 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const cost=repairCost(a)
     ask(cost,'Service '+sum(a)+' for '+cash(cost)+'? Tap Resume flying after repairs.',()=>{
       const ok=(!here||serviceAtGate(s,a))&&repair(s,a.id,cost)
-      result(ok,'Service booked · '+sum(a))
       if(ok&&here)panel.close()
+      result(ok,'Service booked · '+sum(a))
     })
   }
   function plan(m:Model,gate?:Gate,owned?:Tail){
@@ -154,7 +154,10 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     route.dispatchEvent(new Event('change'))
     route.focus()
   }
-  function buyAt(g?:Gate){open('Dealership');preferred=g}
+  function buyAt(g?:Gate,model?:Model){
+    open('Dealership');preferred=g
+    if(model)content.querySelector<HTMLButtonElement>('[data-act="buy-'+model+'"]')?.focus()
+  }
   function assignReady(tail:number,g?:Gate){
     id=tail;open('Fleet')
     if(selected().id===tail)plan(selected().model,g,selected())
@@ -440,7 +443,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     }
     if(cmd==='build'){
       const plot=arg as ExpansionGate|'east',land=plot==='east'
-      ask(land?parcelCost:stands[plot].cost,(land?'Expand the east island':'Open gate '+plot)+' for '+cash(land?parcelCost:stands[plot].cost)+'?',()=>result(construct(s,plot),land?'East apron connected':'Gate '+plot+' ready for assignment'))
+      ask(land?parcelCost:stands[plot].cost,(land?'Expand the east island':'Open gate '+plot)+' for '+cash(land?parcelCost:stands[plot].cost)+'?',()=>result(construct(s,plot),land?'Island expanded · Build gate A2':'Gate '+plot+' ready · Add a plane'))
     }
     if(cmd==='viewFleet')switchTab('Fleet')
     if(cmd==='buy')plan(arg as Model,preferred)
@@ -489,6 +492,11 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     $('depot-'+key).scrollIntoView({block:'start'})
   }
   function jump(key:string){
+    if(key.startsWith('route-')){
+      open('Routes')
+      content.querySelector<HTMLButtonElement>('[data-act="'+key+'"]')?.focus()
+      return
+    }
     if(key==='live'){open('Live');return}
     if(key==='fleet'){open('Fleet');return}
     if(key==='goals'||key==='levels'){

@@ -46,15 +46,23 @@ export function setupSuggestion(s:Airport,open:(action:Action)=>void,world:Proje
     try{localStorage.removeItem(key)}catch{/* storage optional */}
   })
   const hud=document.getElementById('game')!
-  let w=0,h=0,left=0,right=0,top=0,bottom=0
+  const guide=document.getElementById('guide')!,tools=document.getElementById('cameraMenu')!
+  let w=0,h=0,left=0,right=0,top=0,bottom=0,limit=3
   function measure(){
     w=hud.clientWidth;h=hud.clientHeight
     const resources=document.getElementById('resources')!.getBoundingClientRect()
-    left=resources.left;right=document.getElementById('timeTools')!.getBoundingClientRect().right
-    top=resources.bottom+8;bottom=document.getElementById('actions')!.getBoundingClientRect().top-12
+    const time=document.getElementById('timeTools')!.getBoundingClientRect(),actions=document.getElementById('actions')!.getBoundingClientRect()
+    const hint=guide.getBoundingClientRect(),camera=document.getElementById('cameraTools')!.getBoundingClientRect()
+    left=resources.left;right=time.right
+    top=Math.max(resources.bottom,hint.bottom)+8;bottom=actions.top-12
+    const spare=w*h*.30-resources.width*resources.height-time.width*time.height-actions.width*actions.height-hint.width*hint.height-camera.width*camera.height
+    limit=tools.hidden?Math.max(0,Math.min(3,1+Math.floor((spare-198*50)/(152*50)))):0
+    place()
   }
-  new ResizeObserver(measure).observe(hud);measure()
   let items:Action[]=[],lastPhase=''
+  const bounds=new ResizeObserver(measure)
+  for(const element of [hud,guide,tools])bounds.observe(element)
+  measure()
   function refresh(){
     items=dismissed?[]:worldActions(s)
     for(let n=0;n<slots.length;n++){
@@ -72,7 +80,7 @@ export function setupSuggestion(s:Airport,open:(action:Action)=>void,world:Proje
   function sample(force:boolean){
     // Only parked low-condition aircraft change eligibility between transactions.
     let phase=''
-    for(const a of s.fleet)if(a.gate&&a.condition<50&&!a.shop)phase+=a.id+':'+clock(s,a.gate).phase
+    for(const a of s.fleet)if(a.gate&&(a.condition<50||a.grounded))phase+=a.id+':'+clock(s,a.gate).phase+!!a.shop
     if(force||lastPhase!==phase){lastPhase=phase;refresh()}
   }
   function place(){
@@ -80,6 +88,7 @@ export function setupSuggestion(s:Airport,open:(action:Action)=>void,world:Proje
     for(let n=0;n<slots.length;n++){
       const slot=slots[n],a=slot.item
       if(!a)continue
+      if(n>=limit){setHidden(slot.pin,true);continue}
       const p=a.key==='repair'?world.planePoint(a.gate!):world.project(a.x,a.z)
       if(!p||p.x< -1||p.x>1||p.y< -1||p.y>1){setHidden(slot.pin,true);continue}
       const box=slot.box,ox=box.left,oy=box.top
@@ -87,6 +96,7 @@ export function setupSuggestion(s:Airport,open:(action:Action)=>void,world:Proje
       box.left=Math.max(left,Math.min(right-box.width,px-box.width/2))
       box.top=py-68
       if(box.top<top||box.top<h/2&&box.top+box.height>h/2)box.top=py+20
+      for(let j=0;j<n;j++)if(!slots[j].pin.hidden&&intersects(box,slots[j].box))box.top=py+20
       let blocked=box.top<top||box.top+box.height>bottom||box.left+box.width>right||
         (box.top<h/2&&box.top+box.height>h/2&&box.left<w/2&&box.left+box.width>w/2)
       for(let j=0;j<n;j++)if(!slots[j].pin.hidden&&intersects(box,slots[j].box))blocked=true

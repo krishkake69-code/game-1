@@ -183,5 +183,9 @@ export function setupPlanner(s:Airport,changed:(message:string)=>void,focus:(har
   get('walkers').innerHTML=Array.from({length:12},(_,i)=>'<i hidden style="--coat:'+['#bd7458','#638984','#bd964d'][i%3]+'"></i>').join('')
   btn('closePlanner').innerHTML=icon('close')
   function selectBay(i:number,b:Selection=false){harbor=b;slot=i;turn=0;moving=false;demolish=false;present(panel);get('buildResult').textContent='';refresh(true)}
-  return {refresh,selectBay}
+  function firstDesk(){
+    kind='kiosk';selectBay(0)
+    btn('construct').scrollIntoView({block:'center'})
+  }
+  return {refresh,selectBay,firstDesk}
 }

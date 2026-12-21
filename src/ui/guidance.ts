@@ -12,14 +12,14 @@ export {shortfall}
 export function guideStep(s:Airport,op:OpKind|null){
   const step=s.onboarding.step
   if(step<=1&&op)return {target:'boost',text:'Tap the plane → '+OP_ACTIONS[op].label}
-  if(step<=2)return {target:'officeOpen',text:'Earn money automatically. Watch your flight.'}
+  if(step<=2)return {target:'officeOpen',text:'Flights earn cash automatically.'}
   if(step===3){
     const first=s.flights===1?s.book.recent.find(e=>e.receipt):undefined
-    const earnings=first?'Flight profit '+money(first.amount)+'. ':''
-    return {target:'buildMenu',text:earnings+'Build a facility from '+money(catalog.kiosk.cost)}
+    const earnings=first?'Earned '+money(first.amount)+'. ':''
+    return {target:'buildMenu',text:earnings+'Add check-in · '+money(catalog.kiosk.cost)}
   }
   if(step===4)return {target:'details',text:'Upgrade Terminal A · '+(shortfall(s.cash,UPGRADE)||money(UPGRADE))}
-  if(step===5)return {target:'gate',text:'Open gate B2 with plane · '+(shortfall(s.cash,GATE_COST)||money(GATE_COST))}
+  if(step===5)return {target:'gate',text:'Gate B2 + plane · '+(shortfall(s.cash,GATE_COST)||money(GATE_COST))}
   return {target:'guideClaim',text:'Collect your guide bonus.'}
 }
 

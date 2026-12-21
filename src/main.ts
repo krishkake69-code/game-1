@@ -109,9 +109,13 @@ function transactionSound(){
 }
 let noticeTimer=0,incomeTimer=0
 const marker=el('income')
-function floatIncome(net:number){
+function floatIncome(net:number,point?:{x:number;y:number}){
   if(prefs.reducedMotion)return
+  const local=point&&Math.abs(point.x)<.60&&Math.abs(point.y)<.42
+  marker.style.left=local?(point.x+1)*50+'%':'50%'
+  marker.style.top=local?(1-point.y)*50+'%':'48%'
   marker.hidden=false
+  marker.getAnimations().forEach(animation=>animation.currentTime=0)
   marker.textContent=(net>=0?'+':'')+money(net)
   clearTimeout(incomeTimer)
   incomeTimer=window.setTimeout(()=>marker.hidden=true,1800)
@@ -122,7 +126,7 @@ function notify(message:string){
   if(level>celebratedTier){
     celebratedTier=level
     const goal=tierRequirements(s,level).find(r=>r.value<r.target)
-    message='Achievement · '+tiers[level-1].name+'! '+(level===5?'All certifications earned!':level===4?'International dispatch open.':goal?'Next: '+goal.label+' '+goal.value+'/'+goal.target+'.':'')
+    message='Airport level '+level+' · '+tiers[level-1].name+'! '+(level===5?'Top level!':level===4?'Overseas flights open.':goal?goal.label+' '+goal.value+'/'+goal.target:'')
     audio.cue('reward')
     if(!prefs.reducedMotion)el('missionsOpen').animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:400})
   }
@@ -130,7 +134,7 @@ function notify(message:string){
   const notice=el('notice')
   if(active&&(active.id!=='office'||!el('live').hidden)&&active.id!=='planner')active.append(notice)
   else if(notice.parentElement!==el('game'))el('game').append(notice)
-  notice.classList.toggle('celebration',message.startsWith('Achievement')||message.includes('complete')||message.includes('reward'))
+  notice.classList.toggle('celebration',message.startsWith('Airport level')||message.startsWith('Achievement')||message.includes('complete')||message.includes('reward'))
   el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
 function persist(){recordProjects(s);recordAchievements(s);recordSession();markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
 const awayPanel=el('awayPanel') as HTMLDialogElement
@@ -268,7 +272,7 @@ button('boost').onclick=()=>{const op=eligibleOp(s,selectedGate);if(op&&performO
 button('guideSkip').onclick=()=>{skipOnboarding(s);persist();update()}
 button('guideReplay').onclick=()=>{panel.close();replayOnboarding(s);persist();update();notify('Airport guide restarted')}
 button('guideClaim').onclick=()=>{const total=claimOnboarding(s);if(total){persist();update();notify('Guide reward · +'+money(total))}}
-button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notify('Passenger hall open · +2 arrivals/s and +2 boarding/s')}}
+button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notify('Terminal upgraded · 2 more passengers each way per second')}}
 function start(){
   const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay,(category,g,section)=>officeCtrl.inspect(category,g,section),presets[prefs.quality].ratio,{
     flight(gate){selectedGate=gate;officeCtrl.open('Live',true);update()},
@@ -284,7 +288,10 @@ function start(){
   focusConcourse=world.focusConcourse
   const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true),world.focusSound,world.focusCrown,()=>planner.selectBay(0,'C'))
   const suggestion=setupSuggestion(s,a=>{
-    if(a.room)planner.selectBay(a.room.slot,a.room.terminal==='A'?false:a.room.terminal)
+    if(a.key==='firstRoom')planner.firstDesk()
+    else if(a.key==='resume'&&a.gate)officeCtrl.manage(a.gate)
+    else if(a.key==='falcon')officeCtrl.buyAt(a.gate,'falcon')
+    else if(a.room)planner.selectBay(a.room.slot,a.room.terminal==='A'?false:a.room.terminal)
     else if(a.key==='shop')officeCtrl.buyAt(a.gate)
     else if(a.key==='assign'&&a.tail)officeCtrl.assignReady(a.tail,a.gate)
     else if(a.key==='repair'&&a.gate)officeCtrl.serviceHere(a.gate)
@@ -324,7 +331,7 @@ function start(){
     }else if(highlighted===button('gate')){
       officeCtrl.jump('build-B2')
     }
-    else if(highlighted===button('buildMenu'))button('buildMenu').click()
+    else if(highlighted===button('buildMenu'))planner.firstDesk()
     else highlighted?.click()
   }
   refreshOps=setupOperations(s,labels,message=>{persist();update();notify(message)},world.focusGate).refresh
@@ -365,7 +372,8 @@ function start(){
         const contract=s.missions.completedContracts.length>contracts?s.book.recent.find(e=>e.label.startsWith('Contract ·')):undefined
         const milestone=thresholds.find(n=>peak<n&&s.reputation.peak>=n)
         persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'First flight complete · ':receipts.length>1?'Flights complete · ':receipts[0]?.receipt?.tonnes?'Freight delivered · ':'Flight complete · ')+(settlement>=0?'+':'')+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):'')+(milestone?' · Airport reputation reached '+milestone:''))
-        floatIncome(settlement)
+        const gate=receipts.length===1?s.fleet.find(a=>a.id===receipts[0].receipt?.tail)?.gate:null
+        floatIncome(settlement,gate?world.project(stands[gate].x,stands[gate].z):undefined)
       }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Service complete')){
         persist();notify(s.book.recent[0].label+' · My planes → Resume flying')
       }

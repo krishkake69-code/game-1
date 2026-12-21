@@ -1,6 +1,6 @@
 import {choices} from './planes'
 import type {Airport} from '../simulation/airport'
-import {atGate,manifest,models,repairCost,routes,type Tail} from '../simulation/fleet'
+import {atGate,manifest,models,repairCost,routes,routeRequirement,compatible,type Route,type Tail} from '../simulation/fleet'
 import {built,clock,gateIds,runwayLevel,stands,type Gate} from '../simulation/infrastructure'
 import {catalog,goals,overhead,upgradePrice} from '../simulation/concourse'
 import {hall,terminals,type Terminal} from '../simulation/terminals'
@@ -32,7 +32,18 @@ export function worldActions(s:Airport):Action[]{
     }
   }
   const ob=s.onboarding
-  if(!ob.done||ob.pending.length||(!s.flights&&ob.skipped))return list
+  if(!ob.done||ob.pending.length){
+    // Match the existing guide step, never compete with it for the next action.
+    if(!list.length&&!ob.done){
+      if(ob.step===3&&!s.rooms[0])list.push({key:'firstRoom',label:'Add check-in',cost:catalog.kiosk.cost,icon:'hammer',x:-8,z:-28.25})
+      if(ob.step===4&&s.level===1)list.push({key:'hall',label:'Upgrade Terminal A',cost:preview(s,'hall').price,icon:'terminal',x:-4,z:-10})
+      if(ob.step===5&&s.flights&&!s.secondGate)list.push({key:'build-B2',label:'Gate + plane',icon:'hammer',cost:preview(s,'build-B2').price,...projectPoint('build-B2')!})
+    }
+    return list
+  }
+  if(!s.flights&&ob.skipped)return list
+  const ready=s.fleet.find(a=>a.grounded&&a.gate&&!a.shop&&clock(s,a.gate).phase==='DEPARTED'&&!s.suspended.includes(a.route))
+  if(ready?.gate)list.push({key:'resume',label:'Resume flying',icon:'airliner',gate:ready.gate,x:stands[ready.gate].x,z:stands[ready.gate].z})
   const i=s.infrastructure,traffic=i.traffic
   const gates=gateIds.filter(g=>built(s,g)),free=gates.find(g=>!atGate(s,g))
   const busy=s.fleet.some(a=>a.gate&&!a.grounded&&!a.shop&&a.model!=='titan'&&!s.suspended.includes(a.route)&&
@@ -46,8 +57,9 @@ export function worldActions(s:Airport):Action[]{
   }
   if(free){
     const idle=s.fleet.find(a=>!a.gate&&!a.shop&&a.model!=='titan'&&choices(s,a.model,free).some(p=>p.gate===free))
-    if(idle||choices(s,'sparrow',free).some(p=>p.gate===free))list.push({key:idle?'assign':'shop',tail:idle?.id,gate:free,label:idle?'Start flights':'Buy plane',icon:'airliner',
-      x:stands[free].x,z:stands[free].z,cost:idle?undefined:models.sparrow.price})
+    const bigger=busy&&s.cash>=models.falcon.price&&choices(s,'falcon',free).some(p=>p.gate===free)
+    if(idle||s.fleet.length<(s.secondGate?16:15)&&choices(s,'sparrow',free).some(p=>p.gate===free))list.push({key:idle?'assign':bigger?'falcon':'shop',tail:idle?.id,gate:free,label:idle?'Start flights':bigger?'48-seat Falcon':'Buy plane',icon:'airliner',
+      x:stands[free].x,z:stands[free].z,cost:idle?undefined:bigger?models.falcon.price:models.sparrow.price})
   }
   if(demand&&!s.secondGate)project('build-B2','Build gate B2')
   if(s.level===1)project('hall','Upgrade Terminal A')
@@ -80,6 +92,10 @@ export function worldActions(s:Airport):Action[]{
     list.push({key:'facility',label:'Upgrade '+catalog[r.kind].name,room:{terminal,slot},icon:'upgrade',cost:upgradePrice(r),
       x:terminals[terminal].offset-8+6*Math.floor(slot/2),z:-28.25+6.5*(slot%2)})
     break
+  }
+  if(s.secondGate&&list.length<3){
+    const route=(Object.keys(routes) as Route[]).find(r=>!s.unlocked.includes(r)&&!routeRequirement(s,r)&&s.fleet.some(a=>a.model!=='titan'&&compatible(a.model,r)))
+    if(route)list.push({key:'route-'+route,label:'Route to '+routes[route].name,icon:'plane',cost:routes[route].price,x:-14,z:-4})
   }
   if(!list.length&&s.flights&&s.tier!==5)list.push({key:'levels',label:'Next airport level',icon:'star',x:-4,z:-10})
   return list
