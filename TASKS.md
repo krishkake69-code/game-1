@@ -1,5 +1,12 @@
 # Milestone queue
 
+## F4C3 · P1 usability follow-up
+
+- [x] Contextual projects, repairs, planes, guidance, three-button HUD and starter framing.
+- [x] Unit regression, typecheck, build and discovery of 42 browser scenarios.
+- [ ] Run Playwright in OpenCode. Inspect all 14 layouts, camera motion, day/night sea edges, short-screen purchase cards, saved games and new screenshots. Resolve failures before sign-off.
+- [ ] Repeat the unaided PLAYTEST.md exercise and physical desktop/mobile FPS checks.
+
 ## F4C2 · P1 usability retest required
 
 - [x] Simplify purchase cards and operational details, link prerequisites, consolidate next actions and goal progress, improve portrait framing and Back behavior.

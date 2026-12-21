@@ -2,6 +2,7 @@
 
 | Material | Source |
 |---|---|
+| F4C3 service wrench and plane cards | Original inline SVG in src/ui/icons.ts and cached views of the existing procedural plane models |
 | Aircraft, architecture, terrain, vegetation, vehicles, equipment, waterfront, people | Procedural geometry authored in src/rendering for this project |
 | Seabrook signage, runway markings, fictional aircraft paint | Original procedural painting and shapes |
 | Interface icons, project card SVG illustrations, HUD, typography | Original vector paths and CSS, system fonts supplied by the player's device |

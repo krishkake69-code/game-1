@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest'
-import {initial,upgrade} from '../src/simulation/airport'
+import {decode,initial,upgrade} from '../src/simulation/airport'
 import {construct} from '../src/simulation/infrastructure'
 import {openGate} from '../src/simulation/concourse'
 import {choices,confirmPlan,planeStatus} from '../src/ui/planes'
@@ -40,4 +40,13 @@ it('assigns a stored plane without charging twice or moving another plane',()=>{
   expect(planeStatus(s,a)).toBe('Ready')
   expect(s.cash).toBe(cash)
   expect(s.fleet[0].gate).toBe('A1')
+})
+it('restores guided dispatch and refuses the same purchase after reload',()=>{
+  const s=airport(),plan=choices(s,'falcon','A2')[0],id=s.nextId
+  expect(confirmPlan(s,'falcon',id,true,plan)).toBe(true)
+  const restored=decode(JSON.parse(JSON.stringify(s)))!
+  expect(restored.fleet.at(-1)).toMatchObject({...plan,grounded:false})
+  expect(confirmPlan(restored,'falcon',id,true,plan)).toBe(false)
+  expect(restored.cash).toBe(s.cash)
+  expect(restored.book.recent).toEqual(s.book.recent)
 })

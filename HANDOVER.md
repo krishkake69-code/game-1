@@ -1,3 +1,9 @@
+# F4C3 · 0.4.0 · implementation checkpoint
+
+Start with browser QA on milestone-3c-infrastructure. Run `npm run build && npm run test:browser` in OpenCode with local preview and Chromium available. Review TEST_REPORT.md before sign-off. Archived test-results images predate F4C3. No fresh browser captures in this sandbox.
+
+Build → Terminals → Terminal A replaces the HUD upgrade shortcut. Planes → My planes → Advanced management retains scheduling, elective repairs and sale. A wrench is offered below 50% condition only at a parked gate. A booking takes effect after the flight and requires Resume flying. Marker preferences reuse the existing dismiss and replay controls. Dispatch advice is read-only until confirmation. Verify actual mobile visibility, touch and hardware performance before human acceptance. Stay on F4C3.
+
 # F4C2 · Airport Billionaire 0.4.0 · browser acceptance signed off · 2026-12-19
 
 470f083 covers simplified management and illustrated projects. de18627 covers island guidance and goals. The final checkpoint adds portrait framing, browser Back and regression checks. The Build menu opens Land. Facilities has its own construction entry. Flights → Shop buys aircraft. More reveals Finance, Staff, Expansion and Cargo. Settings → Replay tutorial restores dismissed tips. Suggestions only open views.

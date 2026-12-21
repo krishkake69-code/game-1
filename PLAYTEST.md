@@ -1,5 +1,11 @@
 # Airport Billionaire v0.4.0 · Human Playtesting Plan · 2026-12-17
 
+## F4C3 · P1 findings and pending retest
+
+Reported after F4C2 · Children struggled with complexity, reading, extra controls, plane selection, finding service and expanding. Portrait showed a small airport, excess ocean and a horizontal color boundary.
+
+Use a fresh save without coaching. Record time to first action, how players explain flight income, what they improve in three minutes and what they choose over ten minutes. Use separate prepared saves for a worn parked plane, a locked gate, an eligible island and an empty A2. Observe locating and servicing a plane, resuming flights, explaining a price gap, opening a gate and starting a new plane on a valid route. Record mis-taps, requests for help and words players use. Repeat on phones in both orientations. No new human results or device FPS yet.
+
 ## F4C2 · unaided exercise · results pending
 
 Use a fresh test profile and let the player explore first. Record their first action, what they think pays for expansion, and whether they can buy or assign a plane, open a gate, find the next island, explain one lock and claim a completed goal. Record time, detours, help requested and exact comments before coaching. Repeat with an existing airport to check dismissal and recovery of tips. Inspect portrait water coverage and a landscape purchase on the actual phone. Test Back during confirmation, pinch, address-bar changes and rotation. Record physical FPS separately. Passing automated tasks cannot establish understanding.

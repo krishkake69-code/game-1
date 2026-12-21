@@ -58,7 +58,7 @@ export function worldActions(s:Airport):Action[]{
   if(free){
     const idle=s.fleet.find(a=>!a.gate&&!a.shop&&a.model!=='titan'&&choices(s,a.model,free).some(p=>p.gate===free))
     const bigger=busy&&s.cash>=models.falcon.price&&choices(s,'falcon',free).some(p=>p.gate===free)
-    if(idle||s.fleet.length<(s.secondGate?16:15)&&choices(s,'sparrow',free).some(p=>p.gate===free))list.push({key:idle?'assign':bigger?'falcon':'shop',tail:idle?.id,gate:free,label:idle?'Start flights':bigger?'48-seat Falcon':'Buy plane',icon:'airliner',
+    if(idle||s.fleet.length<(s.secondGate?16:15)&&choices(s,'sparrow',free).some(p=>p.gate===free))list.push({key:idle?'assign':bigger?'falcon':'shop',tail:idle?.id,gate:free,label:idle?'Start flights':bigger?models.falcon.seats+'-seat Falcon':'Buy plane',icon:'airliner',
       x:stands[free].x,z:stands[free].z,cost:idle?undefined:bigger?models.falcon.price:models.sparrow.price})
   }
   if(demand&&!s.secondGate)project('build-B2','Build gate B2')

@@ -4,7 +4,7 @@ import {construct,parcelCost} from '../src/simulation/infrastructure'
 import {openGate,place,upgradeRoom,upgradePrice} from '../src/simulation/concourse'
 import {repair,repairCost} from '../src/simulation/fleet'
 import {worldActions,caption} from '../src/ui/worldActions'
-import {intersects} from '../src/ui/suggestion'
+import {intersects,positionPin} from '../src/ui/suggestion'
 
 function regional(){
   const s=initial()
@@ -84,4 +84,19 @@ it('offers to resume after repairs only when the aircraft is ready',()=>{
   expect(worldActions(s)[0]).toMatchObject({key:'resume',gate:'A1'})
   a.grounded=false
   expect(worldActions(s).some(p=>p.key==='resume')).toBe(false)
+})
+it('tracks the projected anchor and keeps safe edges, center and previous pins clear',()=>{
+  const area={left:14,top:62,right:374,bottom:760,w:390,h:844}
+  const pin={left:0,top:0,width:198,height:50}
+  expect(positionPin(pin,171,441,area,[])).toBe(true)
+  expect(pin).toMatchObject({left:72,top:461})
+  expect(positionPin(pin,166,445,area,[])).toBe(true)
+  expect(pin.left).toBe(67)
+  const other={...pin,width:152}
+  expect(positionPin(other,166,445,area,[pin])).toBe(false)
+  expect(positionPin(other,387,75,area,[pin])).toBe(true)
+  expect(other.left+other.width).toBe(area.right)
+  expect(other.top).toBeGreaterThan(area.top)
+  expect(positionPin(other,1,710,area,[pin])).toBe(true)
+  expect(other.left).toBe(area.left)
 })

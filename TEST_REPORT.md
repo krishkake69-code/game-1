@@ -1,3 +1,12 @@
+# F4C3 · 0.4.0 · local verification
+
+- Baseline at 4684d59 had 124 passing unit tests and 39 browser cases discovered. Earlier 35-case summaries omit four cases.
+- Final `npm test` passed 134/134 across 25 files in 45.77 s. Coverage includes prices, service windows, guide steps, marker geometry, stale or duplicate purchases, independent plane assignments and reloads. The 72-hour mixed simulation reconciled 10,288 flights, 312,192 passengers, 1,681 deliveries and 636 repairs through hourly save reloads.
+- `npm run typecheck` and `npm run build` passed. Vite totals 782.17 kB raw, 224.89 kB gzip. Three.js still triggers the 500 kB chunk warning.
+- Three.js matrix tests project the two starter bounds across 94% of 390×844 width. At tick 220 the A1 tap point is about (171,441). High preset at 1920×1080 in the mocked renderer counted 36/66/110 visible mesh batches and 26,160/34,734/55,558 triangles for starter/developed/maximum. No GPU timing or pixel validation.
+- `npm run test:browser -- --list` found 42 cases. `npm run test:browser` stopped before any ran with `Error: listen EPERM: operation not permitted 127.0.0.1:4173`. No new screenshots. Historical captures are baseline only.
+- OpenCode QA from game-1 · run `npm run build && npm run test:browser`. Inspect test-results from presentation, cards, hud and world-play for the three airport sizes, portrait/landscape, service, gate, land, terminal, runway, selection and purchase. Check marker clearance and gestures across 14 viewports. Verify the sea edge during zoom and rotation. Repeat full-window M5 and physical phone FPS tests separately.
+
 # F4C2 · v0.4.0 · local verification
 
 - `npm test` passed 124/124 across 23 files (45.57 s). All 119 prior cases retained. Added preview, requirement, affordability, guidance and camera checks. Updated intentional label and navigation expectations. The 72-hour soak reconciled 10,288 flights, 312,192 passengers, 1,681 cargo deliveries and 636 maintenance cycles through hourly reloads.

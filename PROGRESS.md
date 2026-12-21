@@ -1,5 +1,11 @@
 # Project progress
 
+## F4C3 · 0.4.0 · browser acceptance pending
+
+Started from 4684d59. Map actions and expansion (73df726), illustrated planes, booking repairs and guided purchases (506f599), three-button HUD and portrait fit (3cd61b3), guide and earnings feedback (bb76c08). Integration covers marker edges, dispatch restoration and browser scenarios. No simulation, economy, save format or version changes.
+
+134 Vitest cases passed. Typecheck and build passed. Preview binding blocked all 42 Playwright cases. Next run the browser suite in OpenCode, inspect new captures and retest with players and physical phones.
+
 ## F4C3-A/B · 0.4.0
 
 Replaced the single suggestion with three pooled map actions. Eligibility uses the existing flight, gate, project, demand, facility and reward data. Short project sheets reuse normal purchase checks. 17 focused tests and typecheck passed. Next connect plane cards and guided dispatch.

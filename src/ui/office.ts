@@ -15,7 +15,7 @@ import {demandPercent} from '../simulation/reputation'
 import {gateWorks,improveStand} from '../simulation/stands'
 import {runways,type RunwayLevel} from '../config/runway'
 import {clock,built,construct,buildHarbor,harborProjects,orderRunway,runwayLevel,gateIds,stands,parcelCost,type ExpansionGate} from '../simulation/infrastructure'
-import {routeRequirement,allocate,terminalCrew,suspendRoute,changeStaff,repair,repairCost,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
+import {routeRequirement,allocate,terminalCrew,suspendRoute,changeStaff,repair,repairCost,repairTicks,recruitment,roles,type Role,active,atGate,dispatch,gateGrade,models,routes,compatible,quote,sell,unlock,manifest,type Gate,type Model,type Route,type Tail} from '../simulation/fleet'
 import {availableBays,openGate,PIER_COST,arrivalLanes,roomCount} from '../simulation/concourse'
 import {estimatedRotation,UPGRADE,type Airport} from '../simulation/airport'
 import {syncOnboarding} from '../simulation/onboarding'
@@ -104,9 +104,10 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     return '<span class="serviceState '+(ready?'ready':'pending')+'">'+label+'</span>'
   }
   function dealer(){const base=models[selected().model];return '<div class="officeCards">'+(Object.keys(models) as Model[]).map(m=>{
+    const canFly=m!=='titan'&&choices(s,m,preferred).length>0
     const p=models[m],lock=reason(m),bestRoute=s.unlocked.filter(r=>compatible(m,r)).map(r=>quote(s,{...selected(),model:m,route:r,crew:terminalCrew(s,site(selected().gate))}).net).sort((a,b)=>b-a)[0]
-    return '<article><img src="'+portrait(m)+'" alt="'+p.shape+'"><section><h3>'+p.name+'</h3>'+status(lock?(s.cash<p.price?'Save up':'Requirements'):'Available',!lock)+
-      '<p>'+(m==='titan'?'60 tonnes':p.seats+' seats')+'</p>'+act('buy-'+m,'Buy · '+cash(p.price),lock)+(lock?'<p>'+lock+'</p>':'')+
+    return '<article><img src="'+portrait(m)+'" alt="'+p.shape+'"><section><h3>'+p.name+'</h3>'+status(lock?(s.cash<p.price?'Save up':'Requirements'):m==='titan'?'Cargo':canFly?'Ready to fly':'Hangar only',!lock)+
+      '<p>'+(m==='titan'?'60 tonnes':p.seats+' seats'+(!canFly&&!lock?' · No open gate and route':'') )+'</p>'+act('buy-'+m,'Buy · '+cash(p.price),lock)+(lock?'<p>'+lock+'</p>':'')+
       advanced('<small>'+p.shape+'</small>'+(m==='titan'?line('Payload / range','60 t / 8,500 km'):line('Seats / range',(p.seats===base.seats?String(p.seats):base.seats+' → '+p.seats)+' / '+p.range.toLocaleString()+' km'))+
       line('Est. best net',bestRoute!==undefined?cash(bestRoute)+' / flight':'Unlock compatible route')+
       line('Base maintenance',cash(p.upkeep)+' / flight')+line('Gate',grades[p.grade]),m)+'</section></article>'
@@ -119,10 +120,13 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   }
   function service(a:Tail,here=false){
     const cost=repairCost(a)
-    ask(cost,'Service '+sum(a)+' for '+cash(cost)+'? Tap Resume flying after repairs.',()=>{
+    if(cost>s.cash){$('officeFeedback').textContent=shortfall(s.cash,cost);return}
+    const timing=(active(s,a)?'After this flight · ':'')+Math.ceil(repairTicks(s,a)/10)+'s'
+    ask(cost,'Service '+sum(a)+' for '+cash(cost)+'? '+timing+' · Resume flying after repairs.',()=>{
       const ok=(!here||serviceAtGate(s,a))&&repair(s,a.id,cost)
       if(ok&&here)panel.close()
       result(ok,'Service booked · '+sum(a))
+      if(!ok&&here)$('officeFeedback').textContent='Plane has left the gate. Book service in My planes.'
     })
   }
   function plan(m:Model,gate?:Gate,owned?:Tail){
@@ -145,13 +149,14 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       (owned?'':'<option value="">Hangar only</option>')+'</select></label><label>Gate<select id="planGate"></select></label></div>')
     const route=$('planRoute') as HTMLSelectElement,select=$('planGate') as HTMLSelectElement
     const pick=()=>{chosen=plans.find(p=>p.route===route.value&&p.gate===select.value)}
-    route.onchange=()=>{
+    const changeRoute=()=>{
       select.disabled=!route.value
       select.innerHTML=plans.filter(p=>p.route===route.value).map(p=>'<option>'+p.gate+'</option>').join('')||'<option>None</option>'
       pick()
     }
     select.onchange=pick
-    route.dispatchEvent(new Event('change'))
+    route.onchange=changeRoute
+    changeRoute()
     route.focus()
   }
   function buyAt(g?:Gate,model?:Model){
