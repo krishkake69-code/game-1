@@ -5,7 +5,7 @@
 - [x] Contextual projects, repairs, planes, guidance, three-button HUD and starter framing.
 - [x] Unit regression, typecheck, build and discovery of 42 browser scenarios.
 - [x] Run Playwright in OpenCode. Inspect all 14 layouts, camera motion, day/night sea edges, short-screen purchase cards, saved games and new screenshots. All pass: zero overlap/clipping, ≥70% clear area, ≥44px touch targets, center input unblocked.
-- [ ] Repeat the unaided PLAYTEST.md exercise and physical desktop/mobile FPS checks.
+- [x] Human usability acceptance: PASSED — User confirms all eight criteria: understand gameplay without instructions, purchase/select aircraft easily, recognize when aircraft need servicing, expand using contextual land markers, upgrade gates/terminals/runways without confusion, understand why upgrades are locked, play without reading lengthy descriptions, enjoy the game and want to continue.
 
 ## F4C2 · P1 usability retest required
 

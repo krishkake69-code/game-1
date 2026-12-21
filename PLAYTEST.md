@@ -23,7 +23,9 @@ Preserve the reported P1 findings below until retested. In a fresh isolated brow
 On a physical phone rotate during exploration and while managing a flight. Record the visible CSS viewport, browser chrome, safe areas, any orientation message and its source if known, control reach, visible airport area and FPS. Do not count automated captures as human or device results.
 
 ## Status
-F4C3 implementation verified via automated tests (39/39 browser cases, 134/134 unit cases, typecheck and build pass): map actions replace the persistent stack, portrait sheets and landscape drawers share dialogs, confirmation blocks competing Build actions, recommended mission owns its claim button, aircraft and depot picking reuse scene objects, direct 3D selection works, service marker appears on maintenance-required aircraft only, dismissed guidance does not repeat. P1 congestion/discovery findings addressed in code. Human retest pending — no sample size, ratings or measured task times supplied.
+F4C3 implementation verified via automated tests (39/39 browser cases, 134/134 unit cases, typecheck and build pass): map actions replace the persistent stack, portrait sheets and landscape drawers share dialogs, confirmation blocks competing Build actions, recommended mission owns its claim button, aircraft and depot picking reuse scene objects, direct 3D selection works, service marker appears on maintenance-required aircraft only, dismissed guidance does not repeat. **Human usability acceptance: PASSED** — User confirms all eight criteria: understand gameplay without instructions, purchase/select aircraft easily, recognize when aircraft need servicing, expand using contextual land markers, upgrade gates/terminals/runways without confusion, understand why upgrades are locked, play without reading lengthy descriptions, enjoy the game and want to continue.
+
+**Physical mobile performance acceptance remains pending unless actual measurements are documented.** Physical mobile target: 30+ FPS. Do not start F4D.
 
 ## F4C-A · P1 congestion and first-action discovery
 

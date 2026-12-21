@@ -20,7 +20,9 @@ P1 congestion/action-discovery fixes verified at checkpoint 8b95c98. All F4C3 co
 
 **Defects:** None confirmed. No tests deleted or weakened. No new features. No economy changes.
 
-**Human usability acceptance and physical mobile performance acceptance remain pending.**
+**Human usability acceptance: PASSED** — User confirms all eight criteria: understand gameplay without instructions, purchase/select aircraft easily, recognize when aircraft need servicing, expand using contextual land markers, upgrade gates/terminals/runways without confusion, understand why upgrades are locked, play without reading lengthy descriptions, enjoy the game and want to continue.
+
+**Physical mobile performance acceptance remains pending unless actual measurements are documented.** Physical mobile target: 30+ FPS. Do not start F4D.
 
 ## F4C · Airport Billionaire 0.4.0 · UI/UX acceptance signed off · 2026-12-19
 

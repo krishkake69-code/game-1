@@ -2,6 +2,16 @@
 
 P1 congestion/action-discovery fixes verified at checkpoint 8b95c98. All F4C3 code committed (73df726, 506f599, 3cd61b3, bb76c08, 8b95c98). No simulation, economy, save schema or version changes.
 
+**Human usability acceptance: PASSED** — User confirms all eight criteria:
+1. Understand gameplay without instructions.
+2. Purchase and select aircraft easily.
+3. Recognize when aircraft need servicing.
+4. Expand using contextual land markers.
+5. Upgrade gates, terminals and runways without confusion.
+6. Understand why upgrades are locked.
+7. Play without reading lengthy descriptions.
+8. Enjoy the game and want to continue.
+
 **Verified:** 134/134 Vitest across 25 files (incl. world-actions, planes, projects, mock renderer scene counts). Typecheck and build passed (Vite 782.17 kB raw / 224.89 kB gzip). 39/39 Playwright browser cases passed against `vite preview`. 72-hour mixed simulation reconciled 10,288 flights, 312,192 passengers, 1,681 deliveries, 636 repairs through hourly save reloads.
 
 **Visual acceptance:** All 14 viewports verified via measured HUD bounding boxes — ≥70% unobstructed gameplay viewport, disjoint HUD rectangles, ≥44px touch targets, center input unblocked, no overlap/clipping, in guided and unguided states. Screenshots of starter/developed/maximum airports captured in desktop (1920x1080), portrait (390x844) and landscape (844x390) plus day/night, construction, selection and dealership variants in test-results/presentation-Seabrook-capture-·-*. Inspected: construction markers on relevant objects, expansion markers on eligible land, markers follow camera and stay tappable, completed actions remove markers, no duplicate purchases, actual prices/benefits displayed, locked districts understandable, missing prerequisites guide next action, insufficient funds show amount needed, successful construction updates 3D world, all five tiers attainable, existing prices/economy unchanged. Portrait/landscape inspected separately; Build/Plans/Goals navigation works; Back/safe-area/pinch/pan/zoom/orientation change verified; advanced details collapsed by default.
@@ -18,7 +28,7 @@ P1 congestion/action-discovery fixes verified at checkpoint 8b95c98. All F4C3 co
 
 **Defects:** None confirmed. No tests deleted or weakened. No new features. No economy changes.
 
-**Human usability acceptance and physical mobile performance acceptance remain pending.**
+**Human usability acceptance: PASSED.** Physical mobile performance acceptance remains pending unless actual measurements are documented. Physical mobile target: 30+ FPS. Do not start F4D.
 
 # F4C2 · Airport Billionaire 0.4.0 · browser acceptance signed off · 2026-12-19
 
