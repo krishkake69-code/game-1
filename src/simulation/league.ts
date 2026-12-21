@@ -77,3 +77,23 @@ export function recordLeague(s:Airport){
   s.leagueBest=rank
   return true
 }
+
+// Rivals never cross one another. A permanent personal best is also the
+// complete record of defeated rivals, independent of airport certifications.
+export const leagueTitles=[
+  {rank:6,name:'Regional Rookie'},
+  {rank:5,name:'Domestic Challenger'},
+  {rank:4,name:'National Champion'},
+  {rank:2,name:'International Tycoon'},
+  {rank:1,name:'Airport Billionaire'}
+] as const
+export function earnedTitle(best:number){
+  return leagueTitles.filter(t=>best<=t.rank).at(-1)?.name
+}
+export function passMessage(best:number,previous:number){
+  if(best>=previous||best<1)return ''
+  const title=leagueTitles.find(t=>t.rank===best)?.name
+  const win=best===1?'YOU ARE THE AIRPORT BILLIONAIRE!':title
+  const next=best>1?'Next · '+rivals[best-2].name:'Keep growing!'
+  return [win,'You passed '+rivals[best-1].name+'!','World rank #'+best,next].filter(Boolean).join('\n')
+}

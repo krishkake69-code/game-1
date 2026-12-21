@@ -1,4 +1,4 @@
-import {financeSummary,refreshLeague} from './league'
+import {financeSummary,leagueBoard,refreshLeague} from './league'
 import {choices,confirmPlan,planeStatus,type FlightPlan} from './planes'
 import {serviceAtGate} from './worldActions'
 import {preview,priceLabel,jumpLabel,expansionPath} from './projects'
@@ -55,8 +55,11 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     $('live').hidden=tab!=='Live'
     if(tab==='Live')$('live').querySelector('details')!.open=false
     content.hidden=tab==='Live'
-    nav.hidden=(tab==='Expansion'||tab==='Live')&&panel.dataset.source==='site'
-    setText($('officeTitle'),tab==='Expansion'?'Build':tab==='Live'?'Flight':tab==='Finance'?'Tycoon League':'Planes')
+    const league=tab==='Finance'&&panel.dataset.source==='site'
+    panel.toggleAttribute('data-league',league)
+    panel.toggleAttribute('data-finance',tab==='Finance')
+    nav.hidden=league||(tab==='Expansion'||tab==='Live')&&panel.dataset.source==='site'
+    setText($('officeTitle'),tab==='Expansion'?'Build':tab==='Live'?'Flight':tab==='Finance'?league?'Tycoon League':'Finance':'Planes')
     refresh(true);panel.scrollTop=0
     $('officeFeedback').textContent=''
   }
@@ -240,7 +243,8 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   function finance(){
     const b=s.book,profit=b.revenue-b.expenses,flights=b.trend
     const max=Math.max(1,...flights.map(r=>Math.abs(r.net))),best=Object.entries(b.byRoute).sort((a,c)=>c[1]-a[1])[0]
-    return financeSummary(s)+advanced('<p>Your value includes cash, planes, routes, land and buildings. Profit counts flight earnings minus operating and repair costs.</p>'+
+    const board=panel.hasAttribute('data-league')?leagueBoard(s):act('league','Tycoon League →')
+    return financeSummary(s)+board+advanced('<p>Value = cash + owned planes, routes, land, buildings and upgrades at their listed prices. Gate B2 counts through its plane and route.</p><p>Profit = flight income minus running and repair costs. Rivals grow only while you play, for up to six game hours. Pass them by $1 to move up.</p>'+
       '<div class="officeStats">'+line('Revenue',cash(b.revenue))+line('Operating expenses',cash(b.expenses))+line('Operating profit',cash(profit))+line('Per simulation minute','<span id="perMinute">'+cash(s.elapsed?Math.round(profit*600/s.elapsed):0)+'</span>')+'</div>'+
       line('Top route by flight profit',best?routes[best[0] as Route].name+' · '+cash(best[1]):'Awaiting a departure')+
       '<h3>Recent flight profits</h3><div class="profitChart">'+(flights.length?flights.map(r=>'<i title="'+routes[r.route].name+' · '+cash(r.net)+'" style="height:'+Math.max(3,Math.abs(r.net)*95/max)+'%"></i>').join(''):'First receipt on departure')+'</div>'+
@@ -404,6 +408,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
   content.onclick=e=>{
     const b=(e.target as HTMLElement).closest('button');if(!b||b.disabled||commit)return
     const [cmd,arg]=b.dataset.act!.split('-'),a=selected()
+    if(cmd==='league')open('Finance',true)
     if(cmd==='jump'){jump(b.dataset.act!.slice(5));return}
     if(cmd==='freightGates'){category='Gates';refresh(true)}
     if(cmd==='cargoTab')switchTab('Cargo')
@@ -491,6 +496,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const target=section?$('works-'+section):null
     if(target)target.scrollIntoView({block:'start'})
   }
+  $('leagueOpen').onclick=()=>open('Finance',true)
   $('expandOpen').onclick=()=>inspect('Land')
   $('officeClose').onclick=()=>panel.close();panel.onclose=cancel
   function manage(g:Gate){

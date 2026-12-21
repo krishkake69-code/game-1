@@ -1,3 +1,4 @@
+import {standing} from '../simulation/league'
 import {icon} from './icons'
 import {present,setText} from './dom'
 import {tiers,tierRequirements} from '../simulation/tiers'
@@ -16,13 +17,17 @@ export function setupMissions(
   const $= (id:string)=>document.getElementById(id)!
   const panel=$('missionsPanel') as HTMLDialogElement
   const content=$('missionsContent')
-  let last=''
+  let last='',rankTime=-1,rankCash=-1
 
   function refresh(force=false){
     const rec=nextMission(s)
     const readyToClaim=!!rec&&missionValue(s,rec)>=rec.target
     $('missionsOpen').classList.toggle('rewardReady',readyToClaim||!$('bonus').hidden)
     if(!panel.open)return
+    if(force||rankCash!==s.cash||s.elapsed-rankTime>=10){
+      setText($('leagueRank'),'World #'+standing(s).rank)
+      rankTime=s.elapsed;rankCash=s.cash
+    }
     const remaining=eventRemaining(s),booked=remaining>0
     const countdown=Math.ceil(remaining/10)+'s left'
     const timer=$('offerTime')

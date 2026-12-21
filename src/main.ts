@@ -1,4 +1,6 @@
-import {recordLeague} from './simulation/league'
+import {leagueAction} from './ui/league'
+import type {Action} from './ui/worldActions'
+import {passMessage,recordLeague} from './simulation/league'
 import {setupFullscreen} from './ui/fullscreen'
 import {serviceAtGate} from './ui/worldActions'
 import {setupSuggestion} from './ui/suggestion'
@@ -109,8 +111,20 @@ function floatIncome(net:number,point?:{x:number;y:number}){
   clearTimeout(incomeTimer)
   incomeTimer=window.setTimeout(()=>marker.hidden=true,1800)
 }
-let celebratedTier=s.tier??1
-function notify(message:string){
+// Loading a developed airport is not an in-session overtake.
+recordLeague(s)
+let celebratedTier=s.tier??1,celebratedRank=s.leagueBest??7
+// Let the receipt or modal finish first. A single toast covers a multi-rank jump.
+function celebrateLeague(){
+  const best=s.leagueBest??7
+  if(best>=celebratedRank||el('notice').textContent||document.querySelector('dialog[open]'))return
+  const text=passMessage(best,celebratedRank)
+  celebratedRank=best
+  audio.cue('reward')
+  notify(text,true)
+}
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',celebrateLeague))
+function notify(message:string,league=false){
   const level=s.tier??1
   if(level>celebratedTier){
     celebratedTier=level
@@ -123,8 +137,17 @@ function notify(message:string){
   const notice=el('notice')
   if(active&&(active.id!=='office'||!el('live').hidden)&&active.id!=='planner')active.append(notice)
   else if(notice.parentElement!==el('game'))el('game').append(notice)
-  notice.classList.toggle('celebration',message.startsWith('Airport level')||message.startsWith('Achievement')||message.includes('complete')||message.includes('reward'))
-  el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
+  notice.classList.toggle('leagueWin',league)
+  notice.classList.toggle('champion',league&&celebratedRank===1)
+  notice.classList.toggle('celebration',league||message.startsWith('Airport level')||message.startsWith('Achievement')||message.includes('complete')||message.includes('reward'))
+  notice.textContent=message
+  clearTimeout(noticeTimer)
+  noticeTimer=window.setTimeout(()=>{
+    notice.textContent=''
+    notice.classList.remove('leagueWin','champion')
+    celebrateLeague()
+  },league?4200:3500)
+}
 function persist(){recordLeague(s);recordProjects(s);recordAchievements(s);recordSession();markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
 const awayPanel=el('awayPanel') as HTMLDialogElement
 function showAway(){
@@ -277,7 +300,7 @@ function start(){
   for(const dialog of [panel,officePanel])frameDialog.observe(dialog,{attributes:true,attributeFilter:['open','data-project']})
   focusConcourse=world.focusConcourse
   const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true),world.focusSound,world.focusCrown,()=>planner.selectBay(0,'C'))
-  const suggestion=setupSuggestion(s,a=>{
+  function openAction(a:Action){
     if(a.key==='firstRoom')planner.firstDesk()
     else if(a.key==='resume'&&a.gate)officeCtrl.manage(a.gate)
     else if(a.key==='falcon')officeCtrl.buyAt(a.gate,'falcon')
@@ -286,7 +309,15 @@ function start(){
     else if(a.key==='assign'&&a.tail)officeCtrl.assignReady(a.tail,a.gate)
     else if(a.key==='repair'&&a.gate)officeCtrl.serviceHere(a.gate)
     else officeCtrl.quick(a.key)
-  },world)
+  }
+  const suggestion=setupSuggestion(s,openAction,world)
+  el('officeContent').addEventListener('click',event=>{
+    const b=(event.target as Element).closest<HTMLButtonElement>('[data-act=race]')
+    if(!b)return
+    const action=leagueAction(s)
+    if(b.dataset.offer!==action.key){officeCtrl.refresh(true);return}
+    openAction(action)
+  })
   refreshSuggestion=suggestion.sample
   refreshOffice=officeCtrl.refresh
   button('liveRepair').onclick=()=>officeCtrl.serviceHere(selectedGate)

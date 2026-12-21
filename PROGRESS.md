@@ -1,5 +1,9 @@
 # Project progress
 
+## F4C4-E/F/G/H · 0.4.0
+
+Goals and Finance open Tycoon League. Seven illustrated cards, one map action, permanent personal-best titles and first-pass feedback share the existing game screens. First place keeps the airport running. Typecheck and 39 focused tests passed. Next run final regression and native browser QA.
+
 ## F4C4-B/C/D · 0.4.0
 
 Finance now opens with league progress and hides the original ledger behind Advanced finances. Six deterministic simulated rivals use existing ticks. Version 6 accepts optional best rank. 44 focused tests and all six self-funded strategy tests passed. First place took 196.07–320.31 simulated minutes. Next add the interactive league, titles and feedback.

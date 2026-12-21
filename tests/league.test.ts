@@ -74,3 +74,53 @@ it('records a real grant once without any league payout or duplicate title',()=>
   expect(recordLeague(copy)).toBe(false)
   expect(copy.book).toEqual(s.book)
 })
+
+import {earnedTitle,leagueTitles,passMessage} from '../src/simulation/league'
+import {financeSummary,leagueAction,leagueBoard} from '../src/ui/league'
+import {worldActions} from '../src/ui/worldActions'
+
+it('keeps five earned titles across rank losses and does not change certification or pay prizes',()=>{
+  const s=initial()
+  for(let next=6;next>=1;next--){
+    const before=s.leagueBest!
+    s.cash=standing(s).target-8000
+    const cash=s.cash
+    expect(recordLeague(s)).toBe(true)
+    const text=passMessage(next,before)
+    expect(text).toContain(rivals[next-1].name)
+    expect(text).toContain('World rank #'+next)
+    if(next>1)expect(text).toContain(rivals[next-2].name)
+    expect(passMessage(next,next)).toBe('')
+    expect(s.leagueBest).toBe(next)
+    expect(s.cash).toBe(cash)
+    expect(s.tier).toBe(1)
+  }
+  expect(passMessage(1,2)).toContain('YOU ARE THE AIRPORT BILLIONAIRE!')
+  expect(leagueBoard(s)).toContain('Keep growing')
+  s.cash=10000
+  const restored=decode(structuredClone(s))!
+  expect(standing(restored).rank).toBe(7)
+  expect(earnedTitle(restored.leagueBest!)).toBe('Airport Billionaire')
+  expect(leagueTitles).toHaveLength(5)
+  expect(leagueBoard(restored).match(/✓ Earned/g)).toHaveLength(5)
+  const elapsed=restored.elapsed
+  tick(restored)
+  expect(restored.elapsed).toBe(elapsed+1)
+})
+it('renders seven illustrated cards, a strict next target and one existing airport action',()=>{
+  const s=initial()
+  const summary=financeSummary(s)
+  expect(summary).toContain('$18,000')
+  expect(summary).toContain('$7,001 to pass SkySwift')
+  expect(summary).toContain('All-time profit')
+  expect(summary).not.toContain('Cash journal')
+  s.onboarding.done=true;s.onboarding.step=6;s.flights=1
+  const board=leagueBoard(s)
+  expect(board.match(/<li /g)).toHaveLength(7)
+  expect(board.match(/class="crest"/g)).toHaveLength(7)
+  expect(board.match(/data-act="race"/g)).toHaveLength(1)
+  expect(worldActions(s).slice(0,3)).toContainEqual(leagueAction(s))
+  expect(leagueAction(s).key).toBe('build-B2')
+  expect(board).toContain('Seabrook Air')
+  expect(board).toContain('Next rival')
+})
