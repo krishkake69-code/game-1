@@ -1,6 +1,6 @@
 # Airport Billionaire gameplay previews
 
-Both recordings and exports are pending. Each plan runs 18 seconds. Record separate native views from the game at 1× speed. Use cuts between actual stages of play. Keep the real confirmation, cash change and construction timer visible so a cut never implies an instant build.
+Both exports are complete. See the [recorded sequence](trailers/README.md) for final timings. The original plans follow. Each plan runs 18 seconds. Record separate native views from the game at 1× speed. Use cuts between actual stages of play. Keep the real confirmation, cash change and construction timer visible so a cut never implies an instant build.
 
 ## Landscape · 1920×1080
 

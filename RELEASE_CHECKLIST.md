@@ -1,5 +1,14 @@
 # Release Checklist — Airport Billionaire v0.4.0
 
+## F5C · local release inventory verified · 2026-12-22
+
+- [x] Verify [manifest](SUBMISSION_MANIFEST.md), ZIP hashes, media metadata and listing controls.
+- [ ] Obtain owner confirmation of smooth playback, asset rights and final metadata.
+- [ ] Confirm hosted Vercel uses standalone dist.
+- [ ] Obtain upload permission, perform live portal QA and obtain separate submission approval. Keep the holiday pause until 10 January 2027.
+
+Next — owner to watch both previews continuously at 1× and confirm smoothness. Earlier milestone entries are historical.
+
 ## F5A-M · automated and physical acceptance complete
 
 - [x] Retain 4202724 evidence for 179/179 unit, 57/57 standalone and 8/8 platform checks, typecheck, both builds and both verified archives.

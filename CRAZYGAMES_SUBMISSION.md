@@ -1,10 +1,10 @@
 # Airport Billionaire v0.4.0 · Basic Launch
 
-Local candidates only. No upload, publication or monetization. The [launch requirements](https://docs.crazygames.com/requirements/intro/) make the SDK optional for Basic Launch. Ads are disabled. The [Basic Launch guide](https://docs.crazygames.com/resources/basic-launch-metrics/) describes platform evaluation, including playtime, retention and conversion. No extra tracking is required.
+Use the [F5C manifest](SUBMISSION_MANIFEST.md) for file selection, hashes and pending checks. Local candidates only. No upload, publication or monetization. The [launch requirements](https://docs.crazygames.com/requirements/intro/) make the SDK optional for Basic Launch. Ads are disabled. The [Basic Launch guide](https://docs.crazygames.com/resources/basic-launch-metrics/) describes platform evaluation, including playtime, retention and conversion. No extra tracking is required.
 
 ## Packages
 
-Paths are relative to `/Users/priyanshuattri/Desktop/game/game-1`. Choose the platform build after preview acceptance. Keep the standalone file as the SDK-free fallback.
+Paths are relative to `/Users/priyanshuattri/Desktop/game.01/game-1`. Choose the platform build after preview acceptance. Keep the standalone file as the SDK-free fallback.
 
 | ZIP | ZIP bytes | Extracted bytes | Initial local gzip bytes |
 |---|---:|---:|---:|
