@@ -1,8 +1,14 @@
-# F5B-A · marketing preparation · captures pending · 2026-12-22
+# F5C · local release inventory verified · 2026-12-22
 
-Use the [marketing checklist](marketing/MARKETING_CHECKLIST.md). The eleven fixture states validated, but Chromium launch and localhost binding failed. No final images or videos exist. Continue with one worker and stop under sustained thermal pressure. Keep live portal verification and submission separate. No upload authorized.
+The [submission manifest](SUBMISSION_MANIFEST.md) identifies the two local ZIPs, three covers, eleven captures, two previews and listing. Preserve the ignored archives. Verify hosted Vercel settings and obtain authorization before any portal upload. Submission remains on hold until 10 January 2027 and requires separate approval.
 
-Next — [capture and review the eleven gameplay frames](marketing/screenshots/README.md) before composing covers.
+Next — owner to watch both previews continuously at 1× and confirm smoothness. Earlier milestone entries are historical.
+
+# F5B-C · marketing media complete · 2026-12-22
+
+Use the [marketing checklist](marketing/MARKETING_CHECKLIST.md). All eleven gameplay screenshots (F5B-A2), the three supplied covers (verified, not regenerated) and both 18s preview videos (F5B-C, see [trailers README](marketing/trailers/README.md)) passed file and sampled visual checks. Continue with one worker and stop under sustained thermal pressure. Keep live portal verification and submission separate. No upload authorized.
+
+Next — owner review of covers/previews, then portal upload when authorized (holiday pause until 10 January 2027).
 
 # F5A-M · Airport Billionaire v0.4.0 · mobile acceptance signed off · 2026-12-22
 

@@ -1,5 +1,23 @@
 # Project progress
 
+## F5C · local release inventory verified · 2026-12-22
+
+Consolidated and checked the [release files](SUBMISSION_MANIFEST.md) from 34fdb29. Standalone is the repository default. Hosted Vercel settings, portal QA and external approval remain open.
+
+Next — owner to watch both previews continuously at 1× and confirm smoothness. Earlier milestone entries are historical.
+
+## F5B-C · CrazyGames gameplay preview videos · 2026-12-22
+
+Verified the three supplied covers (1920×1080, 800×1200, 800×800; legible, not regenerated) and recorded both 18-second previews in [marketing/trailers/](marketing/trailers/): landscape 1920×1080 and native portrait 1080×1620, 30fps H.264, no audio, 8.1MB/7.9MB. Genuine 1× screencast gameplay (landing, takeoff/taxi, crane construction, expansion, maximum airport) opens on the matching cover; ffprobe and extracted-frame inspection pass. One worker, sequential capture, separate hardware encodes with cooling breaks. No source changes; live portal QA and submission remain pending authorization (holiday pause to 10 January 2027).
+
+Next — owner review of covers and previews, then portal upload when authorized.
+
+## F5B-A2 · authentic gameplay captures · 2026-12-22
+
+Captured all eleven genuine WebGL PNGs in [marketing/screenshots/](marketing/screenshots/) (1920×1080, 800×1200 and 800×1200/800×800 cover-reference sizes) from the frozen 4219ae4 dist using the prepared `frames.ts` fixtures, High graphics, one worker and sequential sessions only. Each frame visually inspected at native resolution: aircraft supported on pavement/runway, no grass taxiing, no unsupported roads, no clipped terminals, no debug or browser chrome. Takeoff timed just after liftoff, landing on rollout, hangar entry at the shutter. A [contact sheet](marketing/screenshots/contact-sheet.png) accompanies the set. No source, save, dependency or version changes; 179/179 unit tests pass and both release ZIPs are untouched (244 automated tests preserved with the prior 65 browser passes).
+
+Next — compose and approve the three covers from these frames; recordings and live portal QA remain pending separate authorization.
+
 ## F5B-A · marketing preparation · captures pending · 2026-12-22
 
 Prepared the [store draft, cover briefs, trailer plans and capture checklist](marketing/MARKETING_CHECKLIST.md) from 56b4239. All eleven fixture saves validated. Chromium startup and loopback binding were blocked. No media captured. The game and both archives remain frozen.

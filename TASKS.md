@@ -1,16 +1,23 @@
 # Milestone queue
 
+## F5C · local release inventory verified · 2026-12-22
+
+- [x] Verify local packages, media and listing. Record hashes in the [manifest](SUBMISSION_MANIFEST.md).
+- [ ] Confirm Vercel production settings and served bundle. Complete listing fields and rights review. Run portal QA only after upload authorization.
+
+Next — owner to watch both previews continuously at 1× and confirm smoothness. Earlier milestone entries are historical.
+
 ## F5B-A · marketing preparation · captures pending · 2026-12-22
 
 - [x] Draft listing, storyboards and a sequential capture workflow. Eleven fixtures validated.
-- [ ] [Capture and review 11 WebGL PNGs](marketing/screenshots/README.md) on a browser-enabled host. Chromium and loopback were blocked here. Keep covers, recordings and live portal QA pending.
+- [x] [Capture and review 11 WebGL PNGs](marketing/screenshots/README.md). Done 2026-12-22 from frozen dist 4219ae4, one sequential worker, each frame visually approved. Covers and recordings completed in F5B-C. Live portal QA remains pending.
 
 ## F5A-M · mobile preview · signed off · 2026-12-22
 
 - [x] Add two-finger twist alongside pinch and pan, compact reachable markers, protect taps and preserve manual camera pose across rotation.
 - [x] Run both one-worker suites with authorized preview access and inspect the new iframe captures. 57/57 standalone + 8/8 platform pass.
 - [x] Owner confirmed physical touchscreen acceptance and mobile performance at 30+ FPS.
-- [ ] F5B — Prepare marketing assets and the CrazyGames store listing. No upload authorized.
+- [x] F5B — Prepare marketing assets and the CrazyGames store listing. No upload authorized.
 
 ## F5A · 2026-12-22 · signed off
 

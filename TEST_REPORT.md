@@ -1,3 +1,9 @@
+# F5C · local release inventory verified · 2026-12-22
+
+Both ZIPs matched recorded SHA-256 values and local builds byte for byte. PNG dimensions and chunk CRCs passed. ffprobe confirmed a single silent H.264 stream per preview, 18 seconds, 540 frames at 30 FPS, 1920×1080 landscape and 1080×1620 portrait. Sample review carried forward from F5B-C. No rebuild or regression rerun. Retain 179/179 unit, 57/57 standalone, 8/8 platform, TypeScript, both builds and nine physical passes. Vercel CLI fetch failed. Hosted configuration and portal QA remain unverified. See the [manifest](SUBMISSION_MANIFEST.md).
+
+Next — owner to watch both previews continuously at 1× and confirm smoothness. Earlier milestone entries are historical.
+
 # F5B-A · marketing preparation · captures pending · 2026-12-22
 
 The capture helper passed strict TypeScript and Playwright discovery (11 shots). All eleven fixture saves passed decode. Chromium exited during macOS MachPortRendezvousServer bootstrap registration with permission denied. A separate listen probe returned EPERM at 127.0.0.1:4173. No browser captures or visual checks completed. Both archive SHA-256 values matched the submission guide. No regression rerun or rebuild. Retain 179/179 unit, 57/57 standalone, 8/8 platform, TypeScript, both production builds and both verified ZIPs from F5A-M.
@@ -585,3 +591,7 @@ P3A · 83/83 Vitest, TypeScript and build passed. Sampled path clearance and 20 
 P3B · 87 unit tests, typecheck and production build passed. Two-hour trials at 8 and 12 aircraft delivered 40–41 and 24–25 rotations per tail. Queued aircraft previously held boarding lanes, starving two of twelve. Corrected and retested. Browser discovery 21.
 P3C · 90 unit tests, typecheck and build passed. Tested all five route unlocks, loaded partial clearance, desk upgrades, manifest-specific sales and permanent certification. Browser pending.
 P3D · 93/93 unit tests, TypeScript and build passed. Geometry checks now assert five distinct passenger models and six models overall. 23 browser tests discovered.
+
+## F5B-A2 marketing captures
+
+11 WebGL PNGs captured sequentially (one worker) from frozen dist 4219ae4 via marketing/frames.ts fixtures and visually inspected at native resolution. 179/179 unit tests pass; no source changes; both release ZIPs untouched.

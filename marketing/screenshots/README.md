@@ -1,6 +1,6 @@
 # Gameplay capture runbook
 
-All eleven PNGs are pending. Use the frozen standalone dist on a machine that allows Chromium and a local preview. From the game-1 root, close any preview on port 4173 and run the installed Playwright binary.
+All eleven PNGs were captured and visually approved on 2026-12-22 from the frozen dist (4219ae4): `01-starter-1920x1080`, `02-developed-800x1200`, `03-maximum-1920x1080`, `04-takeoff-1920x1080`, `05a-landing-1920x1080`, `05b-taxi-1920x1080`, `06-hangar-800x800`, `07-construction-1920x1080`, `08-expansion-1920x1080`, `09-league-800x1200`, `10-overview-800x800`, plus `contact-sheet.png`. The manual runbook below still applies for retakes. Use the frozen standalone dist on a machine that allows Chromium and a local preview. From the game-1 root, close any preview on port 4173 and run the installed Playwright binary.
 
 ```sh
 node_modules/.bin/playwright test -c marketing/capture.config.ts --workers=1 --max-failures=1
