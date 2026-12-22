@@ -58,8 +58,8 @@ Only local and crazygames environments may use game methods. The SDK has a three
 
 - [x] TypeScript, both builds, 174 unit tests, ZIP integrity and relative references passed. No credentials found by targeted scans. Standalone contains no SDK references.
 - [x] No player login, ads, external analytics, backend, sitelock or new storage layer. Local saves and existing simulation remain in place.
-- [ ] Run the following commands sequentially with preview-server access. This sandbox denied loopback on ports 4173 and 4174 before browser launch. Firefox is installed. Playwright WebKit is absent. After installing supported WebKit elsewhere, repeat the Firefox check with `--browser=webkit`. Check actual Safari and mobile separately.
-- [ ] Verify both packages in iframes, the real SDK handshake, load time, mute override, responsive controls and all portal checks above. Previous physical results apply to F4F only.
+- [x] Run the following commands sequentially with preview-server access. Browser acceptance: 54/54 standalone + 4/4 platform cases pass with one worker. Firefox embed check blocked by Playwright Firefox launch failure in this sandbox ("Could not find profile folder"); WebKit binary absent. Cross-browser physical verification pending. Check actual Safari and mobile separately.
+- [ ] Verify both packages in iframes, the real SDK handshake, load time, mute override, responsive controls and all portal checks above. Previous physical results apply to F4F only. **Holiday submission pause until 10 January 2027.**
 - [ ] Provide the separate store media, review rights and obtain submission approval.
 
 ```sh

@@ -1,8 +1,8 @@
-# F5A · Airport Billionaire v0.4.0 · local candidates prepared · 2026-12-22
+# F5A · Airport Billionaire v0.4.0 · local candidates verified · browser acceptance signed off · 2026-12-22
 
 The default build stays SDK-free. `npm run build:crazygames` writes a separate dist-crazygames/ with bounded asynchronous v3 startup. The SDK does not own saves. Keep script failures playable and respect local user preferences. Management remains active play. No deployment or submission.
 
-[Submission handoff](CRAZYGAMES_SUBMISSION.md) includes exact release/ ZIP paths, rebuild commands and checksums. Both archives were verified locally and excluded from Git. Run `npm run test:browser -- --workers=1` then `npm run test:platform` on a host allowing local preview servers. Follow with the Firefox iframe check. Confirm the actual SDK in the portal only with separate upload permission. Keep the SDK-free ZIP as fallback. Earlier freeze results apply to the standalone baseline.
+[Submission handoff](CRAZYGAMES_SUBMISSION.md) includes exact release/ ZIP paths, rebuild commands and checksums. Both archives were verified locally (byte-identical to rebuilt dist trees; only the CrazyGames JS references the SDK CDN) and excluded from Git. Browser acceptance: 54/54 standalone cases and 4/4 platform cases pass with one worker. Firefox embed check blocked by Playwright Firefox launch failure in this sandbox; WebKit binary absent. Confirm the actual SDK in the portal only with separate upload permission. Keep the SDK-free ZIP as fallback. Holiday submission pause until 10 January 2027. Earlier freeze results apply to the standalone baseline.
 
 # F4F · Airport Billionaire 0.4.0 · standalone release candidate frozen · 2026-12-22
 

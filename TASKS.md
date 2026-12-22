@@ -1,10 +1,10 @@
 # Milestone queue
 
-## F5A · 2026-12-22
+## F5A · 2026-12-22 · signed off
 
 - [x] Verify official launch requirements and build the optional SDK v3 adapter, standalone fallback, lifecycle tests and two ZIPs. 174 unit passes. Typecheck and both builds passed.
-- [ ] Run the 54 standalone browser checks and four platform checks sequentially with one worker outside the loopback restriction. Verify iframe support, Firefox and WebKit as available.
-- [ ] Review preview media and obtain authorization before any portal upload. Verify real-host events before submitting. [Handoff](CRAZYGAMES_SUBMISSION.md).
+- [x] Run the 54 standalone browser checks and four platform checks sequentially with one worker outside the loopback restriction. 54/54 + 4/4 pass. Firefox embed check blocked by Playwright Firefox launch failure in sandbox; WebKit binary absent — cross-browser physical verification pending.
+- [ ] Review preview media and obtain authorization before any portal upload. Verify real-host events before submitting. Holiday submission pause until 10 January 2027. [Handoff](CRAZYGAMES_SUBMISSION.md).
 
 ## F4F · 2026-12-22
 
