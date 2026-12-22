@@ -1,8 +1,8 @@
 # Airport Billionaire v0.4.0 · Human Playtesting Plan · 2026-12-17
 
-## F4E-L · 2026-12-21
+## F4E-L · automated acceptance passed · human retest pending · 2026-12-21
 
-The reported blue aircraft on grass at B2 was reproduced numerically. The new [parked view](docs/f4e-l-geometry/BPARKED.png) shows concrete under the nose. This is a CPU geometry check. Human acceptance is pending.
+The reported blue aircraft on grass at B2 was reproduced numerically. The new [parked view](docs/f4e-l-geometry/BPARKED.png) shows concrete under the nose; rendered WebGL screenshots confirm full pad support with all gear on pavement. Automated acceptance passed (164/164 unit, 53/53 browser). Human acceptance is pending.
 
 Ask players to follow the blue plane through pushback, request service, watch it return, then buy land and a building. Check that they can find the active crew, tell waiting from building, recognize completion and resume play on both phone orientations. Record any obstruction, clipping, unexpected camera movement or confusing timing.
 

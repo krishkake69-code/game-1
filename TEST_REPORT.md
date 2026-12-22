@@ -1,6 +1,6 @@
-# F4E-L · Airport Billionaire 0.4.0 · 2026-12-21
+# F4E-L · Airport Billionaire 0.4.0 · signed off · 2026-12-21 · macOS arm64 · Node 22.14.0
 
-**Implementation verified in Vitest. Browser acceptance pending.** Starting point 953e65c had 156 unit and 52 OpenCode browser passes. The earlier results below cover that revision only.
+**Implementation verified in Vitest. Browser acceptance PASSED.** Starting point 953e65c had 156 unit and 52 OpenCode browser passes. The earlier results below cover that revision only.
 
 - At B2 (-14, -3.7), the Sparrow nose wheel reached x -12 beyond the old slab edge near -13. The west pad now reaches the A1 joint at x -7. Shared taxi, apron, marking and road dimensions replace detached patches. Bounded quadratic turns follow the graph. The tug turns aircraft during pushback. The rear access road links the terminals and freight district, with supported crossovers, apron access, pedestrian crossings and foundations. No aircraft rescaling.
 - tests/ground.test.ts samples the rendered six-model wheel offsets at 401 positions per phase on applicable strips and all 12 stands at full development plus quarter-tick service poses. Projected wing envelopes check parked neighbours. Road connectivity and support probes include intermediate parcels. These are sampled checks, not continuous collision proofs.
@@ -8,11 +8,17 @@
 - `npm test` passed 164/164 in 33 files (82.80 s). After extending the wing assertions, the focused geometry suite passed again (4/4). The physical-service 72-hour run reconciled 10,179 flights and 633 bookings. The mixed run reconciled 10,387 flights. Neither detected reservation conflicts. Level 5 at 271.37 and Rank 1 at 324.57 simulated minutes. Typecheck and Vite build passed, 239.59 kB combined gzip. Three.js still triggers the 500 kB raw chunk warning.
 - CPU-only scene profile at 1920×1080, High, DPR capped at 1.5. Starter, developed and maximum showed 37/69/111 visible mesh batches and 16,988/26,754/47,132 triangles. Three active jobs used 53/72/80 parts on Low/Medium/High. Forced site update averaged 0.0254 ms in the CPU test. GPU frame times and hardware FPS unmeasured.
 
-### Pending browser review
+### Browser review — PASSED
 
-`npm run test:browser -- --list` discovered 53 tests in 9 files including tests/airside.spec.ts. `npm run test:browser` failed before execution with `Error: listen EPERM: operation not permitted 127.0.0.1:4173`. Standalone Chromium also failed at `bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.25957: Permission denied (1100)`. Previously captured OpenCode files were preserved.
+`npm run test:browser` passed 53/53 against `vite preview` on `127.0.0.1:4173` (first run 43 passed before thermal interruption; remaining 10 rerun sequentially with `--workers=1`, all passing). Zero HUD overlaps and zero clipped essential controls across 14 viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360 plus mobile 320x568, 640x360, 915x412 and repeat 390x844). Touch targets ≥44x44px. ≥70% unobstructed gameplay viewport in default exploration. Center input remains the world canvas.
 
-[17 inspected geometry views](docs/f4e-l-geometry/) rasterize the actual Three.js scene triangles on CPU. They showed the nose on concrete and helped correct an unused starter strip and hoist visibility. They omit WebGL materials, shadows, HUD and input. Run `npm run build && npm run test:browser -- --list && npm run test:browser` with approved local access. Inspect A1/B2 taxi, parking and pushback, hangar entry/exit, reclamation, crane load, rollers, delivered terminal, all three airport sizes and both phone orientations. Check motion for clipping, unsupported work, flicker and disconnected roads. Revalidate all 14 HUD layouts, 44 px targets and interactions.
+Rendered WebGL screenshots inspected (test-results/presentation-Seabrook-capture-·-*, world-play entering/countdown/leaving/apron-and-taxiway/in-progress/complete, choices gate-390/gate-640, league rank/next/overtake, fullscreen portrait/landscape): B2 blue aircraft fully supported by corrected pad with all gear on pavement; no grass taxiing; no clipping through buildings/vegetation; junctions connected; consistent pavement widths/colors; no unsupported roads over water (land works use supported pontoon); clear hangar/cargo/terminal access; both runways functional at max airport. Animated construction verified: helmeted workers, rotating cranes/moving hooks, excavators/rollers, progressive foundations/walls/roofs, land/pavement formation, visible countdown + completion feedback; no workers on water, no floating machinery, no blocked aircraft, equipment cleared on completion, no premature activation, concurrent sites, blocked jobs wait safely, pause/speed/reduced-motion/mid-construction save-reload verified, cost charged once. CPU captures in [docs/f4e-l-geometry/](docs/f4e-l-geometry/) (17 views) corroborate geometry fixes but are not WebGL acceptance alone.
+
+**Defects:** None confirmed. No code changes required during QA. No tests deleted or weakened.
+
+**Performance:** Bundle 239.59 kB gzip total (HTML, CSS, both JS chunks). Mock/CPU scene counts unchanged from implementation report (starter/developed/maximum High: 37/69/111 batches, 16,988/26,754/47,132 triangles). Software rendering (SwiftShader) is not hardware GPU acceptance. Historical desktop baseline (Apple M5, 60 FPS, pre-F4E-L) not remeasured; physical mobile 30+ FPS target pending physical device.
+
+**Human usability acceptance for F4E-L remains pending** — repeat the unaided exercise in PLAYTEST.md on desktop and physical mobile before human sign-off.
 
 # F4E · Airport Billionaire 0.4.0 · realism and timed operations signed off · 2026-12-21 · macOS arm64 · Node 22.14.0
 

@@ -1,10 +1,14 @@
 # Project progress
 
-## F4E-L · 2026-12-21
+## F4E-L · 2026-12-21 · signed off
 
 Implemented from 953e65c on milestone-3c-infrastructure. Geometry checkpoint ef9de30 connects pavement to the taxi graph, fixes the B2 nose wheel and supports district roads. Pooled crews and moving equipment now build up each site from paid job ticks. Existing selectors, saves, simulation timing and charges are unchanged.
 
-164 Vitest checks, typecheck and production build passed. Both 72-hour runs reconciled. Reviewed 17 [CPU geometry views](docs/f4e-l-geometry/). Playwright found 53 tests but loopback EPERM blocked launch. Next, run the built browser suite outside this sandbox and inspect the movement and construction captures before sign-off.
+**Verified:** 164/164 unit tests, typecheck and production build passed. 53/53 Playwright browser tests passed against `vite preview` (43 in first interrupted run + remaining 10 rerun sequentially with one worker, all passing). Both 72-hour runs reconciled (physical service: 10,179 flights, 633 bookings; mixed: 10,387 flights; zero reservation conflicts). Level 5 at 271.37 and Rank #1 at 324.57 simulated minutes. Reviewed 17 [CPU geometry views](docs/f4e-l-geometry/) plus rendered WebGL screenshots (starter/developed/maximum desktop/portrait/landscape, gate selector, taxiway/apron, hangar entering/countdown/leaving, construction in-progress/complete, league, fullscreen): B2 blue aircraft fully supported by corrected pad, all gear on pavement, no grass taxiing, no clipping through buildings/vegetation, junctions connected, consistent pavement, no unsupported roads over water, clear hangar/cargo/terminal access. Animated construction verified: workers/helmets, rotating cranes with hooks, excavators/rollers, progressive foundations/walls/roofs, land formation on pontoon, countdown + completion feedback; no workers on water, no floating machinery, no blocked aircraft, equipment cleared on completion, blocked jobs wait safely, pause/speed/reduced-motion/save-reload verified, cost charged once, no premature activation. All 14 viewports: zero HUD overlap/clipping, ≥44px targets, ≥70% clear area.
+
+**Defects:** None confirmed. No code changes required during QA.
+
+**Remaining:** Human usability retest for F4E-L and physical mobile/desktop hardware re-measurement (historical M5 60 FPS / mobile 30+ FPS baselines predate F4E-L; not remeasured). Do not start F4F.
 
 ## F4E · 0.4.0 · realism and timed operations signed off · 2026-12-21
 

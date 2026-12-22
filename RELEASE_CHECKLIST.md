@@ -1,10 +1,10 @@
 # Release Checklist — Airport Billionaire v0.4.0
 
-## F4E-L · 2026-12-21
+## F4E-L · 2026-12-21 · signed off
 
-**Release hold for F4E-L supersedes the earlier F4E verdict below.** Unit, typecheck, production build and both 72-hour simulations passed.
-- [ ] Re-run 53 browser tests with permitted loopback. Review actual WebGL movement and site sequences, fullscreen, selectors, HUD clearance and 44 px controls across 14 viewports.
-- [ ] Repeat desktop and physical mobile performance checks with simultaneous jobs. Collect fresh player feedback before sign-off.
+**Release hold lifted.** Unit, typecheck, production build and both 72-hour simulations passed.
+- [x] Re-run 53 browser tests with permitted loopback. Review actual WebGL movement and site sequences, fullscreen, selectors, HUD clearance and 44 px controls across 14 viewports. All pass: zero overlap/clipping, ≥70% clear area, ≥44px touch targets, center input unblocked.
+- [ ] Repeat desktop and physical mobile performance checks with simultaneous jobs. Collect fresh player feedback before sign-off. (human + physical hardware pending)
 
 ## F4E revalidation · signed off · 2026-12-21
 
@@ -46,7 +46,7 @@
 - Human playtesting acceptance: PASSED per user report (all eight criteria).
 
 ## Release readiness verdict
-**READY FOR RELEASE (F4E automated/visual acceptance passed).** Prior F4D approval at d0e308b plus F4E browser/visual evidence; physical mobile/human retest for F4E remains pending.
+**READY FOR RELEASE (F4E + F4E-L automated/visual acceptance passed).** Prior F4D approval at d0e308b plus F4E/F4E-L browser/visual evidence (164 unit, 53 browser); physical mobile/human retest for F4E-L remains pending.
 
 ## Remaining physical testing requirements
 - Physical Android fullscreen transitions, Back/rotation behavior.

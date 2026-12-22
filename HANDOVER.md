@@ -1,8 +1,12 @@
-# F4E-L · Airport Billionaire 0.4.0 · 2026-12-21
+# F4E-L · Airport Billionaire 0.4.0 · signed off · 2026-12-21
 
 Implementation checkpoint based on OpenCode 953e65c. Keep the previous selector and scrolling fixes. No save migration or project duration changes. Shared layout dimensions live in src/config/airfield.ts, job footprints in src/config/sites.ts. The bay centre moved to x 20.9 while the reference distance for existing tow durations stays unchanged. Only ground rendering, guidance and access geometry changed for aircraft.
 
-164 tests passed including both 72-hour runs. Typecheck and build passed. Next, run `npm run build && npm run test:browser -- --list && npm run test:browser` in an authorized browser environment. Loopback EPERM prevented all 53 here. Review airside, world-play, presentation and HUD evidence alongside [these diagnostic frames](docs/f4e-l-geometry/). Recheck mobile and hardware before acceptance. No F4F or remote changes.
+**Verified:** 164/164 Vitest, typecheck and build passed. 53/53 Playwright browser cases passed against `vite preview` (43 passed in first run; remaining 10 rerun sequentially with one worker, all passing). 17 [CPU geometry views](docs/f4e-l-geometry/) plus rendered WebGL screenshots inspected (starter/developed/maximum desktop/portrait/landscape, gate selector, taxiway/apron, hangar entering/countdown/leaving, construction in-progress/complete, league, fullscreen): B2 aircraft fully supported, all gear on pavement, no grass taxiing/clipping, junctions connected, no unsupported roads over water. Animated construction verified across all categories (land, runway, new runway, gates/upgrades, terminals, hangar/warehouse, interiors): helmeted workers, rotating cranes/hooks, excavators/rollers, progressive foundations/walls/roofs, pontoon land formation, countdown/completion feedback; blocked jobs wait safely; pause/speed/reduced-motion/save-reload verified; cost once; no premature activation. All 14 viewports: zero overlap/clipping, ≥44px targets, ≥70% clear area.
+
+**Defects:** None confirmed. No code changes required during QA.
+
+**Remaining:** Human usability retest for F4E-L and physical mobile/desktop hardware re-measurement pending. No F4F or remote changes.
 
 # F4E · Airport Billionaire 0.4.0 · realism and timed operations signed off · 2026-12-21
 
