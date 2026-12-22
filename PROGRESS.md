@@ -1,5 +1,11 @@
 # Project progress
 
+## F5B-A2 · authentic gameplay captures · 2026-12-22
+
+Captured all eleven genuine WebGL PNGs in [marketing/screenshots/](marketing/screenshots/) (1920×1080, 800×1200 and 800×1200/800×800 cover-reference sizes) from the frozen 4219ae4 dist using the prepared `frames.ts` fixtures, High graphics, one worker and sequential sessions only. Each frame visually inspected at native resolution: aircraft supported on pavement/runway, no grass taxiing, no unsupported roads, no clipped terminals, no debug or browser chrome. Takeoff timed just after liftoff, landing on rollout, hangar entry at the shutter. A [contact sheet](marketing/screenshots/contact-sheet.png) accompanies the set. No source, save, dependency or version changes; 179/179 unit tests pass and both release ZIPs are untouched (244 automated tests preserved with the prior 65 browser passes).
+
+Next — compose and approve the three covers from these frames; recordings and live portal QA remain pending separate authorization.
+
 ## F5B-A · marketing preparation · captures pending · 2026-12-22
 
 Prepared the [store draft, cover briefs, trailer plans and capture checklist](marketing/MARKETING_CHECKLIST.md) from 56b4239. All eleven fixture saves validated. Chromium startup and loopback binding were blocked. No media captured. The game and both archives remain frozen.

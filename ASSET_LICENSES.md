@@ -26,3 +26,5 @@ Immigration kiosks and shop shelving are original instanced geometry with local 
 Titan Freighter, loading pallets, warehouse and maintenance hangar are original procedural geometry and lettering.
 
 F3 uses original procedural skylights, aircraft details, apron paint, marker lights, foliage and baggage trailers. The supplied references are visual guidance only. No screenshot pixels or airline artwork ship.
+
+F5B-A2 marketing screenshots (2026-12-22) are genuine captures of the original procedural game rendering from the frozen v0.4.0 dist; no external artwork. Kept outside both release archives.
