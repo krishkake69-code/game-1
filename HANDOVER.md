@@ -1,3 +1,11 @@
+# F4F · Airport Billionaire 0.4.0 · standalone release candidate frozen · 2026-12-22
+
+Use `milestone-3c-infrastructure` at the F4F documentation checkpoint. Runtime baseline edf8ad4 passed OpenCode QA under the F4E-L label. The user subsequently confirmed F4E-M visual, usability and physical performance acceptance. This supersedes historical pending flags below.
+
+Only documentation changed for F4F. Fresh typecheck and Vite build passed. Retain all five files from `dist/` together, including THREE-LICENSE.txt. Serve via HTTP(S) with WebGL 2. Preserve the origin for existing local saves. Keep profiling opt-in. No SDK, publication or deployment occurred.
+
+**Next task** — After separate F5A authorization, map CrazyGames loading and gameplay start/stop callbacks to the existing first playable frame, pause, visibility and resume paths. Specify the standalone fallback before adding the SDK.
+
 # F4E-L · Airport Billionaire 0.4.0 · signed off · 2026-12-21
 
 Implementation checkpoint based on OpenCode 953e65c. Keep the previous selector and scrolling fixes. No save migration or project duration changes. Shared layout dimensions live in src/config/airfield.ts, job footprints in src/config/sites.ts. The bay centre moved to x 20.9 while the reference distance for existing tow durations stays unchanged. Only ground rendering, guidance and access geometry changed for aircraft.

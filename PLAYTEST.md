@@ -1,5 +1,11 @@
 # Airport Billionaire v0.4.0 · Human Playtesting Plan · 2026-12-17
 
+## F4E-M physical acceptance · confirmed by the user for F4F · 2026-12-22
+
+Passed. The blue plane parks correctly, the road network looks planned, and players can see cranes and workers building structures. Construction felt satisfying and gameplay remained simple and understandable. The user reported approximately 60 FPS on Apple M5 and at least 30 FPS on physical mobile. These reports close the pending checks below for the standalone candidate.
+
+Earlier F4C3 feedback covered unaided aircraft purchases, upgrades, contextual expansion and motivation to beat the next League rival. F4F reused those observations. No new participant study, mobile model, sustained thermal trace or measured retention rate was supplied.
+
 ## F4E-L · automated acceptance passed · human retest pending · 2026-12-21
 
 The reported blue aircraft on grass at B2 was reproduced numerically. The new [parked view](docs/f4e-l-geometry/BPARKED.png) shows concrete under the nose; rendered WebGL screenshots confirm full pad support with all gear on pavement. Automated acceptance passed (164/164 unit, 53/53 browser). Human acceptance is pending.

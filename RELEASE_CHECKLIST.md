@@ -1,17 +1,31 @@
 # Release Checklist — Airport Billionaire v0.4.0
 
+## F4F · 2026-12-22 · accepted for standalone use
+
+**Code freeze in effect.** No release blockers identified. The signed-off runtime at edf8ad4 remains unchanged. No deployment or portal approval is implied.
+
+- [x] Reused OpenCode 164/164 unit, 53/53 browser, 14 layouts and reconciled 72-hour simulation results.
+- [x] F4E-M user acceptance covers aircraft parking, roads, construction, simple gameplay, Apple M5 at approximately 60 FPS and physical mobile at 30+ FPS.
+- [x] Reviewed onboarding, flight settlement, construction, servicing, Tycoon League, save recovery, offline rewards, presentation settings and pause/resume.
+- [x] Fresh sequential typecheck and production build passed. All local dependencies resolve, title and version match, Three.js notice included. No exposed secrets or unwanted diagnostic defaults found in targeted review.
+- [x] Standalone package totals 821,834 bytes. Initial assets total 239,581 gzip bytes. Three.js remains 505,475 bytes raw, 129,329 gzip. Default Vite warning retained.
+
+Chromium coverage does not establish Firefox or WebKit compatibility. Device-specific thermal endurance remains unmeasured. The game requires WebGL 2 and uses origin-local saves. See [test evidence](TEST_REPORT.md) and [human acceptance](PLAYTEST.md).
+
+After separate F5A authorization, map CrazyGames loading and gameplay start/stop callbacks to the existing first playable frame, pause, visibility and resume paths. Specify the standalone fallback before adding the SDK.
+
 ## F4E-L · 2026-12-21 · signed off
 
 **Release hold lifted.** Unit, typecheck, production build and both 72-hour simulations passed.
 - [x] Re-run 53 browser tests with permitted loopback. Review actual WebGL movement and site sequences, fullscreen, selectors, HUD clearance and 44 px controls across 14 viewports. All pass: zero overlap/clipping, ≥70% clear area, ≥44px touch targets, center input unblocked.
-- [ ] Repeat desktop and physical mobile performance checks with simultaneous jobs. Collect fresh player feedback before sign-off. (human + physical hardware pending)
+- [x] F4E-M user report accepted for human and physical checks. No separate simultaneous-job benchmark supplied.
 
 ## F4E revalidation · signed off · 2026-12-21
 
 - [x] 156 unit tests, typecheck, production build, two 72-hour reconciliations, timed level 5 and Tycoon League rank #1.
 - [x] Run all 52 browser cases on an authorized preview host. Check the 14 responsive sizes, 44 px targets, fullscreen entry and exit, Back, focus, saved schedules, plan assignments and world actions. All pass: zero overlap/clipping, ≥70% clear area, ≥44px touch targets, center input unblocked.
 - [x] Inspect taxi paths, vegetation, shutter travel, construction and timers. Recheck reloads, repeated approval attempts and offline rewards on throwaway saves.
-- [ ] Repeat human and hardware checks on desktop and physical mobile. The earlier 60 FPS desktop and 30+ FPS mobile reports predate F4E.
+- [x] Human and hardware follow-up completed in F4E-M.
 
 ## F4E browser evidence
 - `npm run test:browser`: 52/52 cases pass against `vite preview` (Chromium/SwiftShader). Bundle 235.38 kB gzip total (HTML, CSS, both JS chunks). Mock renderer scene counts unchanged (36/66/110 batches; 26,160/34,734/55,558 triangles). No hardware FPS re-measured for F4E — SwiftShader is not hardware GPU.
@@ -24,34 +38,13 @@
 - `npm run test:browser`: 47/47 cases pass against `vite preview`.
 - 72-hour mixed soak reconciled 10,288 flights, 312,192 passengers, 73,034 tonnes, 1,681 deliveries, 636 repairs through hourly save reloads.
 
+- Historical F4D package measured 794.21 kB raw and 229.03 kB gzip. The SwiftShader sample recorded 117 draw calls, 68,066 triangles and about 71 ms per frame on the software renderer.
+
 ## Existing saves compatibility
 - v6 saves seed a missing or invalid leagueBest from the current validated airport without replaying milestones.
 - Save/reload verified during active flights, construction, aircraft maintenance, and browser refresh/tab closure.
 - No duplicated rewards, aircraft, purchases, negative/invalid balances, or unintended progression loss.
 - Corrupted/incomplete saves handled; invalid numeric values rejected.
-
-## Browser compatibility
-- Chromium (headless, SwiftShader): 47/47 Playwright cases pass across 14 viewports (1920x1080, 1440x900, 1366x768, 1280x720, 390x844, 360x800, 412x915, 844x390, 800x360 plus mobile 320x568, 640x360, 915x412 and repeat 390x844).
-- Firefox/WebKit: not tested in this sandbox — pending physical device testing.
-
-## Performance evidence
-- Bundle: 794.21 kB raw / 229.03 kB gzip (Three.js vendor chunk 505.46 kB raw / 129.32 kB gzip triggers default advisory).
-- Software-rendered sample (SwiftShader): 117 draw calls, 68,066 triangles, ~71 ms frame (~13.9 FPS) — software rendering, not hardware GPU.
-- Desktop hardware baseline (user-confirmed, Apple M5, 16GB RAM, hardware-accelerated Chrome, Apple Metal renderer): 60 FPS across all nine airport-size/graphics combinations.
-- Physical mobile target: 30+ FPS — pending physical device testing.
-
-## Known limitations
-- Physical device testing (Android fullscreen, rotation, physical mobile performance) not performed in this sandbox.
-- Firefox/WebKit browser testing not performed in this sandbox.
-- Human playtesting acceptance: PASSED per user report (all eight criteria).
-
-## Release readiness verdict
-**READY FOR RELEASE (F4E + F4E-L automated/visual acceptance passed).** Prior F4D approval at d0e308b plus F4E/F4E-L browser/visual evidence (164 unit, 53 browser); physical mobile/human retest for F4E-L remains pending.
-
-## Remaining physical testing requirements
-- Physical Android fullscreen transitions, Back/rotation behavior.
-- Physical mobile sustained performance (30+ FPS target).
-- Physical Firefox/WebKit cross-browser testing.
 
 ## Production build instructions
 1. `npm run build` (typechecks first, then Vite build to `dist/`).

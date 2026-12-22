@@ -1,3 +1,29 @@
+# F4F · standalone v0.4.0 accepted · 2026-12-22
+
+### Fresh release checks
+
+Verified clean milestone-3c-infrastructure at edf8ad4 before editing. Its diff from 6ff2dde is documentation only. Ran `npm run typecheck` then `npm run build` sequentially on Node 22.14.0. Both passed. Vite 6.4.4 transformed 66 modules. Package, lockfile and displayed version agree on 0.4.0. The page title is Airport Billionaire · Seabrook Airfield.
+
+| Production file | Bytes | Gzip bytes |
+|---|---:|---:|
+| index.html | 8,993 | 2,908 |
+| assets/index-CZvuSkFF.css | 56,619 | 13,269 |
+| assets/index-CU_CXPgS.js | 249,666 | 94,075 |
+| assets/three-CIXAes8j.js | 505,475 | 129,329 |
+| Initial resources | 820,753 | 239,581 |
+
+Vite's individually rounded gzip figures add to 239.59 kB. The fifth file, THREE-LICENSE.txt, matches the installed MIT notice byte for byte and brings disk payload to 821,834 bytes. The dedicated Three.js chunk exceeds Vite's 500 kB raw advisory by 5,475 bytes. It is required for the first scene. Kept the existing split and warning threshold.
+
+Resolved relative HTML and JS references against dist. No missing assets, test artifacts, source maps or required external requests. The W3C namespace in Three.js is inert. Targeted source and output scans found no apparent credentials or normal-play developer controls. Local profiling requires `?profile` and FPS defaults off. Source review confirmed visibility changes suspend animation and audio, save on hide and restore with a fresh frame timestamp. No dedicated visibility-transition automation was identified.
+
+### Evidence reused from edf8ad4
+
+No runtime changes. To limit heat, no repeated Vitest, Playwright, screenshots or stress runs. OpenCode recorded 164/164 unit and 53/53 Chromium passes (43 then 10 with one worker), including console and page error checks. The HUD suite covers 14 distinct sizes including 768×1024 and 1024×768 plus a repeat 390×844. No overlap or essential clipping, at least 44 px targets and 70% clear area.
+
+- Fresh rotation after a terminal upgrade and reload took cash from $6,500 to $7,760. Existing tests cover skippable guidance, buying and assigning planes, expanding from the map, construction feedback and League milestones. Timed progression reached level 5 at 271.37 simulated minutes and rank 1 at 324.57.
+- Existing checks cover v1–v6 decoding, invalid and truncated saves, previous snapshot recovery, stale writers, active work and service, offline claim replay, pause, fullscreen and persisted sound, motion and graphics choices. Physical-service simulation reconciled 10,179 flights and 633 bookings through 72 hours with zero detected reservation conflicts.
+- F4E-M human and device results are recorded in [PLAYTEST.md](PLAYTEST.md). No new startup benchmark or hardware measurements. No release blocker found. Next steps are in [HANDOVER.md](HANDOVER.md). Older pending statuses below are historical.
+
 # F4E-L · Airport Billionaire 0.4.0 · signed off · 2026-12-21 · macOS arm64 · Node 22.14.0
 
 **Implementation verified in Vitest. Browser acceptance PASSED.** Starting point 953e65c had 156 unit and 52 OpenCode browser passes. The earlier results below cover that revision only.

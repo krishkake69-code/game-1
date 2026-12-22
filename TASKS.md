@@ -1,5 +1,13 @@
 # Milestone queue
 
+## F4F · 2026-12-22
+
+- [x] Close earlier human and hardware retest items using the F4E-M report.
+- [x] Reuse edf8ad4 regression evidence. Check release integrity, save paths, lifecycle, onboarding and progression. Fresh typecheck and build passed. Freeze standalone v0.4.0.
+- [ ] After separate F5A authorization, map CrazyGames loading and gameplay start/stop callbacks to the existing first playable frame, pause, visibility and resume paths. Specify the standalone fallback before adding the SDK.
+
+Earlier entries record checkpoint status at the time.
+
 ## F4E-L · 2026-12-21 · signed off
 
 - [x] Align home stands, district routes, maintenance access and land support. Animate construction from existing jobs. 164 tests, typecheck and build passed.

@@ -1,5 +1,13 @@
 # Project progress
 
+## F4F · standalone v0.4.0 accepted and frozen · 2026-12-22
+
+Release review found no blocker. Runtime, tests, economy, saves and dependencies remain at edf8ad4. That commit records F4E-L automated acceptance. The subsequent F4E-M player report closes its outstanding usability and hardware checks. Earlier pending entries are historical.
+
+Reused 164 unit and 53 browser passes, 14 layouts and the reconciled 72-hour physical-service simulation. Fresh sequential typecheck and production build passed. The five-file distribution is 821,834 bytes with license. The Three.js chunk advisory remains visible. See [release checklist](RELEASE_CHECKLIST.md) and [test evidence](TEST_REPORT.md).
+
+After separate F5A authorization, map CrazyGames loading and gameplay start/stop callbacks to the existing first playable frame, pause, visibility and resume paths. Specify the standalone fallback before adding the SDK.
+
 ## F4E-L · 2026-12-21 · signed off
 
 Implemented from 953e65c on milestone-3c-infrastructure. Geometry checkpoint ef9de30 connects pavement to the taxi graph, fixes the B2 nose wheel and supports district roads. Pooled crews and moving equipment now build up each site from paid job ticks. Existing selectors, saves, simulation timing and charges are unchanged.

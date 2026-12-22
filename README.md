@@ -46,6 +46,6 @@ npm run build
 npm run preview
 ```
 
-For browser checks, install Chromium with `npx playwright install chromium`, build, then run `npm run test:browser`. Playwright starts the production preview. Deploy the contents of `dist/` together on a static HTTP host. Local saves are scoped to the browser and origin.
+For browser checks, install Chromium with `npx playwright install chromium`, build, then run `npm run test:browser -- --workers=1` to limit host load. Playwright starts the production preview. Deploy the contents of `dist/` together on a static HTTP host. Local saves are scoped to the browser and origin.
 
-P3 browser acceptance is pending. See [release notes](RELEASE_NOTES.md), [handover](HANDOVER.md) and [test report](TEST_REPORT.md). No SDK, ads or backend are required.
+F4F standalone v0.4.0 is accepted and frozen. See [release notes](RELEASE_NOTES.md), [handover](HANDOVER.md) and [test report](TEST_REPORT.md). No SDK, ads or backend are required.
