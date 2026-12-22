@@ -1,6 +1,6 @@
 import {stands} from '../config/airfield'
 import type {Airport} from './airport'
-import {baseStaff,logCash,quote} from './fleet'
+import {terminalCrew,logCash,quote} from './fleet'
 
 export const MAX_AWAY=8*3600
 export interface Offline{anchor:number;seconds:number;pending:number;away?:number}
@@ -15,13 +15,13 @@ export function overnightRate(s:Airport){
   if(!s.elapsed||!s.flights)return 0
   let potential=0,eligible=0
   for(const a of s.fleet){
-    if(!a.gate||a.grounded||a.shop||!a.flights||s.suspended.includes(a.route))continue
+    if(a.model==='titan'||!a.gate||a.grounded||a.shop||!a.flights||s.suspended.includes(a.route))continue
     eligible++
-    const net=quote(s,{...a,event:undefined,condition:0,crew:stands[a.gate].terminal==='B'?baseStaff():s.staff}).net
+    const net=quote(s,{...a,event:undefined,condition:0,crew:terminalCrew(s,stands[a.gate].terminal)}).net
     potential+=Math.max(0,net)/(60*a.interval)
   }
   const historical=(s.book.revenue-s.book.expenses)/(s.elapsed*.1)
-  const hourlyLimit=[0,1500,6000,20000][eligible]??Infinity
+  const hourlyLimit=eligible<2?eligible*1500:6000+3000*(eligible-2)
   return Math.min(hourlyLimit/3600,.5*Math.max(0,Math.min(10000,potential,historical)))
 }
 export function markTime(s:Airport,now:number){

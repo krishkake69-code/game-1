@@ -1,3 +1,4 @@
+import {advanceTier} from './tiers'
 import {built,type Gate} from './infrastructure'
 import {gateGrade,logCash} from './fleet'
 import type {Airport} from './airport'
@@ -11,5 +12,5 @@ export function improveStand(s:Airport,g:Gate,target:number){
   if(!built(s,g)||!Number.isInteger(target)||target<2||target>3||target!==gateGrade(s,g)+1||s.cash<gateWorks[target].cost)return false
   logCash(s,'Fit out '+g+' · '+gateWorks[target].name,-gateWorks[target].cost)
   ;(s.infrastructure.grades??={})[g]=target
-  return true
+  advanceTier(s);return true
 }

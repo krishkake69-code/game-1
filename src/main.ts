@@ -1,3 +1,23 @@
+import {createCrazyGames} from './platform/crazygames'
+import {beginBuild,buildSeconds,jobAt,conflictsWithBuild} from './simulation/building'
+import {visitStatus} from './simulation/visits'
+import {configure} from './ui/choice'
+import {leagueAction} from './ui/league'
+import type {Action} from './ui/worldActions'
+import {passMessage,recordLeague} from './simulation/league'
+import {setupFullscreen} from './ui/fullscreen'
+import {serviceAtGate} from './ui/worldActions'
+import {compactMap,setupSuggestion} from './ui/suggestion'
+import {picture} from './ui/cards'
+import {present,panelHistory} from './ui/dom'
+import {projectPoint} from './ui/projects'
+import {runways} from './config/runway'
+import {guideStep,shortfall,returnGoal} from './ui/guidance'
+import {Resolution} from './rendering/resolution'
+import {setText,setHidden,setDisabled} from './ui/dom'
+import {freightStatus} from './simulation/logistics'
+import {recordProjects} from './simulation/missions'
+import {routeRequirement,terminalCrew} from './simulation/fleet'
 import {tiers,tierRequirements} from './simulation/tiers'
 import {thresholds} from './simulation/reputation'
 import {playtest} from './platform/playtest'
@@ -6,14 +26,15 @@ import {recordAchievements} from './simulation/achievements'
 import {readPreferences,storePreferences,presets,type Quality} from './platform/preferences'
 import {soundscape} from './platform/sound'
 import {built,clock,gateIds,parcelCost,stands,type Gate} from './simulation/infrastructure'
-import {atGate,compatible,gateGrade,manifest,models,routes} from './simulation/fleet'
+import {atGate,compatible,repairCost,gateGrade,manifest,models,routes} from './simulation/fleet'
 import './style.css'
+import './play.css'
 import {office} from './ui/office'
-import {roomCount} from './simulation/concourse'
+import {arrivalLanes,roomCount} from './simulation/concourse'
 import {setupPlanner} from './ui/planner'
 import {createWorld} from './rendering/world'
 import {load,save} from './platform/save'
-import {boostGate,performOp,TICK,UPGRADE,phases,progress,tick,upgrade,passengers,type Phase} from './simulation/airport'
+import {boostGate,performOp,TICK,UPGRADE,phases,progress,tick,passengers,type Phase} from './simulation/airport'
 import {claimOnboarding,ONBOARDING_REWARDS,replayOnboarding,skipOnboarding,syncOnboarding} from './simulation/onboarding'
 import {eligibleOp,OP_ACTIONS} from './simulation/operations'
 import {setupOperations} from './ui/operations'
@@ -23,185 +44,451 @@ import {icon} from './ui/icons'
 const el=(id:string)=>document.getElementById(id)!
 const button=(id:string)=>el(id) as HTMLButtonElement
 const money=(n:number)=>'$'+n.toLocaleString('en-US')
+const compactCash=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:1})
 const labels:Record<Phase,string>={APPROACH:'Final approach',LANDING:'Landing roll',TAXI_TO_GATE:'Taxiing to gate',PARKED:'At gate',DISEMBARKING:'Arrivals processing',SERVICING:'Ground service',BOARDING:'Boarding',PUSHBACK:'Pushback',TAXI_TO_RUNWAY:'Taxiing to runway',TAKEOFF:'Taking off',DEPARTED:'Flight complete'}
 for(const node of document.querySelectorAll<HTMLElement>('[data-icon]'))node.innerHTML=icon(node.dataset.icon!)
+el('terminalArt').innerHTML=picture('terminal')
 const s=load(),panel=el('panel') as HTMLDialogElement
 const prefs=readPreferences(matchMedia('(prefers-reduced-motion: reduce)').matches)
 const audio=soundscape(prefs)
+const platform=import.meta.env.MODE==='crazygames'?createCrazyGames():undefined
+let paused=false,hostMuted=false
+function syncAudio(){audio.active(!hostMuted&&!paused&&!document.hidden)}
 const input=(id:string)=>el(id) as HTMLInputElement
-const quality=el('quality') as HTMLSelectElement
-quality.value=prefs.quality
+const quality=button('quality')
+configure(quality,()=>Object.keys(presets).map(value=>({value})),prefs.quality,'camera')
+const preferences=el('preferences') as HTMLDetailsElement
+const fps=el('fps')
+let sampleStart=0,rendered=0
+function resetFps(){
+  rendered=sampleStart=0
+  fps.hidden=!prefs.showFps
+  if(prefs.showFps)setText(fps,'– FPS')
+}
+input('showFps').checked=prefs.showFps
+resetFps()
+let settingsOnly=false,wasExpanded=false
+function settingsView(direct:boolean){
+  settingsOnly=direct
+  panel.classList.toggle('settingsOnly',direct)
+  el('settingsTitle').hidden=!direct
+  panel.setAttribute('aria-label',direct?'Settings':'Terminal management')
+  // Keep the original positive audio switch in Terminal management.
+  setText(el('audioLabel'),direct?'Mute audio':'Airport audio')
+  input('audioEnabled').checked=direct?prefs.muted:!prefs.muted
+  preferences.open=direct||wasExpanded
+}
+button('settingsOpen').onclick=()=>{
+  wasExpanded=preferences.open
+  settingsView(true)
+  present(panel);panel.scrollTop=0
+}
+panel.addEventListener('close',()=>{if(settingsOnly)settingsView(false)})
+setupFullscreen(el('game'),panel,button('fullscreen'),el('displayStatus'))
 input('volume').value=String(prefs.volume);input('audioEnabled').checked=!prefs.muted
 input('reduceMotion').checked=prefs.reducedMotion;input('dayCycle').checked=prefs.dayCycle
 document.documentElement.classList.toggle('reducedMotion',prefs.reducedMotion)
-el('preferences').addEventListener('input',()=>{
-  prefs.quality=quality.value as Quality;prefs.volume=input('volume').valueAsNumber;prefs.muted=!input('audioEnabled').checked
+preferences.addEventListener('input',()=>{
+  if(prefs.showFps!==input('showFps').checked){prefs.showFps=input('showFps').checked;resetFps()}
+  prefs.quality=quality.value as Quality;prefs.volume=input('volume').valueAsNumber;prefs.muted=settingsOnly?input('audioEnabled').checked:!input('audioEnabled').checked
   prefs.reducedMotion=input('reduceMotion').checked;prefs.dayCycle=input('dayCycle').checked
   document.documentElement.classList.toggle('reducedMotion',prefs.reducedMotion)
   audio.unlock();audio.mix();storePreferences(prefs)
 })
-document.addEventListener('pointerdown',audio.unlock);document.addEventListener('keydown',audio.unlock)
+document.addEventListener('pointerdown',audio.unlock,true);document.addEventListener('keydown',audio.unlock)
 const recordSession=playtest(s)
 let lastTransaction=s.book.recent[0]
 function transactionSound(){
   const entry=s.book.recent[0]
   if(entry&&entry!==lastTransaction){
     lastTransaction=entry
-    if(entry.amount!==0)audio.cue(entry.amount>0?'reward':'build')
+    if(entry.label.startsWith('Complete ·'))audio.cue('reward')
+    else if(entry.amount!==0)audio.cue(entry.amount>0?'reward':'build')
   }
 }
-let noticeTimer=0
-let celebratedTier=s.tier??1
-function notify(message:string){
+let noticeTimer=0,incomeTimer=0
+const marker=el('income')
+function floatIncome(net:number,point?:{x:number;y:number}){
+  if(prefs.reducedMotion)return
+  const local=point&&Math.abs(point.x)<.60&&Math.abs(point.y)<.42
+  marker.style.left=local?(point.x+1)*50+'%':'50%'
+  marker.style.top=local?(1-point.y)*50+'%':'48%'
+  marker.hidden=false
+  marker.getAnimations().forEach(animation=>animation.currentTime=0)
+  marker.textContent=(net>=0?'+':'')+money(net)
+  clearTimeout(incomeTimer)
+  incomeTimer=window.setTimeout(()=>marker.hidden=true,1800)
+}
+// Loading a developed airport is not an in-session overtake.
+recordLeague(s)
+let celebratedTier=s.tier??1,celebratedRank=s.leagueBest??7
+// Let the receipt or modal finish first. A single toast covers a multi-rank jump.
+function celebrateLeague(){
+  const best=s.leagueBest??7
+  if(best>=celebratedRank||el('notice').textContent||document.querySelector('dialog[open]'))return
+  const text=passMessage(best,celebratedRank)
+  celebratedRank=best
+  audio.cue('reward')
+  notify(text,true)
+}
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',celebrateLeague))
+function notify(message:string,league=false){
   const level=s.tier??1
   if(level>celebratedTier){
     celebratedTier=level
     const goal=tierRequirements(s,level).find(r=>r.value<r.target)
-    message='Achievement · '+tiers[level-1].name+'! '+(tiers[level].future?'National certification complete.':goal?'Next: '+goal.label+' '+goal.value+'/'+goal.target+'.':'')
+    message='Airport level '+level+' · '+tiers[level-1].name+'! '+(level===5?'Top level!':level===4?'Overseas flights open.':goal?goal.label+' '+goal.value+'/'+goal.target:'')
     audio.cue('reward')
     if(!prefs.reducedMotion)el('missionsOpen').animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:400})
   }
-  el('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=window.setTimeout(()=>el('notice').textContent='',3500)}
-function persist(){recordAchievements(s);recordSession();markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
+  const active=document.querySelector<HTMLDialogElement>('dialog[open]')
+  const notice=el('notice')
+  if(active&&(active.id!=='office'||!el('live').hidden)&&active.id!=='planner')active.append(notice)
+  else if(notice.parentElement!==el('game'))el('game').append(notice)
+  notice.classList.toggle('leagueWin',league)
+  notice.classList.toggle('champion',league&&celebratedRank===1)
+  notice.classList.toggle('celebration',league||message.startsWith('Airport level')||message.startsWith('Achievement')||message.includes('complete')||message.includes('reward'))
+  notice.textContent=message
+  clearTimeout(noticeTimer)
+  noticeTimer=window.setTimeout(()=>{
+    notice.textContent=''
+    notice.classList.remove('leagueWin','champion')
+    celebrateLeague()
+  },league?4200:3500)
+}
+function persist(){recordLeague(s);recordProjects(s);recordAchievements(s);recordSession();markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
 const awayPanel=el('awayPanel') as HTMLDialogElement
 function showAway(){
   if(!s.offline?.pending)return
   const {seconds,pending}=s.offline
   const length=(n:number)=>Math.floor(n/3600)+'h '+Math.floor(n%3600/60)+'m'
-  el('awaySummary').textContent=length(s.offline.away??seconds)+' away · '+length(seconds)+' credited · Up to 50% of sustainable profit, limited by operating fleet · '+money(pending)
-  if(!awayPanel.open)awayPanel.showModal()
+  el('awaySummary').textContent=length(s.offline.away??seconds)+' away · '+length(seconds)+' credited (8h max). Up to 50% of sustainable profit, capped by active passenger aircraft.'
+  setText(el('awayGoal'),returnGoal(s))
+  setText(el('awayClaim'),'Collect earnings · +'+money(pending))
+  if(!awayPanel.open)present(awayPanel)
 }
 function resumeAirport(){
   returnFromBreak(s,Date.now());persist();button('awayOpen').hidden=!s.offline?.pending
-  if(s.offline?.pending)showAway()
+  const pending=s.offline?.pending
+  button('awayGoalOpen').hidden=!pending
+  if(pending){
+    setText(button('awayGoalOpen'),'Offline earnings · +'+money(pending))
+    if(!compactMap(el('game').clientWidth,el('game').clientHeight))showAway()
+    else el('missionsOpen').classList.add('rewardReady')
+  }
 }
-button('awayOpen').onclick=showAway
+button('awayGoalOpen').onclick=button('awayOpen').onclick=showAway
 button('awayClaim').onclick=()=>{
-  const previous={...s.offline!},cash=s.cash,recent=s.book.recent.slice()
+  const previous={...s.offline!},cash=s.cash,best=s.leagueBest,recent=s.book.recent.slice()
   const amount=collectAway(s)
   if(!amount)return
-  if(!save(s)){s.cash=cash;s.offline=previous;s.book.recent=recent;el('awaySummary').textContent='Could not save collection. Reload before retrying.';return}
-  transactionSound();awayPanel.close();button('awayOpen').hidden=true;update();notify('Offline earnings collected · '+money(amount))
+  recordLeague(s)
+  if(!save(s)){s.leagueBest=best;s.cash=cash;s.offline=previous;s.book.recent=recent;el('awaySummary').textContent='Could not save collection. Reload before retrying.';return}
+  transactionSound();awayPanel.close();button('awayGoalOpen').hidden=button('awayOpen').hidden=true;update();notify('Offline earnings collected · '+money(amount))
 }
-let focusConcourse: (harbor:boolean)=>void=()=>{}
+let focusConcourse: (harbor:import('./simulation/terminals').Selection)=>void=()=>{}
 const planner=setupPlanner(s,message=>{persist();update();notify(message)},harbor=>focusConcourse(harbor))
-let refreshOffice=()=>{},refreshOps=()=>{},refreshMissions=()=>{}
+let refreshSuggestion=(_force:boolean)=>{},refreshOffice=()=>{},refreshOps=()=>{},refreshMissions=()=>{}
 let selectedGate:Gate='A1',displayedLeg=''
 button('switchFlight').onclick=()=>{const open=gateIds.filter(g=>built(s,g));selectedGate=open[(open.indexOf(selectedGate)+1)%open.length];update()}
-const guideCopy=[
-  'Watch SB 001 arrive at Gate A1. Tap 2× or wait for it to park.',
-  'SB 001 is at Gate A1. Tap Boost service or open Manage terminal.',
-  'Clear for takeoff! Collect your first flight earnings on departure.',
-  'Open Build concourse and fit out any bay to boost your airport.',
-  'Open Manage terminal and expand to Level 2 to double capacity.',
-  'Open Gate B2 in Build concourse or explore Flight office.'
-]
+let highlighted:HTMLElement|undefined
 function officeAffordable(){
   const maxGrade=Math.max(...gateIds.map(g=>gateGrade(s,g)))
   const canPlane=(Object.keys(models) as (keyof typeof models)[]).some(m=>m!=='sparrow'&&models[m].grade<=maxGrade&&s.cash>=models[m].price&&s.unlocked.some(r=>compatible(m,r)))
-  const canRoute=(Object.keys(routes) as (keyof typeof routes)[]).some(r=>!s.unlocked.includes(r)&&s.flights>=routes[r].flights&&s.cash>=routes[r].price)
+  const canRoute=(Object.keys(routes) as (keyof typeof routes)[]).some(r=>!s.unlocked.includes(r)&&!routeRequirement(s,r))
   return canPlane||canRoute
 }
 function expandAffordable(){
   if(!s.infrastructure.east)return s.level===2&&s.secondGate&&s.cash>=parcelCost
   return (['A2','A3'] as const).some(g=>!built(s,g)&&s.cash>=stands[g].cost)
 }
-function update() {
+let barProgress=-1,panelCash=-1,revision=0,badgeCash=-1,badgeFlights=-1,badgeRunway=0
+const planeInfo=document.querySelector('.planeinfo')!
+function update(fromTick=false) {
+  if(!fromTick)revision++
   const tier=s.tier??1
-  el('tierHud').textContent='T'+tier;el('airportClass').textContent=tiers[tier-1].name
+  setText(el('tierHud'),'T'+tier);setText(el('airportClass'),tiers[tier-1].name)
 
-  el('cash').textContent=money(s.cash);el('flights').textContent=String(s.flights);el('passengers').textContent=String(passengers(s))
-  el('level').textContent='LV. '+s.level
+  if(badgeCash!==s.cash){
+    const full=money(s.cash)
+    setText(el('cash'),s.cash>=1000000?compactCash.format(s.cash):full)
+    el('cash').title=full
+    setText(el('fullCash'),full)
+  }
+  setText(el('flights'),String(s.flights));setText(el('passengers'),String(passengers(s)))
+  setText(el('level'),'LV. '+s.level)
   const current=clock(s,selectedGate)
   const tail=atGate(s,selectedGate)
-  document.querySelector('.planeinfo')!.textContent=tail?models[tail.model].name+' · '+manifest(tail)+' passengers':'Assign an aircraft in Flight office'
-  el('phase').textContent=!tail?'Stand available':current.phase==='DEPARTED'&&tail.shop?'Under maintenance':current.phase==='DEPARTED'&&tail.grounded?'Grounded':current.phase==='DEPARTED'&&s.suspended.includes(tail.route)?'Route suspended':labels[current.phase];el('bar').style.width=100*(phases.indexOf(current.phase)+progress(s,0,current))/phases.length+'%'
+  setText(planeInfo,tail?models[tail.model].name+' · '+(tail.model==='titan'?'Freight':manifest(tail)+' passengers'):'Choose a plane in My planes')
+  setText(el('phase'),!tail?'Gate available':tail.visit&&current.phase==='DEPARTED'?visitStatus(tail):current.phase==='DEPARTED'&&tail.shop?'Under maintenance':current.phase==='DEPARTED'&&tail.grounded?'Grounded':current.phase==='DEPARTED'&&s.suspended.includes(tail.route)?'Route suspended':tail.model==='titan'?freightStatus(current.phase)??labels[current.phase]:labels[current.phase])
+  const completion=100*(phases.indexOf(current.phase)+progress(s,0,current))/phases.length
+  if(Math.round(barProgress)!==Math.round(completion))el('bar').parentElement!.setAttribute('aria-valuenow',String(Math.round(completion)))
+  if(barProgress!==completion){barProgress=completion;el('bar').style.width=completion+'%'}
   const outbound=phases.indexOf(current.phase)>=phases.indexOf('BOARDING'),destination=tail?routes[tail.route].name:'Unassigned'
   const leg=destination+outbound+tail?.id
   if(leg!==displayedLeg){
     document.querySelector('.route')!.innerHTML=(outbound?'Seabrook':destination)+' <i>'+icon('plane')+'</i> '+(outbound?destination:'Seabrook')
     document.querySelector('.code')!.textContent=tail?'SB '+String(tail.id).padStart(3,'0'):'—';displayedLeg=leg
   }
-  const op=eligibleOp(s,selectedGate)
-  button('boost').hidden=!op
-  if(op){button('boost').textContent=OP_ACTIONS[op].label;button('boost').title=OP_ACTIONS[op].benefit}
-  button('switchFlight').disabled=!s.secondGate;button('switchFlight').textContent=('GATE '+selectedGate)+(s.secondGate?' ⇄':'')
-  el('officeOpen').dataset.badge=String(officeAffordable())
-  el('expandOpen').dataset.badge=String(expandAffordable())
-  const ob=s.onboarding,pendingTotal=ob.pending.reduce((sum,step)=>sum+(ONBOARDING_REWARDS[step]?.amount??0),0)
-  el('guide').hidden=ob.done&&!pendingTotal
-  if(!el('guide').hidden){
-    el('guideStep').textContent=ob.done?'ONBOARDING COMPLETE':'GUIDE '+(ob.step+1)+'/6'
-    el('guideText').textContent=ob.done?'Claim your remaining onboarding bonus.':guideCopy[ob.step]??''
-    button('guideSkip').hidden=ob.done
-    button('guideClaim').hidden=!pendingTotal
-    if(pendingTotal)button('guideClaim').textContent='Claim +'+money(pendingTotal)
+  const condition=el('liveCondition')
+  if(!el('live').hidden&&el('office').hasAttribute('open')){
+    const service=button('liveRepair')
+    setHidden(service,!tail||!serviceAtGate(s,tail))
+    if(!service.hidden&&tail){
+      const price=repairCost(tail)
+      setDisabled(service,s.cash<price)
+      setText(service,shortfall(s.cash,price)||'Service plane · '+money(price))
+    }
+    setText(condition,tail?tail.condition+'% condition · '+(tail.visit?visitStatus(tail):tail.shop?'Service booked':tail.condition<50?'Maintenance recommended':models[tail.model].seats?models[tail.model].seats+' seats':'60 t capacity'):'No aircraft assigned')
+    setText(el('liveGate'),'Gate '+selectedGate+' upgrades')
   }
+  const op=eligibleOp(s,selectedGate)
+  setHidden(button('boost'),!op);setHidden(el('serviceBenefit'),!op)
+  if(op){
+    const boost=button('boost'),action=OP_ACTIONS[op]
+    setText(boost,action.label)
+    if(boost.title!==action.benefit)boost.title=action.benefit
+    setText(el('serviceBenefit'),action.benefit)
+  }
+  setDisabled(button('switchFlight'),!s.secondGate);setText(button('switchFlight'),('Gate '+selectedGate)+(s.secondGate?' · Next →':''))
+  const runway=s.infrastructure.runway??1
+  refreshSuggestion(!fromTick||s.cash!==badgeCash||s.flights!==badgeFlights||runway!==badgeRunway)
+  if(!fromTick||s.cash!==badgeCash||s.flights!==badgeFlights||runway!==badgeRunway){
+
+    badgeCash=s.cash;badgeFlights=s.flights;badgeRunway=runway
+    const office=String(officeAffordable()),expand=String(expandAffordable())
+    if(el('officeOpen').dataset.badge!==office)el('officeOpen').dataset.badge=office
+    if(el('expandOpen').dataset.badge!==expand)el('expandOpen').dataset.badge=expand
+  }
+  const ob=s.onboarding,pendingTotal=ob.pending.reduce((sum,step)=>sum+(ONBOARDING_REWARDS[step]?.amount??0),0)
+  setHidden(el('guide'),ob.done&&!pendingTotal)
+  const hint=el('guide').hidden?undefined:guideStep(s,op)
+  const hintId=hint?.target==='details'?'guideUpgrade':hint?.target
+  if(hintId!==highlighted?.id){
+    highlighted?.classList.remove('guideTarget')
+    button('officeOpen').classList.toggle('guideTarget',hint?.target==='boost')
+    button('expandOpen').classList.toggle('guideTarget',hint?.target==='buildMenu'||hint?.target==='gate'||hint?.target==='details')
+    button('construct').classList.toggle('guideTarget',hint?.target==='buildMenu')
+    button('buy').classList.toggle('guideTarget',hint?.target==='details')
+    highlighted=hintId?el(hintId):undefined
+    highlighted?.classList.add('guideTarget')
+  }
+  if(hint){
+    setText(el('guideText'),hint.text)
+    setHidden(button('guideSkip'),ob.done)
+    setHidden(button('guideClaim'),!pendingTotal)
+    if(pendingTotal)setText(button('guideClaim'),'Claim +'+money(pendingTotal))
+  }
+  setHidden(button('guideUpgrade'),ob.step!==4||ob.done)
+  setHidden(button('liveNext'),!hint||ob.step<3||ob.done)
+  if(hint&&ob.step>=3&&!ob.done)setText(el('liveNext'),hint.text)
   planner.refresh();refreshOffice();refreshOps();refreshMissions()
-  el('offer').textContent=s.level===1?'Extend the passenger hall to add one permanent lane for arrivals and one for boarding.':'Both permanent lanes are open. Fit out concourse bays to add specialist capacity.'
-  const arrivals=2*(s.level+roomCount(s,'baggage')+s.staff.baggage),boarding=2*(s.level+roomCount(s,'kiosk')+s.staff.checkin)
+  if(settingsOnly||!panel.open)return
+  if(fromTick&&panelCash===s.cash&&s.elapsed%10!==0)return
+  panelCash=s.cash
+  const gap=shortfall(s.cash,UPGRADE)
+  el('offer').textContent=s.level===1?'Faster arrivals and boarding. '+(gap||'Cash after upgrade · '+money(s.cash-UPGRADE)):'Both lanes open. Add facilities to serve more people.'
+  const arrivals=2*(arrivalLanes(s,terminalCrew(s,false).baggage)),boarding=2*(s.level+roomCount(s,'kiosk')+terminalCrew(s,false).checkin)
   el('capacity').textContent=s.level===1?`${arrivals} → ${arrivals+2} arriving / ${boarding} → ${boarding+2} boarding per sec`:arrivals+' arriving / '+boarding+' boarding per sec'
-  button('buy').disabled=s.level===2||s.cash<UPGRADE
-  el('buy').textContent=s.level===2?'Terminal fully upgraded':'Expand terminal · '+money(UPGRADE)
+  const hallJob=jobAt(s,'hall')
+  const wait=conflictsWithBuild(s,'hall')
+  button('buy').disabled=wait||!!hallJob||s.level===2||s.cash<UPGRADE
+  el('buy').textContent=hallJob?'Building · '+Math.ceil(hallJob.left/10)+'s':s.level===2?'Terminal fully upgraded':wait?'Finish gate work first':'Expand terminal · '+money(UPGRADE)+' · '+buildSeconds('hall')+'s'
 }
-function openPanel(){syncOnboarding(s,'inspect');update();if(!panel.open)panel.showModal()}
-button('details').onclick=openPanel;button('close').onclick=()=>panel.close()
+function openPanel(){syncOnboarding(s,'inspect');if(!panel.open)present(panel);update()}
+button('guideUpgrade').onclick=openPanel
+button('close').onclick=()=>panel.close()
 button('boost').onclick=()=>{const op=eligibleOp(s,selectedGate);if(op&&performOp(s,selectedGate,op)){persist();update();notify(`${OP_ACTIONS[op].label} · ${OP_ACTIONS[op].benefit}`)}}
 button('guideSkip').onclick=()=>{skipOnboarding(s);persist();update()}
-button('guideReplay').onclick=()=>{replayOnboarding(s);persist();update();notify('Airport guide restarted')}
+button('guideReplay').onclick=()=>{panel.close();replayOnboarding(s);persist();update();notify('Airport guide restarted')}
 button('guideClaim').onclick=()=>{const total=claimOnboarding(s);if(total){persist();update();notify('Guide reward · +'+money(total))}}
-button('buy').onclick=()=>{if(upgrade(s)){persist();update();panel.close();notify('Passenger hall expanded · Capacity doubled')}}
+button('buy').onclick=()=>{if(beginBuild(s,'hall',UPGRADE)){persist();update();panel.close();notify('Expanding Terminal A')}}
 function start(){
-  const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay,(category,g)=>officeCtrl.inspect(category,g))
+  const world=createWorld(el('world') as HTMLCanvasElement,openPanel,planner.selectBay,(category,g,section)=>officeCtrl.inspect(category,g,section),presets[prefs.quality].ratio,{
+    flight(gate){selectedGate=gate;officeCtrl.open('Live',true);update()},
+    depot(key){officeCtrl.depot(key)}
+  })
+  panelHistory()
+  const officePanel=el('office') as HTMLDialogElement
+  const frameDialog=new MutationObserver(()=>{
+    const key=officePanel.open?officePanel.dataset.project:panel.open&&!settingsOnly?'hall':''
+    world.frameSite(key?projectPoint(key):undefined)
+  })
+  for(const dialog of [panel,officePanel])frameDialog.observe(dialog,{attributes:true,attributeFilter:['open','data-project']})
   focusConcourse=world.focusConcourse
-  const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true))
+  const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true),world.focusSound,world.focusCrown,()=>planner.selectBay(0,'C'))
+  function openAction(a:Action){
+    if(a.key.startsWith('building-')){
+      const id=a.key.slice(9),[kind,site,slot]=id.split('-')
+      if(!jobAt(s,id))return
+      if(kind==='depot')officeCtrl.depot(site as 'warehouse'|'hangar')
+      else if(['room','upgrade','pier'].includes(kind))planner.selectBay(Number(slot??0),site==='C'?'C':site==='B')
+      else officeCtrl.quick(id)
+      return
+    }
+    if(a.key==='firstRoom')planner.firstDesk()
+    else if(a.key==='return'&&a.tail)officeCtrl.returnToGate(a.tail)
+    else if((a.key==='resume'||a.key==='visit')&&a.gate)officeCtrl.manage(a.gate)
+    else if(a.key==='falcon')officeCtrl.buyAt(a.gate,'falcon')
+    else if(a.room)planner.selectBay(a.room.slot,a.room.terminal==='A'?false:a.room.terminal)
+    else if(a.key==='shop')officeCtrl.buyAt(a.gate)
+    else if(a.key==='assign'&&a.tail)officeCtrl.assignReady(a.tail,a.gate)
+    else if(a.key==='repair'&&a.gate)officeCtrl.serviceHere(a.gate)
+    else officeCtrl.quick(a.key)
+  }
+  const suggestion=setupSuggestion(s,openAction,world)
+  el('officeContent').addEventListener('click',event=>{
+    const b=(event.target as Element).closest<HTMLButtonElement>('[data-act=race]')
+    if(!b)return
+    const action=leagueAction(s)
+    if(b.dataset.offer!==action.key){officeCtrl.refresh(true);return}
+    openAction(action)
+  })
+  refreshSuggestion=suggestion.sample
   refreshOffice=officeCtrl.refresh
+  button('liveRepair').onclick=()=>officeCtrl.serviceHere(selectedGate)
+  button('liveOps').onclick=()=>button('opsOpen').click()
+  button('liveFleet').onclick=()=>officeCtrl.manage(selectedGate)
+  button('liveGate').onclick=()=>officeCtrl.inspect('Gates',selectedGate)
+  button('liveFocus').onclick=()=>{(el('office') as HTMLDialogElement).close();world.focusGate(selectedGate)}
+  el('office').addEventListener('click',()=>{if(!el('live').hidden)update(true)})
+  button('officeOpen').addEventListener('click',()=>update(true))
+  button('stripWorks').onclick=()=>officeCtrl.inspect('Runways')
+  button('gateWorks').onclick=()=>officeCtrl.inspect('Gates',selectedGate)
+  button('hallWorks').onclick=()=>officeCtrl.inspect('Terminals')
+  button('roomWorks').onclick=()=>button('buildMenu').click()
+  const cameraToggle=button('cameraToggle'),menu=el('cameraMenu')
+  function cameraMenu(open:boolean){
+    menu.hidden=!open
+    cameraToggle.setAttribute('aria-expanded',String(open))
+  }
+  cameraToggle.onclick=()=>cameraMenu(menu.hidden)
+  document.addEventListener('pointerdown',e=>{
+    if(!menu.hidden&&!el('cameraTools').contains(e.target as Node))cameraMenu(false)
+  },true)
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!menu.hidden){cameraMenu(false);cameraToggle.focus()}
+  })
+  button('backBuild').onclick=()=>officeCtrl.inspect('Facilities')
+  button('liveNext').onclick=()=>button('guideText').click()
+  button('guideText').onclick=()=>{
+    if(highlighted===button('boost')||highlighted===button('officeOpen')){
+      selectedGate='A1'
+      button('officeOpen').click()
+    }else if(highlighted===button('gate')){
+      officeCtrl.jump('build-B2')
+    }
+    else if(highlighted===button('buildMenu'))planner.firstDesk()
+    else highlighted?.click()
+  }
   refreshOps=setupOperations(s,labels,message=>{persist();update();notify(message)},world.focusGate).refresh
   refreshMissions=setupMissions(s,message=>{persist();update();notify(message)},action=>{
-    if(action==='Runways'||action==='Gates'||action==='Terminals')officeCtrl.inspect(action)
+    if(action==='Crown'&&s.infrastructure.terminalC)planner.selectBay(0,'C')
+    else if(action==='Crown')officeCtrl.inspect('Terminals')
+    else if(action==='Runways'||action==='Gates'||action==='Terminals')officeCtrl.inspect(action,action==='Gates'&&!s.secondGate?'B2':undefined)
     else if(action==='concourse')button('buildMenu').click()
     else if(action==='terminal')openPanel()
     else if(action==='operations')button('opsOpen').click()
-    else officeCtrl.open(action==='dealership'?'Dealership':action==='routes'?'Routes':action==='staff'?'Staff':action==='expansion'?'Expansion':'Fleet')
+    else officeCtrl.open(action==='cargo'?'Cargo':action==='dealership'?'Dealership':action==='routes'?'Routes':action==='staff'?'Staff':action==='expansion'?'Expansion':'Fleet')
   }).refresh
-  let paused=false,speed=1,last=performance.now(),acc=0,frames=0,raf=0
+  // Building and managing flights are gameplay. Only blocking non-play screens
+  // and explicit pause are breaks. CrazyGames handles tab focus itself.
+  function syncBreak(){platform?.setBreak(paused||awayPanel.open||(settingsOnly&&panel.open))}
+  if(platform){
+    const screens=new MutationObserver(syncBreak)
+    for(const screen of [panel,awayPanel])screens.observe(screen,{attributes:true,attributeFilter:['open']})
+  }
+  let speed=1,last=performance.now(),acc=0,frames=0,raf=0
   button('pause').onclick=()=>{
     paused=!paused;const btn=button('pause')
     btn.innerHTML=icon(paused?'play':'pause');btn.ariaLabel=btn.title=paused?'Resume simulation':'Pause simulation'
-    audio.active(!paused&&!document.hidden);last=performance.now()
+    syncAudio();syncBreak();last=performance.now()
   }
-  button('speed').onclick=()=>{speed=speed===1?2:1;el('speed').textContent=speed+'×'}
+  button('speed').onclick=()=>{speed=speed===1?2:1;el('speedValue').textContent=speed+'×'}
   button('plus').onclick=()=>world.zoom(1.2);button('minus').onclick=()=>world.zoom(1/1.2)
+  button('rotateLeft').onclick=()=>world.rotate(-1)
   button('rotate').onclick=()=>world.rotate(1);button('reset').onclick=world.reset
+  const resolution=new Resolution(),profile=world.profile
+  const graphics={...presets[prefs.quality],reducedMotion:false,dayPhase:0,revision,paused}
+  let firstDraw=true
   function frame(now:number){
     const delta=Math.max(0,Math.min(.5,(now-last)/1000));last=now
+    profile?.frame(now,prefs.quality,paused)
     if(!paused)acc+=delta*speed
     let changed=false
     while(acc>=TICK){
-      const peak=s.reputation.peak,runwayOrder=s.infrastructure.runwayOrder,before=s.flights,hadFirst=s.onboarding.achievements.includes('first_departure'),previousEntry=s.book.recent[0],contracts=s.missions.completedContracts.length;tick(s);acc-=TICK;frames++;changed=true
+      const peak=s.reputation.peak,soundOrder=s.infrastructure.soundOrder,runwayOrder=s.infrastructure.runwayOrder,before=s.flights,hadFirst=s.onboarding.achievements.includes('first_departure'),previousEntry=s.book.recent[0],contracts=s.missions.completedContracts.length
+      const tickStart=profile?performance.now():0
+      tick(s)
+      if(profile)profile.tick(performance.now()-tickStart)
+      acc-=TICK;frames++;changed=true
       if(s.flights!==before){
-        const settlement=s.book.recent.find(e=>e.receipt)?.amount??0
+        const receipts=s.book.recent.filter(e=>e.at===s.elapsed&&e.receipt)
+        const settlement=receipts.reduce((total,e)=>total+e.amount,0)
         const contract=s.missions.completedContracts.length>contracts?s.book.recent.find(e=>e.label.startsWith('Contract ·')):undefined
         const milestone=thresholds.find(n=>peak<n&&s.reputation.peak>=n)
-        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'Achievement · First Departure! ':'Flight complete · ')+'+'+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):'')+(milestone?' · Airport reputation reached '+milestone:''))
-        const marker=document.createElement('span');marker.className='incomeMarker';marker.textContent='+'+money(settlement)
-        el('game').append(marker);window.setTimeout(()=>marker.remove(),1800)
+        persist();notify((!hadFirst&&s.onboarding.achievements.includes('first_departure')?'First flight complete · ':receipts.length>1?'Flights complete · ':receipts[0]?.receipt?.tonnes?'Freight delivered · ':'Flight complete · ')+(settlement>=0?'+':'')+money(settlement)+(contract?' · '+contract.label+' +'+money(contract.amount):'')+(milestone?' · Airport reputation reached '+milestone:''))
+        const gate=receipts.length===1?s.fleet.find(a=>a.id===receipts[0].receipt?.tail)?.gate:null
+        floatIncome(settlement,gate?world.project(stands[gate].x,stands[gate].z):undefined)
+      }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Complete ·')){
+        persist();notify('Construction complete · '+s.book.recent[0].label.slice(11))
       }else if(s.book.recent[0]!==previousEntry&&s.book.recent[0]?.label.startsWith('Service complete')){
-        persist();notify(s.book.recent[0].label+' · Ready to resume')
+        persist();notify(s.book.recent[0].label+' · My planes')
       }
-      else if(runwayOrder&&!s.infrastructure.runwayOrder){persist();notify('Runway 09 / 27 · Level '+runwayOrder+' now operational')}
+      else if(soundOrder&&!s.infrastructure.soundOrder){persist();notify('Sound Bank · heavy runway operational')}
+      else if(runwayOrder&&!s.infrastructure.runwayOrder){persist();notify('Runway 09 / 27 open · '+runways[runwayOrder].service)}
       else if(frames%50===0)persist()
     }
-    if(changed){update();audio.thrust(gateIds.some(g=>built(s,g)&&['TAKEOFF','APPROACH'].includes(clock(s,g).phase)))}
+    if(changed){
+      const uiStart=profile?performance.now():0
+      update(true)
+      if(profile)profile.hud(performance.now()-uiStart)
+      audio.thrust(gateIds.some(g=>built(s,g)&&['TAKEOFF','APPROACH'].includes(clock(s,g).phase)))
+    }
 
-    world.draw(s,acc/TICK,{...presets[prefs.quality],reducedMotion:prefs.reducedMotion,dayPhase:prefs.dayCycle&&!prefs.reducedMotion?(s.elapsed%6000)/6000:0});raf=requestAnimationFrame(frame)
+    const preset=presets[prefs.quality]
+    graphics.ratio=resolution.sample(prefs.quality,devicePixelRatio,delta,paused)
+    graphics.maxPeople=preset.maxPeople;graphics.shadows=preset.shadows;graphics.shadowHz=preset.shadowHz
+    graphics.revision=revision;graphics.paused=paused
+    graphics.reducedMotion=prefs.reducedMotion
+    graphics.dayPhase=prefs.dayCycle&&!prefs.reducedMotion?(s.elapsed%6000)/6000:0
+    const drawStart=profile?performance.now():0
+    const drew=world.draw(s,acc/TICK,graphics)
+    if(drew)suggestion.place()
+    if(platform&&drew&&firstDraw){
+      firstDraw=false
+      syncBreak()
+      platform.ready()
+    }
+    if(prefs.showFps){
+      if(!sampleStart)sampleStart=now
+      else if(drew)rendered++
+      if(now-sampleStart>=500){
+        setText(fps,Math.round(rendered*1000/(now-sampleStart))+' FPS')
+        sampleStart=now;rendered=0
+      }
+    }
+    if(profile)profile.render(performance.now()-drawStart)
+    raf=requestAnimationFrame(frame)
   }
   document.addEventListener('visibilitychange',()=>{
-    audio.active(!paused&&!document.hidden);cancelAnimationFrame(raf);if(document.hidden)persist();else{resumeAirport();last=performance.now();raf=requestAnimationFrame(frame)}
+    resolution.resetWindow();profile?.reset();resetFps()
+    syncAudio();cancelAnimationFrame(raf);if(document.hidden)persist();else{resumeAirport();last=performance.now();raf=requestAnimationFrame(frame)}
   })
   window.addEventListener('pagehide',()=>{if(!document.hidden)persist()})
   update();raf=requestAnimationFrame(frame)
 }
-try{start();resumeAirport()}catch(error){
-  console.error(error);el('fatal').hidden=false;el('fatal').textContent='Seabrook needs WebGL 2 to render. Enable hardware acceleration and reload the game.'
+function launch(){
+  try{start();resumeAirport()}catch(error){
+    console.error(error);el('fatal').hidden=false;el('fatal').textContent='Seabrook needs WebGL 2 to render. Enable hardware acceleration and reload the game.'
+  }
 }
+if(platform){
+  const root=el('game'),status=el('fatal')
+  root.inert=true
+  status.textContent='Preparing Seabrook…';status.hidden=false
+  void platform.initialize(muted=>{hostMuted=muted;syncAudio()}).then(()=>{
+    root.inert=false;status.hidden=true
+    launch()
+  })
+}else launch()

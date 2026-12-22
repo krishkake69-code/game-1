@@ -29,3 +29,7 @@ New players receive a non-blocking 6-step airport guide (`GUIDE 1/6` → `6/6`) 
 ## Retention R1 · Active operations, missions & strategy
 
 Players can actively manage gates via four phase-linked operational actions (`Prepare gate`, `Expedite baggage`, `Coordinate crew`, `Prioritize boarding`), monitor all built stands and passenger satisfaction in the Live Operations panel (`Focus 3D`), pursue 15 tiered missions and optional flight contracts, and compare before/after upgrade stats across Dealership, Staff, and Concourse.
+
+## Crown and Sound Bank
+
+Parallel runway access rewards splitting work between west and east gates. Loaded aircraft can queue without blocking passenger processing. Crown operators can choose between long-range passengers and freight using the same constrained movement network. Ten passenger bay types and two district buildings provide twelve facility choices. Global certification retains the service premium and leaves the airport open for optimization.

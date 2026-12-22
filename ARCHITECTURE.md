@@ -24,3 +24,14 @@ The scheduler rotates the first gate considered after a movement grant. A moving
 - `simulation/satisfaction.ts` computes passenger satisfaction (`20–100%`) and bottleneck explanations from live terminal/fleet state.
 - `simulation/airport.ts` advances `version` to `6` and migrates `v1`–`v5` saves cleanly.
 - `ui/operations.ts` and `ui/missions.ts` render `#opsPanel` (with `world.focusGate(g)`) and `#missionsPanel`.
+
+## P3A
+A movement phase holds the entire runway and taxi corridor through parking or departure. Flight.strip defaults to the original runway. Sound Bank uses the right-hand trunk entry at x=98. The two reservations may coexist only for disjoint swept corridors. Old queued requests drain crossings. No partial acquisition. The v6 decoder validates conflicting owners and bounded utilization counters. Runway works drain only that strip.
+
+## P3B–E · v6 additions
+
+Terminal A retains the root layout. Harbor and Crown use optional terminalB and terminalC halls. terminals.ts resolves layouts and fees. The three queues use one phase scheduler with per-terminal arbitration. A loaded aircraft releases the boarding lane during a parallel runway hold. Staff totals include B/C assignments, with the remainder in A. Shared engineering remains airport-wide.
+
+International routes use config/overseas.ts. A bounded, ordered group clearance record persists through takeoff. Logistics contracts reuse passenger destination IDs with a Titan-only payload. C4 and C5 reserve storage on assignment. Current inventory comes from preparation and loading ticks. The existing cycle watermark guards the single takeoff receipt. Cargo updates reliability counters separately from the passenger rating.
+
+The v6 decoder checks plot dependencies, clearance, stand ownership, route fit, capacity, tier infrastructure and traffic. Old saves default to no logistics or second strip. Camera paths cache at most two curve sets per gate. Auto quality steps down after sustained slow frames and recovers after sustained fast frames. The optional profile query exposes local Three.js render counters only.

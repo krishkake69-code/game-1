@@ -23,3 +23,12 @@ it('animates a committed bay once and loads a saved bay at full size',()=>{
   const restored=concourse();restored.sync(s);expect(restored.group.children.at(-1)!.scale.x).toBe(1)
   expect(JSON.stringify(s)).toBe(saved)
 })
+
+it('defaults the FPS display off for legacy settings and persists an explicit choice',()=>{
+  let saved='{"muted":false,"volume":32,"quality":"High"}'
+  vi.stubGlobal('localStorage',{getItem:()=>saved,setItem:(_:string,v:string)=>{saved=v}})
+  const prefs=readPreferences(false)
+  expect(prefs.showFps).toBe(false)
+  storePreferences({...prefs,showFps:true})
+  expect(readPreferences(false)).toMatchObject({showFps:true,muted:false,volume:32,quality:'High'})
+})

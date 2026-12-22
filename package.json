@@ -1,15 +1,17 @@
 {
   "name": "airport-billionaire",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
+    "build:crazygames": "npm run typecheck && vite build --mode crazygames --outDir dist-crazygames",
     "preview": "vite preview",
-    "test": "vitest run",
-    "test:browser": "playwright test"
+    "test": "vitest run --no-file-parallelism",
+    "test:browser": "playwright test",
+    "test:platform": "playwright test --config=playwright.platform.config.ts --workers=1"
   },
   "dependencies": {
     "three": "0.167.1"

@@ -1,27 +1,29 @@
-import {stands,type ExpansionGate} from '../config/airfield'
+import {ground,stands,type ExpansionGate} from '../config/airfield'
 type Position=[number,number]
 export type TaxiPoint=[number,number,number]
 interface Link{to:string;distance:number;resource:string}
+const {east,west,spineZ,mainZ,soundZ,sound}=ground
 const base:Record<string,Position>={
-  eastRunway:[16,5],eastTurn:[17,4.5],eastBend:[17.1,3.5],eastExit:[16,2],
-  eastCorner:[16,-2.3],eastApron:[15.5,-3.3],eastLead:[14.5,-3.7],eastPush:[3,-3.7],A1:[stands.A1.x,stands.A1.z],
-  westRunway:[-22,5],westTurn:[-23,4.4],westCorner:[-23,-2.3],westLead:[-22,-3.7],westPush:[-17,-3.7],B2:[stands.B2.x,stands.B2.z]
+  eastRunway:[16,mainZ],eastTurn:[east,mainZ],eastCorner:[east,spineZ],
+  eastPush:[3,spineZ],A1:[stands.A1.x,stands.A1.z],
+  westRunway:[-22,mainZ],westTurn:[west,mainZ],westCorner:[west,spineZ],westPush:[-17,spineZ],B2:[stands.B2.x,stands.B2.z]
 }
-const spineZ=-3.7
 export function taxiGraph(extensions:readonly ExpansionGate[]){
   const nodes={...base},lanes=[
-    ['eastRunway','eastTurn','eastBend','eastExit','eastCorner','eastApron','eastLead','eastPush','A1'],
-    ['westRunway','westTurn','westCorner','westLead','westPush','B2']
+    ['eastRunway','eastTurn','eastCorner','eastPush','A1'],
+    ['westRunway','westTurn','westCorner','westPush','B2']
   ]
   if(extensions.length){
-    nodes.eastSpine=[18,spineZ]
-    const trunk=['eastCorner','eastSpine']
-    for(const id of [...extensions].sort()){
+    const trunk=['eastCorner']
+    const outer:string[]=[]
+    for(const id of [...extensions].sort((a,b)=>stands[a].x-stands[b].x)){
       const {x,z,push}=stands[id],junction=id+'Junction'
       nodes[id]=[x,z];nodes[junction]=[x,spineZ];nodes[push]=[x,z+5]
-      lanes.push([junction,push,id]);trunk.push(junction)
+      lanes.push([junction,push,id]);(x>98?outer:trunk).push(junction)
     }
-    lanes.push(trunk)
+    nodes.soundEntry=[98,soundZ];nodes.soundTurn=[sound,soundZ];nodes.soundJunction=[sound,spineZ]
+    trunk.push('soundJunction',...outer)
+    lanes.push(trunk,['soundEntry','soundTurn','soundJunction'])
   }
   const links=new Map<string,Link[]>()
   for(const lane of lanes)for(let i=1;i<lane.length;i++){

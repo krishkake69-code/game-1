@@ -1,0 +1,418 @@
+/* Exploration has only four HUD groups plus the optional guide. */
+body{overflow:hidden}
+#game{
+  --left:max(8px,env(safe-area-inset-left));
+  --right:max(8px,env(safe-area-inset-right));
+  --top:max(8px,env(safe-area-inset-top));
+  --bottom:max(8px,env(safe-area-inset-bottom));
+  --edge:0 2px 0 #133d4133,0 5px 16px #12393c25;
+  min-height:0;height:100vh;height:100dvh
+}
+[data-hud]{position:absolute;display:flex;align-items:center;border-radius:16px;background:var(--paper);box-shadow:var(--edge)}
+#game [data-hud] button{
+  display:flex;position:relative;inset:auto;align-items:center;justify-content:center;
+  flex-direction:column;gap:2px;min-width:44px;min-height:44px;
+  padding:0;margin:0;background:none;border:none;color:inherit;border-radius:11px;
+  font-size:13px;font-weight:750;line-height:1.15
+}
+#game [data-hud] button:focus-visible{outline:3px solid #e97b33;outline-offset:-3px}
+#resources{top:var(--top);left:var(--left);padding:2px 4px 2px 12px;gap:10px;max-width:calc(100% - var(--left) - var(--right) - 142px)}
+.bank{display:flex;gap:9px;align-items:center;font-size:11px;font-weight:700;color:#47625a;min-width:0}
+.bank>span{min-width:0}
+.bank i{color:var(--sea)}
+#cash{display:block;font-size:17px;line-height:1.1;white-space:nowrap;letter-spacing:-.04em}
+#game #resources #opsOpen{padding-inline:8px;flex-direction:row;gap:5px;background:#e8efde}
+#opsOpen i{color:#995219}
+#opsOpen svg{fill:#ffd273;width:16px;height:16px}
+#repBadge{font-size:12px;color:#194c42;white-space:nowrap}
+#timeTools{right:var(--right);top:var(--top);padding:2px}
+#timeTools #speed{font-size:16px;background:#e5eee4}
+#actions{bottom:var(--bottom);left:50%;transform:translateX(-50%);background:#123c40;color:#fffbeb;padding:5px;gap:3px;border-radius:20px}
+#game #actions button{width:clamp(68px,8vw,94px);height:55px;font-size:12px;gap:4px;border-radius:15px}
+#actions i{color:#a9e2d7}
+#actions svg{height:21px;width:21px;stroke-width:2}
+#game #actions #expandOpen{background:var(--apricot);color:#19383a}
+#expandOpen i{color:inherit}
+#game #actions button:after{content:none}
+#game #actions .rewardReady:after,#game #actions .canUpgrade:after{
+  content:'!';position:absolute;top:1px;right:6px;background:#ffd07a;color:#143d3f;
+  min-width:15px;height:15px;border-radius:10px;font-size:11px;line-height:15px
+}
+#game #actions .canUpgrade:after{content:'+';background:#aeebce}
+#cameraTools{bottom:calc(var(--bottom) + 7px);right:var(--right);padding:2px}
+#cameraMenu{position:absolute;bottom:56px;right:0;display:flex;background:var(--paper);padding:3px;border-radius:14px;box-shadow:var(--edge)}
+#game #cameraTools [aria-expanded=true]{background:#19635e;color:white}
+#guide{top:calc(var(--top) + 56px);left:var(--left);background:#153e41;color:white;max-width:min(358px,calc(100% - var(--left) - var(--right)));padding:2px 3px;gap:3px}
+#game #guide #guideText{padding:4px 9px;text-align:left;line-height:1.3;min-width:0}
+#game #guide #guideSkip{font-size:12px;background:#29575a}
+#game #guide #guideClaim{white-space:nowrap;padding-inline:8px;background:#ffbc7f;color:#153e41}
+#game #notice{bottom:calc(var(--bottom) + 75px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(440px,80vw);z-index:1}
+#game:has(dialog[open]) [data-hud]{visibility:hidden}
+#game:has(dialog[open]) #notice{display:none}
+#game dialog{overscroll-behavior:contain;max-width:calc(100vw - var(--left) - var(--right));max-height:calc(100dvh - var(--top) - var(--bottom));overflow-y:auto}
+#game dialog::backdrop{background:#12393c3b}
+#game dialog :is(button,summary,select){min-width:44px;min-height:44px}
+#game .plannerHead small{display:none}
+#game .plannerHead h2{font-size:21px;margin:0}
+#game .plannerHead{padding:6px 12px;gap:6px}
+#game .plannerHead>div{min-width:0;flex:1}
+#game .plannerHead strong,#planCash{font-size:13px;overflow-wrap:anywhere}
+#game #officeNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:5px}
+#game #officeNav button{padding:3px;font-size:12px;overflow-wrap:anywhere}
+#game #officeContent{overflow-wrap:anywhere}
+#game .infraCategories{flex-wrap:wrap}
+#game .infraCategories button{padding:6px 9px}
+#game #buildMenu,#game #guideReplay,.quickLinks button{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:#e1ece0;color:var(--ink);font-size:14px;font-weight:700;padding:8px 10px;border-radius:10px
+}
+#game #buildMenu{width:calc(100% - 24px);margin:12px 12px 0;background:#ffa56c}
+#game #guideReplay{width:100%;margin:6px 0}
+.quickLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+#panel #level{display:inline-block;font-size:12px;vertical-align:middle;white-space:nowrap}
+#stats,#goalSummary{padding:12px 16px}
+#stats,#goalSummary>div{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
+#goalSummary>div{margin-top:7px}
+#goalSummary button{background:var(--apricot);border-radius:8px;font-weight:700}
+#goalSummary strong{color:var(--sea)}
+#live{padding:12px}
+#live .flight{width:100%;max-width:none;height:auto;min-width:0;background:var(--ink);border-radius:14px;padding:15px;color:var(--paper)}
+#live .flightfoot{display:flex;flex-wrap:wrap;gap:6px}
+#live .route{white-space:normal;overflow-wrap:anywhere;flex-wrap:wrap;font-size:18px}
+#live #phase{font-size:13px}
+#live .planeinfo{font-size:13px}
+#live .track{height:6px;margin:10px 0}
+#live #switchFlight{color:white}
+@media(hover:hover){
+  #game [data-hud] button:hover{background:#dbeadf;color:#143d3f}
+  #game #actions button:hover,#game #guideText:hover{background:#266060;color:white}
+}
+@media(min-width:960px){
+  #game{--left:max(18px,env(safe-area-inset-left));--right:max(18px,env(safe-area-inset-right));--bottom:max(18px,env(safe-area-inset-bottom));--top:max(16px,env(safe-area-inset-top))}
+  #game #officeNav{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  #actions{left:var(--left);right:calc(var(--right) + 55px);transform:none;padding:4px;gap:1px;bottom:var(--bottom)}
+  #game #actions button{width:auto;flex:1;min-width:44px;font-size:11px;height:50px;gap:2px}
+  #cameraTools{bottom:calc(var(--bottom) + 5px)}
+  #resources{padding-left:8px;gap:5px}
+  .bank i{display:none}
+  #cash{font-size:15px}
+  #game #resources #opsOpen{padding-inline:4px;gap:2px}
+  #game #guide #guideText{font-size:12px}
+}
+@media(max-width:370px){
+  #opsOpen i{display:none}
+  #repBadge{font-size:11px}
+  #cash{font-size:14px}
+  #game #officeNav button{font-size:11px}
+}
+@media(orientation:portrait) and (max-width:1024px){
+  #game dialog[open]{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:min(100vw,680px);max-height:78dvh;border-radius:20px 20px 0 0;padding-bottom:calc(var(--bottom) + 6px)}
+}
+@media(orientation:landscape) and (max-height:820px){
+  #game dialog[open]{position:fixed;inset:var(--top) var(--right) var(--bottom) auto;margin:auto 0;width:clamp(352px,51vw,540px);height:fit-content;border-radius:16px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #game #actions button{height:45px;width:76px;flex-direction:row;gap:4px;font-size:11px}
+  #actions svg{width:17px;height:17px}
+  #actions{padding:3px;gap:0}
+  #cameraTools{bottom:var(--bottom)}
+  #game #guide #guideText{font-size:12px}
+  #game .plannerHead h2{font-size:17px}
+  #game .plannerHead{padding:3px 9px}
+  #game #notice{bottom:calc(var(--bottom) + 57px)}
+  #game #officeContent{padding:8px}
+}
+#game [data-hud] button{box-shadow:none}
+#game [data-hud] .guideTarget{box-shadow:inset 0 0 0 2px #f4945e,0 0 0 2px #fff4c8}
+#backBuild{padding:0 12px;border-radius:9px;color:var(--sea);background:var(--foam);font-weight:700}
+#stats{flex-wrap:wrap}
+#stats b{display:block}
+#game #officeNav button{font-size:clamp(11px,1.6vw,13px)}
+#liveCondition{padding:10px 2px 0;font-size:14px;font-weight:700;color:#22534d}
+.routeRow summary{display:flex;align-items:center;cursor:pointer;color:var(--sea);font-size:13px;font-weight:700}
+.routeRow summary:before{content:'＋';padding-right:5px}
+.routeRow [open] summary:before{content:'−'}
+#game #liveNext,#game #guideUpgrade{margin-top:8px;padding:8px 14px;background:var(--apricot);border-radius:10px;font-weight:700}
+#game dialog #notice:not(:empty){display:block;position:sticky;bottom:6px;transform:none;margin:8px auto;left:auto;max-width:100%;width:fit-content}
+#serviceBenefit{color:var(--sea);font-size:14px;font-weight:650;margin:8px 0 0}
+#game #actions .guideTarget i{color:inherit}
+#game dialog button.guideTarget:not(:disabled){box-shadow:inset 0 0 0 3px #d76b29}
+#game dialog .guideTarget#construct:not(:disabled){outline:2px solid var(--ink);outline-offset:1px}
+#game:has(dialog[open]) #income{display:none}
+
+/* A narrow drawer needs phone-size columns even on a wide screen. */
+@media (orientation:landscape) and (max-height:820px){
+  #game #officeNav{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .officeCards,#game #catalog{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #game .officeStats{grid-template-columns:1fr}
+  #officeContent .routeRow{flex-wrap:wrap}
+  #officeContent .routeRow>div+div{max-width:100%;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  #game .plannerBody{padding:10px}
+}
+.planLegend{flex-wrap:wrap;gap:5px}
+.tailHero>div,.planCard,.expansions>*{min-width:0;overflow-wrap:anywhere}
+#game dialog :is(input,select){max-width:100%}
+#game #guide #guideText{min-width:44px}
+
+/* Shared purchase cards and inline illustrations */
+.projectCard,.extra,#game .officeCards article{min-width:0}
+.projectCard{margin:9px 0;background:#fffdf3;border:1px solid #ccdcd0;border-radius:15px;padding:12px;box-shadow:0 2px #163c4209}
+.projectHead,.purchaseRow,.need{display:flex;align-items:center;gap:10px}
+.projectHead>div{min-width:0}
+#game .projectHead h3{font-size:18px;line-height:1.14;margin:2px 0}
+#game .projectHead small{color:#38675b;font-size:12px;font-weight:700}
+#game .projectHead p,#game .officeCards p{font-size:14px;margin:4px 0;line-height:1.25}
+.miniArt{flex:none;width:76px;height:62px;background:#d7eee4;border-radius:13px;padding:3px}
+#terminalArt{margin-bottom:8px}
+#terminalArt svg{width:94px;height:66px}
+#game .need,#bayNeed{color:#874220;font-size:13px;font-weight:700}
+.need{margin:8px 0;gap:6px}
+.need svg{width:16px;height:16px;flex:none}
+.purchaseRow{margin-top:8px;gap:6px;flex-wrap:wrap}
+#game .purchaseRow button,#game .officeCards button{background:var(--apricot);border-radius:11px;flex:1 1 120px;color:var(--ink);font-size:14px;line-height:1.2;padding:8px}
+#game .purchaseRow button:disabled,#game .officeCards button:disabled{background:#e7e8e0;color:#56615a;opacity:1}
+#game .purchaseRow button+button{background:#d7eee4}
+#game .extra summary{cursor:pointer;display:flex;align-items:center;gap:8px;color:#246057;font-size:13px;font-weight:700}
+#game .extra summary:before{content:'＋'}
+#game .extra[open]>summary:before{content:'−'}
+#game .extra{font-size:13px;line-height:1.45}
+#game .opsBanner .extra summary{color:inherit}
+#game .infraCategories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#game .infraCategories button{padding:4px 1px;border-radius:10px;font-size:12px}
+#game .gateList{grid-template-columns:repeat(6,minmax(0,1fr))}
+#game .officeCards article{border-radius:14px}
+#game .officeCards section{padding:9px}
+#game .officeCards h3{margin-top:0;font-size:16px}
+#game .officeCards button{width:100%;margin-top:5px}
+#bayBenefit,#bayNeed{font-size:13px;line-height:1.3}
+#game #bayEffect{font:inherit}
+#game .buildActions{padding:10px;border-radius:12px;background:#e8eee2}
+#game .buildActions>div{min-width:0}
+#game #construct,#game #roomUpgrade{background:var(--apricot);font-size:14px}
+#game #roomUpgrade:not([hidden])~#construct{background:#fff5e9;font-size:12px}
+#game #officeContent .routeRow{border:1px solid #c8d9cf;border-radius:12px;padding:10px;background:var(--paper);margin:8px 0}
+@media(max-width:380px),(orientation:landscape) and (max-height:820px){
+  #game .infraCategories:not(.gateList){grid-template-columns:repeat(3,minmax(0,1fr))}
+  #game .gateList{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #game .officeCards img{height:65px;object-fit:contain}
+  #game .projectCard{padding:9px}
+  .miniArt{width:62px;height:55px}
+}
+#game .journey summary,#missionsContent details>summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;font-weight:700;color:var(--sea);border-bottom:1px solid var(--rule);padding:6px}
+#game .journey summary:before,#missionsContent details>summary:before{content:'＋'}
+#game .journey[open] summary:before,#missionsContent details[open]>summary:before{content:'−'}
+.journey ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0;list-style:none;gap:5px}
+.journey li{font-size:12px;font-weight:700;color:#874220}
+#game .journey button{width:100%;text-align:left}
+#game .journey .finished button{background:var(--sea);color:white}
+#game [id^="work-"],#game [id^="works-"],#game #roadmap,#game [id^="depot-"]{scroll-margin-top:65px}
+#game [id^="work-"]:focus-visible{outline:2px solid var(--sea);border-radius:15px}
+#game #bayUnlock{color:white;background:var(--sea);font-weight:bold;border-radius:10px}
+#game .goalCard{border-radius:14px;padding:14px;border:1px solid #aac8ba}
+#game .goalCard h3{display:flex;align-items:center;gap:8px;font-size:17px;margin:5px 0}
+.goalCard h3 svg{color:#b2561a;width:24px;height:24px;flex:none}
+.goalMeter,.goalCard .opsBtns{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.goalMeter progress{flex:1;min-width:0;width:100%;height:16px;accent-color:var(--sea)}
+.goalMeter b{font-size:13px}
+#game .goalCard .opsBtns button{background:var(--apricot);color:var(--ink);font-weight:750;border-radius:10px}
+#goalSummary:has(#bonus[hidden])>div{font-size:12px;color:#45675f}
+#suggest{left:var(--left);top:calc(var(--top) + 55px);padding:2px;background:#123c40;color:white;gap:2px;z-index:1}
+#game #suggestAction{padding:0 10px;border-radius:13px;background:#ffba7c;color:var(--ink);font-size:13px}
+#suggest.onMap{position:absolute;left:0;top:0}
+#suggest.onMap:after{content:'';position:absolute;top:100%;left:50%;margin-left:-7px;border:7px solid transparent;border-top-color:#123c40}
+#game #dismissTip svg{width:18px}
+#game #officeNav{grid-template-columns:repeat(5,minmax(0,1fr))}
+#otherTabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#game #moreFlights[aria-expanded=true]{background:#cee2d8}
+#game dialog{scroll-padding-top:57px}
+#game #office:has(#officeConfirm:not([hidden])){scroll-padding-bottom:118px}
+#game #officeConfirm{position:sticky;bottom:0;flex-wrap:wrap}
+#game #officeConfirm button{min-height:44px}
+#game #officeConfirm b{flex:1 1 190px}
+#game .projectHead>div{overflow-wrap:anywhere}
+#game .projectCard button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(orientation:portrait) and (max-width:1024px){
+  #game dialog[open]{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+  #game #office[open]:not(:has(details[open])),#game #panel[open]:not(.settingsOnly):not(:has(details[open])){max-height:58dvh}
+  #game #panel[open]{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+}
+@media(orientation:landscape),(min-width:1025px){
+  #game #office[open][data-source=site],#game #office[open][data-project]:not([data-project=""]),#game #panel[open]:not(.settingsOnly){
+    position:fixed;inset:var(--top) var(--right) var(--bottom) auto;margin:auto 0;width:clamp(352px,51vw,540px);height:fit-content;border-radius:16px
+  }
+}
+@media(orientation:landscape) and (max-height:520px){
+  #game .infraCategories:not(.gateList){grid-template-columns:repeat(5,minmax(0,1fr))}
+  #game #officeNav button,#game .infraCategories button{font-size:11px}
+  #game .officeCards img{height:58px}
+  #terminalArt{float:left;margin:0 12px 6px 0}
+  #terminalArt svg{width:60px;height:54px}
+  #game #panel h2{font-size:20px}
+  #game .upgradeStat{clear:both}
+  #game #officeConfirm{padding:6px 10px;gap:6px}
+}
+@media(max-width:380px) and (orientation:portrait){
+  #game .infraCategories:not(.gateList){grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+  #game .infraCategories button{font-size:11px}
+  #game #officeContent{padding:6px}
+  #game .projectHead h3{font-size:16px}
+  #game .projectHead p{font-size:13px}
+  #game .purchaseRow{margin-top:4px}
+}
+
+/* Map pins have fixed hit boxes so placement never needs a per-frame layout read. */
+#game .worldPin{left:0;top:0;position:absolute;z-index:1;background:#123c40;color:var(--paper);height:50px;width:152px;gap:0;padding:2px;border-radius:15px}
+#game #suggest.worldPin{width:198px}
+#game .worldPin button:first-child{display:grid;flex:1;grid-template-columns:23px 1fr;column-gap:5px;row-gap:0;align-content:center;text-align:left;padding:1px 5px;font-size:12px;line-height:1.12}
+#game .worldPin button i{grid-row:1/3;align-self:center}
+#game .worldPin button small{font-size:11px;line-height:1.12}
+#game .worldPin button small:empty{display:none}
+#game .worldPin button span{overflow-wrap:anywhere}
+#game .worldPin.onMap:after{content:'';position:absolute;top:100%;left:var(--tip);margin-left:-7px;border:7px solid transparent;border-top-color:#123c40}
+#game .worldPin.onMap.below:after{top:auto;bottom:100%;transform:rotate(180deg)}
+#game .worldPin[data-action=repair] i{color:#ffbb73}
+#game #suggest[data-action=repair] i{color:#144346}
+#game #office[data-quick] .projectCard{margin:0}
+
+/* Plane portraits are cached snapshots from the existing game renderer. */
+.planePicker{display:grid;grid-auto-flow:column;grid-auto-columns:min(150px,48%);gap:8px;overflow-x:auto;padding:4px;scroll-snap-type:x proximity}
+#officeContent .planePicker button{display:grid;position:relative;align-content:start;gap:4px;padding:5px 5px 9px;background:#fffaf0;color:var(--ink);border:2px solid #c2d7cd;scroll-snap-align:start;white-space:normal}
+.planePicker img{width:100%;border-radius:9px}
+#officeContent .planePicker button[aria-pressed=true]{border-color:#00766c;box-shadow:0 0 0 2px #8ad8bb}
+.planePicker i{position:absolute;right:6px;top:6px;background:#00665c;color:white;font:bold 17px/24px sans-serif;width:24px;border-radius:50%}
+.planePicker small{font-size:11px}
+.planePicker span{font-size:12px;color:#00574e}
+.planeSummary{padding:12px 4px}
+#game .planeSummary button,#game #liveRepair{min-height:44px;padding:8px 14px;border-radius:12px;color:var(--ink);background:var(--apricot);font-weight:800}
+.flightPlan{display:flex;gap:8px;flex:1 0 100%;order:0}
+.flightPlan label{display:grid;flex:1;min-width:0;font-size:12px}
+.flightPlan select{min-width:0;max-width:100%;min-height:44px;border-radius:9px;background:var(--paper);color:var(--ink);font-size:14px}
+#game #officeConfirm:has(.flightPlan) button{order:1}
+#game #officeConfirm{max-height:calc(100dvh - 75px);overflow-y:auto}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.reducedMotion) .worldPin:not([hidden])>button:first-child{animation:pinReady .19s ease-out}
+}
+@keyframes pinReady{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+#game .worldPin:not(#suggest) button{color:#fff9df}
+#game .worldPin:not(#suggest) small{color:#ffd08c}
+#game .worldPin button:first-child{width:100%;min-width:0;flex-direction:row}
+#game #suggest.worldPin button:first-child{min-width:44px;padding-inline:6px}
+#game .worldPin i svg{height:21px;width:21px}
+
+/* Fill the browser's fullscreen viewport. The canvas resize observer updates
+   the WebGL buffer and projection from these same CSS dimensions. */
+#game:fullscreen{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;max-width:none;max-height:none}
+#game::backdrop{background:#78b9bd}
+
+/* The player's league ticket and chase progress share the finance view. */
+.leagueHero{background:#133f43;color:var(--paper);padding:16px;border-radius:17px;font-size:14px;overflow-wrap:anywhere}
+.leagueHeading,.nextRival,.leagueHeading strong{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.leagueHeading strong{color:#ffd087}
+.leagueHeading span{font-size:12px;color:#b5e5db}
+.leagueValue{margin:15px 0 8px}
+.leagueValue b{display:block;font-size:clamp(21px,5vw,30px);font-variant-numeric:tabular-nums}
+.leagueStats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 15px}
+.leagueStats span{background:#225559;padding:8px;border-radius:10px;font-size:12px}
+.leagueStats b{display:block;font-size:15px;margin-top:4px}
+.leagueStats svg{display:inline-block;vertical-align:middle;width:16px;height:16px;margin-right:4px;color:#aaead3}
+#leagueMeter{width:100%;height:13px;margin:7px 0;accent-color:var(--apricot);display:block}
+#leagueGap{font-size:14px;color:#ffe0a6}
+#game [data-extra=finances]>summary{min-height:44px}
+#game #leagueOpen,#game #officeContent [data-act=race],#game #officeContent [data-act=league]{
+  display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border-radius:14px;
+  padding:8px 12px;background:#ffbc7f;color:var(--ink);font-weight:800;font-size:14px
+}
+#game #leagueOpen{margin:0 14px 8px;width:calc(100% - 28px);background:#16494b;color:var(--paper)}
+#leagueOpen i:first-child{color:#ffd087}
+#leagueRank{margin-left:auto;color:#ffe0a6;font-size:13px}
+#game #officeContent [data-act=race],#game #officeContent [data-act=league]{width:100%;margin-top:9px}
+#office[data-finance] #officeCash{display:none}
+#office[data-league] .plannerHead{justify-content:space-between}
+#office[data-league] #officeTitle{overflow-wrap:normal}
+.nextRival span{display:flex;align-items:center;gap:6px}
+.crest{width:36px;height:36px}
+.nextRival .crest{width:25px;height:25px}
+.leagueBoard{display:grid;list-style:none;gap:6px;margin:13px 0;padding:0}
+.leagueBoard li{display:grid;grid-template-columns:24px 36px 1fr auto;align-items:center;gap:8px;padding:10px;
+  color:var(--ink);background:#fffdf4;border:1px solid #d2dccc;border-radius:13px;font-size:14px;overflow-wrap:anywhere}
+.leagueBoard li>b:first-child{color:#42685f;font-weight:800}
+.leagueBoard li>b:last-child{text-align:right}
+.leagueBoard strong span,.leagueBoard [data-growth]{display:block;font-size:12px;color:#216258;font-weight:600}
+.leagueBoard .chasing{background:#fff0d3;border-color:#e5ab64}
+.leagueBoard .ownAirline{background:#cfefdf;border:2px solid #147565}
+.leagueTitle,.freePlay{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;flex-wrap:wrap}
+.freePlay{font-size:13px;color:#17554c}
+#game #notice.leagueWin:not(:empty){white-space:pre-line;font-size:14px;line-height:1.32;border:2px solid #ffcb84;
+  color:#fff6da;border-radius:17px;box-shadow:0 4px 12px #193c4033}
+#notice.leagueWin:first-line{font-weight:900;color:#ffce8b;font-size:16px}
+#game #notice.champion:not(:empty){background:linear-gradient(120deg,#123e42,#196f60);border-color:#ffca60}
+@media(max-width:410px),(max-height:420px){
+  .leagueBoard li{grid-template-columns:20px 29px minmax(0,1fr) minmax(76px,auto);font-size:13px;padding:8px 5px;gap:5px}
+  .leagueBoard li>b:last-child{max-width:102px}
+  .leagueBoard .crest{width:29px;height:29px}
+  .leagueBoard [data-growth]{font-size:11px}
+  .leagueHero{padding:11px;font-size:13px}
+  .leagueHeading span{font-size:11px}
+  .leagueValue{margin:8px 0 5px}
+  .leagueStats{margin:6px 0 9px}
+  .leagueStats span{padding:5px}
+  #game #leagueOpen{font-size:13px;padding:8px;gap:6px}
+}
+@media(orientation:portrait) and (max-width:1024px){
+  #game #office[open][data-league]:not(:has(details[open])){max-height:73dvh}
+}
+
+/* Game choices share the same controls in Settings, plans and schedules. */
+#game dialog button.choice, .choiceList [role=option] {
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:44px;
+  min-height:46px;padding:8px 10px;border-radius:11px;color:var(--ink);text-align:left;
+  font-size:14px;font-weight:700;line-height:1.2;white-space:normal;overflow-wrap:anywhere
+}
+#game dialog button.choice{background:var(--paper);border:1px solid #70988b;max-width:100%}
+#game dialog button.choice[aria-expanded=true]{outline:3px solid #ed982f}
+#game .choice svg,#game .choiceList svg{width:20px;height:20px;flex:none;color:#186657}
+#game .choice i{margin-left:auto;font-style:normal;font-size:18px}
+#officeContent fieldset label{display:grid;font-size:13px;gap:4px;margin-bottom:9px}
+#game .choiceList{
+  box-sizing:border-box;position:fixed;inset:auto;z-index:20;margin:0;padding:5px;
+  border:2px solid #186657;border-radius:16px;background:var(--paper);overflow:auto;
+  overscroll-behavior:contain;box-shadow:0 6px 20px #102f3944;touch-action:pan-y
+}
+.choiceList [role=option]{cursor:pointer}
+#game .choiceList [aria-selected=true]{background:#c5f0dd}
+.choiceList [aria-selected=true]::after{content:'✓';margin-left:auto;font-size:20px}
+#game .choiceList [aria-disabled=true]{color:#4f6365;background:#e7e9df;cursor:default}
+#game .choiceList small{display:block;font-size:12px;font-weight:500;color:inherit}
+#game .choiceList [role=option]:is(:hover,:focus-visible){outline:2px solid #c45f15;outline-offset:-2px}
+
+/* Keep the map target separate from its decorative pointer. */
+#game .worldPin.onMap:after{pointer-events:none}
+#rotateLeft svg{transform:scaleX(-1)}
+#game #awayGoalOpen{margin:8px 12px;padding:8px 14px;background:var(--apricot);color:var(--ink);border-radius:12px;font-weight:750}
+#game .worldPin b{display:none}
+#game .worldPin:not([data-mode=expanded]){border-radius:18px}
+#game .worldPin:not([data-mode=expanded]) #dismissTip{display:none}
+#game .worldPin:not([data-mode=expanded]) button:first-child{
+  display:flex;flex-direction:row;justify-content:center;align-items:center;
+  min-width:44px;min-height:44px;border-radius:16px;padding:0;gap:3px
+}
+#game .worldPin:not([data-mode=expanded]) :is(span,small){display:none}
+#game .worldPin[data-mode=timer] b{display:inline;font-size:12px;font-variant-numeric:tabular-nums}
+#game .worldPin[data-mode=icon] i svg{width:24px;height:24px}
+#game .worldPin[data-mode=timer] i svg{width:18px;height:18px}
+#game .worldPin[data-mode=icon][data-action=repair] button{background:var(--apricot);color:#123c40}
+#game .worldPin[data-mode=icon][data-action=repair] i{color:#123c40}
+@media (orientation:landscape) and (max-height:520px){
+  #game #resources{padding:2px 3px 2px 9px;gap:6px}
+  #game #resources #opsOpen{padding-inline:5px;gap:3px}
+  .bank i{display:none}
+  #game #cash{font-size:15px}
+  #game #actions button{width:70px;height:44px;gap:3px}
+  #game #actions{padding:2px}
+  #game #guide #guideText{padding-inline:6px}
+  #game #office[open][data-source=site],#game #office[open][data-project]:not([data-project=""]),#game #panel[open]:not(.settingsOnly){
+    width:clamp(322px,43vw,390px)
+  }
+}

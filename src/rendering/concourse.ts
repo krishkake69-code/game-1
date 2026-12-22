@@ -1,3 +1,4 @@
+import {homePad,pavement} from './airside'
 import * as T from 'three'
 import {Kit,cream,glass,navy,orange} from './models'
 import type {Airport} from '../simulation/airport'
@@ -18,6 +19,32 @@ function furniture(kind:Facility){
     k.box('#c47450',0,.81,-.68,3.5,1.14,.83);k.box(cream,0,1.43,-.68,3.65,.15,1)
     for(let i=0;i<7;i++)k.box(i%2?cream:orange,-1.52+i*.5,2.42,-.78,.5,.16,1.52)
     for(const x of [-1.2,1.2]){k.cyl(navy,x,1.64,-.9,.065,1.6);k.cyl(cream,x,.77,1.02,.53,.12);k.cyl(ink,x,.52,1.02,.1,.48)}
+  }else if(kind==='security'){
+    for(const x of [-1,1]){k.box(glass,x,1.2,0,.22,2.2,.7);k.box(navy,x,.7,1,.18,1,.18)}
+    k.box('#7ac693',0,2.33,.42,1.35,.12,.06)
+    for(const x of [-.66,0,.66])k.box(yellow,x,.36,-.84,.41,.08,.17)
+    k.box(navy,0,2.32,0,2.3,.28,.8);k.box(cream,0,.45,1,2,.12,.95)
+  }else if(kind==='restroom'){
+    k.box(cream,0,1.1,0,3.4,1.9,1.9)
+    for(const x of [-.9,.9])k.box(glass,x,1,.99,1.3,1.65,.08)
+  }else if(kind==='restaurant'){
+    k.box(orange,0,1,-1,3.8,1.4,.85);k.box(navy,0,2.4,-1,3.9,.3,1.3)
+    for(const x of [-1.1,1.1]){k.cyl(cream,x,.83,.8,.62,.16);k.cyl(navy,x,.53,.8,.12,.6);k.box(orange,x,.48,1.7,.7,.55,.5)}
+  }else if(kind==='immigration'){
+    for(const x of [-1,1]){
+      k.box(navy,x,.92,0,1.55,1.24,.95);k.box(glass,x,1.92,0,1.45,.8,.09)
+      k.box(cream,x,2.44,0,1.65,.2,.65);k.box(green,x,2.48,.36,.52,.16,.06)
+      k.box(ink,x-.35,1.45,.43,.56,.41,.1);k.box('#93d8e5',x-.35,1.47,.49,.44,.28,.04)
+      k.box(yellow,x,.34,1.2,.82,.09,.12)
+    }
+  }else if(kind==='duty'){
+    k.box(navy,0,1.25,-1,4,2,.6)
+    for(const y of [.73,1.5])for(let n=0;n<7;n++)k.cyl(n%2?orange:cream,-1.5+n*.5,y,-.58,.14,.55)
+    for(let n=-2;n<=2;n++)k.box(n%2?cream:orange,n*.64,1.35,.91,.46,.3,.41)
+    k.box(yellow,0,2.42,-1,4,.32,1.15);k.box(glass,0,.8,.91,3,.9,.83)
+  }else if(kind==='premium'){
+    k.box('#b79a65',0,.32,0,4,.16,2.8);k.box(navy,-1.35,1.45,-.95,1,2.3,.3)
+    for(const x of [-.8,.85]){k.box('#886c8f',x,.7,0,1.35,.6,1);k.box('#886c8f',x,1.08,-.48,1.35,.72,.2)}
   }else{
     for(const x of [-1.1,1.1])for(const z of [-.64,.64]){
       k.box(navy,x,.52,z,1.3,.5,.77);k.box(green,x,.92,z-.31,1.32,.56,.2)
@@ -49,35 +76,44 @@ function section(x:number){
 }
 function westStand(){
   const gate=new Kit()
-  gate.box('#889899',-19,.085,-3.7,12,.15,5.8);gate.box('#778788',-23,.09,.67,3.4,.15,8.72)
-  gate.box(yellow,-23,.18,.65,.12,.02,8.7);gate.box(yellow,-18.55,.18,-3.7,9,.02,.13)
-  gate.box(cream,-11.3,1.34,-7.1,4,1.42,1.2);gate.box(glass,-11.3,1.43,-6.47,3.65,.66,.11)
-  gate.box(navy,-11.3,2.11,-7.1,4.2,.14,1.4)
+  homePad(gate,true)
+  gate.box(pavement.apron,-11.75,.06,-8.95,9.5,.1,1.3)
+  gate.box(cream,-11.3,1.34,-9.1,4,1.42,1.2);gate.box(glass,-11.3,1.43,-8.47,3.65,.66,.11)
+  gate.box(navy,-11.3,2.11,-9.1,4.2,.14,1.4)
   return gate.finish()
 }
-export function concourse(){
+export function concourse(starter=true){
   const group=new T.Group()
   group.add(section(-5))
   let pier:T.Group|undefined,stand:T.Group|undefined
   const bridge=new Kit()
   bridge.box(cream,-4,3.34,-16,2.05,.23,7.5);bridge.box(glass,-4,4.02,-16,1.9,1.22,7.5)
   bridge.box(navy,-4,4.7,-16,2.22,.15,7.8)
-  bridge.box(cream,-4,2.27,-20.1,2.1,4,1.7);group.add(bridge.finish())
-  const rooms=new Map<Facility,T.Group>()
+  bridge.box(cream,-4,2.27,-20.1,2.1,4,1.7);if(starter)group.add(bridge.finish())
+  const rooms=new Map<string,T.Group>()
   const placed:(T.Group|null)[]=Array(8).fill(null), keys:string[]=Array(8).fill(''), anim:number[]=Array(8).fill(1)
   let initialized=false
   function sync(s:Pick<Airport,'rooms'|'pier'|'secondGate'>,dt=0.016,reducedMotion=false){
     if(s.pier&&!pier){pier=section(7);group.add(pier)}
     if(s.secondGate&&!stand){stand=westStand();group.add(stand)}
     s.rooms.forEach((room,i)=>{
-      const key=room?room.kind+room.turn:''
+      const key=room?room.kind+room.turn+(room.level??1):''
       if(key!==keys[i]){
         const wasEmpty=!keys[i]
         keys[i]=key
         if(placed[i]){group.remove(placed[i]!);placed[i]!.traverse(obj=>{if(obj instanceof T.InstancedMesh)obj.dispose()});placed[i]=null}
         if(!room)return
-        if(!rooms.has(room.kind))rooms.set(room.kind,furniture(room.kind))
-        const item=rooms.get(room.kind)!.clone()
+        const level=room.level??1,style=room.kind+level
+        if(!rooms.has(style)){
+          const model=furniture(room.kind)
+          if(level>1){
+            const marks=new Kit()
+            for(let n=0;n<level;n++)marks.box(yellow,-1+n*.5,.42,1.9,.35,.1,.18)
+            model.add(marks.finish())
+          }
+          rooms.set(style,model)
+        }
+        const item=rooms.get(style)!.clone()
         item.position.set(-8+6*Math.floor(i/2),0,i%2?-22:-28)
         item.rotation.y=-room.turn*Math.PI/2
         anim[i]=initialized&&wasEmpty&&!reducedMotion?0:1

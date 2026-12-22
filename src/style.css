@@ -8,7 +8,7 @@
 .objective small,.plannerHead small,.planLegend span,#bayEffect,.bay small,.expansions small{font:700 9px/1.35 ui-monospace,Menlo,monospace;letter-spacing:1px}
 .objective span{font-size:12px;font-weight:700}.objective button{background:#28554d;color:#fff8e4;padding:7px 10px;border-radius:5px;font-size:12px}
 #switchFlight{padding:3px 6px;color:#dcebdc;background:#365d5b;border-radius:4px;font:inherit}#switchFlight:disabled{opacity:1;background:transparent}
-.terminal #details{background:transparent;padding:7px 1px 0;font-size:11px;color:#426760}.terminal #details:hover{text-decoration:underline}.terminal .termline{margin:5px 0 7px}.terminal button#buildMenu{min-height:33px}
+.terminal #details{background:transparent;padding:7px 1px 0;font-size:11px;color:#426760}.terminal #details:hover{text-decoration:underline}.terminal .termline{margin:5px 0 7px}.terminal button#buildMenu{min-height:44px}
 #planner{padding:0;border-radius:16px;width:min(760px,95vw);max-height:91dvh;overflow:auto;overscroll-behavior:contain}
 .plannerHead{display:flex;align-items:center;gap:16px;background:#193f42;color:#fff8e9;padding:18px 22px}
 .plannerHead h2{color:inherit;font-size:28px;margin:3px 0 0}.plannerHead small{color:#a9d0c2}
@@ -49,7 +49,7 @@
 .guide{width:min(265px,calc(100vw - 170px));padding:10px 13px;background:#173e41f0;color:#fff8e9;border-radius:10px;border-left:3px solid #f4a06d;box-shadow:0 7px 22px #16444230;display:grid;gap:6px}.guideHead{display:flex;align-items:center;justify-content:space-between;gap:8px}.guideHead small{font:700 9px ui-monospace,Menlo,monospace;letter-spacing:1.2px;color:#f3bc80}.guide p{margin:0;font-size:12px;line-height:1.38;color:#e7f0e6}.guideActions{display:flex;gap:6px;flex-wrap:wrap}#guideSkip{background:#295556;color:#d6e6dc;padding:4px 9px;border-radius:5px;font-size:11px;font-weight:700}#guideClaim{background:#f4a06d;color:#173e41;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:800}
 #boost{padding:4px 8px;border-radius:4px;background:#f4a06d;color:#173e41;font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.4px}
 @media(max-width:680px){#expandOpen{right:10px;top:178px;padding:9px 11px;min-height:44px}.guide{width:min(220px,calc(100vw - 150px));padding:8px 10px}.guide p{font-size:11px}#guideSkip,#guideClaim,#boost{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:6px 10px}}
-@media(max-height:520px){#expandOpen{top:111px;right:154px;padding:9px 11px}.guide{width:240px;padding:6px 9px;gap:3px}.guide p{font-size:10px;line-height:1.25}}
+@media(max-height:520px){#expandOpen{top:111px;right:160px;padding:9px 11px}.guide{width:240px;padding:6px 9px;gap:3px}.guide p{font-size:10px;line-height:1.25}}
 
 /* Retention R1A: Live Operations panel */
 #opsOpen{position:absolute;right:23px;top:253px;background:#fffbed;color:#183f42;border:1px solid #dce3d7;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:750;box-shadow:0 4px 14px #264b4420}
@@ -57,7 +57,7 @@
 #opsContent{padding:14px 18px;display:grid;gap:10px}.opsBanner{padding:9px 12px;border-left:3px solid #f4a06d;background:#eef3e6;border-radius:0 6px 6px 0;font-size:12px;font-weight:650}
 .opsRow{border:1px solid #ced8c9;border-radius:9px;padding:11px 13px;background:#f8f6eb;display:grid;gap:6px}.opsHead{display:flex;align-items:center;gap:8px;font-size:13px}.opsHead b{background:#173e41;color:#fff8e9;padding:2px 7px;border-radius:4px;font:700 10px ui-monospace,Menlo,monospace}.opsPhase{margin-left:auto;font-size:11px;color:#3c6154}.opsSub{font-size:11px;color:#4f6b61}.opsTrack{height:4px;background:#d6dfd3;border-radius:2px;overflow:hidden}.opsTrack i{display:block;height:100%;background:#f4a06d}.opsBtns{display:flex;gap:7px;flex-wrap:wrap}.opsBtns button{padding:7px 11px;border-radius:6px;background:#dce7d8;font-size:12px;font-weight:700}.opsBtns button[data-op]{background:#f2a472;color:#173e41}.opsBtns button small{font-weight:500;opacity:.85;margin-left:4px}
 @media(max-width:680px){#opsOpen{right:10px;top:228px;padding:9px 11px;min-height:44px}.opsBtns button{min-height:44px}}
-@media(max-height:520px){#opsOpen{top:111px;right:258px;padding:9px 11px}}
+@media(max-height:520px){#opsOpen{top:111px;right:300px;padding:9px 11px}}
 
 /* Retention R1B/R1C: Missions, Contracts & Satisfaction */
 .missionTag{margin-top:4px;color:#53706d}.objActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}#missionsOpen{background:#e3e9dc;color:#173e41}#missionsPanel{width:min(680px,95vw);padding:0;max-height:90dvh;overflow:auto;overscroll-behavior:contain}#missionsClose{margin-left:auto;font-size:24px;background:#305654;color:#fff;width:35px;height:35px;border-radius:50%}#missionsContent{padding:14px 18px;display:grid;gap:10px}#missionsContent h3{margin:6px 0 0;font-size:15px}#missionsContent h3 small{font-weight:500;color:#517064}.missionList{display:grid;gap:8px}
@@ -89,3 +89,170 @@ html.reducedMotion .incomeMarker{display:none}
 #tierRoadmap{padding:0 10px;max-height:32dvh;overflow:auto;background:#f4f4e7}#tierRoadmap p{font-size:.85rem}
 .tierGoal{display:flex;align-items:center;gap:6px;min-height:30px;font-size:13px}.tierGoal progress{flex:1;min-width:20px;max-width:100px;accent-color:#326957}.tierGoal button{min-width:44px;min-height:44px}
 .location small #airportClass{font:inherit;color:inherit;display:inline;text-transform:uppercase}
+#roomUpgrade,#catalog button,#officeContent button{min-width:44px;min-height:44px}.buildActions{flex-wrap:wrap}
+#officeOpen,#expandOpen,#missionsOpen,#buildMenu,#details{min-width:44px;min-height:44px}
+.planHalls{grid-template-columns:repeat(3,minmax(0,1fr))}.planHalls span{overflow-wrap:anywhere}
+#officeContent .routeRow>div,#officeContent .officeLine>*{min-width:0;overflow-wrap:anywhere}
+#officeContent button,#officeConfirm button,.opsBtns button,.buildActions button,#officeContent select,#missionsContent button{min-height:44px;min-width:44px}
+#officeContent .routeRow>div+div{flex-shrink:0;max-width:45%}
+#officeContent button:disabled{cursor:not-allowed}
+#officeContent .routeRow>div+div button{max-width:100%;white-space:normal}
+@media(max-width:520px){
+  #catalog{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #catalog .planCard b{font-size:12px}
+  #catalog .planCard small{font-size:11px}
+  #officeConfirm{flex-wrap:wrap}
+  #officeConfirm>b{flex:1 0 100%}
+  #officeContent .officeLine{font-size:12px}
+  #officeContent .routeRow{flex-wrap:wrap}
+  #officeContent .routeRow>div+div{max-width:100%;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .tierGoal{flex-wrap:wrap;padding-block:3px}
+}
+#officeClose,#opsClose,#missionsClose,#closePlanner{min-width:44px;min-height:44px;flex-shrink:0}
+#officeNav{flex-wrap:wrap}
+#officeContent fieldset{min-width:0}
+#officeContent select{max-width:100%}
+#officeContent .officeCards button{overflow-wrap:anywhere}
+
+/* Direct settings shares the terminal's preferences and stays inside the HUD footprint. */
+.clock button,#close{width:44px;height:44px}
+.clock button:focus-visible{outline-offset:-3px}
+#settingsOpen svg{width:21px;height:21px}
+#speed{align-content:center;gap:1px;padding:0}
+#fps{font:700 9px/11px ui-monospace,monospace;color:#306c61;white-space:nowrap}
+#close{display:grid;place-items:center}
+#panel.settingsOnly>:not(#close,#settingsTitle,#preferences,#choiceList),.settingsOnly #preferences summary{display:none}
+#settingsTitle{margin:0 36px 10px 0}
+#preferences input[type=range]{width:min(135px,40vw)}
+@media(max-width:440px){
+  .location{max-width:calc(100vw - 210px)}
+  .location h1{font-size:clamp(17px,5vw,22px)}
+  .location small,.location>span{font-size:8px;letter-spacing:.65px}
+}
+
+/* Guide cues use the existing action, with no overlay or forced step. */
+button.guideTarget:not(:disabled){box-shadow:inset 0 0 0 2px #e77a39,0 0 0 2px #fff4c8}
+#missionsContent summary{cursor:pointer;min-height:44px;align-content:center;font-weight:700}
+#missionsContent .release{color:#804731;font-size:13px}
+#missionsContent .release button{border-radius:6px;background:#f9e2c9;color:#743921}
+#missionsContent .opsBtns{flex-wrap:wrap}
+#awayGoal{padding:10px;background:#e4ecde;border-radius:8px}
+
+#guideSkip,#guideClaim,#boost,#bonus,#missionClaim,#switchFlight,#awayClaim{min-width:44px;min-height:44px}
+#missionsContent,.missionList{grid-template-columns:minmax(0,1fr)}
+#missionsContent .opsHead{flex-wrap:wrap}
+#missionsContent .opsRow{overflow-wrap:anywhere}
+@media(max-width:680px){
+  .objective{max-width:calc(100vw - 170px)}
+  .objActions{max-width:100%}
+  #missionsOpen,#missionClaim{font-size:11px;padding:4px 6px}
+}
+@media(min-width:681px) and (max-height:520px){
+  /* Use the gap between the airport name and clock instead of covering the flight card. */
+  .guide{position:fixed;left:235px;top:65px;width:min(400px,calc(100vw - 445px));display:flex;align-items:center;padding:0 5px;gap:6px}
+  .guideHead small{display:none}
+  .guide p{flex:1;min-width:0}
+  .guideActions{flex-shrink:0}
+  .objective{grid-template-columns:auto auto;align-items:center}
+  .objActions{grid-column:1/-1}
+}
+
+/* Shared colors and readable state cues across the flight desk and HUD. */
+:root{
+  --ink:#153e41;
+  --sea:#19635e;
+  --paper:#fffcf1;
+  --foam:#e2eee5;
+  --apricot:#ffa56c;
+  --rule:#cddacf;
+}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{
+  outline:3px solid #ae461a;outline-offset:-3px;box-shadow:inset 0 0 0 5px var(--paper)
+}
+.meters strong,#officeCash,#planCash,.officeLine b,#phase,#repBadge,#tierHud,#reviewBalance{
+  font-variant-numeric:tabular-nums
+}
+#cash{color:#116155}
+.location h1{letter-spacing:-.045em}
+.objective{background:var(--paper);border-radius:4px 12px 12px 4px;box-shadow:0 4px 14px #143c4115}
+.objective>small{color:#42625d}
+#missionsOpen{color:var(--ink);font-weight:700}
+#tierHud{color:#12665c}
+#guideSkip{background:#376462;color:white}
+#repBadge{color:var(--sea)}
+.track{background:#52726e}
+#bar{background:var(--apricot)}
+#phase,.flight .planeinfo{color:#f5fbf4}
+#notice{max-width:min(440px,65vw);pointer-events:none;box-shadow:0 5px 14px #12393c30;line-height:1.4}
+#notice.celebration{background:#124847;color:#fff5d3;box-shadow:inset 4px 0 var(--apricot),0 4px 16px #143c4135}
+#awayGoal{color:var(--ink);line-height:1.45}
+dialog{scroll-padding-block:86px 28px;color:var(--ink)}
+dialog::backdrop{background:#103a4059}
+dialog .plannerHead{position:sticky;top:0;z-index:2;background:var(--ink);box-shadow:0 2px 0 #0a2a2d21}
+.plannerHead small{color:#c7e7dc}
+.plannerHead button{border-radius:10px}
+#officeNav{gap:5px;background:#e9efe4;border-bottom:1px solid var(--rule)}
+#officeNav button{color:var(--ink);background:transparent}
+#officeNav button[aria-pressed=true],.infraCategories button[aria-pressed=true]{
+  box-shadow:inset 0 -3px var(--apricot)
+}
+#officeContent .futureStand:not([aria-pressed=true]){outline:1px dashed #729185;outline-offset:-2px;background:var(--paper)}
+#officeContent .serviceState{
+  display:inline-block;margin:3px 6px 6px 0;padding:4px 8px;border-radius:7px;
+  font-size:11px;font-weight:750;letter-spacing:.02em;vertical-align:middle
+}
+.ready{background:#daede0;color:#145743}
+.pending{background:#f6e7cd;color:#794116}
+#officeContent .routeRow{padding-block:12px}
+#officeContent .routeRow>div+div{font-size:12px;line-height:1.4;color:#5e4331}
+#officeContent small{font-size:11px;color:#415e56;overflow-wrap:anywhere}
+#officeContent p{font-size:13px;color:#355650}
+.officeCards .officeLine{font-size:12px;flex-wrap:wrap}
+.officeCards img,.tailHero img{background:linear-gradient(#c6e5df,#edf3e8)}
+.officeCards article,.opsRow{background:var(--paper);border-color:var(--rule)}
+.opsRow{line-height:1.4}
+#officeContent button:disabled,#planner button:disabled,#missionsContent button:disabled,#opsPanel button:disabled{
+  opacity:1;color:#506159;background:#e1e5dc;cursor:not-allowed
+}
+#officeConfirm{color:var(--paper);background:var(--ink);box-shadow:0 -5px 18px #163c4222;z-index:3}
+#officeConfirm b{line-height:1.45;overflow-wrap:anywhere}
+#officeConfirm button{color:var(--ink)}
+#reviewBalance{display:block;color:#ffe1ae;font-weight:700;line-height:1.5;font-size:13px;margin-top:3px}
+#officeFeedback:not(:empty){position:sticky;bottom:0;border-left-color:var(--sea);font-size:13px;line-height:1.4}
+#officeFeedback:has(+#officeConfirm:not([hidden])){display:none}
+#preferences label{border-bottom:1px solid var(--rule);font-size:14px;font-weight:600}
+#preferences select,#fullscreen{min-height:44px;border-radius:8px;padding:4px 10px;background:var(--foam);color:var(--ink);font:inherit}
+#fullscreen{width:100%;margin:10px 0;font-weight:700}
+#displayStatus:not(:empty){display:block;color:#7a401b}
+#officeContent select,#preferences select{border:1px solid #85a199}
+#missionsContent summary,.sitePlan summary{min-height:44px;align-content:center;cursor:pointer}
+@media(hover:hover){
+  .maptools button:hover,.clock button:hover,#officeNav button:hover{background:var(--sea);color:white}
+  #speed:hover #fps{color:white}
+}
+@media(max-width:680px) and (orientation:portrait){
+  .guide{padding:5px 9px;gap:3px}
+  .guide p{line-height:1.32;font-size:12px}
+  .guide:has(#guideClaim:not([hidden])){display:grid;grid-template-columns:1fr auto}
+  .guide:has(#guideClaim:not([hidden])) .guideHead{display:contents}
+  .guide:has(#guideClaim:not([hidden])) p{grid-column:1/-1;grid-row:2}
+  .guide:has(#guideClaim:not([hidden])) .guideActions{grid-column:1;grid-row:1}
+  .guide:has(#guideClaim:not([hidden])) #guideStep{display:none}
+  #guideSkip{grid-column:2;grid-row:1}
+  #notice{width:calc(100% - 86px);max-width:none;left:12px;transform:none;font-size:12px}
+}
+@media(max-height:520px){
+  dialog .plannerHead{padding-block:6px}
+  #officeConfirm{padding:7px 12px}
+  #officeConfirm b{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.reducedMotion) #notice:not(:empty),html:not(.reducedMotion) #officeConfirm:not([hidden]){animation:deskReveal .16s ease-out}
+}
+@keyframes deskReveal{from{opacity:.3;translate:0 4px}to{opacity:1;translate:0 0}}
+#panel #close{position:sticky;top:0;float:right;z-index:2;background:var(--paper);border-radius:10px}
+#officeContent [id^=works-]{scroll-margin-top:8px}
+@media(max-width:520px){
+  #officeContent .officeCards button{white-space:normal}
+  #officeContent .routeRow>div+div{overflow-wrap:anywhere}
+}

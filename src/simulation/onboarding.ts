@@ -91,7 +91,7 @@ export function replayOnboarding(s:Airport){
 export function canBoost(s:Airport,g:Gate){
   if(!built(s,g))return false
   const f=clock(s,g),a=atGate(s,g)
-  if(!a)return false
+  if(!a||a.model==='titan')return false
   if(f.phase!=='DISEMBARKING'&&f.phase!=='SERVICING'&&f.phase!=='BOARDING')return false
   return s.onboarding.boosted[g]!==a.cycle
 }
