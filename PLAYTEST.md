@@ -1,10 +1,20 @@
 # Airport Billionaire v0.4.0 · Human Playtesting Plan · 2026-12-17
 
-## F5A-M · physical retest required
+## F5A-M · physical acceptance complete · 2026-12-22
 
-The player reported no finger rotation and oversized pop-ups covering aircraft, runway and construction in the CrazyGames mobile landscape preview. A reported reading near 90 FPS belongs to that earlier preview. No fresh physical result is available.
+The owner confirmed all nine checks on a physical touchscreen after reporting missing rotation and obstructive landscape pop-ups.
 
-Retest on a phone inside the actual preview. Park a plane due for service near a paid construction site. Pan, then pinch and twist together, lift one finger, reverse direction, interrupt a drag, rotate the phone and toggle fullscreen. Check that the map stays usable, no tap or payment slips through and the fallback camera buttons work. Tap the wrench and hammer independently. Check panel scroll, the visible runway, countdown and Goals collection after returning. Record device, CSS iframe dimensions, sustained FPS and any occlusion.
+- [x] One-finger camera movement
+- [x] Two-finger rotation
+- [x] Smooth pinch zoom
+- [x] Uncluttered landscape interface
+- [x] Compact construction countdowns
+- [x] No accidental purchases during gestures
+- [x] Portrait and fullscreen
+- [x] Saved progress retained
+- [x] Physical mobile maintained 30+ FPS
+
+Live SDK behavior and portal QA remain separate checks.
 
 ## F4E-M physical acceptance · confirmed by the user for F4F · 2026-12-22
 

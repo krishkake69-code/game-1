@@ -3,7 +3,9 @@
 ## F5A-M · mobile preview · signed off · 2026-12-22
 
 - [x] Add two-finger twist alongside pinch and pan, compact reachable markers, protect taps and preserve manual camera pose across rotation.
-- [x] Run both one-worker suites with authorized preview access and inspect the new iframe captures. 57/57 standalone + 8/8 platform pass. Retest on a physical phone inside CrazyGames and record sustained FPS. No upload authorized. (physical touchscreen pending)
+- [x] Run both one-worker suites with authorized preview access and inspect the new iframe captures. 57/57 standalone + 8/8 platform pass.
+- [x] Owner confirmed physical touchscreen acceptance and mobile performance at 30+ FPS.
+- [ ] F5B — Prepare marketing assets and the CrazyGames store listing. No upload authorized.
 
 ## F5A · 2026-12-22 · signed off
 

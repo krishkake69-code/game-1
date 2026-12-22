@@ -58,8 +58,10 @@ Only local and crazygames environments may use game methods. The SDK has a three
 
 - [x] TypeScript, both builds, 179 unit tests, ZIP integrity and relative references passed. No credentials found by targeted scans. Standalone contains no SDK references.
 - [x] No player login, ads, external analytics, backend, sitelock or new storage layer. Local saves and existing simulation remain in place.
-- [ ] Run the following commands sequentially with preview-server access. F5A-M hit loopback EPERM. Original 1fbee95 evidence covers 54 standalone and four platform cases only. Firefox embed check blocked by Playwright Firefox launch failure in this sandbox ("Could not find profile folder"); WebKit binary absent. Cross-browser physical verification pending. Check actual Safari and mobile separately.
-- [ ] Verify both packages in iframes, the real SDK handshake, load time, mute override, responsive controls and all portal checks above. Previous physical results apply to F4F only. **Holiday submission pause until 10 January 2027.**
+- [x] F5A-M passed 57/57 standalone and 8/8 platform browser tests at 4202724 with a simulated SDK.
+- [x] Owner confirmed [physical mobile acceptance](PLAYTEST.md) including portrait, landscape, fullscreen and 30+ FPS.
+- [ ] Check Firefox and Safari separately. The Firefox probe failed to launch and WebKit was unavailable.
+- [ ] Verify live portal SDK handshake, lifecycle events, load time, mute override and remaining portal checks. **Holiday submission pause until 10 January 2027.**
 - [ ] Provide the separate store media, review rights and obtain submission approval.
 
 ```sh

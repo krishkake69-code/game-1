@@ -6,7 +6,7 @@ Based on OpenCode 1fbee95. OrbitControls had rotation disabled and mapped two fi
 
 Short or narrow game frames use service icons and hammer timers. Optional unaffordable prompts stay off the map. Goals holds unclaimed offline earnings on phones. Desktop expands only the primary suggestion. Simulation, SDK and save schema are unchanged.
 
-**Verified:** 179/179 unit tests, typecheck, both production builds passed. 57/57 standalone browser tests and 8/8 platform tests passed sequentially with one worker (56 in full run + fixed phone-layout rerun). Both ZIPs rebuilt and verified (CrazyGames 241,352 B; standalone 240,622 B). Touch/pinch/twist, guarded taps, compact pins/timers, selector/HUD stability, fullscreen and SDK fallback all pass in Chromium; physical touchscreen acceptance remains separate from simulated browser testing. Human F5A-M retest and physical mobile/desktop hardware re-measurement pending. [Handover](HANDOVER.md).
+**Verified:** 179/179 unit tests, typecheck, both production builds passed. 57/57 standalone browser tests and 8/8 platform tests passed sequentially with one worker (56 in full run + fixed phone-layout rerun). Both ZIPs rebuilt and verified (CrazyGames 241,352 B; standalone 240,622 B). Touch/pinch/twist, guarded taps, compact pins/timers, selector/HUD stability, fullscreen and SDK fallback passed in Chromium. The owner confirmed [physical acceptance](PLAYTEST.md) at 30+ FPS on mobile. Live portal integration remains pending. F5B — Prepare marketing assets and the CrazyGames store listing.
 
 ## F5A · Basic Launch preparation · browser acceptance signed off · 2026-12-22
 

@@ -1,10 +1,11 @@
 # Release Checklist — Airport Billionaire v0.4.0
 
-## F5A-M · mobile update awaiting browser acceptance
+## F5A-M · automated and physical acceptance complete
 
-- [x] Build separate standalone and platform archives. Keep the earlier 1fbee95 acceptance evidence scoped to that revision.
-- [ ] Recheck portrait and all five short landscape iframe sizes. Inspect captures for aircraft and site clearance, one contextual view, 44 px controls, no clipping and at least 70% clear gameplay.
-- [ ] Confirm twist, zoom, pan, tap safety, orientation, fullscreen, scrolling, save restore, host mute and SDK breaks on an authorized preview. Record fresh phone feedback and performance before release.
+- [x] Retain 4202724 evidence for 179/179 unit, 57/57 standalone and 8/8 platform checks, typecheck, both builds and both verified archives.
+- [x] Verify portrait and short landscape frames, HUD clearance and touch targets in Chromium.
+- [x] Record [owner-confirmed physical acceptance](PLAYTEST.md) including phone gestures, fullscreen, retained saves and 30+ FPS.
+- [ ] Verify live portal SDK handshake, lifecycle, host mute, loading and preview-specific controls with authorization.
 
 ## F5A · Basic Launch candidates · 2026-12-22
 

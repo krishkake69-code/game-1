@@ -2,7 +2,9 @@
 
 The new local candidates replace the earlier ZIPs. See [package sizes and SHA-256](CRAZYGAMES_SUBMISSION.md). The 1fbee95 browser sign-off applies only to F5A. No upload or submission. Retain the holiday pause until 10 January 2027.
 
-**Verified:** 179/179 unit tests, typecheck, both builds passed. 57/57 standalone browser tests and 8/8 platform tests passed sequentially with one worker. Touch pan/pinch/twist, guarded taps, compact pins/timers, selector stability, fullscreen and SDK fallback verified in Chromium (simulated touch). Physical touchscreen acceptance remains separate from simulated browser testing. Inspect the mobile-map crew and twist PNGs for both builds. Verify usable pinch and twist, accidental taps, timer visibility, HUD clearance and menu scrolling on a phone in the actual CrazyGames preview. Check fullscreen return, host mute, pause/resume, local reload and frame rate. See [playtest steps](PLAYTEST.md).
+**Verified:** 179/179 unit tests, typecheck, both builds passed. 57/57 standalone browser tests and 8/8 platform tests passed sequentially with one worker. Touch pan/pinch/twist, guarded taps, compact pins/timers, selector stability, fullscreen and SDK fallback verified in Chromium (simulated touch). The owner separately confirmed all nine [physical checks](PLAYTEST.md), including mobile performance at 30+ FPS. Both verified ZIPs remain unchanged.
+
+**Next** — F5B — Prepare marketing assets and the CrazyGames store listing. Leave live SDK, host mute, lifecycle and portal QA open.
 
 # F5A · Airport Billionaire v0.4.0 · local candidates verified · browser acceptance signed off · 2026-12-22
 
