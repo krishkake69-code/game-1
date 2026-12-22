@@ -1,3 +1,4 @@
+import {createCrazyGames} from './platform/crazygames'
 import {beginBuild,buildSeconds,jobAt,conflictsWithBuild} from './simulation/building'
 import {visitStatus} from './simulation/visits'
 import {configure} from './ui/choice'
@@ -50,6 +51,9 @@ el('terminalArt').innerHTML=picture('terminal')
 const s=load(),panel=el('panel') as HTMLDialogElement
 const prefs=readPreferences(matchMedia('(prefers-reduced-motion: reduce)').matches)
 const audio=soundscape(prefs)
+const platform=import.meta.env.MODE==='crazygames'?createCrazyGames():undefined
+let paused=false,hostMuted=false
+function syncAudio(){audio.active(!hostMuted&&!paused&&!document.hidden)}
 const input=(id:string)=>el(id) as HTMLInputElement
 const quality=button('quality')
 configure(quality,()=>Object.keys(presets).map(value=>({value})),prefs.quality,'camera')
@@ -381,17 +385,25 @@ function start(){
     else if(action==='operations')button('opsOpen').click()
     else officeCtrl.open(action==='cargo'?'Cargo':action==='dealership'?'Dealership':action==='routes'?'Routes':action==='staff'?'Staff':action==='expansion'?'Expansion':'Fleet')
   }).refresh
-  let paused=false,speed=1,last=performance.now(),acc=0,frames=0,raf=0
+  // Building and managing flights are gameplay. Only blocking non-play screens
+  // and explicit pause are breaks. CrazyGames handles tab focus itself.
+  function syncBreak(){platform?.setBreak(paused||awayPanel.open||(settingsOnly&&panel.open))}
+  if(platform){
+    const screens=new MutationObserver(syncBreak)
+    for(const screen of [panel,awayPanel])screens.observe(screen,{attributes:true,attributeFilter:['open']})
+  }
+  let speed=1,last=performance.now(),acc=0,frames=0,raf=0
   button('pause').onclick=()=>{
     paused=!paused;const btn=button('pause')
     btn.innerHTML=icon(paused?'play':'pause');btn.ariaLabel=btn.title=paused?'Resume simulation':'Pause simulation'
-    audio.active(!paused&&!document.hidden);last=performance.now()
+    syncAudio();syncBreak();last=performance.now()
   }
   button('speed').onclick=()=>{speed=speed===1?2:1;el('speedValue').textContent=speed+'×'}
   button('plus').onclick=()=>world.zoom(1.2);button('minus').onclick=()=>world.zoom(1/1.2)
   button('rotate').onclick=()=>world.rotate(1);button('reset').onclick=world.reset
   const resolution=new Resolution(),profile=world.profile
   const graphics={...presets[prefs.quality],reducedMotion:false,dayPhase:0,revision,paused}
+  let firstDraw=true
   function frame(now:number){
     const delta=Math.max(0,Math.min(.5,(now-last)/1000));last=now
     profile?.frame(now,prefs.quality,paused)
@@ -436,6 +448,11 @@ function start(){
     const drawStart=profile?performance.now():0
     const drew=world.draw(s,acc/TICK,graphics)
     if(drew)suggestion.place()
+    if(platform&&drew&&firstDraw){
+      firstDraw=false
+      syncBreak()
+      platform.ready()
+    }
     if(prefs.showFps){
       if(!sampleStart)sampleStart=now
       else if(drew)rendered++
@@ -449,11 +466,22 @@ function start(){
   }
   document.addEventListener('visibilitychange',()=>{
     resolution.resetWindow();profile?.reset();resetFps()
-    audio.active(!paused&&!document.hidden);cancelAnimationFrame(raf);if(document.hidden)persist();else{resumeAirport();last=performance.now();raf=requestAnimationFrame(frame)}
+    syncAudio();cancelAnimationFrame(raf);if(document.hidden)persist();else{resumeAirport();last=performance.now();raf=requestAnimationFrame(frame)}
   })
   window.addEventListener('pagehide',()=>{if(!document.hidden)persist()})
   update();raf=requestAnimationFrame(frame)
 }
-try{start();resumeAirport()}catch(error){
-  console.error(error);el('fatal').hidden=false;el('fatal').textContent='Seabrook needs WebGL 2 to render. Enable hardware acceleration and reload the game.'
+function launch(){
+  try{start();resumeAirport()}catch(error){
+    console.error(error);el('fatal').hidden=false;el('fatal').textContent='Seabrook needs WebGL 2 to render. Enable hardware acceleration and reload the game.'
+  }
 }
+if(platform){
+  const root=el('game'),status=el('fatal')
+  root.inert=true
+  status.textContent='Preparing Seabrook…';status.hidden=false
+  void platform.initialize(muted=>{hostMuted=muted;syncAudio()}).then(()=>{
+    root.inert=false;status.hidden=true
+    launch()
+  })
+}else launch()

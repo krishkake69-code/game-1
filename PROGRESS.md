@@ -1,5 +1,11 @@
 # Project progress
 
+## F5A · Basic Launch preparation · 2026-12-22
+
+Produced separate v0.4.0 standalone and CrazyGames HTML5 v3 builds from 7316cef. The optional adapter handles boot, first draw, play breaks and host mute without changing simulation, saves or prices. No submission, SDK Data module, ads or new analytics.
+
+174/174 unit tests, typecheck, both production builds and ZIP integrity passed. Loopback EPERM prevented browser acceptance. Next, run the single-worker suites with permitted preview access, then verify the real portal lifecycle after authorization. [Packages and instructions](CRAZYGAMES_SUBMISSION.md).
+
 ## F4F · standalone v0.4.0 accepted and frozen · 2026-12-22
 
 Release review found no blocker. Runtime, tests, economy, saves and dependencies remain at edf8ad4. That commit records F4E-L automated acceptance. The subsequent F4E-M player report closes its outstanding usability and hardware checks. Earlier pending entries are historical.

@@ -1,3 +1,9 @@
+# F5A · Airport Billionaire v0.4.0 · local candidates prepared · 2026-12-22
+
+The default build stays SDK-free. `npm run build:crazygames` writes a separate dist-crazygames/ with bounded asynchronous v3 startup. The SDK does not own saves. Keep script failures playable and respect local user preferences. Management remains active play. No deployment or submission.
+
+[Submission handoff](CRAZYGAMES_SUBMISSION.md) includes exact release/ ZIP paths, rebuild commands and checksums. Both archives were verified locally and excluded from Git. Run `npm run test:browser -- --workers=1` then `npm run test:platform` on a host allowing local preview servers. Follow with the Firefox iframe check. Confirm the actual SDK in the portal only with separate upload permission. Keep the SDK-free ZIP as fallback. Earlier freeze results apply to the standalone baseline.
+
 # F4F · Airport Billionaire 0.4.0 · standalone release candidate frozen · 2026-12-22
 
 Use `milestone-3c-infrastructure` at the F4F documentation checkpoint. Runtime baseline edf8ad4 passed OpenCode QA under the F4E-L label. The user subsequently confirmed F4E-M visual, usability and physical performance acceptance. This supersedes historical pending flags below.

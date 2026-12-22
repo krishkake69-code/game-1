@@ -1,5 +1,14 @@
 # Release Checklist — Airport Billionaire v0.4.0
 
+## F5A · Basic Launch candidates · 2026-12-22
+
+- [x] SDK-free standalone and optional v3 builds separated. Both retain local saves and v0.4.0. No monetization, cloud migration or login.
+- [x] Unit tests 174/174, typecheck, two production builds and ZIP inventory checks passed. Local ZIP files and exact sizes are in the [submission guide](CRAZYGAMES_SUBMISSION.md).
+- [ ] Browser verification blocked by loopback EPERM. Run both one-worker suites sequentially. Check touch, audio, fullscreen, iframe resizing, startup errors and persisted progress.
+- [ ] Confirm real SDK events, host mute, mobile behavior and platform download timing in authorized preview. Prepare mandatory listing media and obtain release approval. No external submission yet.
+
+The F4F decision below covers the previously accepted standalone runtime only.
+
 ## F4F · 2026-12-22 · accepted for standalone use
 
 **Code freeze in effect.** No release blockers identified. The signed-off runtime at edf8ad4 remains unchanged. No deployment or portal approval is implied.

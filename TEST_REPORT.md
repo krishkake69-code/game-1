@@ -1,3 +1,17 @@
+# F5A · 2026-12-22 · local build verified, browser acceptance pending
+
+Based on clean 7316cef. Fresh sequential `npm test` passed 174/174 in 34 files (81.36 s), including 164 existing checks. Ten adapter cases cover local and host environments, asynchronous initialization, duplicate prevention, first playable frame gating, pause/resume, host mute, missing/disabled/unknown or failing SDK, timeout, late completion, save preservation and module failure. Both 72-hour runs reconciled. Physical servicing yielded 10,179 flights and 633 bookings without detected reservation conflicts. Timed level 5 and League rank 1 remained at 271.37 and 324.57 simulated minutes.
+
+Fresh `npm run typecheck`, `npm run build` and `npm run build:crazygames` passed. The Three.js 505,475-byte raw advisory remains. Validated ZIP CRCs, filenames, byte equality to dist trees, relative entry points, vendor imports, license, version and targeted credential patterns. Each ZIP contains only five files. Only the platform JS references the official SDK. See [verified sizes and hashes](CRAZYGAMES_SUBMISSION.md). CDN timing and traffic require real-host verification.
+
+| Browser check | Discovery and execution |
+|---|---|
+| `npm run test:browser -- --workers=1` | 54 discovered, including the 53 baseline cases. Blocked before launch by `Error: listen EPERM: operation not permitted 127.0.0.1:4173` |
+| `npm run test:platform` | Four discovered with one worker. Blocked before launch by `Error: listen EPERM: operation not permitted 127.0.0.1:4174` |
+| `npm run test:browser -- --workers=1 --browser=firefox tests/embed.spec.ts` | Firefox installed. Same port 4173 denial. No Playwright WebKit binary installed. |
+
+No fresh browser, hardware, console, network or live SDK acceptance. The new iframe test checks a seeded save, keyboard, touch, resize, mute control, focus and gameplay transitions. Platform tests stub the CDN and exercise fallback. Reuse F4F geometry and construction evidence only for unchanged systems. Next, rerun the commands above sequentially with loopback permission and follow the portal checklist.
+
 # F4F · standalone v0.4.0 accepted · 2026-12-22
 
 ### Fresh release checks
