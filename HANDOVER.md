@@ -1,8 +1,8 @@
-# F5B-A · marketing preparation · captures pending · 2026-12-22
+# F5B-C · marketing media complete · 2026-12-22
 
-Use the [marketing checklist](marketing/MARKETING_CHECKLIST.md). The eleven fixture states validated, but Chromium launch and localhost binding failed. No final images or videos exist. Continue with one worker and stop under sustained thermal pressure. Keep live portal verification and submission separate. No upload authorized.
+Use the [marketing checklist](marketing/MARKETING_CHECKLIST.md). All eleven gameplay screenshots (F5B-A2), the three supplied covers (verified, not regenerated) and both 18s preview videos (F5B-C, see [trailers README](marketing/trailers/README.md)) are captured and approved. Continue with one worker and stop under sustained thermal pressure. Keep live portal verification and submission separate. No upload authorized.
 
-Next — [capture and review the eleven gameplay frames](marketing/screenshots/README.md) before composing covers.
+Next — owner review of covers/previews, then portal upload when authorized (holiday pause until 10 January 2027).
 
 # F5A-M · Airport Billionaire v0.4.0 · mobile acceptance signed off · 2026-12-22
 

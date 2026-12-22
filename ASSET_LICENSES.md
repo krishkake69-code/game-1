@@ -28,3 +28,5 @@ Titan Freighter, loading pallets, warehouse and maintenance hangar are original 
 F3 uses original procedural skylights, aircraft details, apron paint, marker lights, foliage and baggage trailers. The supplied references are visual guidance only. No screenshot pixels or airline artwork ship.
 
 F5B-A2 marketing screenshots (2026-12-22) are genuine captures of the original procedural game rendering from the frozen v0.4.0 dist; no external artwork. Kept outside both release archives.
+
+F5B-C (2026-12-22): three supplied cover PNGs in marketing/covers/ (owner-provided artwork, verified not regenerated). Preview videos in marketing/trailers/ are genuine recordings of the original procedural game rendering; no external footage. All marketing media kept outside both release archives.

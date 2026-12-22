@@ -6,8 +6,8 @@
 - [x] **Capture and visually review [all 11 PNGs](screenshots/README.md)** covering ten subjects. Landing and taxi have separate frames. Captured and approved 2026-12-22 (see contact sheet).
 - [ ] Record provenance in ASSET_LICENSES.md and check rights for each selected asset.
 - [ ] Complete developer fields, review copy and match available portal categories.
-- [ ] Compose and approve three covers. Check legibility at thumbnail size.
-- [ ] Record two real-time previews, recheck current requirements before export and review dimensions, timing and file sizes.
+- [x] Compose and approve three covers. Supplied PNGs verified legible at thumbnail size 2026-12-22 (1920×1080, 800×1200, 800×800); not regenerated.
+- [x] Record two real-time previews, recheck current requirements before export and review dimensions, timing and file sizes. Done 2026-12-22: both 18.0s, 30fps, H.264, no audio, under 8.2 MB (see trailers/README.md).
 - [ ] Keep live portal checks and upload pending separate authorization. Retain the submission pause until 10 January 2027.
 
 F5B-A2 (2026-12-22): all eleven frames captured from the frozen dist on a Chromium-capable host and visually approved. Keep marketing files outside both game archives.

@@ -12,7 +12,7 @@
 - [x] SDK-free standalone and optional v3 builds separated. Both retain local saves and v0.4.0. No monetization, cloud migration or login.
 - [x] Unit tests 174/174, typecheck, two production builds and ZIP inventory checks passed. Local ZIP files and exact sizes are in the [submission guide](CRAZYGAMES_SUBMISSION.md).
 - [x] Browser verification completed sequentially with one worker: 57/57 standalone + 8/8 platform cases pass (F5A-M). Firefox embed blocked by Playwright Firefox launch failure in sandbox; WebKit binary absent — cross-browser physical verification pending.
-- [ ] Confirm real SDK events, host mute, mobile behavior and platform download timing in authorized preview. Prepare mandatory listing media and obtain release approval. Holiday submission pause until 10 January 2027. No external submission yet.
+- [ ] Confirm real SDK events, host mute, mobile behavior and platform download timing in authorized preview. Mandatory listing media is prepared and verified (three covers + two 18s previews, F5B-C); release approval and upload remain pending. Holiday submission pause until 10 January 2027. No external submission yet.
 
 The F4F decision below covers the previously accepted standalone runtime only.
 
