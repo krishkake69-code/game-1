@@ -1,5 +1,10 @@
 # Milestone queue
 
+## F5B-A · marketing preparation · captures pending · 2026-12-22
+
+- [x] Draft listing, storyboards and a sequential capture workflow. Eleven fixtures validated.
+- [ ] [Capture and review 11 WebGL PNGs](marketing/screenshots/README.md) on a browser-enabled host. Chromium and loopback were blocked here. Keep covers, recordings and live portal QA pending.
+
 ## F5A-M · mobile preview · signed off · 2026-12-22
 
 - [x] Add two-finger twist alongside pinch and pan, compact reachable markers, protect taps and preserve manual camera pose across rotation.

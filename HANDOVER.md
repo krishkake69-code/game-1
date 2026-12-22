@@ -1,3 +1,9 @@
+# F5B-A · marketing preparation · captures pending · 2026-12-22
+
+Use the [marketing checklist](marketing/MARKETING_CHECKLIST.md). The eleven fixture states validated, but Chromium launch and localhost binding failed. No final images or videos exist. Continue with one worker and stop under sustained thermal pressure. Keep live portal verification and submission separate. No upload authorized.
+
+Next — [capture and review the eleven gameplay frames](marketing/screenshots/README.md) before composing covers.
+
 # F5A-M · Airport Billionaire v0.4.0 · mobile acceptance signed off · 2026-12-22
 
 The new local candidates replace the earlier ZIPs. See [package sizes and SHA-256](CRAZYGAMES_SUBMISSION.md). The 1fbee95 browser sign-off applies only to F5A. No upload or submission. Retain the holiday pause until 10 January 2027.

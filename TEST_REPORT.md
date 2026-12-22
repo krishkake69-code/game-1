@@ -1,3 +1,9 @@
+# F5B-A · marketing preparation · captures pending · 2026-12-22
+
+The capture helper passed strict TypeScript and Playwright discovery (11 shots). All eleven fixture saves passed decode. Chromium exited during macOS MachPortRendezvousServer bootstrap registration with permission denied. A separate listen probe returned EPERM at 127.0.0.1:4173. No browser captures or visual checks completed. Both archive SHA-256 values matched the submission guide. No regression rerun or rebuild. Retain 179/179 unit, 57/57 standalone, 8/8 platform, TypeScript, both production builds and both verified ZIPs from F5A-M.
+
+Next — [capture and review the eleven gameplay frames](marketing/screenshots/README.md) before composing covers.
+
 # F5A-M · 2026-12-22 · automated acceptance signed off · macOS arm64 · Node 22.14.0
 
 Sequential `npm test` passed 179/179 across 35 files, including combined gesture math, cancellation, tap guards, compact pins and camera orientation. The 72-hour service run reconciled 10,179 flights and 633 bookings without detected reservation conflicts. Fresh typecheck and standalone and CrazyGames production builds passed. The 505,475-byte Three.js chunk advisory remains.

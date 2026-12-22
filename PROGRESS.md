@@ -1,5 +1,11 @@
 # Project progress
 
+## F5B-A · marketing preparation · captures pending · 2026-12-22
+
+Prepared the [store draft, cover briefs, trailer plans and capture checklist](marketing/MARKETING_CHECKLIST.md) from 56b4239. All eleven fixture saves validated. Chromium startup and loopback binding were blocked. No media captured. The game and both archives remain frozen.
+
+Next — [capture and review the eleven gameplay frames](marketing/screenshots/README.md) before composing covers.
+
 ## F5A-M · mobile map controls · signed off · 2026-12-22
 
 Based on OpenCode 1fbee95. OrbitControls had rotation disabled and mapped two fingers to zoom and pan only. The canvas now supports combined pinch and twist, one-finger pan and guarded taps. Manual views survive orientation changes. Camera tools include both turn directions and reset.
