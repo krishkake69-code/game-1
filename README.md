@@ -35,7 +35,7 @@ npm install
 npm run dev
 ```
 
-Open the address printed by Vite. Drag to pan, scroll or pinch to zoom, use Q/E to rotate and WASD or arrows to pan. Touch controls also provide zoom, rotation and camera reset. Click the terminal or use its management button. The top-right controls pause the simulation or switch between 1× and 2× speed.
+Open the address printed by Vite. Drag to pan, scroll or pinch to zoom, and twist two fingers to turn the airport. Use Q/E to rotate and WASD or arrows to pan. Camera controls also provide zoom, left/right rotation and reset. On phones, tap a pin for details and open Goals for offline earnings. Click the terminal or use its management button. The top-right controls pause the simulation or switch between 1× and 2× speed.
 
 ## Build and verify
 

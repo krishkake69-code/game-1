@@ -1,3 +1,13 @@
+# F5A-M · 2026-12-22 · automated checks and remaining acceptance
+
+Sequential `npm test` passed 179/179 across 35 files in 84.91 s, including combined gesture math, cancellation, tap guards, compact pins and camera orientation. The 72-hour service run reconciled 10,179 flights and 633 bookings without detected reservation conflicts. Typecheck and standalone and CrazyGames production builds passed. The 505,475-byte Three.js chunk advisory remains.
+
+Both [release ZIPs](CRAZYGAMES_SUBMISSION.md) passed CRC, five-file inventory, relative path and byte comparisons against their build trees. Only platform JS references the SDK host. No ad calls added.
+
+Playwright discovered 57 standalone and eight platform cases, including the three new iframe tests in each and a platform host-mute check. Both sequential runs stopped before execution with `Error: listen EPERM: operation not permitted 127.0.0.1:4173` and the same error on `127.0.0.1:4174`. A Chromium launch probe failed with `bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.30936: Permission denied (1100)`. Use [handover commands](HANDOVER.md) for the rerun.
+
+Inspected CPU projections of the Three.js scene in [portrait](docs/f5a-m-geometry/view390.png), [landscape](docs/f5a-m-geometry/view844.png) and [after turning](docs/f5a-m-geometry/twist.png). Increased the construction pin gap for crane clearance. These omit HUD, textures and shadows. Browser screenshots, 70% clear area, 44 px controls, fullscreen, real SDK and physical gestures/FPS remain unverified. High preset starter/developed/maximum scene checks counted 37/69/111 visible batches and 16,988/26,754/47,132 triangles.
+
 # F5A · 2026-12-22 · browser acceptance signed off · macOS arm64 · Node 22.14.0
 
 Based on clean 7316cef. Fresh sequential `npm test` passed 174/174 in 34 files (81.36 s), including 164 existing checks. Ten adapter cases cover local and host environments, asynchronous initialization, duplicate prevention, first playable frame gating, pause/resume, host mute, missing/disabled/unknown or failing SDK, timeout, late completion, save preservation and module failure. Both 72-hour runs reconciled. Physical servicing yielded 10,179 flights and 633 bookings without detected reservation conflicts. Timed level 5 and League rank 1 remained at 271.37 and 324.57 simulated minutes.

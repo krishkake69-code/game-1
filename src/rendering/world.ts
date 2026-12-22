@@ -1,3 +1,4 @@
+import {bindMapTouch} from './gestures'
 import {workSite} from '../config/sites'
 import type {BuildJob} from '../simulation/building'
 import {ground} from '../config/airfield'
@@ -201,7 +202,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   const camera=new T.OrthographicCamera(-45,45,30,-30,.1,500)
   const controls=new OrbitControls(camera,canvas)
   controls.enableDamping=true;controls.dampingFactor=.14;controls.enableRotate=false;controls.screenSpacePanning=false
-  controls.mouseButtons.LEFT=T.MOUSE.PAN;controls.touches.ONE=T.TOUCH.PAN;controls.touches.TWO=T.TOUCH.DOLLY_PAN
+  controls.mouseButtons.LEFT=T.MOUSE.PAN
   controls.minZoom=.65;controls.maxZoom=3
   const aim=new T.Vector3(),eye=new T.Vector3()
   let focusing=false,focusZoom=1,reducedMotion=false
@@ -252,6 +253,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   }
   function resize() {
     resized=positionCard=true
+    if(!canvas.clientWidth||!canvas.clientHeight)return
     viewWidth=canvas.clientWidth;viewHeight=canvas.clientHeight
     const a=viewWidth/viewHeight,wasPortrait=portrait
     portrait=a<.7
@@ -395,6 +397,13 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
       if(open)onSite('Land',undefined,x<64?undefined:'harbor')
     }else highlight()
   }
+  function select(e:PointerEvent){
+    pick(e,true)
+    selected=!!hover&&!!document.querySelector('dialog[open]')
+  }
+  bindMapTouch(canvas,camera,controls,select,()=>{
+    focusing=false;overview=false;highlight()
+  })
   let startX=0,startY=0,tap=-1
   canvas.addEventListener('pointerdown',e=>{
     tap=e.isPrimary&&e.button===0?e.pointerId:-1
@@ -410,8 +419,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   canvas.addEventListener('pointerleave',()=>{if(!selected)highlight()})
   canvas.addEventListener('pointerup',e=>{
     if(e.pointerId===tap&&Math.hypot(e.clientX-startX,e.clientY-startY)<=6){
-      pick(e,true)
-      selected=!!hover&&!!document.querySelector('dialog[open]')
+      select(e)
     }
     tap=-1
   })

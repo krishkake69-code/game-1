@@ -287,3 +287,39 @@ it('fills more of a tall phone, reframes a selected gate and restores the view o
     expect(Math.abs(world.project(-31,5).x-world.project(31,5).x)).toBeGreaterThan(1)
   }finally{vi.unstubAllGlobals()}
 })
+
+it('retains a manually twisted camera and zoom through embedded orientation changes',()=>{
+  const noop=()=>{}
+  let resize=noop
+  const touch=new Map<string,(e:Partial<PointerEvent>)=>void>()
+  vi.stubGlobal('window',{addEventListener:(name:string,f:()=>void)=>{if(name==='resize')resize=f}})
+  vi.stubGlobal('location',{search:''})
+  vi.stubGlobal('devicePixelRatio',2)
+  vi.stubGlobal('document',{createElement:()=>({getContext:()=>({fillText:noop,clearRect:noop})})})
+  try{
+    const canvas={clientWidth:844,clientHeight:390,style:{},
+      addEventListener:(name:string,f:(e:Partial<PointerEvent>)=>void,capture:boolean)=>{if(capture)touch.set(name,f)},
+      getBoundingClientRect:()=>({top:0,left:0,width:844,height:390}),
+      setPointerCapture:noop,hasPointerCapture:()=>true,releasePointerCapture:noop}
+    const world=createWorld(canvas as unknown as HTMLCanvasElement,noop,noop,noop)
+    const s=initial(),draw=()=>world.draw(s,0,{paused:true})
+    draw()
+    const start=camera.getWorldDirection(new T.Vector3()),zoom=(camera as T.OrthographicCamera).zoom
+    const send=(name:string,id:number,x:number,y:number)=>touch.get('pointer'+name)!({
+      pointerId:id,pointerType:'touch',isPrimary:id===1,clientX:x,clientY:y,stopImmediatePropagation:noop})
+    send('down',1,342,195);send('down',2,502,195)
+    send('move',1,422,95);send('move',2,422,295)
+    send('up',2,422,295);send('up',1,422,95);draw()
+    const twisted=camera.getWorldDirection(new T.Vector3())
+    expect(twisted.y).toBeCloseTo(start.y)
+    expect(twisted.x).toBeCloseTo(start.z)
+    expect(twisted.z).toBeCloseTo(-start.x)
+    const pose=camera.position.clone()
+    for(const [w,h] of [[390,844],[667,375],[844,390]]){
+      canvas.clientWidth=w;canvas.clientHeight=h;resize();draw()
+      expect(camera.getWorldDirection(new T.Vector3()).distanceTo(twisted)).toBeLessThan(1e-6)
+      expect(camera.position.distanceTo(pose)).toBeLessThan(1e-6)
+      expect((camera as T.OrthographicCamera).zoom).toBeCloseTo(zoom*1.25)
+    }
+  }finally{vi.unstubAllGlobals()}
+})

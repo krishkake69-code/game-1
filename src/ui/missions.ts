@@ -22,7 +22,7 @@ export function setupMissions(
   function refresh(force=false){
     const rec=nextMission(s)
     const readyToClaim=!!rec&&missionValue(s,rec)>=rec.target
-    $('missionsOpen').classList.toggle('rewardReady',readyToClaim||!$('bonus').hidden)
+    $('missionsOpen').classList.toggle('rewardReady',!!s.offline?.pending||readyToClaim||!$('bonus').hidden)
     if(!panel.open)return
     if(force||rankCash!==s.cash||s.elapsed-rankTime>=10){
       setText($('leagueRank'),'World #'+standing(s).rank)

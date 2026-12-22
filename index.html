@@ -26,7 +26,8 @@
   <div id="cameraMenu" hidden>
     <button id="plus" data-icon="plus" aria-label="Zoom in"></button>
     <button id="minus" data-icon="minus" aria-label="Zoom out"></button>
-    <button id="rotate" data-icon="rotate" aria-label="Rotate camera"></button>
+    <button id="rotateLeft" data-icon="rotate" aria-label="Rotate left"></button>
+    <button id="rotate" data-icon="rotate" aria-label="Rotate right"></button>
     <button id="reset" data-icon="focus" aria-label="Reset camera"></button>
   </div>
   <button id="cameraToggle" data-icon="camera" aria-controls="cameraMenu" aria-expanded="false" aria-label="Camera controls"></button>
@@ -40,6 +41,7 @@
 <label><span id="audioLabel">Airport audio</span> <input id="audioEnabled" type="checkbox"></label>
 <label>Master volume <input id="volume" type="range" min="0" max="100"></label>
 <label>Reduced motion <input id="reduceMotion" type="checkbox"></label>
+<label>Map suggestions <input id="mapHints" type="checkbox" checked></label>
 <label>Daylight cycle <input id="dayCycle" type="checkbox"></label><button id="fullscreen" hidden>Enter fullscreen</button><small id="displayStatus" role="status"></small><button id="guideReplay">Replay tutorial</button><small>Airport Billionaire · v0.4.0 · Internal RC</small></details></dialog>
 <dialog id="planner" aria-label="Concourse works"><div class="plannerHead"><div><small>SBK &nbsp;/&nbsp; TERMINAL DEVELOPMENT</small><h2>Build facilities</h2></div><b id="planCash"></b><button id="closePlanner" aria-label="Close construction"></button></div>
 <div class="plannerBody"><button id="backBuild">← Back to Build</button><div class="planLegend"><strong>Facility bays</strong><button id="inspect">View in 3D ↗</button><span id="flightValue"></span></div>
@@ -55,7 +57,7 @@
 <button id="buildMenu" aria-controls="planner" aria-haspopup="dialog" hidden><i data-icon="terminal"></i> Build facilities <i data-icon="arrow"></i></button>
 <div id="officeContent"></div><div id="officeFeedback" role="status"></div><div id="officeConfirm" role="group" aria-labelledby="reviewTitle" hidden></div></dialog>
 <dialog id="opsPanel" aria-labelledby="opsTitle"><div class="plannerHead"><div><small>SBK &nbsp;/&nbsp; LIVE DISPATCH</small><h2 id="opsTitle">Airport operations</h2></div><button id="opsClose" aria-label="Close operations">×</button></div><div id="stats"><span>Cash <b id="fullCash"></b></span><span>Passengers <b id="passengers">0</b></span><span>Flights <b id="flights">0</b></span></div><details id="repDetails"><summary>Airport reputation</summary><div id="repReport"></div></details><div id="opsContent"></div></dialog>
-<dialog id="missionsPanel" aria-labelledby="missionsTitle"><div class="plannerHead"><div><small>SBK &nbsp;/&nbsp; MISSIONS &amp; CONTRACTS</small><h2 id="missionsTitle">Goals</h2></div><button id="missionsClose" aria-label="Close missions">×</button></div><section id="goalSummary">
+<dialog id="missionsPanel" aria-labelledby="missionsTitle"><div class="plannerHead"><div><small>SBK &nbsp;/&nbsp; MISSIONS &amp; CONTRACTS</small><h2 id="missionsTitle">Goals</h2></div><button id="missionsClose" aria-label="Close missions">×</button></div><button id="awayGoalOpen" hidden aria-haspopup="dialog"></button><section id="goalSummary">
   <strong><b id="tierHud">T1</b> <span id="airportClass"></span></strong>
   <div><span id="objective"></span><button id="bonus" hidden></button></div>
 </section>

@@ -8,13 +8,13 @@ Paths are relative to `/Users/priyanshuattri/Desktop/game/game-1`. Choose the pl
 
 | ZIP | ZIP bytes | Extracted bytes | Initial local gzip bytes |
 |---|---:|---:|---:|
-| `release/airport-billionaire-0.4.0-crazygames.zip` | 239,528 | 823,437 | 240,390 |
-| `release/airport-billionaire-0.4.0-standalone.zip` | 238,772 | 821,863 | 239,602 |
+| `release/airport-billionaire-0.4.0-crazygames.zip` | 241,352 | 829,220 | 240,890 |
+| `release/airport-billionaire-0.4.0-standalone.zip` | 240,622 | 827,638 | 240,151 |
 
 Current SHA-256 digests
 
-- CrazyGames — `901eda339378cc005beaf0c06f7b8f12c7613ae0055387de68eb94000893a13f`
-- Standalone — `672ac5a74252ca5a4f2171eb73c09cb104d9ed71ec4563bec4b632dd16385c62`
+- CrazyGames — `6ffd4328c7f904ff0a2fc56db6faa567ef100ff6ffc1ed1182b665cca9744ec5`
+- Standalone — `ed27c35c070728d3105f39d82f8034811f891aba7f05b7643f2d85d9827d5a09`
 
 Archives are local and ignored by Git. To regenerate, run these commands from the repository root into an empty release directory. Recheck hashes after rebuilding because ZIP timestamps can change.
 
@@ -46,7 +46,7 @@ Grow Seabrook Airfield from a coastal runway into a global airport. Watch planes
 
 - Click or tap a plane, building or floating action. Use Build, Planes and Goals for more choices. Flights earn cash automatically.
 - Desktop — drag to pan, wheel to zoom, WASD or arrows to move, Q/E to rotate, Escape to close a panel.
-- Mobile — drag with one finger, pinch to zoom and use the camera controls to rotate or reset. Use pause, speed and the settings gear for sound, graphics and supported fullscreen.
+- Mobile — drag with one finger, pinch to zoom or twist two fingers to turn. Tap an icon for details. Camera tools turn or reset the view. Collect offline earnings in Goals on phones. Use pause, speed and the settings gear for sound, graphics and supported fullscreen.
 
 ## Lifecycle and QA
 
@@ -56,9 +56,9 @@ Only local and crazygames environments may use game methods. The SDK has a three
 
 ### Basic Launch checklist
 
-- [x] TypeScript, both builds, 174 unit tests, ZIP integrity and relative references passed. No credentials found by targeted scans. Standalone contains no SDK references.
+- [x] TypeScript, both builds, 179 unit tests, ZIP integrity and relative references passed. No credentials found by targeted scans. Standalone contains no SDK references.
 - [x] No player login, ads, external analytics, backend, sitelock or new storage layer. Local saves and existing simulation remain in place.
-- [x] Run the following commands sequentially with preview-server access. Browser acceptance: 54/54 standalone + 4/4 platform cases pass with one worker. Firefox embed check blocked by Playwright Firefox launch failure in this sandbox ("Could not find profile folder"); WebKit binary absent. Cross-browser physical verification pending. Check actual Safari and mobile separately.
+- [ ] Run the following commands sequentially with preview-server access. F5A-M hit loopback EPERM. Original 1fbee95 evidence covers 54 standalone and four platform cases only. Firefox embed check blocked by Playwright Firefox launch failure in this sandbox ("Could not find profile folder"); WebKit binary absent. Cross-browser physical verification pending. Check actual Safari and mobile separately.
 - [ ] Verify both packages in iframes, the real SDK handshake, load time, mute override, responsive controls and all portal checks above. Previous physical results apply to F4F only. **Holiday submission pause until 10 January 2027.**
 - [ ] Provide the separate store media, review rights and obtain submission approval.
 
@@ -68,7 +68,7 @@ npm run test:platform
 npm run test:browser -- --workers=1 --browser=firefox tests/embed.spec.ts
 ```
 
-The platform script sets one worker and starts its own preview. The standalone suite includes all 53 baseline tests plus the embedded startup test. See [test report](TEST_REPORT.md) for scope.
+The platform script sets one worker and starts its own preview. Discovery now lists 57 standalone and eight platform checks including iframe gestures and short landscape layouts. See [test report](TEST_REPORT.md) for scope.
 
 ## Future Full Launch
 

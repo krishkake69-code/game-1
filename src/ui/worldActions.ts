@@ -39,6 +39,8 @@ export function worldActions(s:Airport):Action[]{
       break
     }
   }
+  // A plane needing the player's decision outranks a passive tow status.
+  if(list[0]?.key==='visit'&&list[1]?.key==='repair')list.reverse()
   for(const j of s.construction??[]){
     if(list.length===3)break
     const point=workSite(s,j.id)

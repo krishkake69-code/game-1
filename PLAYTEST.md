@@ -1,5 +1,11 @@
 # Airport Billionaire v0.4.0 · Human Playtesting Plan · 2026-12-17
 
+## F5A-M · physical retest required
+
+The player reported no finger rotation and oversized pop-ups covering aircraft, runway and construction in the CrazyGames mobile landscape preview. A reported reading near 90 FPS belongs to that earlier preview. No fresh physical result is available.
+
+Retest on a phone inside the actual preview. Park a plane due for service near a paid construction site. Pan, then pinch and twist together, lift one finger, reverse direction, interrupt a drag, rotate the phone and toggle fullscreen. Check that the map stays usable, no tap or payment slips through and the fallback camera buttons work. Tap the wrench and hammer independently. Check panel scroll, the visible runway, countdown and Goals collection after returning. Record device, CSS iframe dimensions, sustained FPS and any occlusion.
+
 ## F4E-M physical acceptance · confirmed by the user for F4F · 2026-12-22
 
 Passed. The blue plane parks correctly, the road network looks planned, and players can see cranes and workers building structures. Construction felt satisfying and gameplay remained simple and understandable. The user reported approximately 60 FPS on Apple M5 and at least 30 FPS on physical mobile. These reports close the pending checks below for the standalone candidate.

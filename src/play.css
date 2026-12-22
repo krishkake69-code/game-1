@@ -386,3 +386,33 @@ body{overflow:hidden}
 #game .choiceList [aria-disabled=true]{color:#4f6365;background:#e7e9df;cursor:default}
 #game .choiceList small{display:block;font-size:12px;font-weight:500;color:inherit}
 #game .choiceList [role=option]:is(:hover,:focus-visible){outline:2px solid #c45f15;outline-offset:-2px}
+
+/* Keep the map target separate from its decorative pointer. */
+#game .worldPin.onMap:after{pointer-events:none}
+#rotateLeft svg{transform:scaleX(-1)}
+#game #awayGoalOpen{margin:8px 12px;padding:8px 14px;background:var(--apricot);color:var(--ink);border-radius:12px;font-weight:750}
+#game .worldPin b{display:none}
+#game .worldPin:not([data-mode=expanded]){border-radius:18px}
+#game .worldPin:not([data-mode=expanded]) #dismissTip{display:none}
+#game .worldPin:not([data-mode=expanded]) button:first-child{
+  display:flex;flex-direction:row;justify-content:center;align-items:center;
+  min-width:44px;min-height:44px;border-radius:16px;padding:0;gap:3px
+}
+#game .worldPin:not([data-mode=expanded]) :is(span,small){display:none}
+#game .worldPin[data-mode=timer] b{display:inline;font-size:12px;font-variant-numeric:tabular-nums}
+#game .worldPin[data-mode=icon] i svg{width:24px;height:24px}
+#game .worldPin[data-mode=timer] i svg{width:18px;height:18px}
+#game .worldPin[data-mode=icon][data-action=repair] button{background:var(--apricot);color:#123c40}
+#game .worldPin[data-mode=icon][data-action=repair] i{color:#123c40}
+@media (orientation:landscape) and (max-height:520px){
+  #game #resources{padding:2px 3px 2px 9px;gap:6px}
+  #game #resources #opsOpen{padding-inline:5px;gap:3px}
+  .bank i{display:none}
+  #game #cash{font-size:15px}
+  #game #actions button{width:70px;height:44px;gap:3px}
+  #game #actions{padding:2px}
+  #game #guide #guideText{padding-inline:6px}
+  #game #office[open][data-source=site],#game #office[open][data-project]:not([data-project=""]),#game #panel[open]:not(.settingsOnly){
+    width:clamp(322px,43vw,390px)
+  }
+}

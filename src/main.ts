@@ -7,7 +7,7 @@ import type {Action} from './ui/worldActions'
 import {passMessage,recordLeague} from './simulation/league'
 import {setupFullscreen} from './ui/fullscreen'
 import {serviceAtGate} from './ui/worldActions'
-import {setupSuggestion} from './ui/suggestion'
+import {compactMap,setupSuggestion} from './ui/suggestion'
 import {picture} from './ui/cards'
 import {present,panelHistory} from './ui/dom'
 import {projectPoint} from './ui/projects'
@@ -95,7 +95,7 @@ preferences.addEventListener('input',()=>{
   document.documentElement.classList.toggle('reducedMotion',prefs.reducedMotion)
   audio.unlock();audio.mix();storePreferences(prefs)
 })
-document.addEventListener('pointerdown',audio.unlock);document.addEventListener('keydown',audio.unlock)
+document.addEventListener('pointerdown',audio.unlock,true);document.addEventListener('keydown',audio.unlock)
 const recordSession=playtest(s)
 let lastTransaction=s.book.recent[0]
 function transactionSound(){
@@ -169,16 +169,22 @@ function showAway(){
 }
 function resumeAirport(){
   returnFromBreak(s,Date.now());persist();button('awayOpen').hidden=!s.offline?.pending
-  if(s.offline?.pending)showAway()
+  const pending=s.offline?.pending
+  button('awayGoalOpen').hidden=!pending
+  if(pending){
+    setText(button('awayGoalOpen'),'Offline earnings · +'+money(pending))
+    if(!compactMap(el('game').clientWidth,el('game').clientHeight))showAway()
+    else el('missionsOpen').classList.add('rewardReady')
+  }
 }
-button('awayOpen').onclick=showAway
+button('awayGoalOpen').onclick=button('awayOpen').onclick=showAway
 button('awayClaim').onclick=()=>{
   const previous={...s.offline!},cash=s.cash,best=s.leagueBest,recent=s.book.recent.slice()
   const amount=collectAway(s)
   if(!amount)return
   recordLeague(s)
   if(!save(s)){s.leagueBest=best;s.cash=cash;s.offline=previous;s.book.recent=recent;el('awaySummary').textContent='Could not save collection. Reload before retrying.';return}
-  transactionSound();awayPanel.close();button('awayOpen').hidden=true;update();notify('Offline earnings collected · '+money(amount))
+  transactionSound();awayPanel.close();button('awayGoalOpen').hidden=button('awayOpen').hidden=true;update();notify('Offline earnings collected · '+money(amount))
 }
 let focusConcourse: (harbor:import('./simulation/terminals').Selection)=>void=()=>{}
 const planner=setupPlanner(s,message=>{persist();update();notify(message)},harbor=>focusConcourse(harbor))
@@ -359,7 +365,7 @@ function start(){
   cameraToggle.onclick=()=>cameraMenu(menu.hidden)
   document.addEventListener('pointerdown',e=>{
     if(!menu.hidden&&!el('cameraTools').contains(e.target as Node))cameraMenu(false)
-  })
+  },true)
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&!menu.hidden){cameraMenu(false);cameraToggle.focus()}
   })
@@ -400,6 +406,7 @@ function start(){
   }
   button('speed').onclick=()=>{speed=speed===1?2:1;el('speedValue').textContent=speed+'×'}
   button('plus').onclick=()=>world.zoom(1.2);button('minus').onclick=()=>world.zoom(1/1.2)
+  button('rotateLeft').onclick=()=>world.rotate(-1)
   button('rotate').onclick=()=>world.rotate(1);button('reset').onclick=world.reset
   const resolution=new Resolution(),profile=world.profile
   const graphics={...presets[prefs.quality],reducedMotion:false,dayPhase:0,revision,paused}

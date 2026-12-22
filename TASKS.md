@@ -1,5 +1,10 @@
 # Milestone queue
 
+## F5A-M · mobile preview
+
+- [x] Add two-finger twist alongside pinch and pan, compact reachable markers, protect taps and preserve manual camera pose across rotation.
+- [ ] Run both one-worker suites with authorized preview access and inspect the new iframe captures. Retest on a physical phone inside CrazyGames and record sustained FPS. No upload authorized.
+
 ## F5A · 2026-12-22 · signed off
 
 - [x] Verify official launch requirements and build the optional SDK v3 adapter, standalone fallback, lifecycle tests and two ZIPs. 174 unit passes. Typecheck and both builds passed.
