@@ -1,12 +1,12 @@
 # Project progress
 
-## F5A-M · mobile map controls · 2026-12-22
+## F5A-M · mobile map controls · signed off · 2026-12-22
 
 Based on OpenCode 1fbee95. OrbitControls had rotation disabled and mapped two fingers to zoom and pan only. The canvas now supports combined pinch and twist, one-finger pan and guarded taps. Manual views survive orientation changes. Camera tools include both turn directions and reset.
 
 Short or narrow game frames use service icons and hammer timers. Optional unaffordable prompts stay off the map. Goals holds unclaimed offline earnings on phones. Desktop expands only the primary suggestion. Simulation, SDK and save schema are unchanged.
 
-179 unit checks, typecheck, both builds and ZIP validation passed. Browser acceptance is pending due to loopback EPERM. Next run the two one-worker suites in [handover](HANDOVER.md), inspect mobile captures and retest the phone preview.
+**Verified:** 179/179 unit tests, typecheck, both production builds passed. 57/57 standalone browser tests and 8/8 platform tests passed sequentially with one worker (56 in full run + fixed phone-layout rerun). Both ZIPs rebuilt and verified (CrazyGames 241,352 B; standalone 240,622 B). Touch/pinch/twist, guarded taps, compact pins/timers, selector/HUD stability, fullscreen and SDK fallback all pass in Chromium; physical touchscreen acceptance remains separate from simulated browser testing. Human F5A-M retest and physical mobile/desktop hardware re-measurement pending. [Handover](HANDOVER.md).
 
 ## F5A · Basic Launch preparation · browser acceptance signed off · 2026-12-22
 

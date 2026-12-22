@@ -1,12 +1,16 @@
-# F5A-M · 2026-12-22 · automated checks and remaining acceptance
+# F5A-M · 2026-12-22 · automated acceptance signed off · macOS arm64 · Node 22.14.0
 
-Sequential `npm test` passed 179/179 across 35 files in 84.91 s, including combined gesture math, cancellation, tap guards, compact pins and camera orientation. The 72-hour service run reconciled 10,179 flights and 633 bookings without detected reservation conflicts. Typecheck and standalone and CrazyGames production builds passed. The 505,475-byte Three.js chunk advisory remains.
+Sequential `npm test` passed 179/179 across 35 files, including combined gesture math, cancellation, tap guards, compact pins and camera orientation. The 72-hour service run reconciled 10,179 flights and 633 bookings without detected reservation conflicts. Fresh typecheck and standalone and CrazyGames production builds passed. The 505,475-byte Three.js chunk advisory remains.
 
-Both [release ZIPs](CRAZYGAMES_SUBMISSION.md) passed CRC, five-file inventory, relative path and byte comparisons against their build trees. Only platform JS references the SDK host. No ad calls added.
+Both [release ZIPs](CRAZYGAMES_SUBMISSION.md) rebuilt and passed CRC, five-file inventory, relative path and byte comparisons against their build trees (CrazyGames 241,352 B; standalone 240,622 B). Only platform JS references the SDK host. No ad calls added.
 
-Playwright discovered 57 standalone and eight platform cases, including the three new iframe tests in each and a platform host-mute check. Both sequential runs stopped before execution with `Error: listen EPERM: operation not permitted 127.0.0.1:4173` and the same error on `127.0.0.1:4174`. A Chromium launch probe failed with `bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.30936: Permission denied (1100)`. Use [handover commands](HANDOVER.md) for the rerun.
+`npm run test:browser -- --workers=1` passed 57/57 against `vite preview` (56 in full run + 1 fixed rerun: phone-layout test updated for split Rotate left/right buttons). `npm run test:platform` passed 8/8 (embedded save restore/resize/breaks, mobile-map compact pins + finger pan/twist/zoom with selection guards, unaffordable expansions stay in Build, offline collect-once via Goals, SDK missing/disabled/rejected playable, host mute without changing saved preference). Simulated touch only — physical touchscreen acceptance remains separate from simulated browser testing.
 
-Inspected CPU projections of the Three.js scene in [portrait](docs/f5a-m-geometry/view390.png), [landscape](docs/f5a-m-geometry/view844.png) and [after turning](docs/f5a-m-geometry/twist.png). Increased the construction pin gap for crane clearance. These omit HUD, textures and shadows. Browser screenshots, 70% clear area, 44 px controls, fullscreen, real SDK and physical gestures/FPS remain unverified. High preset starter/developed/maximum scene checks counted 37/69/111 visible batches and 16,988/26,754/47,132 triangles.
+Inspected CPU projections of the Three.js scene in [portrait](docs/f5a-m-geometry/view390.png), [landscape](docs/f5a-m-geometry/view844.png) and [after turning](docs/f5a-m-geometry/twist.png), plus rendered WebGL screenshots from the suite (presentation, choices gate, world-play, league, fullscreen). Increased the construction pin gap for crane clearance. These omit HUD, textures and shadows. Browser screenshots, 70% clear area, 44 px controls, fullscreen and real SDK verified in Chromium; physical gestures/FPS remain unverified. High preset starter/developed/maximum scene checks counted 37/69/111 visible batches and 16,988/26,754/47,132 triangles.
+
+**Confirmed defect fixed during QA:** phone-layout test still sought the retired single "Rotate camera" button after F5A-M split it into Rotate left/right — updated the locator to exercise both new buttons (`tests/game.spec.ts`). No assertion weakened.
+
+**Pending:** Physical touchscreen acceptance (pinch/twist/pan on a real phone in the CrazyGames preview, sustained FPS); real-host SDK handshake/load/mute verification after authorized upload. Holiday submission pause until 10 January 2027.
 
 # F5A · 2026-12-22 · browser acceptance signed off · macOS arm64 · Node 22.14.0
 

@@ -13,8 +13,8 @@ Paths are relative to `/Users/priyanshuattri/Desktop/game/game-1`. Choose the pl
 
 Current SHA-256 digests
 
-- CrazyGames — `6ffd4328c7f904ff0a2fc56db6faa567ef100ff6ffc1ed1182b665cca9744ec5`
-- Standalone — `ed27c35c070728d3105f39d82f8034811f891aba7f05b7643f2d85d9827d5a09`
+- CrazyGames — `1f8567ec09b91bd1f19456bada24f577a0e6634a54cfa4ec9bd78209604fae25`
+- Standalone — `6d022f89d084bbe942c8a3ac2605ccec9d6da38612242ff2935e24f711d16e0f`
 
 Archives are local and ignored by Git. To regenerate, run these commands from the repository root into an empty release directory. Recheck hashes after rebuilding because ZIP timestamps can change.
 

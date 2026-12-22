@@ -16,7 +16,7 @@ test('runs the first rotation, upgrades, and restores the terminal',async({page}
 test('phone layout keeps management and camera controls accessible',async({page})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('/')
   await page.locator('#cameraToggle').click()
-  await page.getByRole('button',{name:'Rotate camera'}).click();await page.getByRole('button',{name:'Reset camera'}).click()
+  await page.getByRole('button',{name:'Rotate left'}).click();await page.getByRole('button',{name:'Rotate right'}).click();await page.getByRole('button',{name:'Reset camera'}).click()
   await openUpgrade(page);await expect(page.getByRole('dialog')).toBeVisible()
   await expect(page.locator('#fatal')).toBeHidden()
 })

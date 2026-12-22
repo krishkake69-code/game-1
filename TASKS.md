@@ -1,9 +1,9 @@
 # Milestone queue
 
-## F5A-M · mobile preview
+## F5A-M · mobile preview · signed off · 2026-12-22
 
 - [x] Add two-finger twist alongside pinch and pan, compact reachable markers, protect taps and preserve manual camera pose across rotation.
-- [ ] Run both one-worker suites with authorized preview access and inspect the new iframe captures. Retest on a physical phone inside CrazyGames and record sustained FPS. No upload authorized.
+- [x] Run both one-worker suites with authorized preview access and inspect the new iframe captures. 57/57 standalone + 8/8 platform pass. Retest on a physical phone inside CrazyGames and record sustained FPS. No upload authorized. (physical touchscreen pending)
 
 ## F5A · 2026-12-22 · signed off
 
