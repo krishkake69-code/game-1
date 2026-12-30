@@ -8,10 +8,12 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
     "build:crazygames": "npm run typecheck && vite build --mode crazygames --outDir dist-crazygames",
+    "build:gamedistribution": "npm run typecheck && vite build --mode gamedistribution --outDir dist-gamedistribution",
     "preview": "vite preview",
     "test": "vitest run --no-file-parallelism",
     "test:browser": "playwright test",
-    "test:platform": "playwright test --config=playwright.platform.config.ts --workers=1"
+    "test:platform": "playwright test --config=playwright.platform.config.ts --workers=1",
+    "test:gd": "playwright test --config=playwright.gamedistribution.config.ts --workers=1"
   },
   "dependencies": {
     "three": "0.167.1"

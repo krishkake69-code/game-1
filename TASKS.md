@@ -1,16 +1,29 @@
 # Milestone queue
 
+## GD1 · GameDistribution production SDK integration · 2026-12-30
+
+- [x] GD1A–GD1E: Branch `platform/gamedistribution`, strict 3-target isolation, `window.GD_OPTIONS` (`a30fb61e96a74e94a2c185f7fb29a056`, `debug: false`), ad pause/audio/input/offline-anchor lifecycle, pre-roll on Play/Continue, post-onboarding mid-roll, and optional rewarded offline 2× + limited construction acceleration.
+- [x] GD1F–GD1H: 185/185 unit tests, 57/57 standalone + 8/8 CrazyGames + 6/6 GD Playwright tests (1 worker), live browser desktop/portrait/landscape inspection, verified `release/airport-billionaire-0.4.0-gamedistribution.zip`, frozen ZIP checksums preserved, and [GAMEDISTRIBUTION_SUBMISSION.md](GAMEDISTRIBUTION_SUBMISSION.md) written.
+- [ ] Run real HTTPS ad verification in the GameDistribution Developer Portal QA harness (live pre-roll, mid-roll, rewarded fill/skip, GDPR, IMA dismissal) and physical mobile re-verification (30+ FPS, real video ad audio restore).
+
+## F5C · local release inventory verified · 2026-12-22
+
+- [x] Verify local packages, media and listing. Record hashes in the [manifest](SUBMISSION_MANIFEST.md).
+- [ ] Confirm Vercel production settings and served bundle. Complete listing fields and rights review. Run portal QA only after upload authorization.
+
+Next — owner to watch both previews continuously at 1× and confirm smoothness. Earlier milestone entries are historical.
+
 ## F5B-A · marketing preparation · captures pending · 2026-12-22
 
 - [x] Draft listing, storyboards and a sequential capture workflow. Eleven fixtures validated.
-- [ ] [Capture and review 11 WebGL PNGs](marketing/screenshots/README.md) on a browser-enabled host. Chromium and loopback were blocked here. Keep covers, recordings and live portal QA pending.
+- [x] [Capture and review 11 WebGL PNGs](marketing/screenshots/README.md). Done 2026-12-22 from frozen dist 4219ae4, one sequential worker, each frame visually approved. Covers and recordings completed in F5B-C. Live portal QA remains pending.
 
 ## F5A-M · mobile preview · signed off · 2026-12-22
 
 - [x] Add two-finger twist alongside pinch and pan, compact reachable markers, protect taps and preserve manual camera pose across rotation.
 - [x] Run both one-worker suites with authorized preview access and inspect the new iframe captures. 57/57 standalone + 8/8 platform pass.
 - [x] Owner confirmed physical touchscreen acceptance and mobile performance at 30+ FPS.
-- [ ] F5B — Prepare marketing assets and the CrazyGames store listing. No upload authorized.
+- [x] F5B — Prepare marketing assets and the CrazyGames store listing. No upload authorized.
 
 ## F5A · 2026-12-22 · signed off
 

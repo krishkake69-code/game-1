@@ -30,7 +30,12 @@ export function soundscape(p:Preferences){
     gain.gain.exponentialRampToValueAtTime(.001,now+.23);osc.connect(gain);gain.connect(master)
     osc.onended=()=>{osc.disconnect();gain.disconnect()};osc.start();osc.stop(now+.25)
   }
-  return {unlock,mix,cue,active(value:boolean){active=value;mix()},thrust(flying:boolean){
+  return {unlock,mix,cue,active(value:boolean){
+    active=value;mix()
+    if(!ctx)return
+    if(!value&&ctx.state==='running')void ctx.suspend().catch(()=>{})
+    else if(value&&!p.muted&&ctx.state==='suspended')void ctx.resume().catch(()=>{})
+  },thrust(flying:boolean){
     if(ctx)engine.frequency.setTargetAtTime(flying?93:52,ctx.currentTime,.7)
   }}
 }

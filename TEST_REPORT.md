@@ -1,3 +1,22 @@
+# GD1 · GameDistribution SDK integration · 2026-12-30 · macOS arm64 (Apple M5)
+
+Branch `platform/gamedistribution` from `2099fb1`. All automated suites ran sequentially (`--workers=1` / `--no-file-parallelism`).
+
+- **Typecheck & Builds**: `npm run typecheck`, `npm run build`, `npm run build:crazygames`, and `npm run build:gamedistribution` all passed. Isolation verified: zero GD/CG SDK strings in `dist/`, zero GD strings in `dist-crazygames/`, zero CG strings in `dist-gamedistribution/`. GD bundle confirms `a30fb61e96a74e94a2c185f7fb29a056`, `https://html5.api.gamedistribution.com/main.min.js`, `GD_OPTIONS`, and `debug:!1`.
+- **Unit tests (`npm test`)**: **185/185 passed** across 36 files (84.54 s), preserving all 179 baseline tests plus 6 new GD adapter and simulation reward tests (`tests/gamedistribution.test.ts`).
+- **GameDistribution browser tests (`npm run test:gd`)**: **6/6 passed** (9.2 s, mocked GD SDK): isolation, Game ID/`debug:false`, single CDN load, pre-roll, manual pause preservation, audio mute/restore, rewarded 2× offline earnings (skip recovery + duplicate-event protection + reload persistence), limited construction acceleration (skip recovery + single-use hide), ad-blocker fallback, and 390×844 portrait + 844×390 landscape 44 px layout checks.
+- **CrazyGames platform tests (`npm run test:platform`)**: **8/8 passed** (13.8 s).
+- **Standalone browser tests (`npm run test:browser -- --workers=1`)**: **57/57 passed** (52 in first sequential pass + 5 SwiftShader timeout reruns all passing cleanly in 1.5 m).
+- **Live Browser Inspection (`dist-gamedistribution` on `127.0.0.1:4175`)**: Desktop (1280×720, steady 60 FPS), Mobile Portrait (390×844), Mobile Landscape (844×390). Real GD CDN returned `200 OK` and fired `SDK_READY` natively; live rewarded construction UI (`Watch ad · Finish now`) and reload save persistence verified with zero app console/page errors. Local `http://127.0.0.1` IMA cross-origin bridge emitted expected untrusted-origin COOP warning and a 300×150 dark video layer after local `com.gdsdk.ad.error` — flagged for live HTTPS GD portal QA.
+- **Archive verification**: `release/airport-billionaire-0.4.0-gamedistribution.zip` (244,350 B; 5 files; 838,682 B extracted; 243,356 B initial gzip; SHA-256 `e1d261f27f79cd1cc021f13822671d7a7755e554a6963aa2c3d7ec3bb3195e50`) passed CRC, relative-path, license, and isolation checks. Frozen standalone (`6d022f89...`) and CrazyGames (`1f8567ec...`) ZIPs verified byte-unchanged.
+- **Pending**: Live HTTPS GameDistribution portal ad verification and physical mobile device re-verification (not claimed from browser emulation; prior 9 standalone physical checks remain on record in `PLAYTEST.md`).
+
+# F5C · local release inventory verified · 2026-12-22
+
+Both ZIPs matched recorded SHA-256 values and local builds byte for byte. PNG dimensions and chunk CRCs passed. ffprobe confirmed a single silent H.264 stream per preview, 18 seconds, 540 frames at 30 FPS, 1920×1080 landscape and 1080×1620 portrait. Sample review carried forward from F5B-C. No rebuild or regression rerun. Retain 179/179 unit, 57/57 standalone, 8/8 platform, TypeScript, both builds and nine physical passes. Vercel CLI fetch failed. Hosted configuration and portal QA remain unverified. See the [manifest](SUBMISSION_MANIFEST.md).
+
+Next — owner to watch both previews continuously at 1× and confirm smoothness. Earlier milestone entries are historical.
+
 # F5B-A · marketing preparation · captures pending · 2026-12-22
 
 The capture helper passed strict TypeScript and Playwright discovery (11 shots). All eleven fixture saves passed decode. Chromium exited during macOS MachPortRendezvousServer bootstrap registration with permission denied. A separate listen probe returned EPERM at 127.0.0.1:4173. No browser captures or visual checks completed. Both archive SHA-256 values matched the submission guide. No regression rerun or rebuild. Retain 179/179 unit, 57/57 standalone, 8/8 platform, TypeScript, both production builds and both verified ZIPs from F5A-M.
@@ -585,3 +604,7 @@ P3A · 83/83 Vitest, TypeScript and build passed. Sampled path clearance and 20 
 P3B · 87 unit tests, typecheck and production build passed. Two-hour trials at 8 and 12 aircraft delivered 40–41 and 24–25 rotations per tail. Queued aircraft previously held boarding lanes, starving two of twelve. Corrected and retested. Browser discovery 21.
 P3C · 90 unit tests, typecheck and build passed. Tested all five route unlocks, loaded partial clearance, desk upgrades, manifest-specific sales and permanent certification. Browser pending.
 P3D · 93/93 unit tests, TypeScript and build passed. Geometry checks now assert five distinct passenger models and six models overall. 23 browser tests discovered.
+
+## F5B-A2 marketing captures
+
+11 WebGL PNGs captured sequentially (one worker) from frozen dist 4219ae4 via marketing/frames.ts fixtures and visually inspected at native resolution. 179/179 unit tests pass; no source changes; both release ZIPs untouched.

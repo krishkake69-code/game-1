@@ -1,6 +1,10 @@
-# Cover concepts · pending
+# Supplied covers · verified
 
-Use one consistent title treatment and the game's own aircraft, runway and teal coastline. Build separate compositions from reviewed project assets. Keep raw gameplay PNGs untouched. No finished covers yet.
+See the [manifest](../../SUBMISSION_MANIFEST.md) for all three supplied PNGs. Thumbnail review passed. Rights confirmation and final owner approval remain pending.
+
+## Original concept notes
+
+Use one consistent title treatment and the game's own aircraft, runway and teal coastline. Build separate compositions from reviewed project assets. Keep raw gameplay PNGs untouched.
 
 - **1920×1080** — Place the departing aircraft on the right against open water, runway leading in from the lower left. Reserve the upper left for the title.
 - **800×1200** — Stack the title above the ascending plane. Let the terminal and coastline anchor the lower third.
