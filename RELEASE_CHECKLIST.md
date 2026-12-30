@@ -1,5 +1,12 @@
 # Release Checklist — Airport Billionaire v0.4.0
 
+## GD1 · GameDistribution release candidate · 2026-12-30
+
+- [x] Isolated `platform/gamedistribution` branch, official GD SDK (`a30fb61e96a74e94a2c185f7fb29a056`, `debug: false`), pre-roll, post-onboarding mid-roll, and two optional rewarded placements.
+- [x] Verified 185/185 unit tests, 57/57 standalone + 8/8 CrazyGames + 6/6 GD browser tests, live desktop/portrait/landscape browser inspection, and `release/airport-billionaire-0.4.0-gamedistribution.zip` (SHA-256 `e1d261f27f79cd1cc021f13822671d7a7755e554a6963aa2c3d7ec3bb3195e50`). Frozen standalone and CrazyGames ZIPs unchanged.
+- [ ] Verify live HTTPS ads, GDPR flow, and IMA dismissal in the GameDistribution Developer Portal QA environment.
+- [ ] Re-verify physical mobile devices (Android/iOS gestures, fullscreen, audio restore after real video ads, ≥30 FPS) and obtain separate owner submission approval. See [GAMEDISTRIBUTION_SUBMISSION.md](GAMEDISTRIBUTION_SUBMISSION.md).
+
 ## F5C · local release inventory verified · 2026-12-22
 
 - [x] Verify [manifest](SUBMISSION_MANIFEST.md), ZIP hashes, media metadata and listing controls.

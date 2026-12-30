@@ -1,3 +1,9 @@
+# GD1 · GameDistribution production SDK candidate · 2026-12-30
+
+Branch `platform/gamedistribution` delivers the isolated GameDistribution v0.4.0 build (`release/airport-billionaire-0.4.0-gamedistribution.zip`, 244,350 B, SHA-256 `e1d261f27f79cd1cc021f13822671d7a7755e554a6963aa2c3d7ec3bb3195e50`) while preserving frozen standalone and CrazyGames archives, gameplay balance, and v6 saves. See [GAMEDISTRIBUTION_SUBMISSION.md](GAMEDISTRIBUTION_SUBMISSION.md) for SDK details, ad placements, and portal QA steps.
+
+Verified: 185/185 unit tests, 57/57 standalone + 8/8 CrazyGames + 6/6 GD browser tests, strict 3-target isolation, and desktop/portrait/landscape browser inspection. Next — test the GD ZIP in the HTTPS GameDistribution Developer Portal QA environment and complete physical mobile device verification before any publication. No push, merge, or external upload performed.
+
 # F5C · local release inventory verified · 2026-12-22
 
 The [submission manifest](SUBMISSION_MANIFEST.md) identifies the two local ZIPs, three covers, eleven captures, two previews and listing. Preserve the ignored archives. Verify hosted Vercel settings and obtain authorization before any portal upload. Submission remains on hold until 10 January 2027 and requires separate approval.

@@ -271,7 +271,7 @@ export function createWorld(canvas:HTMLCanvasElement,onTerminal:()=>void,onBay:(
   function rotate(dir:number){overview=false;focusing=false;offset.copy(camera.position).sub(controls.target).applyAxisAngle(up,dir*Math.PI/8);camera.position.copy(controls.target).add(offset);controls.update()}
   function zoom(factor:number){overview=false;focusing=false;camera.zoom=clamp(camera.zoom*factor,controls.minZoom,controls.maxZoom);camera.updateProjectionMatrix()}
   window.addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||(e.target instanceof HTMLElement&&e.target.matches('input,select,textarea')))return
+    if(e.ctrlKey||e.metaKey||e.altKey||canvas.closest('[inert]')||document.querySelector('dialog[open]')||(e.target instanceof HTMLElement&&e.target.matches('input,select,textarea')))return
     const key=e.key.toLowerCase()
     if(key==='q'||key==='e')rotate(key==='q'?-1:1)
     const movement:Record<string,[number,number]>={w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]}

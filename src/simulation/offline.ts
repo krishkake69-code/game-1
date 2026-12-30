@@ -41,9 +41,11 @@ export function returnFromBreak(s:Airport,now:number){
   }
   markTime(s,now)
 }
-export function collectAway(s:Airport){
+export function collectAway(s:Airport,multiplier:1|2=1){
   const o=s.offline
-  if(!o?.pending||!Number.isSafeInteger(s.cash+o.pending))return 0
-  const amount=o.pending;o.pending=0;o.seconds=0;delete o.away
-  logCash(s,'Offline operations',amount);return amount
+  if(!o?.pending)return 0
+  const amount=multiplier===2?o.pending*2:o.pending
+  if(!Number.isSafeInteger(amount)||!Number.isSafeInteger(s.cash+amount))return 0
+  o.pending=0;o.seconds=0;delete o.away
+  logCash(s,multiplier===2?'Offline operations · 2× ad bonus':'Offline operations',amount);return amount
 }

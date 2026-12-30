@@ -1,5 +1,6 @@
 import {createCrazyGames} from './platform/crazygames'
-import {beginBuild,buildSeconds,jobAt,conflictsWithBuild} from './simulation/building'
+import {createGameDistribution} from './platform/gamedistribution'
+import {accelerateBuild,beginBuild,BUILD_ACCEL_TICKS,buildSeconds,canAccelerateBuild,jobAt,conflictsWithBuild} from './simulation/building'
 import {visitStatus} from './simulation/visits'
 import {configure} from './ui/choice'
 import {leagueAction} from './ui/league'
@@ -52,8 +53,11 @@ const s=load(),panel=el('panel') as HTMLDialogElement
 const prefs=readPreferences(matchMedia('(prefers-reduced-motion: reduce)').matches)
 const audio=soundscape(prefs)
 const platform=import.meta.env.MODE==='crazygames'?createCrazyGames():undefined
-let paused=false,hostMuted=false
-function syncAudio(){audio.active(!hostMuted&&!paused&&!document.hidden)}
+const gd=import.meta.env.MODE==='gamedistribution'?createGameDistribution():undefined
+let paused=false,hostMuted=false,adPaused=false,startPaused=false
+const effectivePaused=()=>paused||adPaused||startPaused
+let resetFrameClock=()=>{}
+function syncAudio(){audio.active(!hostMuted&&!effectivePaused()&&!document.hidden)}
 const input=(id:string)=>el(id) as HTMLInputElement
 const quality=button('quality')
 configure(quality,()=>Object.keys(presets).map(value=>({value})),prefs.quality,'camera')
@@ -95,7 +99,7 @@ preferences.addEventListener('input',()=>{
   document.documentElement.classList.toggle('reducedMotion',prefs.reducedMotion)
   audio.unlock();audio.mix();storePreferences(prefs)
 })
-document.addEventListener('pointerdown',audio.unlock,true);document.addEventListener('keydown',audio.unlock)
+document.addEventListener('pointerdown',()=>{if(!el('game').inert)audio.unlock()},true);document.addEventListener('keydown',()=>{if(!el('game').inert)audio.unlock()})
 const recordSession=playtest(s)
 let lastTransaction=s.book.recent[0]
 function transactionSound(){
@@ -122,20 +126,37 @@ function floatIncome(net:number,point?:{x:number;y:number}){
 // Loading a developed airport is not an in-session overtake.
 recordLeague(s)
 let celebratedTier=s.tier??1,celebratedRank=s.leagueBest??7
+let pendingMidroll=false,claimedGoals=s.missions.claimed.length+s.grants
+const boostedJobs=new Set<string>()
+const jobBoostKey=(job:{id:string;cost:number})=>job.id+'@'+job.cost
+function pruneBoostedJobs(){
+  if(!boostedJobs.size)return
+  const active=new Set((s.construction??[]).map(jobBoostKey))
+  for(const key of boostedJobs)if(!active.has(key))boostedJobs.delete(key)
+}
 // Let the receipt or modal finish first. A single toast covers a multi-rank jump.
 function celebrateLeague(){
   const best=s.leagueBest??7
   if(best>=celebratedRank||el('notice').textContent||document.querySelector('dialog[open]'))return
   const text=passMessage(best,celebratedRank)
   celebratedRank=best
+  if(gd&&s.onboarding.done)pendingMidroll=true
   audio.cue('reward')
   notify(text,true)
+}
+function maybeShowMidRoll(){
+  if(!gd||!pendingMidroll||!s.onboarding.done||adPaused||startPaused)return
+  if(document.querySelector('dialog[open]'))return
+  if(!gd.canShowMidRoll())return
+  pendingMidroll=false
+  void gd.showMidRoll()
 }
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',celebrateLeague))
 function notify(message:string,league=false){
   const level=s.tier??1
   if(level>celebratedTier){
     celebratedTier=level
+    if(gd&&s.onboarding.done)pendingMidroll=true
     const goal=tierRequirements(s,level).find(r=>r.value<r.target)
     message='Airport level '+level+' · '+tiers[level-1].name+'! '+(level===5?'Top level!':level===4?'Overseas flights open.':goal?goal.label+' '+goal.value+'/'+goal.target:'')
     audio.cue('reward')
@@ -156,19 +177,43 @@ function notify(message:string,league=false){
     celebrateLeague()
   },league?4200:3500)
 }
-function persist(){recordLeague(s);recordProjects(s);recordAchievements(s);recordSession();markTime(s,Date.now());transactionSound();if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')}
+function persist(){
+  pruneBoostedJobs()
+  recordLeague(s);recordProjects(s);recordAchievements(s);recordSession()
+  const goalsNow=s.missions.claimed.length+s.grants
+  if(goalsNow>claimedGoals){claimedGoals=goalsNow;if(gd&&s.onboarding.done)pendingMidroll=true}
+  markTime(s,Date.now());transactionSound()
+  if(!save(s))notify('Save unavailable or changed in another tab. Reload to resume saved progress.')
+}
 const awayPanel=el('awayPanel') as HTMLDialogElement
+function syncAwayAdUI(){
+  const pending=s.offline?.pending??0
+  const doubleBtn=button('awayDouble'),note=el('awayAdNote')
+  const canDouble=!!gd?.isReady()&&!gd.isAdActive()&&pending>0&&Number.isSafeInteger(s.cash+pending*2)
+  setHidden(doubleBtn,!canDouble)
+  setHidden(note,!canDouble)
+  if(canDouble){
+    doubleBtn.disabled=false
+    doubleBtn.innerHTML=icon('play')+'<span>Watch ad · Collect 2× (+'+money(pending*2)+')</span>'
+    setText(note,'Optional ad · Watch to the end to double this payout once.')
+  }
+}
 function showAway(){
   if(!s.offline?.pending)return
   const {seconds,pending}=s.offline
   const length=(n:number)=>Math.floor(n/3600)+'h '+Math.floor(n%3600/60)+'m'
   el('awaySummary').textContent=length(s.offline.away??seconds)+' away · '+length(seconds)+' credited (8h max). Up to 50% of sustainable profit, capped by active passenger aircraft.'
   setText(el('awayGoal'),returnGoal(s))
+  button('awayClaim').disabled=false
   setText(el('awayClaim'),'Collect earnings · +'+money(pending))
+  syncAwayAdUI()
   if(!awayPanel.open)present(awayPanel)
 }
-function resumeAirport(){
-  returnFromBreak(s,Date.now());persist();button('awayOpen').hidden=!s.offline?.pending
+function accrueAway(){
+  returnFromBreak(s,Date.now());persist()
+}
+function presentAway(){
+  button('awayOpen').hidden=!s.offline?.pending
   const pending=s.offline?.pending
   button('awayGoalOpen').hidden=!pending
   if(pending){
@@ -177,6 +222,7 @@ function resumeAirport(){
     else el('missionsOpen').classList.add('rewardReady')
   }
 }
+function resumeAirport(){accrueAway();presentAway()}
 button('awayGoalOpen').onclick=button('awayOpen').onclick=showAway
 button('awayClaim').onclick=()=>{
   const previous={...s.offline!},cash=s.cash,best=s.leagueBest,recent=s.book.recent.slice()
@@ -185,7 +231,73 @@ button('awayClaim').onclick=()=>{
   recordLeague(s)
   if(!save(s)){s.leagueBest=best;s.cash=cash;s.offline=previous;s.book.recent=recent;el('awaySummary').textContent='Could not save collection. Reload before retrying.';return}
   transactionSound();awayPanel.close();button('awayGoalOpen').hidden=button('awayOpen').hidden=true;update();notify('Offline earnings collected · '+money(amount))
+  if(gd&&s.onboarding.done&&gd.canShowMidRoll())void gd.showMidRoll()
 }
+let rewardedBusy=false
+button('awayDouble').onclick=async()=>{
+  if(!gd||rewardedBusy||!gd.isReady()||gd.isAdActive()||!s.offline?.pending)return
+  rewardedBusy=true
+  button('awayClaim').disabled=button('awayDouble').disabled=true
+  let awarded=0,saveFailed=false
+  try{
+    await gd.showRewarded(()=>{
+      const prev=s.offline?{...s.offline}:undefined,cash=s.cash,best=s.leagueBest,recent=s.book.recent.slice()
+      const amount=collectAway(s,2)
+      if(!amount)return
+      recordLeague(s)
+      if(!save(s)){s.leagueBest=best;s.cash=cash;s.offline=prev;s.book.recent=recent;saveFailed=true;return}
+      awarded=amount
+    })
+  }finally{rewardedBusy=false}
+  if(awarded>0){
+    transactionSound();awayPanel.close();button('awayGoalOpen').hidden=button('awayOpen').hidden=true;update();notify('Offline earnings doubled · +'+money(awarded))
+    return
+  }
+  button('awayClaim').disabled=false
+  if(saveFailed){
+    el('awaySummary').textContent='Could not save collection. Reload before retrying.'
+    syncAwayAdUI()
+  }else{
+    syncAwayAdUI()
+    const note=el('awayAdNote')
+    note.hidden=false
+    setText(note,'Ad not completed — your normal offline earnings are still ready to collect.')
+  }
+}
+const buildAd=gd?{
+  eligible(id:string){
+    pruneBoostedJobs()
+    const job=jobAt(s,id)
+    return !!job&&gd.isReady()&&!gd.isAdActive()&&!rewardedBusy&&canAccelerateBuild(s,id)&&!boostedJobs.has(jobBoostKey(job))
+  },
+  label(id:string){
+    const job=jobAt(s,id)
+    const cut=job?Math.min(Math.ceil((job.left-1)/10),BUILD_ACCEL_TICKS/10):BUILD_ACCEL_TICKS/10
+    return job&&job.left<=BUILD_ACCEL_TICKS+1?'Watch ad · Finish now (−'+cut+'s)':'Watch ad · Speed up −'+cut+'s'
+  },
+  note(){return 'Optional ad · Cuts up to 25s from this build once after watching.'},
+  boost(id:string){
+    const job=jobAt(s,id)
+    if(!job||rewardedBusy||!this.eligible(id))return
+    const key=jobBoostKey(job)
+    rewardedBusy=true
+    let savedTicks=0
+    void gd.showRewarded(()=>{
+      const live=jobAt(s,id)
+      if(!live||jobBoostKey(live)!==key||boostedJobs.has(key))return
+      savedTicks=accelerateBuild(s,id,BUILD_ACCEL_TICKS)
+      if(savedTicks>0){boostedJobs.add(key);persist()}
+    }).finally(()=>{
+      rewardedBusy=false
+      if(savedTicks>0){
+        audio.cue('reward');update();notify('Construction accelerated · −'+Math.ceil(savedTicks/10)+'s')
+      }else{
+        update();notify('Ad not completed · Construction continues at normal speed')
+      }
+    })
+  }
+}:undefined
+button('hallBoostAd').onclick=()=>buildAd?.boost('hall')
 let focusConcourse: (harbor:import('./simulation/terminals').Selection)=>void=()=>{}
 const planner=setupPlanner(s,message=>{persist();update();notify(message)},harbor=>focusConcourse(harbor))
 let refreshSuggestion=(_force:boolean)=>{},refreshOffice=()=>{},refreshOps=()=>{},refreshMissions=()=>{}
@@ -294,6 +406,14 @@ function update(fromTick=false) {
   const wait=conflictsWithBuild(s,'hall')
   button('buy').disabled=wait||!!hallJob||s.level===2||s.cash<UPGRADE
   el('buy').textContent=hallJob?'Building · '+Math.ceil(hallJob.left/10)+'s':s.level===2?'Terminal fully upgraded':wait?'Finish gate work first':'Expand terminal · '+money(UPGRADE)+' · '+buildSeconds('hall')+'s'
+  const hallAd=button('hallBoostAd'),hallNote=el('hallBoostNote')
+  const canHallBoost=!!buildAd?.eligible('hall')
+  setHidden(hallAd,!canHallBoost);setHidden(hallNote,!canHallBoost)
+  if(canHallBoost){
+    hallAd.disabled=false
+    hallAd.innerHTML=icon('play')+'<span>'+buildAd!.label('hall')+'</span>'
+    setText(hallNote,buildAd!.note())
+  }
 }
 function openPanel(){syncOnboarding(s,'inspect');if(!panel.open)present(panel);update()}
 button('guideUpgrade').onclick=openPanel
@@ -316,7 +436,7 @@ function start(){
   })
   for(const dialog of [panel,officePanel])frameDialog.observe(dialog,{attributes:true,attributeFilter:['open','data-project']})
   focusConcourse=world.focusConcourse
-  const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true),world.focusSound,world.focusCrown,()=>planner.selectBay(0,'C'))
+  const officeCtrl=office(s,message=>{persist();update();notify(message)},world.portrait,world.focusEast,world.focusGate,world.focusHarbor,()=>planner.selectBay(0,true),world.focusSound,world.focusCrown,()=>planner.selectBay(0,'C'),buildAd)
   function openAction(a:Action){
     if(a.key.startsWith('building-')){
       const id=a.key.slice(9),[kind,site,slot]=id.split('-')
@@ -398,7 +518,12 @@ function start(){
     const screens=new MutationObserver(syncBreak)
     for(const screen of [panel,awayPanel])screens.observe(screen,{attributes:true,attributeFilter:['open']})
   }
+  if(gd){
+    el('missionsPanel').addEventListener('close',maybeShowMidRoll)
+    officePanel.addEventListener('close',()=>{if(officePanel.hasAttribute('data-league'))maybeShowMidRoll()})
+  }
   let speed=1,last=performance.now(),acc=0,frames=0,raf=0
+  resetFrameClock=()=>{last=performance.now()}
   button('pause').onclick=()=>{
     paused=!paused;const btn=button('pause')
     btn.innerHTML=icon(paused?'play':'pause');btn.ariaLabel=btn.title=paused?'Resume simulation':'Pause simulation'
@@ -409,12 +534,13 @@ function start(){
   button('rotateLeft').onclick=()=>world.rotate(-1)
   button('rotate').onclick=()=>world.rotate(1);button('reset').onclick=world.reset
   const resolution=new Resolution(),profile=world.profile
-  const graphics={...presets[prefs.quality],reducedMotion:false,dayPhase:0,revision,paused}
+  const graphics={...presets[prefs.quality],reducedMotion:false,dayPhase:0,revision,paused:effectivePaused()}
   let firstDraw=true
   function frame(now:number){
     const delta=Math.max(0,Math.min(.5,(now-last)/1000));last=now
-    profile?.frame(now,prefs.quality,paused)
-    if(!paused)acc+=delta*speed
+    const isPaused=effectivePaused()
+    profile?.frame(now,prefs.quality,isPaused)
+    if(!isPaused)acc+=delta*speed
     let changed=false
     while(acc>=TICK){
       const peak=s.reputation.peak,soundOrder=s.infrastructure.soundOrder,runwayOrder=s.infrastructure.runwayOrder,before=s.flights,hadFirst=s.onboarding.achievements.includes('first_departure'),previousEntry=s.book.recent[0],contracts=s.missions.completedContracts.length
@@ -447,9 +573,9 @@ function start(){
     }
 
     const preset=presets[prefs.quality]
-    graphics.ratio=resolution.sample(prefs.quality,devicePixelRatio,delta,paused)
+    graphics.ratio=resolution.sample(prefs.quality,devicePixelRatio,delta,isPaused)
     graphics.maxPeople=preset.maxPeople;graphics.shadows=preset.shadows;graphics.shadowHz=preset.shadowHz
-    graphics.revision=revision;graphics.paused=paused
+    graphics.revision=revision;graphics.paused=isPaused
     graphics.reducedMotion=prefs.reducedMotion
     graphics.dayPhase=prefs.dayCycle&&!prefs.reducedMotion?(s.elapsed%6000)/6000:0
     const drawStart=profile?performance.now():0
@@ -473,13 +599,19 @@ function start(){
   }
   document.addEventListener('visibilitychange',()=>{
     resolution.resetWindow();profile?.reset();resetFps()
-    syncAudio();cancelAnimationFrame(raf);if(document.hidden)persist();else{resumeAirport();last=performance.now();raf=requestAnimationFrame(frame)}
+    syncAudio();cancelAnimationFrame(raf)
+    if(document.hidden){if(!startPaused)persist()}
+    else{
+      if(!adPaused&&!startPaused)resumeAirport()
+      else if(adPaused)markTime(s,Date.now())
+      last=performance.now();raf=requestAnimationFrame(frame)
+    }
   })
   window.addEventListener('pagehide',()=>{if(!document.hidden)persist()})
   update();raf=requestAnimationFrame(frame)
 }
-function launch(){
-  try{start();resumeAirport()}catch(error){
+function launch(deferResume=false){
+  try{start();if(!deferResume)resumeAirport()}catch(error){
     console.error(error);el('fatal').hidden=false;el('fatal').textContent='Seabrook needs WebGL 2 to render. Enable hardware acceleration and reload the game.'
   }
 }
@@ -491,4 +623,51 @@ if(platform){
     root.inert=false;status.hidden=true
     launch()
   })
+}else if(gd){
+  const root=el('game'),gdStart=el('gdStart') as HTMLDialogElement,playBtn=button('gdPlayBtn')
+  const returning=s.flights>0||s.elapsed>0
+  setText(playBtn,returning?'Continue':'Play')
+  setText(el('gdStartSummary'),returning?'Level '+(s.tier??1)+' · '+money(s.cash)+' · '+s.flights+(s.flights===1?' flight':' flights'):'Grow a coastal runway into a global airport.')
+  gdStart.addEventListener('cancel',e=>e.preventDefault())
+  startPaused=true
+  syncAudio()
+  const initReady=gd.initialize({
+    onPause(){
+      adPaused=true
+      if(!startPaused)persist()
+      root.inert=true
+      root.classList.add('adActive')
+      syncAudio()
+    },
+    onResume(){
+      adPaused=false
+      markTime(s,Date.now())
+      save(s)
+      root.inert=false
+      root.classList.remove('adActive')
+      resetFrameClock()
+      syncAudio()
+      update()
+    },
+    onReadyChange(){
+      if(awayPanel.open)syncAwayAdUI()
+      update()
+    }
+  })
+  launch(true)
+  present(gdStart)
+  playBtn.onclick=async()=>{
+    playBtn.disabled=true
+    setText(playBtn,'Starting…')
+    accrueAway()
+    await Promise.race([initReady,new Promise(resolve=>setTimeout(resolve,1500))])
+    gdStart.close()
+    await gd.showPreRoll()
+    startPaused=false
+    resetFrameClock()
+    syncAudio()
+    audio.unlock()
+    presentAway()
+    update()
+  }
 }else launch()

@@ -35,7 +35,13 @@ type Tab=typeof tabs[number]
 const line=(label:string,value:string)=>'<div class="officeLine"><span>'+label+'</span><b>'+value+'</b></div>'
 const act=(id:string,label:string,reason='')=>'<button data-act="'+id+'" '+(reason?'disabled aria-description="'+esc(reason)+'" title="'+esc(reason)+'"':'')+'>'+label+'</button>'
 const sum=(a:Tail)=>'SB '+String(a.id).padStart(3,'0')
-export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>string,focusEast:()=>void,focusGate:(gate:Gate)=>void,focusHarbor:()=>void,harborBays:()=>void,focusSound:()=>void,focusCrown:()=>void,crownBays:()=>void){
+export interface BuildAdControl {
+  eligible:(id:string)=>boolean
+  label:(id:string)=>string
+  note:(id:string)=>string
+  boost:(id:string)=>void
+}
+export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>string,focusEast:()=>void,focusGate:(gate:Gate)=>void,focusHarbor:()=>void,harborBays:()=>void,focusSound:()=>void,focusCrown:()=>void,crownBays:()=>void,buildAd?:BuildAdControl){
   const $=(id:string)=>document.getElementById(id)!
   const panel=$('office') as HTMLDialogElement,content=$('officeContent'),confirm=$('officeConfirm')
   let tab:Tab='Fleet',id=1,last='',commit:(()=>void)|null=null
@@ -238,7 +244,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const c=s.cargo,tails=s.fleet.filter(a=>a.model==='titan'),a=tails.find(t=>t.id===id)??tails[0]
     const dep=(key:Depot)=>{
       const level=c?.[key]??0,d=depots[key],lock=depotLock(s,key)
-      if(jobAt(s,'depot-'+key))return '<section id="depot-'+key+'"><b>'+d.name+'</b> · <strong data-timer="depot-'+key+'"></strong></section>'
+      if(jobAt(s,'depot-'+key))return '<section id="depot-'+key+'"><b>'+d.name+'</b> · <strong data-timer="depot-'+key+'"></strong>'+adBoost('depot-'+key)+'</section>'
       const amount=key==='warehouse'?[0,60,90,120]:[0,25,50,75]
       const benefit=amount[level]+(level<3?' → '+amount[level+1]:'')+(key==='warehouse'?' t storage':'% faster repairs')
       const reason=level===3?'':lock.replace('Earn Tier 4 and reclaim the logistics district','Reach airport level 4 and expand the cargo area').replace('Insufficient funds',shortfall(s.cash,d.prices[level]))
@@ -324,9 +330,13 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       if(!ok)$('officeFeedback').textContent='Check cash and finish related work first.'
     })
   }
+  function adBoost(id:string){
+    if(!buildAd?.eligible(id))return ''
+    return '<button class="adRewardBtn" data-act="adboost-'+id+'">'+esc(buildAd.label(id))+'</button><small class="adRewardNote">'+esc(buildAd.note(id))+'</small>'
+  }
   function card(id:string,state:string,details='',extra='',title=''){
     const p=preview(s,id)
-    if(jobAt(s,id))return '<section id="work-'+id+'">'+projectCard(p.art,p.name,'Building',p.benefit,'<strong data-timer="'+id+'"></strong>')+'</section>'
+    if(jobAt(s,id))return '<section id="work-'+id+'">'+projectCard(p.art,p.name,'Building',p.benefit,'<strong data-timer="'+id+'"></strong>'+adBoost(id))+'</section>'
     const cmd=id==='runway'?'runway-'+(runwayLevel(s)+1):id
     const next=p.next||(p.reason.startsWith('Need $')?'live':'')
     const shortcut=next?act('jump-'+next,next==='live'&&s.flights?'Earn from flights →':jumpLabel(s,next)+' →'):extra
@@ -419,7 +429,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
       })
     }
     if(s.construction&&s.elapsed%10===0)timers()
-    const a=selected(),top=s.book.recent[0],key=[tab,s.construction?.length,tab==='Fleet'||tab==='Cargo'?s.fleet.map(t=>planeStatus(s,t)).join():0,s.infrastructure.sound,s.infrastructure.soundOrder,category==='Runways'&&tab==='Expansion'?Math.floor(s.elapsed/20):0,runwayLevel(s),s.infrastructure.runwayOrder,id,s.cash,s.flights,s.level,s.pier,s.secondGate,s.nextId,s.unlocked.length,s.fleet.length,a.grounded,a.shop>0,active(s,a),a.gate,a.route,a.interval,s.book.recent.length,top?.at??-1,top?.label??''].join('/')
+    const a=selected(),top=s.book.recent[0],key=[tab,s.construction?.map(j=>j.id+':'+(buildAd?.eligible(j.id)?1:0)).join(),tab==='Fleet'||tab==='Cargo'?s.fleet.map(t=>planeStatus(s,t)).join():0,s.infrastructure.sound,s.infrastructure.soundOrder,category==='Runways'&&tab==='Expansion'?Math.floor(s.elapsed/20):0,runwayLevel(s),s.infrastructure.runwayOrder,id,s.cash,s.flights,s.level,s.pier,s.secondGate,s.nextId,s.unlocked.length,s.fleet.length,a.grounded,a.shop>0,active(s,a),a.gate,a.route,a.interval,s.book.recent.length,top?.at??-1,top?.label??''].join('/')
     if(tab==='Cargo'&&$('stored'))setText($('stored'),String(inventory(s)))
     const shopTime=$('shopSeconds')
     if(shopTime)setText(shopTime,String(Math.ceil(a.shop/10)))
@@ -470,6 +480,7 @@ export function office(s:Airport,changed:(msg:string)=>void,portrait:(m:Model)=>
     const b=(e.target as HTMLElement).closest('button');if(!b||b.disabled||commit)return
     const [cmd,arg]=b.dataset.act!.split('-'),a=selected()
     if(cmd==='league')open('Finance',true)
+    if(cmd==='adboost'){buildAd?.boost(b.dataset.act!.slice(8));return}
     if(cmd==='jump'){jump(b.dataset.act!.slice(5));return}
     if(cmd==='freightGates'){category='Gates';refresh(true)}
     if(cmd==='cargoTab')switchTab('Cargo')

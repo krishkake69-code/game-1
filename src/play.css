@@ -158,6 +158,28 @@ body{overflow:hidden}
 
 /* Shared purchase cards and inline illustrations */
 .projectCard,.extra,#game .officeCards article{min-width:0}
+
+/* GameDistribution entry gate and optional rewarded ad controls */
+#gdStart{width:min(360px,90vw);padding:22px;text-align:center}
+#gdStart .gdEyebrow{display:block;font:700 10px/1.3 ui-monospace,Menlo,monospace;letter-spacing:1.6px;color:var(--sea,#19635e)}
+#gdStart h2{margin:6px 0 8px;font-size:26px;letter-spacing:-1px}
+#gdStart p{margin:0 0 16px;font-size:14px;color:#3d5c55}
+#gdPlayBtn{width:100%;min-height:48px;border-radius:10px;background:#f4a06d;color:#173e41;font-size:15px;font-weight:800;padding:11px 16px}
+#gdPlayBtn:hover{background:#ffb785}
+#awayActions{display:grid;gap:8px;margin-top:12px}
+#awayClaim{width:100%;border-radius:8px;background:#e3e9dc;color:#173e41;font-weight:750;padding:10px 14px}
+.adRewardBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border-radius:8px;background:#19635e;color:#fffcf1;font-size:13px;font-weight:750;padding:10px 14px;margin-top:8px}
+.adRewardBtn:hover:not(:disabled){background:#134c49}
+.adRewardBtn svg{width:16px;height:16px;flex-shrink:0}
+#awayActions .adRewardBtn{margin-top:0}
+.adRewardNote{display:block;margin-top:6px;font-size:11px;line-height:1.35;color:#4a675f}
+#game.adActive{pointer-events:none;user-select:none}
+@media(orientation:portrait) and (max-width:1024px){
+  #game dialog#gdStart[open]{position:fixed;inset:0;margin:auto;width:min(350px,90vw);height:fit-content;border-radius:18px;padding:22px}
+}
+@media(orientation:landscape) and (max-height:820px){
+  #game dialog#gdStart[open]{position:fixed;inset:0;margin:auto;width:min(360px,86vw);height:fit-content;border-radius:16px;padding:18px}
+}
 .projectCard{margin:9px 0;background:#fffdf3;border:1px solid #ccdcd0;border-radius:15px;padding:12px;box-shadow:0 2px #163c4209}
 .projectHead,.purchaseRow,.need{display:flex;align-items:center;gap:10px}
 .projectHead>div{min-width:0}

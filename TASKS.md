@@ -1,5 +1,11 @@
 # Milestone queue
 
+## GD1 · GameDistribution production SDK integration · 2026-12-30
+
+- [x] GD1A–GD1E: Branch `platform/gamedistribution`, strict 3-target isolation, `window.GD_OPTIONS` (`a30fb61e96a74e94a2c185f7fb29a056`, `debug: false`), ad pause/audio/input/offline-anchor lifecycle, pre-roll on Play/Continue, post-onboarding mid-roll, and optional rewarded offline 2× + limited construction acceleration.
+- [x] GD1F–GD1H: 185/185 unit tests, 57/57 standalone + 8/8 CrazyGames + 6/6 GD Playwright tests (1 worker), live browser desktop/portrait/landscape inspection, verified `release/airport-billionaire-0.4.0-gamedistribution.zip`, frozen ZIP checksums preserved, and [GAMEDISTRIBUTION_SUBMISSION.md](GAMEDISTRIBUTION_SUBMISSION.md) written.
+- [ ] Run real HTTPS ad verification in the GameDistribution Developer Portal QA harness (live pre-roll, mid-roll, rewarded fill/skip, GDPR, IMA dismissal) and physical mobile re-verification (30+ FPS, real video ad audio restore).
+
 ## F5C · local release inventory verified · 2026-12-22
 
 - [x] Verify local packages, media and listing. Record hashes in the [manifest](SUBMISSION_MANIFEST.md).

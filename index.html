@@ -32,8 +32,9 @@
   </div>
   <button id="cameraToggle" data-icon="camera" aria-controls="cameraMenu" aria-expanded="false" aria-label="Camera controls"></button>
 </div>
-<dialog id="awayPanel" aria-labelledby="awayTitle"><h2 id="awayTitle">Welcome back to Seabrook</h2><p id="awaySummary"></p><p id="awayGoal"></p><button id="awayClaim">Collect earnings</button></dialog>
-<dialog id="panel"><button id="close" aria-label="Close" data-icon="close"></button><h2 id="settingsTitle" hidden>Settings</h2><div id="terminalArt" aria-hidden="true"></div><h2>Terminal A <b id="level">LV. 1</b></h2><p id="offer"></p><div class="upgradeStat"><span>Processing capacity</span><strong id="capacity"></strong></div><button id="buy"></button>
+<dialog id="awayPanel" aria-labelledby="awayTitle"><h2 id="awayTitle">Welcome back to Seabrook</h2><p id="awaySummary"></p><p id="awayGoal"></p><div id="awayActions"><button id="awayClaim">Collect earnings</button><button id="awayDouble" class="adRewardBtn" hidden></button></div><small id="awayAdNote" class="adRewardNote" hidden></small></dialog>
+<dialog id="gdStart" aria-labelledby="gdStartTitle"><small class="gdEyebrow">SEABROOK AIRFIELD</small><h2 id="gdStartTitle">Airport Billionaire</h2><p id="gdStartSummary">Grow a coastal runway into a global airport.</p><button id="gdPlayBtn">Play</button></dialog>
+<dialog id="panel"><button id="close" aria-label="Close" data-icon="close"></button><h2 id="settingsTitle" hidden>Settings</h2><div id="terminalArt" aria-hidden="true"></div><h2>Terminal A <b id="level">LV. 1</b></h2><p id="offer"></p><div class="upgradeStat"><span>Processing capacity</span><strong id="capacity"></strong></div><button id="buy"></button><button id="hallBoostAd" class="adRewardBtn" hidden></button><small id="hallBoostNote" class="adRewardNote" hidden></small>
 <div class="quickLinks"><button id="gateWorks">Gates</button><button id="stripWorks">Runways</button><button id="hallWorks">Terminals</button><button id="roomWorks">Facilities</button></div>
 <button id="awayOpen" hidden>Review offline earnings</button><details id="preferences"><summary>Sound &amp; display</summary>
 <label>Graphics <button type="button" id="quality" class="choice" aria-label="Graphics" aria-haspopup="listbox" aria-expanded="false"></button></label>

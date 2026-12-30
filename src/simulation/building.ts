@@ -95,6 +95,20 @@ export function advanceBuilding(s:Airport){
   }
   if(!jobs.length)delete s.construction
 }
+export const BUILD_ACCEL_TICKS=250
+export const BUILD_ACCEL_MIN_TICKS=50
+export function canAccelerateBuild(s:Airport,id:string){
+  const job=jobAt(s,id)
+  return !!job&&job.left>=BUILD_ACCEL_MIN_TICKS
+}
+export function accelerateBuild(s:Airport,id:string,ticks=BUILD_ACCEL_TICKS){
+  const job=jobAt(s,id)
+  if(!job||!Number.isSafeInteger(ticks)||ticks<=0||job.left<=1)return 0
+  const next=Math.max(1,job.left-ticks)
+  const saved=job.left-next
+  job.left=next
+  return saved
+}
 export function validBuilding(s:Airport){
   const jobs=s.construction
   if(jobs===undefined)return true

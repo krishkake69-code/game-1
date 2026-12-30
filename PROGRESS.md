@@ -1,5 +1,15 @@
 # Project progress
 
+## GD1 · GameDistribution production SDK integration · 2026-12-30
+
+Implemented isolated GameDistribution HTML5 SDK integration (`a30fb61e96a74e94a2c185f7fb29a056`, `debug: false`, official HTTPS CDN `https://html5.api.gamedistribution.com/main.min.js`) on branch `platform/gamedistribution` without modifying gameplay balance, save schema, package version (`0.4.0`), or frozen standalone/CrazyGames ZIPs.
+
+Added `src/platform/gamedistribution.ts`, pre-roll on user-initiated Play/Continue (`#gdStart`), cooldown-gated post-onboarding mid-roll at progression summary closes, and two GameDistribution-exclusive optional rewarded ads (2× eligible offline earnings and limited one-time-per-job construction acceleration up to 25s). During ads, simulation, aircraft, timers, camera input, and audio pause/mute cleanly while preserving manual pause, saved progress, and offline anchors.
+
+**Verified:** `npm run typecheck`, all three production builds (`dist/`, `dist-crazygames/`, `dist-gamedistribution/`), strict platform isolation, 185/185 Vitest (179 baseline + 6 GD), 57/57 standalone Playwright (52 + 5 thermal-timeout reruns, 1 worker), 8/8 CrazyGames platform tests, and 6/6 GD browser tests passed. Live browser inspection verified Desktop (1280×720, 60 FPS), Mobile Portrait (390×844), Mobile Landscape (844×390), live GD CDN `SDK_READY`, rewarded UI, and reload persistence with zero app errors. Packaged and verified `release/airport-billionaire-0.4.0-gamedistribution.zip` (244,350 B; SHA-256 `e1d261f27f79cd1cc021f13822671d7a7755e554a6963aa2c3d7ec3bb3195e50`). See [GAMEDISTRIBUTION_SUBMISSION.md](GAMEDISTRIBUTION_SUBMISSION.md).
+
+Next — upload `release/airport-billionaire-0.4.0-gamedistribution.zip` to the GameDistribution Developer Portal QA environment for live HTTPS ad verification and physical mobile device acceptance.
+
 ## F5C · local release inventory verified · 2026-12-22
 
 Consolidated and checked the [release files](SUBMISSION_MANIFEST.md) from 34fdb29. Standalone is the repository default. Hosted Vercel settings, portal QA and external approval remain open.
